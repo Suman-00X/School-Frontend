@@ -64,7 +64,8 @@ export function RoleBadge({ role }: { role: string | null | undefined }) {
 }
 
 const METHOD_TONES: Record<string, Tone> = { POST: "success", PATCH: "info", PUT: "warning", DELETE: "danger" };
-const METHOD_LABELS: Record<string, string> = { POST: "Create", PATCH: "Edit", PUT: "Replace", DELETE: "Remove" };
+/* GET: a read recorded in the audit trail (an export, a download link, a sensitive record) */
+const METHOD_LABELS: Record<string, string> = { POST: "Create", PATCH: "Edit", PUT: "Replace", DELETE: "Remove", GET: "Read" };
 
 export function MethodBadge({ method }: { method: string }) {
   return (

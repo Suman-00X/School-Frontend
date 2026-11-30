@@ -46,7 +46,19 @@ export const AUDIT_MODULES = [
   "helpdesk"
 ];
 
-const METHODS = ["POST", "PUT", "PATCH", "DELETE"];
+/* What kind of entry: a write by its method, or a recorded read (exports, download links and
+   reads of children's and parents' sensitive details are in the trail too) */
+const KINDS = [
+  { value: "POST", label: "Create" },
+  { value: "PATCH", label: "Edit" },
+  { value: "PUT", label: "Replace" },
+  { value: "DELETE", label: "Remove" },
+  { value: "access:ANY", label: "Reads: any" },
+  { value: "access:EXPORT", label: "Reads: exports and downloads" },
+  { value: "access:DOWNLOAD_LINK", label: "Reads: document links" },
+  { value: "access:SENSITIVE_READ", label: "Reads: sensitive details" }
+];
+const READ_KIND = "access:";
 
 type CatalogueModule = {
   module: string;
@@ -106,7 +118,8 @@ export function ActivityLog({
         userId: fixed?.userId ?? params.userId,
         permission: params.permission,
         entityId: fixed?.entityId ?? params.entityId,
-        method: params.method,
+        method: params.method.startsWith(READ_KIND) ? undefined : params.method,
+        access: params.method.startsWith(READ_KIND) ? params.method.slice(READ_KIND.length) : undefined,
         from: params.from,
         to: params.to,
         search: params.search
@@ -222,12 +235,12 @@ export function ActivityLog({
               }
             />
             <Select
-              label="Method"
+              label="Kind"
               className="select-sm"
               value={params.method}
               onChange={e => setParam("method", e.target.value)}
               placeholder="Any"
-              options={METHODS.map(m => ({ value: m, label: m }))}
+              options={KINDS}
             />
             <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
             <TextInput label="To" type="date" className="input-sm" value={params.to} onChange={e => setParam("to", e.target.value)} />
