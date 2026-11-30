@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import type { PolicySettings, ResultPolicy } from "../../exams/api/grading";
 
 /* Results computed live from marks under the result policy, and their published versions
@@ -303,8 +303,8 @@ export const sourcePerms = (kind: SourceKind, can: (key: string) => boolean) =>
         snapshots: can("academics.reportCards.read")
       };
 
-export const publish = (s: Source) => api.post<unknown>(sourcePaths(s).publication);
-export const publishVersion = (s: Source) => api.post<Publication>(sourcePaths(s).versions);
+export const publish = (s: Source) => api.post<unknown>(sourcePaths(s).publication, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const publishVersion = (s: Source) => api.post<Publication>(sourcePaths(s).versions, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const withdraw = (s: Source) => api.delete<unknown>(sourcePaths(s).publication);
 export const checkIntegrity = (s: Source, version: number) => api.get<Integrity>(sourcePaths(s).integrity(version));
 

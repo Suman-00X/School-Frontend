@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import type { Option } from "@/common/ui";
 import { fetchAll } from "../../shared/api/fetchAll";
 import { sectionTitle } from "../../shared/components/SectionSelect";
@@ -49,7 +49,7 @@ export type BulkPromotionResult = {
   skipped: { studentId: string; reason: string }[];
   enrollments: Enrollment[];
 };
-export const promoteSection = (body: BulkPromoteInput) => api.post<BulkPromotionResult>(`${ENROLLMENTS_PATH}/promotions/bulk`, body);
+export const promoteSection = (body: BulkPromoteInput) => api.post<BulkPromotionResult>(`${ENROLLMENTS_PATH}/promotions/bulk`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const studentLabel = (e: Pick<Enrollment, "student">) => `${e.student.user.firstName} ${e.student.user.lastName}`.trim();
 

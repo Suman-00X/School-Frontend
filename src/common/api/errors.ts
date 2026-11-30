@@ -40,15 +40,48 @@ export class ApiError extends Error {
 
 export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
 
-/* A message fit to show a person, whatever was thrown */
+/* The server gave no answer within the client's time limit (api/timeout.ts). A write may still
+   have been applied, so its message says to check before trying again. */
+export class RequestTimeoutError extends Error {
+  readonly write: boolean;
+
+  constructor(method: string) {
+    const write = method.toUpperCase() !== "GET";
+    super(
+      write
+        ? "The server didn't answer in time, so your change may or may not have been saved. Check before trying again."
+        : "The server took too long to answer. Please try again."
+    );
+    this.name = "RequestTimeoutError";
+    this.write = write;
+  }
+}
+
+export const isTimeoutError = (e: unknown): e is RequestTimeoutError => e instanceof RequestTimeoutError;
+
+/* The browser knows it has no network (flight mode, no signal) */
+export const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+
+/* fetch() failed before any answer: offline, DNS, refused connection, CORS */
+export const isNetworkError = (e: unknown) => e instanceof TypeError;
+
+export const MESSAGES = {
+  generic: "Something went wrong. Please try again.",
+  offline: "You're offline. Check your connection and try again.",
+  unreachable: "Can't reach the server. Check your connection and try again."
+};
+
+/* A message fit to show a person, whatever was thrown: the API's own words for 4xx, never the
+   server's text for 5xx, and the cause for network failures and timeouts */
 export function errorMessage(e: unknown): string {
   if (isApiError(e)) {
     if (e.status === 403) return e.message || "You don't have access to this.";
-    if (e.status >= 500) return "Something went wrong. Please try again.";
+    if (e.status >= 500) return MESSAGES.generic;
     return e.message;
   }
-  if (e instanceof TypeError) return "Can't reach the server. Check your connection and try again.";
-  return "Something went wrong. Please try again.";
+  if (isTimeoutError(e)) return e.message;
+  if (isNetworkError(e)) return isOffline() ? MESSAGES.offline : MESSAGES.unreachable;
+  return MESSAGES.generic;
 }
 
 export async function errorFromResponse(res: Response): Promise<ApiError> {

@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ListMeta } from "@/common/api";
+import { useOnline } from "@/common/hooks/useOnline";
 import { Button } from "./Button";
 import { ErrorState } from "./ErrorState";
 import { EmptyState } from "./Feedback";
+import { OfflineState } from "./Offline";
 import { Skeleton } from "./Spinner";
 
 export type Column<T> = {
@@ -50,9 +52,13 @@ export function DataTable<T>({
   meta?: ListMeta;
   onPageChange?: (page: number) => void;
 }) {
+  const online = useOnline();
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
 
   const list = rows ?? [];
+  /* No rows yet: still loading, or waiting for the network. Then the table shows skeleton rows
+     (and says it is offline), never its "nothing here" state, which only a finished load may show */
+  const waiting = !rows && (!!loading || !online);
   const selectable = selection ? list.map(rowKey).filter(id => selection.isSelectable?.(id) ?? true) : [];
   const allChecked = !!selection && selectable.length > 0 && selectable.every(id => selection.selected.has(id));
 
@@ -104,8 +110,8 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {loading && !rows
-              ? Array.from({ length: 5 }, (_, i) => (
+            {waiting
+              ? Array.from({ length: online ? 5 : 2 }, (_, i) => (
                   <tr key={i}>
                     {selection && <td className="cell-check" />}
                     {columns.map(c => (
@@ -146,7 +152,12 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
-      {!loading && list.length === 0 && <div className="table-empty">{empty ?? <EmptyState title="Nothing here yet" />}</div>}
+      {waiting && !online && (
+        <div className="table-empty">
+          <OfflineState what="This list" />
+        </div>
+      )}
+      {!loading && !waiting && list.length === 0 && <div className="table-empty">{empty ?? <EmptyState title="Nothing here yet" />}</div>}
       {meta && onPageChange && meta.total > 0 && <Pagination meta={meta} onPageChange={onPageChange} />}
     </div>
   );

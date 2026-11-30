@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import type { Phase } from "../../shared/utils/format";
 
 export const ALLOCATIONS_PATH = "/hostel/allocations";
@@ -93,7 +93,7 @@ export const cancelAllocation = ({ id, reason, restorePrevious }: { id: string; 
     ...(restorePrevious === false && { restorePrevious })
   });
 
-export const runRollover = (body: { toAcademicYearId: string; includeResources: boolean; dryRun: boolean }) => api.post<RolloverResult>(ROLLOVERS_PATH, body);
+export const runRollover = (body: { toAcademicYearId: string; includeResources: boolean; dryRun: boolean }) => api.post<RolloverResult>(ROLLOVERS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 /* "Bed 2, Room A-101, Aravali House" */
 export const bedLabel = (a: Pick<Allocation, "bedNumber" | "room" | "hostel">) => `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`;

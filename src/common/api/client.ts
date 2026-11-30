@@ -1,5 +1,6 @@
-import { ApiError, errorFromResponse, toApiError } from "./errors";
+import { ApiError, errorFromResponse, isTimeoutError, toApiError } from "./errors";
 import { sessionStore, type Session } from "./session";
+import { deadline, LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./timeout";
 
 /* One client for the whole app: base URL, bearer token, token refresh,
    the academic-year header and the response envelope live here only. */
@@ -22,6 +23,8 @@ export type RequestOptions = {
   /* Overrides the header's year for this call; null sends no year */
   academicYearId?: string | null;
   signal?: AbortSignal;
+  /* How long to wait for the answer (default REQUEST_TIMEOUT_MS; see timeout.ts) */
+  timeoutMs?: number;
 };
 
 /* ---- events the session layer listens to ---- */
@@ -66,10 +69,14 @@ function refreshSession(staleRefreshToken: string): Promise<boolean> {
     /* Another tab refreshed while we waited for the lock */
     if (current.refreshToken !== staleRefreshToken) return true;
 
+    const limit = deadline("POST", REQUEST_TIMEOUT_MS);
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ refreshToken: current.refreshToken })
+      body: JSON.stringify({ refreshToken: current.refreshToken }),
+      signal: limit.signal
+    }).catch(err => {
+      throw limit.explain(err);
     });
     const json = await res.json().catch(() => null);
     if (res.ok) {
@@ -119,7 +126,17 @@ export function buildUrl(path: string, query?: Query) {
   return url.toString();
 }
 
+/* Every call has a time limit (timeout.ts): past it the call fails with RequestTimeoutError */
 async function send(method: string, path: string, opts: RequestOptions): Promise<Response> {
+  const limit = deadline(method, opts.timeoutMs ?? REQUEST_TIMEOUT_MS, opts.signal);
+  try {
+    return await sendOnce(method, path, { ...opts, signal: limit.signal });
+  } catch (err) {
+    throw limit.explain(err);
+  }
+}
+
+async function sendOnce(method: string, path: string, opts: RequestOptions): Promise<Response> {
   const auth = opts.auth !== false;
   const doFetch = () => {
     const headers: Record<string, string> = { Accept: "application/json" };
@@ -164,7 +181,11 @@ async function send(method: string, path: string, opts: RequestOptions): Promise
 export async function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
   const res = await send(method, path, opts);
   if (res.status === 204) return { data: undefined as T, message: "" };
-  const json = await res.json().catch(() => null);
+  /* An unreadable body counts as none, unless the time ran out while reading it */
+  const json = await res.json().catch(err => {
+    if (isTimeoutError(err)) throw err;
+    return null;
+  });
   if (!res.ok) throw toApiError(res, json);
   return { data: json?.data as T, meta: json?.meta, message: json?.message ?? "" };
 }
@@ -206,18 +227,18 @@ export const api = {
   delete: <T,>(path: string, opts?: RequestOptions) => request<T>("DELETE", path, opts),
   /* multipart/form-data; the file goes in the "file" field */
   upload: <T,>(path: string, form: FormData, opts?: RequestOptions & { method?: "POST" | "PUT" }) =>
-    request<T>(opts?.method ?? "POST", path, { ...opts, form }),
+    request<T>(opts?.method ?? "POST", path, { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...opts, form }),
 
   /* Generated files (PDFs, exports, templates) need the bearer token, so fetch then save */
   async download(path: string, query?: Query, fallbackName = "download") {
-    const res = await send("GET", path, { query });
+    const res = await send("GET", path, { query, timeoutMs: LONG_REQUEST_TIMEOUT_MS });
     if (!res.ok) throw await errorFromResponse(res);
     saveBlob(await res.blob(), fileNameOf(res, fallbackName));
   },
 
   /* A generated file to show rather than save (a PDF opened in a new tab); POST sends a body */
   async blob(method: "GET" | "POST", path: string, opts: { query?: Query; body?: unknown } = {}) {
-    const res = await send(method, path, opts);
+    const res = await send(method, path, { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...opts });
     if (!res.ok) throw await errorFromResponse(res);
     return { blob: await res.blob(), fileName: fileNameOf(res, "download") };
   }

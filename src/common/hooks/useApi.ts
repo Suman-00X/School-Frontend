@@ -6,6 +6,12 @@ type ReadOptions = { enabled?: boolean; key?: QueryKey; academicYearId?: string 
 const keyOf = (path: string | null, query: Query, opts: ReadOptions): QueryKey =>
   opts.key ?? (opts.academicYearId ? [path, query, { academicYearId: opts.academicYearId }] : [path, query]);
 
+/* Not answered yet: fetching, or waiting for the network ("paused" while offline). TanStack's own
+   isLoading is false while paused, which made screens show "nothing here" when offline; with
+   this, a paused read shows its loading state (and DataTable says it is offline) until it can run.
+   A disabled read (enabled: false) is idle, not loading. */
+const loadingOf = (q: { isPending: boolean; fetchStatus: string }) => q.isPending && q.fetchStatus !== "idle";
+
 /* GET a paginated list: { rows, meta, ...query } */
 export function useApiList<T>(path: string, query: Query = {}, opts: ReadOptions = {}) {
   const q = useQuery({
@@ -17,16 +23,17 @@ export function useApiList<T>(path: string, query: Query = {}, opts: ReadOptions
       return { rows: res.data, meta: res.meta as ListMeta | undefined };
     }
   });
-  return { ...q, rows: q.data?.rows, meta: q.data?.meta };
+  return { ...q, isLoading: loadingOf(q), rows: q.data?.rows, meta: q.data?.meta };
 }
 
 /* GET one record */
 export function useApiGet<T>(path: string | null, query?: Query, opts: ReadOptions = {}) {
-  return useQuery({
+  const q = useQuery({
     queryKey: keyOf(path, query ?? {}, opts),
     enabled: !!path && (opts.enabled ?? true),
     queryFn: async ({ signal }) => (await api.get<T>(path!, query, { signal, academicYearId: opts.academicYearId })).data
   });
+  return { ...q, isLoading: loadingOf(q) };
 }
 
 /* A write that refreshes every query whose key starts with one of `invalidate` (path prefixes) */

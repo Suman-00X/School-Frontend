@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import { fetchAllPages } from "@/modules/users/shared";
 import type { AttendanceStatus } from "../../shared/utils/format";
 
@@ -119,9 +119,9 @@ export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PA
 
 export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALARIES_PATH, body);
 
-export const runPayroll = (body: { month: string; notes?: string }) => api.post<PayrollRun>(RUNS_PATH, body);
-export const recalculateRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`);
-export const finalizeRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`);
+export const runPayroll = (body: { month: string; notes?: string }) => api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const recalculateRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const finalizeRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const downloadPayslip = (id: string) => api.download(`${PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");
 

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api, type Query } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, type Query } from "@/common/api";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { InvoiceStatus, StudentBrief } from "../../shared/api/records";
 
@@ -115,7 +115,7 @@ export type GenerationResult = {
   byPlan: { installmentPlanId?: string; name: string; invoices: number }[];
 };
 
-export const generateInvoices = (body: GenerationInput) => api.post<GenerationResult>(`${INVOICES_PATH}/generation`, body);
+export const generateInvoices = (body: GenerationInput) => api.post<GenerationResult>(`${INVOICES_PATH}/generation`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const cancelInvoice = ({ invoiceId, reason }: { invoiceId: string; reason: string }) =>
   api.post<Invoice>(`${INVOICES_PATH}/${invoiceId}/cancellation`, { reason });

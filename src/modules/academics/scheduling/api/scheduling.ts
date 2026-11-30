@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { GridDay, GridPeriod, GridSlot } from "../../timetable/api/timetable";
 
@@ -206,12 +206,12 @@ export const draftTeacherPath = (runId: string, teacherId: string) => `${runPath
 export const GENERATE_TIMETABLE_PATH = "/academics/timetable/generate";
 
 /* The year comes from the header (X-Academic-Year-Id) */
-export const generateClassTimetable = (body: ClassRequest) => api.post<ClassRun>(`${SCHEDULING_PATH}/class-timetable/runs`, body);
+export const generateClassTimetable = (body: ClassRequest) => api.post<ClassRun>(`${SCHEDULING_PATH}/class-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* The exam's own year */
-export const generateExamTimetable = (body: ExamRequest) => api.post<ExamRun>(`${SCHEDULING_PATH}/exam-timetable/runs`, body);
+export const generateExamTimetable = (body: ExamRequest) => api.post<ExamRun>(`${SCHEDULING_PATH}/exam-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* 409 when the timetable or papers changed since the draft; 422 when incomplete without allowIncomplete */
 export const applyRun = ({ runId, allowIncomplete }: { runId: string; allowIncomplete?: boolean }) =>
-  api.post<ClassApplied | ExamApplied>(`${runPath(runId)}/apply`, allowIncomplete ? { allowIncomplete } : {});
+  api.post<ClassApplied | ExamApplied>(`${runPath(runId)}/apply`, allowIncomplete ? { allowIncomplete } : {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const discardRun = (runId: string) => api.post<null>(`${runPath(runId)}/discard`);
 
 /* Runs of the header's year, newest first (no result) */

@@ -1,4 +1,4 @@
-import { api, type Query } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, type Query } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 
 export const SETTLEMENTS_PATH = "/finance/settlements";
@@ -32,4 +32,4 @@ export type ImportResult = {
 };
 
 /* Both optional: the last 7 days */
-export const importSettlements = (body: { from?: string; to?: string }) => api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body);
+export const importSettlements = (body: { from?: string; to?: string }) => api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });

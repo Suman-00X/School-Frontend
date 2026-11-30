@@ -1,6 +1,7 @@
 export { api, request, buildUrl, saveBlob, endSession, onClientEvent, setAcademicYearHeader } from "./client";
 export type { ApiResponse, ListMeta, Query, RequestOptions } from "./client";
-export { ApiError, errorMessage, isApiError } from "./errors";
+export { ApiError, errorMessage, isApiError, isNetworkError, isOffline, isTimeoutError, RequestTimeoutError } from "./errors";
+export { LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./timeout";
 export type { ErrorDetail } from "./errors";
 export { sessionStore } from "./session";
 export type { Session, SessionUser, SchoolRef } from "./session";

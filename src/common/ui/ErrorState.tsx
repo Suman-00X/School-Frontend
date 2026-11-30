@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Copy, Lock, SearchX, ServerCrash, WifiOff } from "lucide-react";
-import { isApiError } from "@/common/api";
+import { Copy, Hourglass, Lock, SearchX, ServerCrash, WifiOff } from "lucide-react";
+import { isApiError, isOffline, isTimeoutError } from "@/common/api";
 import { Button, ButtonLink } from "./Button";
 import { EmptyState } from "./Feedback";
 
@@ -26,7 +26,8 @@ export function NotFound({ message }: { message?: string }) {
   );
 }
 
-/* What to show when a query fails: 403 and 404 get their own panels, the rest a retry */
+/* What to show when a query fails: 403 and 404 get their own panels, the rest a retry;
+   a timeout and a lost connection say so */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const [copied, setCopied] = useState(false);
   if (isApiError(error)) {
@@ -59,10 +60,20 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       />
     );
   }
+  if (isTimeoutError(error))
+    return (
+      <EmptyState
+        icon={<Hourglass />}
+        title="The server took too long to answer"
+        message="It may be busy or your connection may be slow. Try again in a moment."
+        actions={onRetry && <Button onClick={onRetry}>Try again</Button>}
+      />
+    );
+  const offline = isOffline();
   return (
     <EmptyState
       icon={<WifiOff />}
-      title="Can't reach the server"
+      title={offline ? "You're offline" : "Can't reach the server"}
       message="Check your connection and try again."
       actions={onRetry && <Button onClick={onRetry}>Try again</Button>}
     />

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 
 /* An exam's admit cards (backend academics/admit-cards). Generating makes them match who is
    eligible today: cards for eligible students, withdrawn from those no longer eligible. */
@@ -35,7 +35,7 @@ export type GenerateResult = { exam: { id: string; examName: string }; issued: n
 export const admitCardsPath = (examId: string) => `/academics/exams/${examId}/admit-cards`;
 
 export const generateAdmitCards = ({ examId, sectionId }: { examId: string; sectionId?: string }) =>
-  api.post<GenerateResult>(admitCardsPath(examId), sectionId ? { sectionId } : {});
+  api.post<GenerateResult>(admitCardsPath(examId), sectionId ? { sectionId } : {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const downloadAdmitCard = (card: AdmitCard) => api.download(`${admitCardsPath(card.examId)}/${card.id}/pdf`, undefined, "admit-card.pdf");
 
