@@ -1,7 +1,13 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { Check, Circle, Eye, EyeOff, Search } from "lucide-react";
+import { fieldErrorText, fieldLabelId, fieldMessageId } from "./fieldText";
 
-/* Label + control + hint/error. Pass the control as children, or use the field-wrapped inputs below. */
+/* Label + control + hint/error. Pass the control as children, or use the field-wrapped inputs below.
+   With htmlFor (one control) the control is named by the label and described by the message line
+   (the wrapped inputs below do that themselves; a custom control sets
+   aria-describedby={fieldMessageId(id)}). Without htmlFor (radios, checkboxes, a small editor)
+   the field is a named group described by the message. Messages are not live regions: the form's
+   footer announces "please correct…" once, and focus goes to the first invalid field. */
 export function Field({
   label,
   hint,
@@ -19,22 +25,36 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const auto = useId();
+  const base = htmlFor ?? auto;
+  const group = !htmlFor && !!label;
+  const message = error ? fieldErrorText(error, label) : hint;
   return (
-    <div className={`field${className ? " " + className : ""}`}>
+    <div
+      className={`field${className ? " " + className : ""}`}
+      role={group ? "group" : undefined}
+      aria-labelledby={group ? fieldLabelId(base) : undefined}
+      aria-describedby={group && message ? fieldMessageId(base) : undefined}
+    >
       {label && (
-        <label className="field-label" htmlFor={htmlFor}>
+        <label id={fieldLabelId(base)} className="field-label" htmlFor={htmlFor}>
           {label}
           {required && <span className="req">*</span>}
         </label>
       )}
       {children}
-      {/* Always rendered: an error appearing replaces the hint in the same reserved line */}
-      <div className={`field-message${error ? " field-error" : " field-hint"}`} role={error ? "alert" : undefined} title={typeof (error ?? hint) === "string" ? (error ?? hint) as string : undefined}>
-        {error ?? hint}
+      {/* Always rendered: an error appearing replaces the hint in the same reserved line (a long
+          error wraps; a hint stays on one line, in full in its tooltip) */}
+      <div id={fieldMessageId(base)} className={`field-message${error ? " field-error" : " field-hint"}`} title={!error && typeof hint === "string" ? hint : undefined}>
+        {message}
       </div>
     </div>
   );
 }
+
+/* aria-describedby for a control inside a Field: its message line, plus any the caller passed */
+const describedBy = (controlId: string, wrapped: boolean, own?: string) =>
+  [wrapped ? fieldMessageId(controlId) : undefined, own].filter(Boolean).join(" ") || undefined;
 
 type Common = { label?: ReactNode; hint?: ReactNode; error?: string | null; fieldClassName?: string };
 
@@ -45,20 +65,22 @@ export type TextInputProps = InputHTMLAttributes<HTMLInputElement> & Common;
 const wantsField = (props: object & Common) => props.label !== undefined || props.hint !== undefined || "error" in props;
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(props, ref) {
-  const { label, hint, error, fieldClassName, id, className, required, ...rest } = props;
+  const { label, hint, error, fieldClassName, id, className, required, "aria-describedby": ownDescription, ...rest } = props;
   const auto = useId();
   const inputId = id ?? auto;
+  const wrapped = wantsField(props);
   const input = (
     <input
       ref={ref}
       id={inputId}
       className={`input${error ? " invalid" : ""}${className ? " " + className : ""}`}
       aria-invalid={!!error || undefined}
+      aria-describedby={describedBy(inputId, wrapped, ownDescription)}
       required={required}
       {...rest}
     />
   );
-  if (!wantsField(props)) return input;
+  if (!wrapped) return input;
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={inputId} className={fieldClassName}>
       {input}
@@ -70,7 +92,7 @@ export function PasswordInput(props: Omit<TextInputProps, "type">) {
   const [show, setShow] = useState(false);
   const auto = useId();
   const id = props.id ?? auto;
-  const { label, hint, error, fieldClassName, className, required, ...rest } = props;
+  const { label, hint, error, fieldClassName, className, required, "aria-describedby": ownDescription, ...rest } = props;
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={id} className={fieldClassName}>
       <div className="input-group">
@@ -79,6 +101,7 @@ export function PasswordInput(props: Omit<TextInputProps, "type">) {
           type={show ? "text" : "password"}
           className={`input${error ? " invalid" : ""}${className ? " " + className : ""}`}
           aria-invalid={!!error || undefined}
+          aria-describedby={describedBy(id, true, ownDescription)}
           required={required}
           {...rest}
         />
@@ -107,7 +130,7 @@ export function SearchInput({ className, ...rest }: InputHTMLAttributes<HTMLInpu
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & Common;
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, hint, error, fieldClassName, id, className, required, ...rest },
+  { label, hint, error, fieldClassName, id, className, required, "aria-describedby": ownDescription, ...rest },
   ref
 ) {
   const auto = useId();
@@ -119,6 +142,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={areaId}
         className={`textarea${error ? " invalid" : ""}${className ? " " + className : ""}`}
         aria-invalid={!!error || undefined}
+        aria-describedby={describedBy(areaId, true, ownDescription)}
         required={required}
         {...rest}
       />

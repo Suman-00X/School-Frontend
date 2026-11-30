@@ -68,8 +68,8 @@ Each submodule has `pages/`, `components/`, `api/` and an `index.tsx` that expor
 
 Nothing that appears after an action may push existing content around. Concretely:
 
-- **Form fields** always reserve their message line: `Field` renders it empty, and an error replaces the hint in the same line. Pass `error` to `TextInput`/`Select` (even `undefined`, as `form.text()` does) so they keep the same markup when an error arrives.
-- **Form-level errors** go in the footer: `Drawer`/`Dialog` `footerStatus`, or `<FormActions error>` under a page form. Never insert an `Alert` above or inside a form on submit.
+- **Form fields** always reserve their message line: `Field` renders it empty, and an error replaces the hint in the same line (a long error wraps, so it can be read in full). Pass `error` to `TextInput`/`Select` (even `undefined`, as `form.text()` does) so they keep the same markup when an error arrives. The message line is the control's `aria-describedby`; a predicate message ("is required", "must be …", as the API sends) is shown after the field's label ("First name is required"). Setting errors with `form.setErrors({...})` or `setServerErrors` moves focus to the first invalid field.
+- **Form-level errors** go in the footer: `Drawer`/`Dialog` `footerStatus`, or `<FormActions error>` under a page form (two lines at most). Never insert an `Alert` above or inside a form on submit.
 - **Selection:** the table's "N selected" bar covers the header row (`DataTable` handles it). Don't add bars above tables.
 - **Filters:** the filter bar has one height. Filters show no hints or errors (they're hidden by CSS). Say "nothing matches" in the table's empty state, not under a filter. Applied filters are fields in the bar, not an extra row of chips.
 - **Conditional notes and banners:** a note that depends on a choice (e.g. a status filter) goes in the empty state or a reserved slot of fixed height. A banner that a page may need (archived year, read-only) is either always present or lives in the header.

@@ -17,6 +17,7 @@ import {
 import { createPortal } from "react-dom";
 import { Check, Search } from "lucide-react";
 import { Field } from "./Form";
+import { fieldLabelId, fieldMessageId } from "./fieldText";
 
 export type Option = { value: string; label: string; disabled?: boolean; description?: string };
 
@@ -223,6 +224,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   /* A typed value (creatable) shows as itself; an id not in the options (still loading) shows the placeholder */
   const typedValue = creatable && !!value && !selected;
   const shown = selected?.label ?? (typedValue ? value : placeholder);
+  const wrapped = label !== undefined || hint !== undefined || "error" in props;
+  /* Named by its label and what it shows ("Status, Any status"), described by the message line */
+  const valueId = `${triggerId}-value`;
   const trigger = (
     <button
       ref={setRefs}
@@ -234,6 +238,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       title={title ?? selected?.label}
       disabled={disabled}
       aria-label={props["aria-label"]}
+      aria-labelledby={label !== undefined && !props["aria-label"] ? `${fieldLabelId(triggerId)} ${valueId}` : undefined}
+      aria-describedby={wrapped ? fieldMessageId(triggerId) : undefined}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={open ? listId : undefined}
@@ -243,7 +249,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       onKeyDown={onTriggerKey}
       onBlur={onBlur}
     >
-      <span className="select-value">{shown ?? " "}</span>
+      <span id={valueId} className="select-value">
+        {shown ?? " "}
+      </span>
     </button>
   );
 
@@ -320,7 +328,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       {popover}
     </>
   );
-  if (label === undefined && hint === undefined && !("error" in props)) return control;
+  if (!wrapped) return control;
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={triggerId} className={fieldClassName}>
       {control}

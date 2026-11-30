@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "./Button";
+import { focusFirstInvalid } from "./focus";
 
 function useEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
@@ -115,10 +116,18 @@ export function Dialog({
   );
 }
 
-/* The start of a footer: one line, truncated, always present */
+/* The start of a footer: up to two lines (the buttons set the height), always present. When a
+   form-level error appears, focus goes to the form's first invalid field, if it has one. */
 export function FooterStatus({ children }: { children?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = !!children;
+  useEffect(() => {
+    if (!shown || !ref.current) return;
+    if (document.activeElement?.getAttribute("aria-invalid") === "true") return;
+    focusFirstInvalid(ref.current.closest(".drawer, .dialog, form, .page"));
+  }, [shown]);
   return (
-    <div className="footer-status" role={children ? "alert" : undefined} title={typeof children === "string" ? children : undefined}>
+    <div ref={ref} className="footer-status" role={children ? "alert" : undefined} title={typeof children === "string" ? children : undefined}>
       {children}
     </div>
   );

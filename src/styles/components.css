@@ -1410,6 +1410,11 @@ button.step {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* An error is read in full: a long one wraps (only then does the field grow) */
+.field-message.field-error {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .field-message.field-hint {
   color: var(--text-3);
 }
@@ -1463,14 +1468,19 @@ button.step {
 .table-shell > .bulk-bar .btn-sm {
   height: 26px;
 }
+/* Two lines at most (they fit beside the buttons, so the footer keeps its height); the rest in the tooltip */
 .footer-status {
   flex: 1;
   min-width: 0;
   color: var(--danger);
   font-size: 13px;
+  line-height: 1.35;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
   align-self: center;
 }
 .drawer-footer,

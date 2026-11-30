@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { Field } from "./Form";
+import { fieldLabelId, fieldMessageId } from "./fieldText";
 import type { Option } from "./Select";
 
 /* A dropdown that picks several options (ticks), in the same style as Select. The trigger is one
@@ -145,6 +146,8 @@ export function MultiSelect({
       disabled={disabled}
       title={labels.join(", ") || undefined}
       aria-label={ariaLabel}
+      aria-labelledby={label !== undefined && !ariaLabel ? `${fieldLabelId(auto)} ${auto}-value` : undefined}
+      aria-describedby={label !== undefined || hint !== undefined || error !== undefined ? fieldMessageId(auto) : undefined}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={open ? listId : undefined}
@@ -166,7 +169,9 @@ export function MultiSelect({
         }
       }}
     >
-      <span className="select-value">{summary}</span>
+      <span id={`${auto}-value`} className="select-value">
+        {summary}
+      </span>
     </button>
   );
 

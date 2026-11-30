@@ -1,5 +1,6 @@
-import { useCallback, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type SetStateAction } from "react";
 import { errorMessage, isApiError } from "@/common/api";
+import { focusFirstInvalid } from "@/common/ui/focus";
 
 type Values = Record<string, unknown>;
 
@@ -7,15 +8,28 @@ type Values = Record<string, unknown>;
    const form = useForm({ firstName: "", email: "" });
    <TextInput {...form.text("firstName")} label="First name" />
    On submit failure: form.setServerErrors(err) maps VALIDATION_ERROR details to fields.
-   Server field names can be renamed with a map, e.g. { "user.email": "email" }. */
+   Server field names can be renamed with a map, e.g. { "user.email": "email" }.
+   Setting errors (form.setErrors({...}) on submit, or setServerErrors) moves focus to the first
+   invalid field once they are on screen; clearing them with an updater function does not. */
 export function useForm<T extends Values>(initial: T) {
   const [values, setValues] = useState<T>(initial);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrorState] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const focusPending = useRef(false);
+
+  const setErrors = useCallback((next: SetStateAction<Record<string, string>>) => {
+    if (typeof next !== "function" && Object.keys(next).length) focusPending.current = true;
+    setErrorState(next);
+  }, []);
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    focusFirstInvalid();
+  }, [errors]);
 
   const set = useCallback(<K extends keyof T>(key: K, value: T[K]) => {
     setValues(v => ({ ...v, [key]: value }));
-    setErrors(e => {
+    setErrorState(e => {
       if (!e[key as string]) return e;
       const next = { ...e };
       delete next[key as string];
@@ -47,11 +61,11 @@ export function useForm<T extends Values>(initial: T) {
     /* The same wording as toasts: the API's message for 4xx, never server text for 5xx, and the
        cause for offline, unreachable and timed-out saves */
     setFormError(errorMessage(err));
-  }, []);
+  }, [setErrors]);
 
   const reset = useCallback((next?: T) => {
     setValues(next ?? initial);
-    setErrors({});
+    setErrorState({});
     setFormError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

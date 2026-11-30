@@ -1,6 +1,7 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Field } from "./Form";
+import { fieldMessageId } from "./fieldText";
 import "./TagInput.css";
 
 /* A list of short texts (authors, keywords) typed one at a time: Enter or a comma adds what was
@@ -82,6 +83,7 @@ export function TagInput({
           placeholder={full ? "" : value.length ? "Add another" : placeholder}
           aria-label={ariaLabel}
           aria-invalid={!!error || undefined}
+          aria-describedby={fieldMessageId(id)}
           onChange={e => (e.target.value.includes(",") ? add(e.target.value) : setDraft(e.target.value))}
           onKeyDown={onKeyDown}
           onBlur={() => draft.trim() && add(draft)}

@@ -9,6 +9,7 @@ export * from "./Feedback";
 export * from "./Offline";
 export * from "./FileDrop";
 export * from "./Form";
+export * from "./fieldText";
 export * from "./FormTabs";
 export * from "./JsonView";
 export * from "./Menu";
