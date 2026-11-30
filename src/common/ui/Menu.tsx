@@ -1,7 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { focusFirstMenuItem, menuKeyDown } from "./focus";
 
-/* A small dropdown: <Menu trigger={(open) => <Button …/>}>{close => …items}</Menu> */
+/* A small dropdown: <Menu trigger={(open) => <Button …/>}>{close => …items}</Menu>
+   Keyboard (WAI-ARIA menu button): Enter, Space or ArrowDown on the trigger opens it with focus on
+   the first item; arrows, Home and End move; Escape closes it and returns to the trigger; Tab
+   closes it and goes on from the trigger. Choosing an item that closes the menu returns focus to
+   the trigger too. */
 export function Menu({
   trigger,
   children,
@@ -16,11 +21,21 @@ export function Menu({
   const [place, setPlace] = useState<CSSProperties>();
   const ref = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerEl = () => ref.current?.querySelector<HTMLElement>("button, a[href], [tabindex]") ?? null;
+  /* An item chosen inside the menu closes it: focus then goes back to the trigger */
+  const returnFocus = useRef(false);
+  useEffect(() => {
+    if (open || !returnFocus.current) return;
+    returnFocus.current = false;
+    ref.current?.querySelector<HTMLElement>("button, a[href], [tabindex]")?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
+    returnFocus.current = false;
     const outside = (e: Event) => !ref.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node);
     const onDoc = (e: MouseEvent) => outside(e) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    /* Escape while focus is still on the trigger */
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setOpen(false);
     /* Placed against the viewport, so it would drift: close instead */
     const onMove = (e: Event) => !menuRef.current?.contains(e.target as Node) && setOpen(false);
     document.addEventListener("mousedown", onDoc);
@@ -49,8 +64,19 @@ export function Menu({
     const top = t.bottom + 4 + height > vh - 8 && t.top - 4 - height >= 8 ? t.top - 4 - height : t.bottom + 4;
     setPlace({ position: "fixed", top, bottom: "auto", ...(align === "left" ? { left: t.left, right: "auto" } : { right: vw - t.right, left: "auto" }) });
   }, [open, align]);
+  /* Once placed (it is hidden until then): focus the first item */
+  const placed = !!place;
+  useEffect(() => {
+    if (open && placed) focusFirstMenuItem(menuRef.current);
+  }, [open, placed]);
+  const onTriggerKey = (e: KeyboardEvent) => {
+    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp") && e.target === triggerEl()) {
+      e.preventDefault();
+      setOpen(true);
+    }
+  };
   return (
-    <div className="menu-wrap" ref={ref}>
+    <div className="menu-wrap" ref={ref} onKeyDown={onTriggerKey}>
       {trigger(() => setOpen(o => !o), open)}
       {open &&
         createPortal(
@@ -59,6 +85,15 @@ export function Menu({
             className={`menu${align === "left" ? " menu-left" : align === "side" ? " menu-side" : ""}`}
             role="menu"
             style={place ?? { visibility: "hidden" }}
+            onKeyDown={e => {
+              /* Inside the portal, but React still bubbles it to the wrapper: stop it there */
+              e.stopPropagation();
+              if (e.key === "Enter" || e.key === " ") returnFocus.current = true;
+              menuKeyDown(e, menuRef.current, () => setOpen(false), triggerEl());
+            }}
+            onClickCapture={() => {
+              returnFocus.current = true;
+            }}
           >
             {children(() => setOpen(false))}
           </div>,
@@ -82,7 +117,7 @@ export function MenuItem({
   disabled?: boolean;
 }) {
   return (
-    <button type="button" role="menuitem" className={`menu-item${danger ? " danger" : ""}`} onClick={onClick} disabled={disabled}>
+    <button type="button" role="menuitem" tabIndex={-1} className={`menu-item${danger ? " danger" : ""}`} onClick={onClick} disabled={disabled}>
       {icon}
       {children}
     </button>

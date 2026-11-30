@@ -1,9 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "./Button";
 import { focusFirstInvalid } from "./focus";
-import { useEdited, useLayer } from "./layers";
+import { useEdited, useModal } from "./layers";
 import { DISCARD_CHANGES, useUnsavedGuard } from "./unsaved";
 
 type OverlayProps = {
@@ -48,17 +48,30 @@ export function Drawer(props: OverlayProps & { subtitle?: ReactNode }) {
 
 function DrawerPanel({ onClose, title, subtitle, footer, footerStatus, wide, dirty, children }: OverlayProps & { subtitle?: ReactNode }) {
   const panelRef = useRef<HTMLElement>(null);
+  const titleId = useId();
   const edited = useEdited(panelRef);
   const requestClose = useGuardedClose(dirty ?? edited, onClose);
-  useLayer(requestClose);
+  useModal(panelRef, requestClose);
   return createPortal(
     <>
       <div className="overlay" onClick={() => void requestClose()} />
-      <aside ref={panelRef} className={`drawer${wide ? " drawer-wide" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}>
+      <aside
+        ref={panelRef}
+        className={`drawer${wide ? " drawer-wide" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={subtitle ? `${titleId}-sub` : undefined}
+        tabIndex={-1}
+      >
         <div className="drawer-header">
           <div style={{ minWidth: 0 }}>
-            <h2>{title}</h2>
-            {subtitle && <div className="small muted" style={{ marginTop: 2 }}>{subtitle}</div>}
+            <h2 id={titleId}>{title}</h2>
+            {subtitle && (
+              <div id={`${titleId}-sub`} className="small muted" style={{ marginTop: 2 }}>
+                {subtitle}
+              </div>
+            )}
           </div>
           <Button variant="ghost" size="sm" icon={<X />} onClick={() => void requestClose()} aria-label="Close" />
         </div>
@@ -75,29 +88,42 @@ function DrawerPanel({ onClose, title, subtitle, footer, footerStatus, wide, dir
   );
 }
 
-export function Dialog(
-  props: OverlayProps & {
-    /* Nearly the whole screen: a workspace (e.g. planning a day) rather than a question */
-    full?: boolean;
-  }
-) {
+type DialogProps = OverlayProps & {
+  /* Nearly the whole screen: a workspace (e.g. planning a day) rather than a question */
+  full?: boolean;
+  /* A question that needs an answer (confirm): role alertdialog, described by its body */
+  alert?: boolean;
+};
+
+export function Dialog(props: DialogProps) {
   return props.open ? <DialogPanel {...props} /> : null;
 }
 
-function DialogPanel({ onClose, title, footer, footerStatus, wide, full, dirty, children }: OverlayProps & { full?: boolean }) {
+function DialogPanel({ onClose, title, footer, footerStatus, wide, full, alert, dirty, children }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const edited = useEdited(panelRef);
   const requestClose = useGuardedClose(dirty ?? edited, onClose);
-  useLayer(requestClose);
+  useModal(panelRef, requestClose);
   return createPortal(
     <>
       <div className="overlay overlay-dialog" onClick={() => void requestClose()} />
-      <div ref={panelRef} className={`dialog${wide ? " dialog-wide" : ""}${full ? " dialog-full" : ""}`} role="dialog" aria-modal="true">
+      <div
+        ref={panelRef}
+        className={`dialog${wide ? " dialog-wide" : ""}${full ? " dialog-full" : ""}`}
+        role={alert ? "alertdialog" : "dialog"}
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={alert && children ? `${titleId}-body` : undefined}
+        tabIndex={-1}
+      >
         <div className="dialog-header">
-          <h2>{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <Button variant="ghost" size="sm" icon={<X />} onClick={() => void requestClose()} aria-label="Close" />
         </div>
-        <div className="dialog-body">{children}</div>
+        <div id={`${titleId}-body`} className="dialog-body">
+          {children}
+        </div>
         {footer && (
           <div className="dialog-footer">
             <FooterStatus>{footerStatus}</FooterStatus>
@@ -153,7 +179,6 @@ const ConfirmCtx = createContext<((o: ConfirmOptions) => Promise<boolean>) | nul
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
   const confirm = useCallback(
     (o: ConfirmOptions) => new Promise<boolean>(resolve => setPending({ ...o, resolve })),
     []
@@ -162,20 +187,23 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     pending?.resolve(ok);
     setPending(null);
   };
-  useEffect(() => {
-    if (pending) confirmRef.current?.focus();
-  }, [pending]);
+  const danger = pending?.tone !== "primary";
   return (
     <ConfirmCtx.Provider value={confirm}>
       {children}
+      {/* Focus starts on Cancel when the action is destructive, so a stray Enter doesn't confirm it */}
       <Dialog
         open={!!pending}
+        alert
+        dirty={false}
         onClose={() => close(false)}
         title={pending?.title}
         footer={
           <>
-            <Button onClick={() => close(false)}>{pending?.cancelLabel ?? "Cancel"}</Button>
-            <Button ref={confirmRef} variant={pending?.tone === "primary" ? "primary" : "danger"} onClick={() => close(true)}>
+            <Button onClick={() => close(false)} data-autofocus={danger || undefined}>
+              {pending?.cancelLabel ?? "Cancel"}
+            </Button>
+            <Button variant={danger ? "danger" : "primary"} onClick={() => close(true)} data-autofocus={!danger || undefined}>
               {pending?.confirmLabel ?? "Confirm"}
             </Button>
           </>

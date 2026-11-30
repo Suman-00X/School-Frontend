@@ -7,6 +7,7 @@ import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useTextSize, useTheme } from "@/common/theme/preferences";
 import { Avatar, Badge, Button, DISCARD_CHANGES, hasUnsavedChanges, Menu, MenuItem, roleLabel, Select, UnsavedChangesBlocker, useConfirm } from "@/common/ui";
+import { focusFirstMenuItem, menuKeyDown } from "@/common/ui/focus";
 import { fullName } from "@/common/utils/format";
 import { activeLocation, BRAND_ICON, MODULES, QUICK_ACTIONS, tabTarget, type NavModule } from "@/app/navigation";
 import { NotificationBell } from "@/modules/communication";
@@ -125,13 +126,20 @@ function RailMore({ modules, activeId }: { modules: NavModule[]; activeId?: stri
   const location = useLocation();
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const holdsActive = modules.some(m => m.id === activeId);
+  /* Keyboard: the panel is a menu (focus on the first module, arrows, Escape back to More) */
+  const shown = !!anchor;
+  useEffect(() => {
+    if (shown) focusFirstMenuItem(panelRef.current);
+  }, [shown]);
 
   useEffect(() => setAnchor(null), [location.pathname]);
   useEffect(() => {
     if (!anchor) return;
     const onDoc = (e: MouseEvent) => !wrapRef.current?.contains(e.target as Node) && setAnchor(null);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAnchor(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setAnchor(null);
     const onResize = () => setAnchor(null);
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
@@ -146,11 +154,18 @@ function RailMore({ modules, activeId }: { modules: NavModule[]; activeId?: stri
   return (
     <div className="rail-more" ref={wrapRef}>
       <button
+        ref={buttonRef}
         type="button"
         className={`rail-item${holdsActive || anchor ? " active" : ""}`}
         aria-expanded={!!anchor}
         aria-haspopup="menu"
         onClick={e => setAnchor(anchor ? null : e.currentTarget.getBoundingClientRect())}
+        onKeyDown={e => {
+          if (!anchor && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+            e.preventDefault();
+            setAnchor(e.currentTarget.getBoundingClientRect());
+          }
+        }}
       >
         <span className="rail-icon">
           <Ellipsis />
@@ -159,11 +174,19 @@ function RailMore({ modules, activeId }: { modules: NavModule[]; activeId?: stri
       </button>
       {anchor && (
         /* Fixed, so the rail's scroll box doesn't clip it; it grows upward from the button's bottom edge */
-        <div className="rail-more-panel" role="menu" style={{ left: anchor.right + 8, bottom: Math.max(8, window.innerHeight - anchor.bottom) }}>
+        <div
+          ref={panelRef}
+          className="rail-more-panel"
+          role="menu"
+          aria-label="More modules"
+          style={{ left: anchor.right + 8, bottom: Math.max(8, window.innerHeight - anchor.bottom) }}
+          onKeyDown={e => menuKeyDown(e, panelRef.current, () => setAnchor(null), buttonRef.current)}
+        >
           {modules.map(m => (
             <NavLink
               key={m.id}
               role="menuitem"
+              tabIndex={-1}
               to={tabTarget(m.tabs[0]!, can)}
               className={() => `rail-more-item${m.id === activeId ? " active" : ""}`}
               aria-current={m.id === activeId ? "page" : undefined}

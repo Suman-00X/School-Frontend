@@ -25,7 +25,7 @@ export function OfflineNotice() {
     };
   }, []);
   return (
-    <div className="offline-notice-slot" role="status" aria-live="polite">
+    <div className="offline-notice-slot" role="status" aria-live="polite" data-live-region>
       {!online ? (
         <div className="offline-notice">
           <WifiOff />
