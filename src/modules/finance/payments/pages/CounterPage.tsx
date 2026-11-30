@@ -4,8 +4,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, HandCoins, PiggyBank, Printer, UserRoundSearch } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, Card, EmptyState, ErrorState, Field, Page, Skeleton, TextInput, Textarea, useToast } from "@/common/ui";
+import { useApiMutation, useForm, useIdempotencyKey } from "@/common/hooks";
+import { Button, Card, EmptyState, ErrorState, Field, Page, Skeleton, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { StudentSelect, studentName, useStudentOptions } from "@/modules/users";
 import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
@@ -15,7 +15,7 @@ import { METHOD_LABELS, OFFLINE_METHODS, needsReference, type OfflineMethod } fr
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { isOpen, useStatement, type Invoice } from "../../invoices/api/invoices";
 import { ApplyCreditDialog } from "../../credits/components/ApplyCreditDialog";
-import { downloadReceipt, recordPayment, type Payment } from "../api/payments";
+import { downloadReceipt, duplicateOf, recordPayment, type OfflinePaymentInput, type Payment } from "../api/payments";
 import "../../shared/operations.css";
 
 const REFERENCE_HINTS: Record<OfflineMethod, string> = {
@@ -270,7 +270,31 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
   const money = useMoney();
   const form = useForm({ amount: invoice ? String(invoice.balance) : "", method: "CASH" as OfflineMethod, reference: "", paidAt: todayIso(), notes: "" });
   const record = useApiMutation(recordPayment, { invalidate: ["/finance/"] });
+  const keyFor = useIdempotencyKey();
+  const confirm = useConfirm();
   const method = form.values.method;
+
+  /* One Idempotency-Key per submission: pressing again after a timeout sends the same key and
+     gets the first payment back. A payment that repeats one just recorded is confirmed first. */
+  const send = (body: OfflinePaymentInput) =>
+    record.mutate(
+      { ...body, idempotencyKey: keyFor(body) },
+      {
+        onSuccess: res => onDone(res.data, res.message),
+        onError: async err => {
+          const earlier = duplicateOf(err);
+          if (!earlier) return form.setServerErrors(err);
+          const ok = await confirm({
+            title: "Record this payment again?",
+            message: `${money(earlier.amount)} by ${METHOD_LABELS[earlier.method as OfflineMethod] ?? earlier.method} was already recorded on this invoice (receipt ${earlier.receiptNumber}). Record it only if the family really paid twice.`,
+            confirmLabel: "Record another payment",
+            tone: "primary"
+          });
+          if (ok) send({ ...body, confirmDuplicate: true });
+          else form.setFormError(err instanceof Error ? err.message : null);
+        }
+      }
+    );
 
   const submit = () => {
     if (!invoice) return;
@@ -284,17 +308,14 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
       form.setErrors(errors);
       return;
     }
-    record.mutate(
-      {
-        invoiceId: invoice.id,
-        amount: amount!,
-        method,
-        reference: method === "CASH" ? undefined : form.values.reference.trim(),
-        paidAt: form.values.paidAt || undefined,
-        notes: form.values.notes.trim() || undefined
-      },
-      { onSuccess: res => onDone(res.data, res.message), onError: err => form.setServerErrors(err) }
-    );
+    send({
+      invoiceId: invoice.id,
+      amount: amount!,
+      method,
+      reference: method === "CASH" ? undefined : form.values.reference.trim(),
+      paidAt: form.values.paidAt || undefined,
+      notes: form.values.notes.trim() || undefined
+    });
   };
 
   const disabled = !invoice;

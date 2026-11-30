@@ -25,6 +25,8 @@ export type RequestOptions = {
   signal?: AbortSignal;
   /* How long to wait for the answer (default REQUEST_TIMEOUT_MS; see timeout.ts) */
   timeoutMs?: number;
+  /* Extra request headers (e.g. Idempotency-Key on money-moving writes) */
+  headers?: Record<string, string>;
 };
 
 /* ---- events the session layer listens to ---- */
@@ -139,7 +141,7 @@ async function send(method: string, path: string, opts: RequestOptions): Promise
 async function sendOnce(method: string, path: string, opts: RequestOptions): Promise<Response> {
   const auth = opts.auth !== false;
   const doFetch = () => {
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
     const session = sessionStore.get();
     if (auth && session) headers.Authorization = `Bearer ${session.accessToken}`;

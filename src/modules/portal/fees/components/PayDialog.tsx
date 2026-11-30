@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, Lock } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import { newIdempotencyKey } from "@/common/hooks";
 import { Button, Dialog, RadioGroup, TextInput, useToast } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
 import { studentPath } from "../../shared/api/students";
@@ -63,8 +64,10 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
     }
 
     setBusy("order");
+    /* One key for this Pay: the order and its confirmation are each made once */
+    const idempotencyKey = newIdempotencyKey();
     try {
-      const order = (await startPayment({ studentId, invoiceId: invoice.id, amount: value })).data;
+      const order = (await startPayment({ studentId, invoiceId: invoice.id, amount: value, idempotencyKey })).data;
       if (order.provider !== "razorpay") {
         setError("This school's payment gateway is in test mode, so there is no checkout page to open.");
         return;
@@ -85,7 +88,12 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
         return;
       }
       setBusy("confirm");
-      const res = await confirmPayment({ orderId: result.razorpay_order_id, paymentId: result.razorpay_payment_id, signature: result.razorpay_signature });
+      const res = await confirmPayment({
+        orderId: result.razorpay_order_id,
+        paymentId: result.razorpay_payment_id,
+        signature: result.razorpay_signature,
+        idempotencyKey
+      });
       toast.success(res.message);
       setPaid(res.data);
       void refresh();

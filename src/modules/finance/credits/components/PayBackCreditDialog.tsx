@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Alert, Button, Dialog, Field, TextInput, Textarea, useToast } from "@/common/ui";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useIdempotencyKey } from "@/common/hooks";
 import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
 import { METHOD_LABELS } from "../../shared/api/records";
 import { useRefundOutcome } from "../../payments/api/financeSettings";
@@ -19,6 +19,7 @@ export function PayBackCreditDialog({ studentId, studentName, credit, open, onCl
   const form = useForm({ amount: String(credit), method: "CASH" as Method, reference: "", reason: "" });
   const { reset } = form;
   const payBack = useApiMutation(refundCredit, { invalidate: ["/finance/"] });
+  const keyFor = useIdempotencyKey();
 
   useEffect(() => {
     if (open) reset({ amount: String(credit), method: "CASH", reference: "", reason: "" });
@@ -39,8 +40,9 @@ export function PayBackCreditDialog({ studentId, studentName, credit, open, onCl
       form.setErrors(errors);
       return;
     }
+    const body = { studentId, amount: amount!, method, reason: form.values.reason.trim(), reference: needsRef ? form.values.reference.trim() : undefined };
     payBack.mutate(
-      { studentId, amount: amount!, method, reason: form.values.reason.trim(), reference: needsRef ? form.values.reference.trim() : undefined },
+      { ...body, idempotencyKey: keyFor(body) },
       {
         onSuccess: res => {
           toast.success(res.message);

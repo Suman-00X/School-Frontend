@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Download, Undo2 } from "lucide-react";
+import { Ban, Download, Undo2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
+import { useApiMutation } from "@/common/hooks";
 import { Button, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { UserName, useMoney } from "../../shared";
 import { Amount, InvoiceStatus, PaymentStatus, RefundStatus } from "../../shared/components/FinanceStatus";
 import { actorName, methodLabel, studentLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { downloadReceipt, refundable, usePayment } from "../api/payments";
+import { downloadReceipt, refundable, usePayment, voidable, voidPayment } from "../api/payments";
 import { useRefunds } from "../api/refunds";
+import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { RefundPaymentDialog } from "./RefundPaymentDialog";
 
 /* FI-09 payment drawer: the payment, its invoice, its refunds; receipt and refund actions */
@@ -21,10 +23,15 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
   const payment = usePayment(paymentId);
   const refunds = useRefunds({ paymentId: paymentId ?? undefined, limit: 100 }, { enabled: !!paymentId });
   const [refunding, setRefunding] = useState(false);
+  const [voiding, setVoiding] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const undo = useApiMutation(voidPayment, { invalidate: ["/finance/"] });
   const p = payment.data;
 
   const canRefund = !!p && can("finance.payments.refund") && p.status === "SUCCEEDED" && refundable(p) > 0;
+  /* A counter payment recorded by mistake (an online one is refunded instead) */
+  const canVoid = !!p && can("finance.payments.void") && voidable(p);
+  const hasReceipt = !!p && (p.status === "SUCCEEDED" || p.status === "VOIDED");
   const print = async () => {
     if (!p) return;
     setPrinting(true);
@@ -45,17 +52,22 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
       subtitle={p ? `${money(p.amount)} · ${methodLabel(p.method)} · ${studentLabel(p.student)}` : " "}
       footer={
         <>
+          {canVoid && (
+            <Button variant="danger" icon={<Ban />} onClick={() => setVoiding(true)}>
+              Void
+            </Button>
+          )}
           {canRefund && (
             <Button icon={<Undo2 />} onClick={() => setRefunding(true)}>
               Refund
             </Button>
           )}
-          <Button variant="primary" icon={<Download />} loading={printing} disabled={!p || p.status !== "SUCCEEDED"} onClick={() => void print()}>
+          <Button variant="primary" icon={<Download />} loading={printing} disabled={!hasReceipt} onClick={() => void print()}>
             Receipt PDF
           </Button>
         </>
       }
-      footerStatus={p && p.status !== "SUCCEEDED" ? "Receipts are available only for successful payments" : undefined}
+      footerStatus={p && !hasReceipt ? "Receipts are available only for successful payments" : undefined}
     >
       {payment.error ? (
         <ErrorState error={payment.error} onRetry={() => void payment.refetch()} />
@@ -77,6 +89,9 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
               { label: "Kept as credit", value: p.excessAmount ? money(p.excessAmount) : null, hidden: !p.excessAmount },
               { label: "Refunded", value: p.refundedAmount ? money(p.refundedAmount) : null, hidden: !p.refundedAmount },
               { label: "Notes", value: p.notes, wide: true, hidden: !p.notes },
+              { label: "Voided", value: p.voidedAt ? formatDateTime(p.voidedAt) : null, hidden: !p.voidedAt },
+              { label: "Voided by", value: <UserName id={p.voidedBy ?? null} name={p.voidedByName ?? null} />, hidden: !p.voidedAt },
+              { label: "Why voided", value: p.voidReason, wide: true, hidden: !p.voidReason },
               { label: "Gateway", value: p.gatewayProvider, hidden: !p.gatewayProvider },
               { label: "Gateway order", value: p.gatewayOrderId && <span className="mono">{p.gatewayOrderId}</span>, hidden: !p.gatewayOrderId },
               { label: "Gateway payment", value: p.gatewayPaymentId && <span className="mono">{p.gatewayPaymentId}</span>, hidden: !p.gatewayPaymentId }
@@ -119,6 +134,26 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
         </div>
       )}
       {p && <RefundPaymentDialog payment={p} open={refunding} onClose={() => setRefunding(false)} />}
+      {p && (
+        <ReasonDialog
+          open={voiding}
+          onClose={() => setVoiding(false)}
+          title={`Void receipt ${p.receiptNumber ?? ""}`}
+          message={
+            <>
+              For a payment recorded by mistake (keyed twice, wrong invoice, a cheque that bounced). {money(p.amount)} becomes due on{" "}
+              {p.invoice?.invoiceNumber ?? "the invoice"} again, the receipt is marked VOID and the books are reversed today. Money that was
+              received and goes back to the family is a refund instead.
+            </>
+          }
+          hint="Kept with the payment and in the activity log"
+          confirmLabel="Void payment"
+          onSubmit={async ({ reason }) => {
+            const res = await undo.mutateAsync({ paymentId: p.id, reason });
+            toast.success(res.message);
+          }}
+        />
+      )}
     </Drawer>
   );
 }

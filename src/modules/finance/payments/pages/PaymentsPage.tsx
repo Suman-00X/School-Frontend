@@ -20,7 +20,8 @@ import { dateRange } from "../utils/dateRange";
 const STATUS_OPTIONS = [
   { value: "SUCCEEDED", label: "Received" },
   { value: "PENDING", label: "Waiting", description: "Online payments not confirmed yet" },
-  { value: "FAILED", label: "Failed" }
+  { value: "FAILED", label: "Failed" },
+  { value: "VOIDED", label: "Void", description: "Counter payments undone as recorded by mistake" }
 ];
 
 const DEFAULTS = { studentId: "", invoiceId: "", receivedBy: "", method: "", status: "", from: "", to: "" };

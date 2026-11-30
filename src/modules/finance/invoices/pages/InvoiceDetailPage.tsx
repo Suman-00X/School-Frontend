@@ -277,7 +277,7 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
                 align: "right",
                 width: 44,
                 render: p =>
-                  canReceipt && p.status === "SUCCEEDED" ? (
+                  canReceipt && (p.status === "SUCCEEDED" || p.status === "VOIDED") ? (
                     <span onClick={e => e.stopPropagation()}>
                       <Button size="sm" variant="ghost" icon={<Download />} aria-label={`Receipt ${p.receiptNumber}`} title="Receipt PDF" onClick={() => void receipt(p)} />
                     </span>

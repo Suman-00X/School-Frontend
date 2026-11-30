@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Alert, Button, Dialog, Select, TextInput, Textarea, useToast } from "@/common/ui";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useIdempotencyKey } from "@/common/hooks";
 import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
 import { METHOD_LABELS, type RefundMethod } from "../../shared/api/records";
 import { refundPayment, refundable, type Payment } from "../api/payments";
@@ -24,6 +24,7 @@ export function RefundPaymentDialog({ payment, open, onClose }: { payment: Payme
   const form = useForm({ amount: String(max), method: (online ? "ORIGINAL" : "") as RefundMethod | "", reference: "", reason: "" });
   const { reset } = form;
   const refund = useApiMutation(refundPayment, { invalidate: ["/finance/"] });
+  const keyFor = useIdempotencyKey();
 
   useEffect(() => {
     if (open) reset({ amount: String(refundable(payment)), method: payment.method === "ONLINE" ? "ORIGINAL" : "", reference: "", reason: "" });
@@ -46,14 +47,15 @@ export function RefundPaymentDialog({ payment, open, onClose }: { payment: Payme
       form.setErrors(errors);
       return;
     }
+    const body = {
+      paymentId: payment.id,
+      amount: amount!,
+      method: method as RefundMethod,
+      reason: form.values.reason.trim(),
+      reference: needsRef ? form.values.reference.trim() : undefined
+    };
     refund.mutate(
-      {
-        paymentId: payment.id,
-        amount: amount!,
-        method: method as RefundMethod,
-        reason: form.values.reason.trim(),
-        reference: needsRef ? form.values.reference.trim() : undefined
-      },
+      { ...body, idempotencyKey: keyFor(body) },
       {
         onSuccess: res => {
           toast.success(res.message);

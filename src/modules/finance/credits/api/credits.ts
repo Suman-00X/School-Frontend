@@ -39,9 +39,12 @@ export type CreditRefundInput = {
   method: Exclude<RefundMethod, "ORIGINAL">;
   reason: string;
   reference?: string;
+  /* One per submission: a retry of the same request returns the first refund */
+  idempotencyKey?: string;
 };
 
-export const refundCredit = ({ studentId, ...body }: CreditRefundInput) => api.post<Refund>(`/finance/students/${studentId}/credit-refunds`, body);
+export const refundCredit = ({ studentId, idempotencyKey, ...body }: CreditRefundInput) =>
+  api.post<Refund>(`/finance/students/${studentId}/credit-refunds`, body, idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
 
 export const CREDIT_ENTRY_LABELS: Record<CreditEntryType, string> = {
   OVERPAYMENT: "Kept from an overpayment",

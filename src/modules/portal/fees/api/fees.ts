@@ -86,10 +86,14 @@ export const invoicePath = (studentId: string, invoiceId: string) => `${studentP
 /* The page routes (the API's invoice path is …/invoices/:id) */
 export const invoicePagePath = (studentId: string, invoiceId: string) => `${feesPath(studentId)}/invoices/${invoiceId}`;
 
-export const startPayment = ({ studentId, invoiceId, amount }: { studentId: string; invoiceId: string; amount?: number }) =>
-  api.post<PaymentOrder>(`${invoicePath(studentId, invoiceId)}/payment-orders`, amount === undefined ? {} : { amount });
+/* idempotencyKey: one per Pay (a repeat of the same request gets the same order and receipt back) */
+const keyed = (idempotencyKey?: string) => (idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
 
-export const confirmPayment = (body: { orderId: string; paymentId: string; signature: string }) => api.post<Payment>("/me/payments/confirmations", body);
+export const startPayment = ({ studentId, invoiceId, amount, idempotencyKey }: { studentId: string; invoiceId: string; amount?: number; idempotencyKey?: string }) =>
+  api.post<PaymentOrder>(`${invoicePath(studentId, invoiceId)}/payment-orders`, amount === undefined ? {} : { amount }, keyed(idempotencyKey));
+
+export const confirmPayment = ({ idempotencyKey, ...body }: { orderId: string; paymentId: string; signature: string; idempotencyKey?: string }) =>
+  api.post<Payment>("/me/payments/confirmations", body, keyed(idempotencyKey));
 
 export const downloadReceipt = (paymentId: string) => api.download(`/me/payments/${paymentId}/receipt`, undefined, "receipt.pdf");
 export const downloadRefundReceipt = (refundId: string) => api.download(`/me/refunds/${refundId}/receipt`, undefined, "refund-receipt.pdf");

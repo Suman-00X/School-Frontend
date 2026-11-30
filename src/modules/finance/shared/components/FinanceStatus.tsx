@@ -27,7 +27,8 @@ export function InvoiceStatus({ status, overdue }: { status: string; overdue?: b
 const PAYMENT: Record<string, { label: string; tone: Tone }> = {
   PENDING: { label: "Waiting", tone: "warning" },
   SUCCEEDED: { label: "Received", tone: "success" },
-  FAILED: { label: "Failed", tone: "danger" }
+  FAILED: { label: "Failed", tone: "danger" },
+  VOIDED: { label: "Void", tone: "neutral" }
 };
 
 export function PaymentStatus({ status }: { status: string }) {
