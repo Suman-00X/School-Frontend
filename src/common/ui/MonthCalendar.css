@@ -71,12 +71,14 @@
 .cal-day.is-closed {
   background: repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 6px, var(--surface-hover) 6px, var(--surface-hover) 12px);
 }
+/* Days of the next or previous month: a quieter date (muted, not bold) on the second surface,
+   still readable (no opacity: the faded date was 2.3:1) */
+.cal-day.is-outside {
+  background: var(--surface-2);
+}
 .cal-day.is-outside .cal-date {
   color: var(--text-3);
-  opacity: 0.6;
-}
-.cal-day.is-outside .cal-chips {
-  opacity: 0.55;
+  font-weight: 400;
 }
 .cal-date {
   align-self: flex-start;
@@ -92,7 +94,7 @@
   font-variant-numeric: tabular-nums;
 }
 .cal-day.is-today .cal-date {
-  background: var(--primary);
+  background: var(--primary-solid);
   color: var(--text-inverse);
 }
 .cal-chips {

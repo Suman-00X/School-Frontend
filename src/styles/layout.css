@@ -31,7 +31,7 @@
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #fff;
   overflow: hidden;
   flex-shrink: 0;
@@ -812,7 +812,7 @@ html[data-text-size="large"] .dialog {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: var(--primary);
+  background: var(--primary-solid);
   display: grid;
   place-items: center;
   color: #fff;

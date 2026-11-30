@@ -141,7 +141,7 @@
   height: 17px;
   padding: 0 4px;
   border-radius: 9px;
-  background: var(--danger);
+  background: var(--danger-solid);
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;

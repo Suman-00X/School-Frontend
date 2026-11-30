@@ -11,13 +11,20 @@
   --border-strong: #d1d5db;
   --text: #111827;
   --text-2: #4b5563;
-  --text-3: #6b7280;
+  /* Muted text: at least 4.5:1 on white and on every soft tint (was #6b7280, 4.32 on primary-soft) */
+  --text-3: #636a77;
   --text-inverse: #ffffff;
+  /* The boundary of fields (inputs, selects, checkboxes): at least 3:1 on the surfaces (WCAG 1.4.11) */
+  --input-border: #868e9c;
 
   --primary: #4f46e5;
   --primary-hover: #4338ca;
   --primary-soft: #eef2ff;
   --primary-text: #3730a3;
+  /* Filled backgrounds under white text (buttons, badges, today): 4.5:1 or more in both themes;
+     --primary/--danger stay for text, links and graphics */
+  --primary-solid: #4f46e5;
+  --primary-solid-hover: #4338ca;
 
   --success: #059669;
   --success-soft: #ecfdf5;
@@ -29,6 +36,8 @@
   --danger-hover: #b91c1c;
   --danger-soft: #fef2f2;
   --danger-text: #991b1b;
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
   --info-soft: #eff6ff;
   --info-text: #1e40af;
   --neutral-soft: #f3f4f6;
@@ -83,6 +92,10 @@
     --primary-hover: #a5b4fc;
     --primary-soft: #1e1b4b;
     --primary-text: #c7d2fe;
+    /* White on #818cf8 was 2.98:1; buttons keep the deeper indigo in night mode (6.29:1) */
+    --primary-solid: #4f46e5;
+    --primary-solid-hover: #5b52f0;
+    --input-border: #6b7a90;
 
     --success-soft: #052e22;
     --success-text: #6ee7b7;
@@ -90,6 +103,9 @@
     --warning-text: #fcd34d;
     --danger: #ef4444;
     --danger-hover: #f87171;
+    /* White on #ef4444 was 3.76:1 */
+    --danger-solid: #dc2626;
+    --danger-solid-hover: #b91c1c;
     --danger-soft: #2c0b0b;
     --danger-text: #fca5a5;
     --info-soft: #0c1a3a;
@@ -123,6 +139,10 @@
     --primary-hover: #a5b4fc;
     --primary-soft: #1e1b4b;
     --primary-text: #c7d2fe;
+    /* White on #818cf8 was 2.98:1; buttons keep the deeper indigo in night mode (6.29:1) */
+    --primary-solid: #4f46e5;
+    --primary-solid-hover: #5b52f0;
+    --input-border: #6b7a90;
 
     --success-soft: #052e22;
     --success-text: #6ee7b7;
@@ -130,6 +150,9 @@
     --warning-text: #fcd34d;
     --danger: #ef4444;
     --danger-hover: #f87171;
+    /* White on #ef4444 was 3.76:1 */
+    --danger-solid: #dc2626;
+    --danger-solid-hover: #b91c1c;
     --danger-soft: #2c0b0b;
     --danger-text: #fca5a5;
     --info-soft: #0c1a3a;
