@@ -64,6 +64,8 @@ export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
   EXCUSED: "Excused"
 };
 export const ATTENDANCE_TONES = { PRESENT: "success", ABSENT: "danger", LATE: "warning", HALF_DAY: "info", EXCUSED: "neutral" } as const;
+/* The register's codes (the teacher's P/A/L/H/E), shown on a phone's calendar */
+export const ATTENDANCE_SHORT: Record<AttendanceStatus, string> = { PRESENT: "P", ABSENT: "A", LATE: "L", HALF_DAY: "H", EXCUSED: "E" };
 
 /* ---- Home warning: children (or the student) under the school's low-attendance threshold (D-85) ---- */
 

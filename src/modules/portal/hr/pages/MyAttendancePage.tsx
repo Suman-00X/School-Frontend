@@ -3,7 +3,7 @@ import { useApiGet, useListParams } from "@/common/hooks";
 import { CalendarLegend, Card, ErrorState, Kpi, MonthCalendar, Page, PageHeader, Skeleton, monthOf, monthRange } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { formatClock } from "../../shared/utils/time";
-import { MY_ATTENDANCE_PATH, STAFF_STATUS_LABELS, STAFF_STATUS_TONES, type MyAttendance, type StaffAttendanceStatus } from "../api/hr";
+import { MY_ATTENDANCE_PATH, STAFF_STATUS_LABELS, STAFF_STATUS_SHORT, STAFF_STATUS_TONES, type MyAttendance, type StaffAttendanceStatus } from "../api/hr";
 import "../../shared/portal.css";
 
 const STATUSES: StaffAttendanceStatus[] = ["PRESENT", "ABSENT", "HALF_DAY", "LEAVE", "ON_DUTY"];
@@ -23,7 +23,7 @@ export default function MyAttendancePage() {
     () =>
       (a?.days ?? []).map(d => {
         const times = d.checkIn || d.checkOut ? ` · ${formatClock(d.checkIn) || "?"}–${formatClock(d.checkOut) || "?"}` : "";
-        return { id: d.date, title: `${STAFF_STATUS_LABELS[d.status]}${times}${d.remarks ? ` · ${d.remarks}` : ""}`, startDate: d.date, tone: STAFF_STATUS_TONES[d.status] };
+        return { id: d.date, title: `${STAFF_STATUS_LABELS[d.status]}${times}${d.remarks ? ` · ${d.remarks}` : ""}`, short: STAFF_STATUS_SHORT[d.status], startDate: d.date, tone: STAFF_STATUS_TONES[d.status] };
       }),
     [a]
   );
@@ -53,7 +53,7 @@ export default function MyAttendancePage() {
               summary={a ? (a.marked ? `${a.marked} day${a.marked === 1 ? "" : "s"} marked` : "No attendance marked this month") : undefined}
             />
             <div style={{ marginTop: 10 }}>
-              <CalendarLegend items={STATUSES.map(s => ({ tone: STAFF_STATUS_TONES[s], label: STAFF_STATUS_LABELS[s] }))} />
+              <CalendarLegend items={STATUSES.map(s => ({ tone: STAFF_STATUS_TONES[s], label: STAFF_STATUS_LABELS[s], short: STAFF_STATUS_SHORT[s] }))} />
             </div>
           </Card>
         </>

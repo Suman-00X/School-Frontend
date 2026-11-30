@@ -78,4 +78,6 @@ export const STAFF_STATUS_LABELS: Record<StaffAttendanceStatus, string> = {
   ON_DUTY: "On duty"
 };
 export const STAFF_STATUS_TONES = { PRESENT: "success", ABSENT: "danger", HALF_DAY: "warning", LEAVE: "info", ON_DUTY: "primary" } as const;
+/* Codes on a phone's calendar (the HR register's: P, A, ½, L, OD) */
+export const STAFF_STATUS_SHORT = { PRESENT: "P", ABSENT: "A", HALF_DAY: "½", LEAVE: "L", ON_DUTY: "OD" } as const;
 export const LEAVE_STATUS_TONES = { PENDING: "warning", APPROVED: "success", REJECTED: "danger", CANCELLED: "neutral" } as const;

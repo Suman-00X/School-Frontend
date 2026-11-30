@@ -26,6 +26,7 @@ import { studentFullName } from "../../shared/api/students";
 import {
   ATTENDANCE_LABELS,
   ATTENDANCE_STATUSES,
+  ATTENDANCE_SHORT,
   ATTENDANCE_TONES,
   attendancePath,
   type AttendanceDay,
@@ -66,7 +67,7 @@ export default function AttendancePage() {
 
   const byDate = useMemo(() => new Map((a?.days ?? []).map(d => [d.date, d])), [a]);
   const events: CalendarItem[] = useMemo(
-    () => (a?.days ?? []).map(d => ({ id: d.date, title: ATTENDANCE_LABELS[d.status] ?? d.status, startDate: d.date, tone: ATTENDANCE_TONES[d.status] ?? "neutral" })),
+    () => (a?.days ?? []).map(d => ({ id: d.date, title: ATTENDANCE_LABELS[d.status] ?? d.status, short: ATTENDANCE_SHORT[d.status], startDate: d.date, tone: ATTENDANCE_TONES[d.status] ?? "neutral" })),
     [a]
   );
 
@@ -120,7 +121,7 @@ export default function AttendancePage() {
               summary={params.range === "month" && a ? `${pct(a.percentage)} this month` : undefined}
             />
             <div style={{ marginTop: 10 }}>
-              <CalendarLegend items={ATTENDANCE_STATUSES.map(s => ({ tone: ATTENDANCE_TONES[s], label: ATTENDANCE_LABELS[s] }))} />
+              <CalendarLegend items={ATTENDANCE_STATUSES.map(s => ({ tone: ATTENDANCE_TONES[s], label: ATTENDANCE_LABELS[s], short: ATTENDANCE_SHORT[s] }))} />
             </div>
           </Card>
 

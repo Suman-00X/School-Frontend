@@ -9,7 +9,8 @@ import "./MonthCalendar.css";
    <MonthCalendar month="2026-10" onMonthChange={setMonth} events={[{ id, title, startDate, endDate, tone }]}
      closedDays={{ "2026-10-02": "Gandhi Jayanti" }} onDayClick={d => …} onEventClick={id => …} />
    Dates are school days ("YYYY-MM-DD"), never shifted by time zone. On phones the chips
-   become coloured dots. */
+   become small tiles with the item's short code ("P", "A", "½"; default its first letter), so
+   colour is never the only signal; each chip and day is named for screen readers. */
 
 export type CalendarItem = {
   id: string;
@@ -18,6 +19,8 @@ export type CalendarItem = {
   /* Inclusive; defaults to startDate */
   endDate?: string | null;
   tone?: Tone;
+  /* One or two characters shown on phones instead of the title (default: its first letter) */
+  short?: string;
 };
 
 export type MonthCalendarProps = {
@@ -164,7 +167,8 @@ export function MonthCalendar({
           const cls = ["cal-day", outside && "is-outside", closed !== undefined && "is-closed", d === todayIso && "is-today", onDayClick && "is-clickable"]
             .filter(Boolean)
             .join(" ");
-          const label = `${new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}${closed ? `, closed: ${closed}` : ""}${items.length ? `, ${items.length} event${items.length === 1 ? "" : "s"}` : ""}`;
+          /* The day's name says what is on it (a screen reader hears "Monday 3 November, Absent") */
+          const label = `${new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}${closed ? `, closed: ${closed}` : ""}${items.length ? `, ${items.map(i => i.title).join(", ")}` : ""}`;
           return (
             <div
               key={d}
@@ -195,6 +199,8 @@ export function MonthCalendar({
                       type="button"
                       className={`cal-chip cal-chip-${e.tone ?? "neutral"}${starts ? "" : " is-continued"}`}
                       title={e.title}
+                      aria-label={e.title}
+                      data-short={e.short ?? e.title.trim().charAt(0).toUpperCase()}
                       onClick={
                         onEventClick
                           ? ev => {
@@ -220,12 +226,13 @@ export function MonthCalendar({
 }
 
 /* A colour key under a calendar: [{ tone, label }] */
-export function CalendarLegend({ items }: { items: { tone: Tone; label: string }[] }) {
+export function CalendarLegend({ items }: { items: { tone: Tone; label: string; short?: string }[] }) {
   return (
     <div className="cal-legend">
       {items.map(i => (
         <span key={i.label} className="cal-legend-item">
-          <span className={`cal-swatch cal-chip-${i.tone}`} />
+          {/* On phones the swatch shows the code the calendar's tiles show */}
+          <span className={`cal-swatch cal-chip-${i.tone}`} data-short={i.short} aria-hidden />
           {i.label}
         </span>
       ))}
