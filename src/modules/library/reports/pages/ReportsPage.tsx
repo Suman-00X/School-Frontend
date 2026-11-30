@@ -2,8 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { FileDown } from "lucide-react";
-import { api, isApiError, type Query } from "@/common/api";
-import { useApiGet, useListParams } from "@/common/hooks";
+import { api, isApiError, type ListMeta, type Query } from "@/common/api";
+import { useApiList, useListParams } from "@/common/hooks";
 import { SideNavLayout } from "@/common/layout/SideNav";
 import {
   BarList,
@@ -76,6 +76,8 @@ const REPORTS = [
 type ReportId = (typeof REPORTS)[number]["id"];
 
 const PERIOD = new Set<ReportId>(["fines-collected", "most-borrowed", "acquisitions"]);
+/* Reports whose list grows with the school: the API sends it a page at a time */
+const PAGED = new Set<ReportId>(["current-loans", "overdue", "fines-outstanding", "inactive-borrowers"]);
 const startOfMonth = () => `${todayIso().slice(0, 8)}01`;
 const startOfYear = () => `${todayIso().slice(0, 4)}-01-01`;
 
@@ -104,7 +106,7 @@ function Report({ id, about }: { id: ReportId; about: string }) {
     /* "Top N": sent as the API's limit, but not named limit in the URL (that is the page size) */
     top: "20"
   };
-  const { params, setParam } = useListParams(defaults);
+  const { params, setParam, setPage } = useListParams(defaults, { limit: 50 });
   const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
 
   /* The parameters this report takes, checked before the call */
@@ -126,9 +128,11 @@ function Report({ id, about }: { id: ReportId; about: string }) {
     if (params.role) query.role = params.role;
     if (!params.since) errors.since = "Pick a date";
   }
+  /* Lists that grow with the school come a page at a time (the figures above cover them all) */
+  const paged = PAGED.has(id);
   const valid = !Object.keys(errors).length;
   const path = `/library/reports/${id}`;
-  const q = useApiGet<unknown>(valid ? path : null, query);
+  const q = useApiList<unknown>(path, paged ? { ...query, page: params.page, limit: params.limit } : query, { enabled: valid });
   /* The server's own field errors (e.g. to before from) next to the field */
   const serverField = isApiError(q.error) && q.error.isValidation ? q.error.fieldErrors() : {};
   const fieldError = (k: string) => errors[k] ?? serverField[k];
@@ -177,7 +181,8 @@ function Report({ id, about }: { id: ReportId; about: string }) {
       />
     );
 
-  const data = q.data as never;
+  const data = q.rows as never;
+  const pager = paged ? { meta: q.meta, onPageChange: setPage } : {};
   return (
     <div className="stack">
       <div className="lib-intro">
@@ -199,7 +204,7 @@ function Report({ id, about }: { id: ReportId; about: string }) {
           {q.error && !Object.keys(serverField).length ? (
             <ErrorState error={q.error} onRetry={() => void q.refetch()} />
           ) : (
-            <ReportBody id={id} data={data} loading={valid && q.isLoading} money={money} />
+            <ReportBody id={id} data={data} loading={valid && q.isLoading} money={money} pager={pager} />
           )}
         </div>
       </Card>
@@ -231,10 +236,23 @@ const loanColumns = (money: (n: number) => string): Column<LoanRow>[] => [
   { key: "fineOutstanding", header: "Outstanding", align: "right", render: r => (r.fineOutstanding ? <strong className="num">{money(r.fineOutstanding)}</strong> : <span className="muted">—</span>) }
 ];
 
-function ReportBody({ id, data, loading, money }: { id: ReportId; data: never; loading: boolean; money: (n: number | null | undefined) => string }) {
+function ReportBody({
+  id,
+  data,
+  loading,
+  money,
+  pager
+}: {
+  id: ReportId;
+  data: never;
+  loading: boolean;
+  money: (n: number | null | undefined) => string;
+  /* meta and onPageChange for the paged reports' tables */
+  pager: { meta?: ListMeta; onPageChange?: (page: number) => void };
+}) {
   const m = (n: number) => money(n);
   const empty = (title: string) => <EmptyState title={title} />;
-  const tableProps = { loading, empty: empty("Nothing in this report") };
+  const tableProps = { loading, empty: empty("Nothing in this report"), ...pager };
 
   switch (id) {
     case "current-loans": {
