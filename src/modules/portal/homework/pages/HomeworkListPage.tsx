@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { BookOpenCheck } from "lucide-react";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, Page, PageHeader, Tabs, type Column } from "@/common/ui";
@@ -23,7 +22,6 @@ const EMPTY: Record<string, { title: string; message: string }> = {
    Rows open the homework. */
 export default function HomeworkListPage() {
   const { student, year, academicYearId, readOnly } = usePortalStudent();
-  const navigate = useNavigate();
   const { params, setParams, setPage } = useListParams({ status: "pending" });
   const list = useApiList<Homework>(homeworkListPath(student.id), { status: params.status, page: params.page, limit: params.limit }, { academicYearId });
   const today = todayIso();
@@ -84,7 +82,7 @@ export default function HomeworkListPage() {
             columns={columns}
             meta={list.meta}
             onPageChange={setPage}
-            onRowClick={h => navigate(`${homeworkListPath(student.id)}/${h.id}`)}
+            rowHref={h => `${homeworkListPath(student.id)}/${h.id}`}
             empty={<EmptyState icon={<BookOpenCheck />} title={EMPTY[params.status]?.title ?? "Nothing here"} message={EMPTY[params.status]?.message} />}
           />
         )}

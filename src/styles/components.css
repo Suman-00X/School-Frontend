@@ -551,6 +551,26 @@
 .table tr.selected td {
   background: var(--surface-hover);
 }
+/* The record's name in a row: the link or button that opens it (keyboard, screen readers);
+   it looks like the cell it replaces */
+.row-link {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+a.row-link:hover {
+  text-decoration: none;
+}
+.row-link:focus-visible {
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 .table .cell-check {
   width: 40px;
   padding-right: 0;

@@ -2,7 +2,6 @@
    assessment-scheme buckets an admin sets (e.g. Teacher assessments 20% of Annual). Teachers
    see their sections. */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { ClipboardCheck, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
@@ -18,7 +17,6 @@ import { AssessmentDrawer } from "../components/AssessmentDrawer";
 export default function AssessmentsPage() {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
-  const navigate = useNavigate();
   const teaching = useMyTeaching();
   const sections = useSectionOptions();
   const buckets = useBuckets();
@@ -130,7 +128,7 @@ export default function AssessmentsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={a => navigate(assessmentPath(a.id))}
+          rowHref={a => assessmentPath(a.id)}
           columns={columns}
           empty={
             filtered ? (

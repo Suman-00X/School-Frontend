@@ -1,5 +1,4 @@
 /* FI-13 · Trial balance: every account's debit or credit balance on a date, and whether they agree */
-import { useNavigate } from "react-router-dom";
 import { Scale } from "lucide-react";
 import { useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, PageHeader, Skeleton, TextInput } from "@/common/ui";
@@ -11,7 +10,6 @@ import { ACCOUNT_TYPE_LABELS, useTrialBalance } from "../api/ledger";
 
 export default function TrialBalancePage() {
   const money = useMoney();
-  const navigate = useNavigate();
   const { params, setParam } = useListParams({ asOf: "" });
   const tb = useTrialBalance(params.asOf);
   const d = tb.data;
@@ -44,7 +42,7 @@ export default function TrialBalancePage() {
           loading={tb.isLoading}
           error={tb.error}
           onRetry={() => void tb.refetch()}
-          onRowClick={a => navigate(OPS_PATHS.account(a.accountId))}
+          rowHref={a => OPS_PATHS.account(a.accountId)}
           columns={[
             { key: "code", header: "Code", width: 90, render: a => <span className="mono">{a.code}</span> },
             { key: "name", primary: true, header: "Account", render: a => a.name },

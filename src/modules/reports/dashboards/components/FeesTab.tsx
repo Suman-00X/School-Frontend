@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Download, PartyPopper } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -25,7 +24,6 @@ const MONTH_SERIES = [
 export function FeesTab() {
   const { can } = useAuth();
   const toast = useToast();
-  const navigate = useNavigate();
   const currency = useSchoolCurrency();
   const money = (n: number) => formatMoney(n, currency);
   const compactMoney = (n: number) => {
@@ -180,7 +178,7 @@ export function FeesTab() {
             rows={d?.defaulters}
             loading={loading}
             rowKey={s => s.studentId}
-            onRowClick={can("users.students.read") ? s => navigate(`/users/students/${s.studentId}?tab=fees`) : undefined}
+            rowHref={can("users.students.read") ? s => `/users/students/${s.studentId}?tab=fees` : undefined}
             columns={[
               { key: "admissionNumber", header: "Adm. no.", render: s => <span className="mono">{s.admissionNumber}</span> },
               { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },

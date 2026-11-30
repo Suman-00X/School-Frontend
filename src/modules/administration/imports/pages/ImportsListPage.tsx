@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Download, FileUp } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
@@ -14,7 +13,6 @@ export default function ImportsListPage() {
   const { can } = useAuth();
   const canCreate = can("administration.imports.create");
   const toast = useToast();
-  const navigate = useNavigate();
   const { params, setParam, setPage } = useListParams({ status: "" });
   const list = useImports(params);
   const [uploading, setUploading] = useState(false);
@@ -110,7 +108,7 @@ export default function ImportsListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={j => navigate(`/administration/imports/${j.id}`)}
+          rowHref={j => `/administration/imports/${j.id}`}
           empty={
             <EmptyState
               icon={<FileUp />}

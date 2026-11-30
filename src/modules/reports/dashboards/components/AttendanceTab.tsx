@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { UserCheck } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useDebounce, useListParams } from "@/common/hooks";
@@ -12,7 +11,6 @@ const daysBetween = (a: string, b: string) => Math.round((new Date(b + "T00:00:0
 /* RP-01 Attendance: the daily trend, sections from lowest to highest, students below a threshold */
 export function AttendanceTab() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam } = useListParams({ from: "", to: "", threshold: "", minDays: "" });
   const query = useDebounce(
     {
@@ -170,7 +168,7 @@ export function AttendanceTab() {
             rows={d?.lowAttendance}
             loading={loading}
             rowKey={s => s.studentId}
-            onRowClick={can("users.students.read") ? s => navigate(`/users/students/${s.studentId}?tab=attendance`) : undefined}
+            rowHref={can("users.students.read") ? s => `/users/students/${s.studentId}?tab=attendance` : undefined}
             columns={[
               { key: "name", header: "Student", render: s => `${s.firstName} ${s.lastName}` },
               { key: "section", header: "Section" },

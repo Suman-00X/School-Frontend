@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { Layers } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Badge, DataTable, EmptyState, PersonCell, Select, StatusBadge } from "@/common/ui";
@@ -50,7 +49,6 @@ export function SectionPickers({
 }
 
 export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionId: string; page: number; onPageChange: (page: number) => void }) {
-  const navigate = useNavigate();
   const roster = useRoster(sectionId, page);
 
   if (!sectionId)
@@ -68,7 +66,7 @@ export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionI
       onRetry={() => void roster.refetch()}
       meta={roster.meta}
       onPageChange={onPageChange}
-      onRowClick={e => navigate(`/users/students/${e.studentId}`)}
+      rowHref={e => `/users/students/${e.studentId}`}
       columns={[
         { key: "rollNumber", header: "Roll no.", width: 110, render: e => <span className="mono">{e.rollNumber}</span> },
         {

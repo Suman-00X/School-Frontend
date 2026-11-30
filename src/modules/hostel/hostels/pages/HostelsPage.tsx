@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Building2, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
@@ -22,7 +21,6 @@ function BedsCell({ hostelId }: { hostelId: string }) {
 /* HO-01 · Hostels: the list (then a page per hostel with its rooms) */
 export default function HostelsPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam, setPage } = useListParams({ residentGender: "" });
   const list = useApiList<Hostel>(HOSTELS_PATH, params);
   const [creating, setCreating] = useState(false);
@@ -70,7 +68,7 @@ export default function HostelsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={h => navigate(`/hostel/hostels/${h.id}`)}
+          rowHref={h => `/hostel/hostels/${h.id}`}
           empty={
             params.residentGender ? (
               <EmptyState icon={<Building2 />} title={`No ${GENDER_LABELS[params.residentGender as keyof typeof GENDER_LABELS]?.toLowerCase() ?? ""} hostels`} />

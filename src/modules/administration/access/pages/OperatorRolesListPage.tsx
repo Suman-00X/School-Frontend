@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { KeyRound, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useDebounce, useListParams } from "@/common/hooks";
@@ -11,7 +11,6 @@ import { ASSIGNMENTS_PATH, ROLES_PATH, rolePath } from "../utils/paths";
 /* AD-04 (a section of the Access control area) */
 export default function OperatorRolesListPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { modules, isLoading: modulesLoading } = useManagedModules();
   /* The button is there from the start (no header change when the modules arrive) */
   const canManage = can("administration.access.manage");
@@ -100,7 +99,7 @@ export default function OperatorRolesListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={r => navigate(rolePath(r.id))}
+          rowHref={r => rolePath(r.id)}
           empty={
             <EmptyState
               icon={<KeyRound />}

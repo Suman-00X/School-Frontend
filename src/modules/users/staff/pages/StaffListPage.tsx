@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Plus, UserCog } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
@@ -11,7 +10,6 @@ import { STAFF_ROLES, type StaffMember } from "../api/staff";
 /* PE-06 · Staff: the school's non-teaching accounts */
 export default function StaffListPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam, setPage } = useListParams({ role: "" });
   const list = useApiList<StaffMember>("/users/staff", params);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -64,7 +62,7 @@ export default function StaffListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={s => navigate(`/users/staff/${s.id}`)}
+          rowHref={s => `/users/staff/${s.id}`}
           selection={canInvite ? { selected, onChange: select } : undefined}
           bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
           empty={

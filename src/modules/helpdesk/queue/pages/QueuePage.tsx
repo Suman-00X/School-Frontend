@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Inbox, UserX } from "lucide-react";
 import { useApiGet, useApiList, useDebounce, useListParams } from "@/common/hooks";
 import { Card, DataTable, EmptyState, Page, SearchInput, Select, Tabs, type Column } from "@/common/ui";
@@ -16,7 +15,6 @@ import { QUEUE_PATH, type QueueMeta, type QueueView, type StaffTicket } from "..
    tickets assigned to them; every ticket for helpdesk managers and admins), in helpdesk-style views
    with counts, filters and a search. A row opens the ticket (HD-04). */
 export default function QueuePage() {
-  const navigate = useNavigate();
   const { params, setParams, setPage } = useListParams({ view: "OPEN", categoryId: "", type: "", priority: "", status: "", q: "" });
   const list = useApiList<StaffTicket>(QUEUE_PATH, {
     view: params.view,
@@ -118,7 +116,7 @@ export default function QueuePage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={t => navigate(`/helpdesk/tickets/${t.id}`)}
+          rowHref={t => `/helpdesk/tickets/${t.id}`}
           columns={columns}
           empty={
             handlesNothing ? (

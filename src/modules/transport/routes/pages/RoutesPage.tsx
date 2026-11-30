@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Plus, Route as RouteIcon } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
@@ -14,7 +13,6 @@ import { RouteDrawer } from "../components/RouteDrawer";
 /* TR-02 · Routes: bus routes with their vehicle, seats used in the selected year and stops */
 export default function RoutesPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { selected } = useAcademicYear();
   const { params, setParam, setPage } = useListParams({ vehicleId: "" });
   const list = useApiList<TransportRoute>(ROUTES_PATH, params);
@@ -78,7 +76,7 @@ export default function RoutesPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={r => navigate(`/transport/routes/${r.id}`)}
+          rowHref={r => `/transport/routes/${r.id}`}
           empty={
             params.vehicleId ? (
               <EmptyState icon={<RouteIcon />} title="This vehicle serves no route" />

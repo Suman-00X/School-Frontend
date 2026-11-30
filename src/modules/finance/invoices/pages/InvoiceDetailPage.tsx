@@ -1,6 +1,6 @@
 /* FI-07 · Invoice detail: lines with concessions, totals, late fee and waiver, payments, credit applied */
 import { useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Ban, Download, HandCoins, PiggyBank, RotateCcw, ShieldOff } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
@@ -154,7 +154,6 @@ function InvoiceHead({ invoice: inv }: { invoice: InvoiceDetail | undefined }) {
 
 function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
   const money = useMoney();
-  const navigate = useNavigate();
   const { can } = useAuth();
   const toast = useToast();
   const canReceipt = can("finance.payments.read");
@@ -241,7 +240,7 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
           <DataTable
             rows={inv.payments}
             rowKey={p => p.id}
-            onRowClick={canReceipt ? p => navigate(OPS_PATHS.payment(p.id)) : undefined}
+            rowHref={canReceipt ? p => OPS_PATHS.payment(p.id) : undefined}
             columns={[
               {
                 key: "receiptNumber",

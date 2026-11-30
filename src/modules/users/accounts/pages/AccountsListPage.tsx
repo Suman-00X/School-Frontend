@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { RotateCcw, Users } from "lucide-react";
 import { ROLES, type Account } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -43,7 +42,6 @@ export default function AccountsListPage() {
 
 function AccountsTable() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam, setPage } = useListParams({ role: "", status: "" });
   const list = useApiList<Account>("/users", params);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -147,7 +145,7 @@ function AccountsTable() {
         onRetry={() => void list.refetch()}
         meta={list.meta}
         onPageChange={setPage}
-        onRowClick={a => navigate(`/users/${a.id}`)}
+        rowHref={a => `/users/${a.id}`}
         selection={canInvite ? { selected, onChange: select } : undefined}
         bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
         empty={

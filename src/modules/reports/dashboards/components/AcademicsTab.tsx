@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { ClipboardList, Trophy } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
@@ -11,7 +10,6 @@ import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 /* RP-01 Academics: one exam's results across every section that sat it */
 export function AcademicsTab() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam } = useListParams({ examId: "" });
   const exams = useExams();
   const q = useApiGet<AcademicsReport>(params.examId ? `${DASHBOARDS_PATH}/academics` : null, { examId: params.examId });
@@ -128,7 +126,7 @@ export function AcademicsTab() {
             rows={d?.toppers}
             loading={loading}
             rowKey={s => s.studentId}
-            onRowClick={can("users.students.read") ? s => navigate(`/users/students/${s.studentId}?tab=results`) : undefined}
+            rowHref={can("users.students.read") ? s => `/users/students/${s.studentId}?tab=results` : undefined}
             columns={[
               { key: "rank", header: "#", width: 36, render: s => (d?.toppers.indexOf(s) ?? 0) + 1 },
               { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },

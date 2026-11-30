@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Ban, Download, Undo2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
@@ -19,7 +19,6 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
   const { can } = useAuth();
   const toast = useToast();
   const money = useMoney();
-  const navigate = useNavigate();
   const payment = usePayment(paymentId);
   const refunds = useRefunds({ paymentId: paymentId ?? undefined, limit: 100 }, { enabled: !!paymentId });
   const [refunding, setRefunding] = useState(false);
@@ -125,7 +124,7 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
                 rowKey={r => r.id}
                 loading={refunds.isLoading}
                 error={refunds.error}
-                onRowClick={r => navigate(OPS_PATHS.refund(r.id))}
+                rowHref={r => OPS_PATHS.refund(r.id)}
                 columns={[
                   { key: "refundNumber", header: "Refund", render: r => <span className="mono nowrap">{r.refundNumber ?? "Request"}</span> },
                   { key: "amount", header: "Amount", align: "right", render: r => <Amount value={r.amount} format={money} /> },

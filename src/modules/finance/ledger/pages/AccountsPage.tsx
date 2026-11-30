@@ -1,6 +1,5 @@
 /* FI-13 · Chart of accounts, grouped by type; a row opens the account's ledger */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
@@ -13,7 +12,6 @@ export default function AccountsPage() {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const navigate = useNavigate();
   const { params, setParam } = useListParams({ accountType: "" });
   const all = useAllAccounts();
   const [drawer, setDrawer] = useState<{ account: LedgerAccount | null } | null>(null);
@@ -122,7 +120,7 @@ export default function AccountsPage() {
                   columns={columns}
                   rows={rows}
                   rowKey={a => a.id}
-                  onRowClick={a => navigate(OPS_PATHS.account(a.id))}
+                  rowHref={a => OPS_PATHS.account(a.id)}
                   empty={<EmptyState title={`No ${ACCOUNT_TYPE_LABELS[t].toLowerCase()} accounts.`} />}
                 />
               </div>

@@ -1,5 +1,4 @@
 /* FI-03 · Fee structures (list): what each class pays in the selected year */
-import { useNavigate } from "react-router-dom";
 import { Layers, Plus, Star } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
@@ -10,7 +9,6 @@ import { lateFeeLabel, STRUCTURES_PATH, type FeeStructure } from "../api/feeStru
 
 export default function FeeStructuresPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const money = useMoney();
   const { selected: year, readOnly } = useAcademicYear();
   const classes = useClassOptions();
@@ -50,7 +48,7 @@ export default function FeeStructuresPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={s => navigate(feeStructurePath(s.id))}
+          rowHref={s => feeStructurePath(s.id)}
           empty={
             params.classId ? (
               <EmptyState

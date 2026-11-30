@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { CreditCard, Download, ReceiptText } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
@@ -31,7 +30,6 @@ import { PayDialog, useOnlinePaymentsUnavailable } from "../components/PayDialog
 export default function FeesPage() {
   const { student } = usePortalStudent();
   const { can } = useAuth();
-  const navigate = useNavigate();
   const toast = useToast();
   const schoolCurrency = useSchoolCurrency();
   const statement = useApiGet<Statement>(feesPath(student.id));
@@ -77,7 +75,7 @@ export default function FeesPage() {
               rows={s?.invoices}
               rowKey={i => i.id}
               loading={!s}
-              onRowClick={i => navigate(invoicePagePath(student.id, i.id))}
+              rowHref={i => invoicePagePath(student.id, i.id)}
               empty={<EmptyState icon={<ReceiptText />} title="No fees billed yet this year" />}
               columns={[
                 { key: "invoiceNumber", header: "Invoice", render: i => <span className="mono">{i.invoiceNumber}</span> },

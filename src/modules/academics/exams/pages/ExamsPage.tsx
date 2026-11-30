@@ -1,6 +1,6 @@
 /* AC-13 · Exams and papers: the exams of the header's academic year */
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { ClipboardList, ListPlus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
@@ -15,7 +15,6 @@ import { examDates } from "../utils/dates";
 
 export default function ExamsPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { selected: year, readOnly } = useAcademicYear();
   const { params, setPage } = useListParams({});
   const list = useApiList<Exam>(EXAMS_PATH, {
@@ -155,7 +154,7 @@ export default function ExamsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={e => navigate(`${EXAMS_PATH}/${e.id}`)}
+          rowHref={e => `${EXAMS_PATH}/${e.id}`}
           empty={
             <EmptyState
               icon={<ClipboardList />}

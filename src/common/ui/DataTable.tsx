@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ListMeta } from "@/common/api";
 import { useOnline } from "@/common/hooks/useOnline";
@@ -7,6 +8,7 @@ import { ErrorState } from "./ErrorState";
 import { EmptyState } from "./Feedback";
 import { OfflineState } from "./Offline";
 import { Skeleton } from "./Spinner";
+import { columnRoles } from "./tableModel";
 
 export type Column<T> = {
   key: string;
@@ -33,22 +35,10 @@ export type Selection = {
   isSelectable?: (id: string) => boolean;
 };
 
-/* How each column shows: its role on a phone card (title, label/value line or footer action) */
-function columnRoles<T>(columns: Column<T>[]) {
-  const isAction = (c: Column<T>, i: number) => c.action ?? (c.key === "actions" || (i === columns.length - 1 && i > 0 && c.header === ""));
-  const actions = new Set(columns.filter(isAction).map(c => c.key));
-  const primary = (columns.find(c => c.primary) ?? columns.find(c => !actions.has(c.key)))?.key;
-  return {
-    className: (c: Column<T>) =>
-      [c.align && `align-${c.align}`, c.className, c.key === primary && "cell-primary", actions.has(c.key) && "cell-actions", c.hideOnPhone && "cell-phone-hidden"]
-        .filter(Boolean)
-        .join(" ") || undefined,
-    /* No label on the title or the actions, or under an empty header */
-    label: (c: Column<T>) => (c.key === primary || actions.has(c.key) ? undefined : c.label ?? (typeof c.header === "string" && c.header ? c.header : undefined))
-  };
-}
-
-/* layout "cards" (default): below 641 px each row is a card (title, labelled values, its
+/* Opening a record: `rowHref` (a page) or `onRowClick` (a drawer, a selection). Either way the
+   primary cell (the record's name) is a real link or button, so the keyboard and screen readers
+   reach it; a click anywhere else on the row does the same for a pointer.
+   layout "cards" (default): below 641 px each row is a card (title, labelled values, its
    buttons at the foot), so nothing needs a sideways scroll on a phone. "scroll" keeps the
    columns (a grid whose columns are compared across rows) and scrolls sideways. */
 export function DataTable<T>({
@@ -60,6 +50,7 @@ export function DataTable<T>({
   onRetry,
   empty,
   onRowClick,
+  rowHref,
   selection,
   bulkActions,
   meta,
@@ -74,6 +65,8 @@ export function DataTable<T>({
   onRetry?: () => void;
   empty?: ReactNode;
   onRowClick?: (row: T) => void;
+  /* The record's page (undefined: this row has none) */
+  rowHref?: (row: T) => string | undefined;
   selection?: Selection;
   /* Shown in a bar above the table while rows are selected */
   bulkActions?: ReactNode;
@@ -82,6 +75,7 @@ export function DataTable<T>({
   layout?: "cards" | "scroll";
 }) {
   const online = useOnline();
+  const navigate = useNavigate();
   const roles = columnRoles(columns);
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
 
@@ -156,11 +150,13 @@ export function DataTable<T>({
               : list.map(row => {
                   const id = rowKey(row);
                   const checked = !!selection?.selected.has(id);
+                  const href = rowHref?.(row);
+                  const open = href ? () => navigate(href) : onRowClick ? () => onRowClick(row) : undefined;
                   return (
                     <tr
                       key={id}
-                      className={[onRowClick && "clickable", checked && "selected"].filter(Boolean).join(" ") || undefined}
-                      onClick={onRowClick ? e => rowClicked(e) && onRowClick(row) : undefined}
+                      className={[open && "clickable", checked && "selected"].filter(Boolean).join(" ") || undefined}
+                      onClick={open ? e => rowClicked(e) && open() : undefined}
                     >
                       {selection && (
                         <td className="cell-check" onClick={e => e.stopPropagation()}>
@@ -173,11 +169,26 @@ export function DataTable<T>({
                           />
                         </td>
                       )}
-                      {columns.map(c => (
-                        <td key={c.key} className={roles.className(c)} data-label={roles.label(c)}>
-                          <div className="cell">{c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode) ?? <span className="muted">—</span>}</div>
-                        </td>
-                      ))}
+                      {columns.map(c => {
+                        const content = c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode) ?? <span className="muted">—</span>;
+                        return (
+                          <td key={c.key} className={roles.className(c)} data-label={roles.label(c)}>
+                            <div className="cell">
+                              {c.key !== roles.primary || !open ? (
+                                content
+                              ) : href ? (
+                                <Link to={href} className="row-link">
+                                  {content}
+                                </Link>
+                              ) : (
+                                <button type="button" className="row-link" onClick={open}>
+                                  {content}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      })}
                     </tr>
                   );
                 })}

@@ -1,6 +1,6 @@
 /* HR-05 · Payroll runs: one run per month, computed as a draft, then finalized */
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Calculator, Play } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
@@ -15,7 +15,6 @@ import { RunStatusBadge } from "../components/SalaryBits";
 
 export default function PayrollRunsPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const money = useMoney();
   const { params, setParam, setPage } = useListParams({ status: "" });
   const list = useApiList<PayrollRun>(RUNS_PATH, { page: params.page, limit: params.limit, status: params.status || undefined });
@@ -68,7 +67,7 @@ export default function PayrollRunsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={r => navigate(`${RUNS_PATH}/${r.id}`)}
+          rowHref={r => `${RUNS_PATH}/${r.id}`}
           empty={
             params.status ? (
               <EmptyState icon={<Calculator />} title={`No ${params.status === "DRAFT" ? "draft" : "finalized"} runs`} />

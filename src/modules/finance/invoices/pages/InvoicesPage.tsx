@@ -1,6 +1,6 @@
 /* FI-07 · Invoices: the year's invoices with filters; generate invoices from a fee structure */
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { FilePlus2, ReceiptText } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
@@ -27,7 +27,6 @@ const STATUS_OPTIONS = [
 export default function InvoicesPage() {
   const { can } = useAuth();
   const { readOnly, selected: year } = useAcademicYear();
-  const navigate = useNavigate();
   const money = useMoney();
   const { params, setParam, setParams, setPage } = useListParams({ status: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "" });
   const list = useInvoices(params);
@@ -117,7 +116,7 @@ export default function InvoicesPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={i => navigate(OPS_PATHS.invoice(i.id))}
+          rowHref={i => OPS_PATHS.invoice(i.id)}
           empty={
             filtered ? (
               <EmptyState

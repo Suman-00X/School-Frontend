@@ -15,7 +15,6 @@ const count = (n: number | null) => (n === null ? <span className="muted">—</s
 
 export default function StockChecksPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setPage } = useListParams({});
   const list = useApiList<StockCheck>(STOCK_CHECKS_PATH, params);
   const [starting, setStarting] = useState(false);
@@ -62,7 +61,7 @@ export default function StockChecksPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={c => navigate(`/library/stock-checks/${c.id}`)}
+          rowHref={c => `/library/stock-checks/${c.id}`}
           empty={<EmptyState icon={<ClipboardCheck />} title="No stock checks yet" message="Start one to count what is on the shelves." actions={startButton} />}
         />
       </Card>

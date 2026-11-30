@@ -77,7 +77,7 @@ export default function ItemsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={i => navigate(`${ITEMS_PATH}/${i.id}`)}
+          rowHref={i => `${ITEMS_PATH}/${i.id}`}
           empty={
             params.lowStock === "true" && !params.q && !params.categoryId ? (
               <EmptyState icon={<Boxes />} title="Nothing at or below its reorder level" />

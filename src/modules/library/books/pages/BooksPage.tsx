@@ -1,6 +1,5 @@
 /* LB-03 · Catalogue (staff view): titles with copy counts, scan to find a copy */
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { BookPlus, LibraryBig } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
@@ -17,7 +16,6 @@ import { BookDrawer } from "../components/BookDrawer";
 
 export default function BooksPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const toast = useToast();
   const { params, setParam, setParams, setPage } = useListParams({ q: "", category: "", subjectId: "", itemType: "", available: "" });
   const [search, setSearch] = useSearchBox(params.q, q => setParam("q", q));
@@ -143,7 +141,7 @@ export default function BooksPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={b => navigate(`/library/books/${b.id}`)}
+          rowHref={b => `/library/books/${b.id}`}
           empty={
             filtered ? (
               <EmptyState icon={<LibraryBig />} title="No book matches" message="Try fewer words or another filter." />

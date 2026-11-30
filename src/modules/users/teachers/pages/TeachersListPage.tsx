@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Briefcase, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
@@ -11,7 +10,6 @@ import type { Teacher } from "../api/teachers";
 /* PE-05 · Teachers */
 export default function TeachersListPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setPage } = useListParams({});
   const list = useApiList<Teacher>("/users/teachers", params);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -54,7 +52,7 @@ export default function TeachersListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={t => navigate(`/users/teachers/${t.id}`)}
+          rowHref={t => `/users/teachers/${t.id}`}
           selection={canInvite ? { selected, onChange: select } : undefined}
           bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
           empty={<EmptyState icon={<Briefcase />} title="No teachers yet" actions={newButton} />}

@@ -1,6 +1,6 @@
 /* FI-11 · Student account: a year's statement (summary, invoices, payments, refunds) and the student's credit */
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { CalendarClock, HandCoins, PiggyBank, Plus, Trash2, Undo2, UserRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
@@ -44,7 +44,6 @@ type StudentRecord = StudentBrief & { userId: string };
 export default function StudentAccountPage() {
   const { studentId = "" } = useParams();
   const { can } = useAuth();
-  const navigate = useNavigate();
   const money = useMoney();
   const { years, selected } = useAcademicYear();
   const [yearId, setYearId] = useState(selected?.id ?? "");
@@ -143,7 +142,7 @@ export default function StudentAccountPage() {
               <DataTable
                 rows={s.invoices}
                 rowKey={i => i.id}
-                onRowClick={i => navigate(OPS_PATHS.invoice(i.id))}
+                rowHref={i => OPS_PATHS.invoice(i.id)}
                 columns={[
                   { key: "invoiceNumber", header: "Invoice", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
                   { key: "installment", header: "Installment", render: i => i.installment?.name ?? "—" },

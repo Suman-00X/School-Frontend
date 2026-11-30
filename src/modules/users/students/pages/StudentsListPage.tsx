@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { ChevronDown, Download, FileUp, GraduationCap, UserPlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useDebounce, useListParams } from "@/common/hooks";
@@ -14,7 +13,6 @@ import { SectionPickers, SectionRosterTable } from "../components/SectionRoster"
    current roll number; or one section's roster */
 export default function StudentsListPage() {
   const { can } = useAuth();
-  const navigate = useNavigate();
   const { params, setParam, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "", search: "" });
   const bySection = params.view === "section";
   const canBrowse = can("academics.enrollments.read") && can("academics.classes.read") && can("academics.sections.read");
@@ -113,7 +111,7 @@ export default function StudentsListPage() {
             onRetry={() => void list.refetch()}
             meta={list.meta}
             onPageChange={setPage}
-            onRowClick={s => navigate(`/users/students/${s.id}`)}
+            rowHref={s => `/users/students/${s.id}`}
             selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
             bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
             empty={

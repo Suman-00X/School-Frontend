@@ -1,7 +1,6 @@
 /* AC-16 · Homework: work set for sections, with how many students handed it in and how many
    were graded. Teachers see their sections. */
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { NotebookPen, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
@@ -18,7 +17,6 @@ import { HomeworkDrawer } from "../components/HomeworkDrawer";
 export default function HomeworkListPage() {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
-  const navigate = useNavigate();
   const teaching = useMyTeaching();
   const sections = useSectionOptions();
   const { params, setParam, setParams, setPage } = useListParams({ sectionId: "", subjectId: "", from: "", to: "" });
@@ -112,7 +110,7 @@ export default function HomeworkListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-          onRowClick={h => navigate(homeworkPath(h.id))}
+          rowHref={h => homeworkPath(h.id)}
           columns={columns}
           empty={
             filtered ? (
