@@ -12,10 +12,10 @@ import { ParentDrawer } from "../components/ParentDrawer";
 /* PE-04: parents list; ?parent=<id> opens the drawer (linked from the student profile) */
 export default function ParentsListPage() {
   const { can } = useAuth();
-  const { params, setPage } = useListParams({});
+  const { params, setParam, setPage } = useListParams({ sort: "" });
   const [search, setSearch] = useSearchParams();
   const openId = search.get("parent");
-  const list = useParents({ page: params.page, limit: params.limit });
+  const list = useParents({ page: params.page, limit: params.limit, sort: params.sort });
 
   /* Selection is by account (what invitations take); names label the skipped dialog across pages */
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -37,8 +37,8 @@ export default function ParentsListPage() {
     );
 
   const columns: Column<Parent>[] = [
-    { key: "parentCode", header: "Parent code", width: 140, render: p => <span className="mono">{p.parentCode}</span> },
-    { key: "name", primary: true, header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
+    { key: "parentCode", sortKey: "parentCode", header: "Parent code", width: 140, render: p => <span className="mono">{p.parentCode}</span> },
+    { key: "name", primary: true, sortKey: "name", header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
     { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: p => p.user.email }
   ];
@@ -66,6 +66,8 @@ export default function ParentsListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           onRowClick={p => open(p.id)}
           selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
           bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}

@@ -42,7 +42,7 @@ export default function AccountsListPage() {
 
 function AccountsTable() {
   const { can } = useAuth();
-  const { params, setParam, setPage } = useListParams({ role: "", status: "" });
+  const { params, setParam, setPage } = useListParams({ role: "", status: "", sort: "" });
   const list = useApiList<Account>("/users", params);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   /* Names of everyone selected, across pages, for the "Not invited" table */
@@ -59,10 +59,10 @@ function AccountsTable() {
   };
 
   const columns: Column<Account>[] = [
-    { key: "name", header: "Name", render: a => <PersonCell name={fullName(a)} sub={a.phone ?? undefined} /> },
-    { key: "email", header: "Email" },
-    { key: "role", header: "Role", render: a => <RoleBadge role={a.role} /> },
-    { key: "status", header: "Status", render: a => <StatusBadge status={a.status} /> },
+    { key: "name", sortKey: "name", header: "Name", render: a => <PersonCell name={fullName(a)} sub={a.phone ?? undefined} /> },
+    { key: "email", sortKey: "email", header: "Email" },
+    { key: "role", sortKey: "role", header: "Role", render: a => <RoleBadge role={a.role} /> },
+    { key: "status", sortKey: "status", header: "Status", render: a => <StatusBadge status={a.status} /> },
     {
       key: "lastLoginAt",
       header: "Last sign-in",
@@ -145,6 +145,8 @@ function AccountsTable() {
         onRetry={() => void list.refetch()}
         meta={list.meta}
         onPageChange={setPage}
+        sort={params.sort}
+        onSortChange={s => setParam("sort", s)}
         rowHref={a => `/users/${a.id}`}
         selection={canInvite ? { selected, onChange: select } : undefined}
         bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}

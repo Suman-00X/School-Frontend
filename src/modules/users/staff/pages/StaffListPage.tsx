@@ -10,7 +10,7 @@ import { STAFF_ROLES, type StaffMember } from "../api/staff";
 /* PE-06 · Staff: the school's non-teaching accounts */
 export default function StaffListPage() {
   const { can } = useAuth();
-  const { params, setParam, setPage } = useListParams({ role: "" });
+  const { params, setParam, setPage } = useListParams({ role: "", sort: "" });
   const list = useApiList<StaffMember>("/users/staff", params);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [names, setNames] = useState<Record<string, string>>({});
@@ -24,11 +24,11 @@ export default function StaffListPage() {
   };
 
   const columns: Column<StaffMember>[] = [
-    { key: "employeeCode", header: "Code", width: 130, render: s => <span className="mono">{s.employeeCode}</span> },
-    { key: "name", primary: true, header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    { key: "employeeCode", sortKey: "employeeCode", header: "Code", width: 130, render: s => <span className="mono">{s.employeeCode}</span> },
+    { key: "name", primary: true, sortKey: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
     { key: "role", header: "Role", render: s => <RoleBadge role={s.user.role} /> },
-    { key: "designation", header: "Designation", render: s => s.designation || <span className="muted">—</span> },
-    { key: "department", header: "Department", render: s => s.department || <span className="muted">—</span> },
+    { key: "designation", sortKey: "designation", header: "Designation", render: s => s.designation || <span className="muted">—</span> },
+    { key: "department", sortKey: "department", header: "Department", render: s => s.department || <span className="muted">—</span> },
     { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: s => s.user.email }
   ];
@@ -62,6 +62,8 @@ export default function StaffListPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           rowHref={s => `/users/staff/${s.id}`}
           selection={canInvite ? { selected, onChange: select } : undefined}
           bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}

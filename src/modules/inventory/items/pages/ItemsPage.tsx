@@ -19,17 +19,18 @@ export default function ItemsPage() {
   const navigate = useNavigate();
   const money = useMoney();
   /* discontinued: "" hides discontinued items, "all" shows them too */
-  const { params, setParam, setPage } = useListParams({ q: "", categoryId: "", lowStock: "", discontinued: "" });
-  const [text, setText] = useState(params.q);
+  const { params, setParam, setPage } = useListParams({ search: "", categoryId: "", lowStock: "", discontinued: "", sort: "" });
+  const [text, setText] = useState(params.search);
   const q = useDebounce(text, 300);
   useEffect(() => {
-    if (q.trim() !== params.q) setParam("q", q.trim());
+    if (q.trim() !== params.search) setParam("search", q.trim());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   const list = useApiList<Item>(ITEMS_PATH, {
     page: params.page,
     limit: params.limit,
-    q: params.q || undefined,
+    search: params.search || undefined,
+    sort: params.sort || undefined,
     categoryId: params.categoryId || undefined,
     lowStock: params.lowStock === "true" ? true : undefined,
     discontinued: params.discontinued === "all" ? undefined : false
@@ -43,7 +44,7 @@ export default function ItemsPage() {
       New item
     </Button>
   );
-  const filtered = !!(params.q || params.categoryId || params.lowStock);
+  const filtered = !!(params.search || params.categoryId || params.lowStock);
 
   return (
     <Page>
@@ -77,9 +78,11 @@ export default function ItemsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+            sort={params.sort}
+            onSortChange={s => setParam("sort", s)}
           rowHref={i => `${ITEMS_PATH}/${i.id}`}
           empty={
-            params.lowStock === "true" && !params.q && !params.categoryId ? (
+            params.lowStock === "true" && !params.search && !params.categoryId ? (
               <EmptyState icon={<Boxes />} title="Nothing at or below its reorder level" />
             ) : filtered ? (
               <EmptyState icon={<Boxes />} title="No item matches these filters" />
@@ -88,13 +91,13 @@ export default function ItemsPage() {
             )
           }
           columns={[
-            { key: "sku", header: "SKU", render: i => <span className="mono small nowrap">{i.sku}</span> },
-            { key: "name", primary: true, header: "Name", render: i => <strong>{i.name}</strong> },
+            { key: "sku", sortKey: "sku", header: "SKU", render: i => <span className="mono small nowrap">{i.sku}</span> },
+            { key: "name", primary: true, sortKey: "name", header: "Name", render: i => <strong>{i.name}</strong> },
             { key: "category", header: "Category", render: i => i.category?.name ?? <span className="muted">—</span> },
             { key: "unit", header: "Unit", render: i => <span className="mono small">{i.unit}</span> },
-            { key: "stock", header: "In stock", align: "right", render: i => <strong className="in-num" style={{ color: i.isLowStock && !i.discontinued ? "var(--danger-text)" : undefined }}>{qty(i.stockOnHand)}</strong> },
-            { key: "reorder", header: "Reorder at", align: "right", render: i => <span className="in-num">{qty(i.reorderLevel)}</span> },
-            { key: "avg", header: "Avg cost", align: "right", render: i => <span className="in-num">{money(i.averageUnitCost)}</span> },
+            { key: "stock", sortKey: "stockOnHand", sortFirst: "desc", header: "In stock", align: "right", render: i => <strong className="in-num" style={{ color: i.isLowStock && !i.discontinued ? "var(--danger-text)" : undefined }}>{qty(i.stockOnHand)}</strong> },
+            { key: "reorder", sortKey: "reorderLevel", sortFirst: "desc", header: "Reorder at", align: "right", render: i => <span className="in-num">{qty(i.reorderLevel)}</span> },
+            { key: "avg", sortKey: "averageUnitCost", sortFirst: "desc", header: "Avg cost", align: "right", render: i => <span className="in-num">{money(i.averageUnitCost)}</span> },
             { key: "value", header: "Stock value", align: "right", render: i => <span className="in-num">{money(i.stockValue)}</span> },
             { key: "location", header: "Location", render: i => (i.location ? <span className="in-cut small">{i.location}</span> : <span className="muted">—</span>) },
             { key: "status", header: "Status", render: i => <ItemStatus item={i} /> }

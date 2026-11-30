@@ -30,6 +30,7 @@ const STATUS_OPTIONS = [
 ];
 
 const DEFAULTS = { studentId: "", invoiceId: "", receivedBy: "", method: "", status: "", from: "", to: "" };
+const SORT = { sort: "" };
 
 /* Who can have received a payment: the staff and teachers the person may list, themselves,
    and whoever received the payments on screen (so the chosen one always has a label) */
@@ -50,8 +51,8 @@ export default function PaymentsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const money = useMoney();
-  const { params, setParam, setParams, setPage } = useListParams(DEFAULTS);
-  const { from, to, studentId, invoiceId, receivedBy, method, status, page, limit } = params;
+  const { params, setParam, setParams, setPage } = useListParams({ ...DEFAULTS, ...SORT });
+  const { from, to, studentId, invoiceId, receivedBy, method, status, sort, page, limit } = params;
   const list = usePayments({
     studentId,
     invoiceId,
@@ -59,6 +60,7 @@ export default function PaymentsPage() {
     method,
     ...(status === REVIEW ? { needsReview: "true" } : { status }),
     ...dateRange(from, to),
+    sort,
     page,
     limit
   });
@@ -71,12 +73,12 @@ export default function PaymentsPage() {
   const open = (id: string | null) => navigate({ pathname: id ? OPS_PATHS.payment(id) : OPS_PATHS.payments, search: location.search });
 
   const columns: Column<Payment>[] = [
-    { key: "receiptNumber", header: "Receipt no.", render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span> },
-    { key: "paidAt", header: "Date", render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span> },
-    { key: "student", header: "Student", render: p => <StudentCell student={p.student} /> },
+    { key: "receiptNumber", sortKey: "receiptNumber", header: "Receipt no.", render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span> },
+    { key: "paidAt", sortKey: "paidAt", sortFirst: "desc", header: "Date", render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span> },
+    { key: "student", sortKey: "student", header: "Student", render: p => <StudentCell student={p.student} /> },
     { key: "invoice", header: "Invoice", render: p => <span className="mono nowrap">{p.invoice?.invoiceNumber ?? "—"}</span> },
-    { key: "amount", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
-    { key: "method", header: "Method", render: p => methodLabel(p.method) },
+    { key: "amount", sortKey: "amount", sortFirst: "desc", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
+    { key: "method", sortKey: "method", header: "Method", render: p => methodLabel(p.method) },
     { key: "receivedBy", header: "Received by", render: p => p.receivedByName ?? <span className="muted">—</span> },
     {
       key: "status",
@@ -138,6 +140,8 @@ export default function PaymentsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           onRowClick={p => open(p.id)}
           empty={
             <EmptyState

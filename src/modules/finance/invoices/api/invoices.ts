@@ -88,6 +88,8 @@ export type InvoiceFilters = {
   feeStructureId?: string;
   installmentPlanId?: string;
   overdue?: string;
+  /* ?sort= (invoiceNumber, student, dueDate, total, amountPaid, balance, status…) */
+  sort?: string;
   page?: number;
   limit?: number;
 };

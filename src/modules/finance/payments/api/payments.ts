@@ -62,6 +62,8 @@ export type PaymentFilters = {
   needsReview?: string;
   from?: string;
   to?: string;
+  /* ?sort= (paidAt, receiptNumber, student, amount, method, status) */
+  sort?: string;
   page?: number;
   limit?: number;
 };

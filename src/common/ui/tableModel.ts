@@ -30,3 +30,24 @@ export function columnRoles(columns: ColumnShape[]) {
       c.key === primary || actions.has(c.key) ? undefined : (c.label ?? (typeof c.header === "string" && c.header ? c.header : undefined))
   };
 }
+
+/* ?sort=field or field:asc / field:desc (the API's list sort) */
+export type SortDir = "asc" | "desc";
+export function parseSort(sort: string | undefined): { field: string; dir: SortDir } | null {
+  if (!sort) return null;
+  const [field, dir] = sort.split(":");
+  return field ? { field, dir: dir === "desc" ? "desc" : "asc" } : null;
+}
+
+/* A click on a column's header: sort by it (in its first direction), or turn the order round */
+export function nextSort(current: string | undefined, field: string, first: SortDir = "asc"): string {
+  const now = parseSort(current);
+  const dir = now?.field === field ? (now.dir === "asc" ? "desc" : "asc") : first;
+  return `${field}:${dir}`;
+}
+
+/* aria-sort of a sortable column's header */
+export function ariaSort(current: string | undefined, field: string): "ascending" | "descending" | "none" {
+  const now = parseSort(current);
+  return now?.field === field ? (now.dir === "asc" ? "ascending" : "descending") : "none";
+}

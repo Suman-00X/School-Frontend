@@ -17,8 +17,8 @@ import { BookDrawer } from "../components/BookDrawer";
 export default function BooksPage() {
   const { can } = useAuth();
   const toast = useToast();
-  const { params, setParam, setParams, setPage } = useListParams({ q: "", category: "", subjectId: "", itemType: "", available: "" });
-  const [search, setSearch] = useSearchBox(params.q, q => setParam("q", q));
+  const { params, setParam, setParams, setPage } = useListParams({ search: "", category: "", subjectId: "", itemType: "", available: "", sort: "" });
+  const [search, setSearch] = useSearchBox(params.search, q => setParam("search", q));
   const list = useApiList<Book>(BOOKS_PATH, params);
   const { categories } = useBookOptions();
   const subjects = useSubjectOptions();
@@ -44,7 +44,7 @@ export default function BooksPage() {
     }
   };
 
-  const filtered = !!(params.q || params.category || params.subjectId || params.itemType || params.available);
+  const filtered = !!(params.search || params.category || params.subjectId || params.itemType || params.available);
   const newButton = can("library.books.manage") && (
     <Button variant="primary" icon={<BookPlus />} onClick={() => setCreating(true)}>
       New book
@@ -54,6 +54,7 @@ export default function BooksPage() {
   const columns: Column<Book>[] = [
     {
       key: "title",
+      sortKey: "title",
       header: "Title",
       render: b => (
         <div style={{ minWidth: 0 }}>
@@ -62,7 +63,7 @@ export default function BooksPage() {
         </div>
       )
     },
-    { key: "authors", header: "Authors", render: b => (b.authors.length ? b.authors.join(", ") : <span className="muted">—</span>) },
+    { key: "authors", sortKey: "author", header: "Authors", render: b => (b.authors.length ? b.authors.join(", ") : <span className="muted">—</span>) },
     { key: "isbn", header: "ISBN", render: b => (b.isbn ? <span className="mono small">{b.isbn}</span> : <span className="muted">—</span>) },
     { key: "itemType", header: "Type", render: b => <ItemTypeBadge type={b.itemType} /> },
     { key: "shelfLocation", header: "Shelf", render: b => b.shelfLocation ?? <span className="muted">—</span> },
@@ -141,6 +142,8 @@ export default function BooksPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           rowHref={b => `/library/books/${b.id}`}
           empty={
             filtered ? (

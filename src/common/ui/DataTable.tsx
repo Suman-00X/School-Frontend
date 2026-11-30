@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ListMeta } from "@/common/api";
 import { useOnline } from "@/common/hooks/useOnline";
 import { Button } from "./Button";
@@ -8,7 +8,7 @@ import { ErrorState } from "./ErrorState";
 import { EmptyState } from "./Feedback";
 import { OfflineState } from "./Offline";
 import { Skeleton } from "./Spinner";
-import { columnRoles } from "./tableModel";
+import { ariaSort, columnRoles, nextSort, type SortDir } from "./tableModel";
 
 export type Column<T> = {
   key: string;
@@ -26,6 +26,10 @@ export type Column<T> = {
   label?: string;
   /* Left out of the phone card (a detail the record page shows anyway) */
   hideOnPhone?: boolean;
+  /* The API's sort field for this column: its header becomes a sort button (with `sort` and
+     `onSortChange` on the table). sortFirst: the first direction (dates and amounts: "desc") */
+  sortKey?: string;
+  sortFirst?: SortDir;
 };
 
 export type Selection = {
@@ -55,6 +59,8 @@ export function DataTable<T>({
   bulkActions,
   meta,
   onPageChange,
+  sort,
+  onSortChange,
   layout = "cards"
 }: {
   columns: Column<T>[];
@@ -72,11 +78,16 @@ export function DataTable<T>({
   bulkActions?: ReactNode;
   meta?: ListMeta;
   onPageChange?: (page: number) => void;
+  /* The list's ?sort= (field or field:asc / field:desc), kept in the URL by the page
+     (useListParams): columns with a sortKey become sortable */
+  sort?: string;
+  onSortChange?: (sort: string) => void;
   layout?: "cards" | "scroll";
 }) {
   const online = useOnline();
   const navigate = useNavigate();
   const roles = columnRoles(columns);
+  const sortable = !!onSortChange && columns.some(c => c.sortKey);
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
 
   const list = rows ?? [];
@@ -118,7 +129,7 @@ export function DataTable<T>({
         </div>
       )}
       <div className="table-wrap">
-        <table className={["table", layout === "cards" && "table-cards", selection && "has-check"].filter(Boolean).join(" ")}>
+        <table className={["table", layout === "cards" && "table-cards", selection && "has-check", sortable && "has-sort"].filter(Boolean).join(" ")}>
           <thead>
             <tr>
               {selection && (
@@ -126,11 +137,30 @@ export function DataTable<T>({
                   <input type="checkbox" checked={allChecked} onChange={toggleAll} aria-label="Select all rows" disabled={!selectable.length} />
                 </th>
               )}
-              {columns.map(c => (
-                <th key={c.key} className={c.align ? `align-${c.align}` : undefined} style={{ width: c.width }}>
-                  {c.header}
-                </th>
-              ))}
+              {columns.map(c => {
+                const sortKey = onSortChange && c.sortKey;
+                if (!sortKey)
+                  return (
+                    <th key={c.key} className={c.align ? `align-${c.align}` : undefined} style={{ width: c.width }}>
+                      {c.header}
+                    </th>
+                  );
+                const state = ariaSort(sort, sortKey);
+                const Icon = state === "ascending" ? ArrowUp : state === "descending" ? ArrowDown : ArrowUpDown;
+                return (
+                  <th
+                    key={c.key}
+                    className={[c.align && `align-${c.align}`, "th-sortable", state !== "none" && "is-sorted"].filter(Boolean).join(" ")}
+                    style={{ width: c.width }}
+                    aria-sort={state}
+                  >
+                    <button type="button" className="th-sort" onClick={() => onSortChange(nextSort(sort, sortKey, c.sortFirst))}>
+                      {c.header}
+                      <Icon aria-hidden />
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>

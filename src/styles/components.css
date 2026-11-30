@@ -551,6 +551,39 @@
 .table tr.selected td {
   background: var(--surface-hover);
 }
+/* A sortable column's header: a button (Enter/Space), aria-sort on the th */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.th-sort svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+.th-sort:hover,
+.th-sortable.is-sorted .th-sort {
+  color: var(--text);
+}
+.th-sortable.is-sorted .th-sort svg {
+  opacity: 1;
+}
+.th-sort:focus-visible {
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 /* The record's name in a row: the link or button that opens it (keyboard, screen readers);
    it looks like the cell it replaces */
 .row-link {
@@ -590,33 +623,42 @@ a.row-link:hover {
   .table-cards tbody {
     display: block;
   }
+  /* The header row becomes one bar: the select-all box and the sortable columns */
   .table-cards thead {
     display: none;
   }
-  .table-cards.has-check thead {
+  .table-cards.has-check thead,
+  .table-cards.has-sort thead {
     display: block;
   }
-  .table-cards.has-check thead tr {
+  .table-cards.has-check thead tr,
+  .table-cards.has-sort thead tr {
     display: flex;
     align-items: center;
+    gap: 2px;
     height: 38px;
+    padding: 0 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
   }
-  .table-cards.has-check thead th {
+  .table-cards thead th {
     display: none;
   }
-  .table-cards.has-check thead th.cell-check {
+  .table-cards thead th.cell-check,
+  .table-cards thead th.th-sortable {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: none;
     height: auto;
-    width: auto;
-    padding: 0 14px;
+    width: auto !important;
+    padding: 0 8px;
     border: 0;
     background: none;
   }
-  .table-cards.has-check thead th.cell-check::after {
+  .table-cards.has-check:not(.has-sort) thead th.cell-check::after {
     content: "Select all";
     text-transform: none;
     letter-spacing: 0;

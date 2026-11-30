@@ -28,7 +28,7 @@ export default function InvoicesPage() {
   const { can } = useAuth();
   const { readOnly, selected: year } = useAcademicYear();
   const money = useMoney();
-  const { params, setParam, setParams, setPage } = useListParams({ status: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "" });
+  const { params, setParam, setParams, setPage } = useListParams({ status: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "", sort: "" });
   const list = useInvoices(params);
   const structures = useStructureOptions();
   const plans = usePlanOptions();
@@ -53,15 +53,15 @@ export default function InvoicesPage() {
   const filtered = !!(params.status || params.feeStructureId || params.installmentPlanId || params.overdue || params.studentId);
 
   const columns: Column<Invoice>[] = [
-    { key: "invoiceNumber", header: "Invoice no.", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
-    { key: "student", header: "Student", render: i => <StudentCell student={i.student} /> },
+    { key: "invoiceNumber", sortKey: "invoiceNumber", header: "Invoice no.", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
+    { key: "student", sortKey: "student", header: "Student", render: i => <StudentCell student={i.student} /> },
     { key: "structure", header: "Structure", render: i => i.structure?.name ?? <span className="muted">—</span> },
     { key: "installment", header: "Installment", render: i => (i.installment ? `${i.installment.name}${i.plan ? ` · ${i.plan.name}` : ""}` : <span className="muted">—</span>) },
-    { key: "dueDate", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
-    { key: "total", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
-    { key: "amountPaid", header: "Paid", align: "right", render: i => <Amount value={i.amountPaid} format={money} dashZero /> },
-    { key: "balance", header: "Balance", align: "right", render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero /> },
-    { key: "status", header: "Status", render: i => <InvoiceStatus status={i.status} overdue={i.isOverdue} /> }
+    { key: "dueDate", sortKey: "dueDate", sortFirst: "desc", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
+    { key: "total", sortKey: "total", sortFirst: "desc", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
+    { key: "amountPaid", sortKey: "amountPaid", sortFirst: "desc", header: "Paid", align: "right", render: i => <Amount value={i.amountPaid} format={money} dashZero /> },
+    { key: "balance", sortKey: "balance", sortFirst: "desc", header: "Balance", align: "right", render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero /> },
+    { key: "status", sortKey: "status", header: "Status", render: i => <InvoiceStatus status={i.status} overdue={i.isOverdue} /> }
   ];
 
   return (
@@ -116,6 +116,8 @@ export default function InvoicesPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           rowHref={i => OPS_PATHS.invoice(i.id)}
           empty={
             filtered ? (

@@ -13,7 +13,7 @@ import { SectionPickers, SectionRosterTable } from "../components/SectionRoster"
    current roll number; or one section's roster */
 export default function StudentsListPage() {
   const { can } = useAuth();
-  const { params, setParam, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "", search: "" });
+  const { params, setParam, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "", search: "", sort: "" });
   const bySection = params.view === "section";
   const canBrowse = can("academics.enrollments.read") && can("academics.classes.read") && can("academics.sections.read");
   const [search, setSearch] = useState(params.search);
@@ -21,7 +21,7 @@ export default function StudentsListPage() {
   useEffect(() => {
     if (debounced !== params.search) setParam("search", debounced);
   }, [debounced, params.search, setParam]);
-  const list = useStudents({ page: params.page, limit: params.limit, search: params.search }, !bySection);
+  const list = useStudents({ page: params.page, limit: params.limit, search: params.search, sort: params.sort }, !bySection);
 
   /* Selection is by account (what invitations take); names label the skipped dialog across pages */
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -32,9 +32,9 @@ export default function StudentsListPage() {
   };
 
   const columns: Column<Student>[] = [
-    { key: "studentCode", header: "Student code", width: 150, render: s => <span className="mono">{s.studentCode}</span> },
-    { key: "admissionNumber", header: "Admission no.", width: 130 },
-    { key: "name", primary: true, header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    { key: "studentCode", sortKey: "studentCode", header: "Student code", width: 150, render: s => <span className="mono">{s.studentCode}</span> },
+    { key: "admissionNumber", sortKey: "admissionNumber", header: "Admission no.", width: 130 },
+    { key: "name", primary: true, sortKey: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
     /* Contact columns only for those who may read them (users.students.readContact) */
     ...(can("users.students.readContact")
       ? ([
@@ -42,7 +42,7 @@ export default function StudentsListPage() {
           { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> }
         ] satisfies Column<Student>[])
       : []),
-    { key: "admissionDate", header: "Admitted", width: 120, render: s => (s.admissionDate ? formatDate(s.admissionDate) : <span className="muted">—</span>) }
+    { key: "admissionDate", sortKey: "admissionDate", sortFirst: "desc", header: "Admitted", width: 120, render: s => (s.admissionDate ? formatDate(s.admissionDate) : <span className="muted">—</span>) }
   ];
 
   const admitButton = (primary: boolean) =>
@@ -111,6 +111,8 @@ export default function StudentsListPage() {
             onRetry={() => void list.refetch()}
             meta={list.meta}
             onPageChange={setPage}
+            sort={params.sort}
+            onSortChange={s => setParam("sort", s)}
             rowHref={s => `/users/students/${s.id}`}
             selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
             bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}

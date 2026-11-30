@@ -35,3 +35,17 @@ test("phone labels: the header text, or `label`; none on the title, the actions 
   assert.equal(roles.className({ key: "name", header: "Name", align: "right" }), "align-right cell-primary");
   assert.equal(roles.className({ key: "actions", header: "" }), "cell-actions");
 });
+
+test("sorting: a header click sorts by the column, a second click turns it round", async () => {
+  const { nextSort, parseSort, ariaSort } = await import("@/common/ui/tableModel");
+  assert.equal(nextSort("", "name"), "name:asc");
+  assert.equal(nextSort("name:asc", "name"), "name:desc");
+  assert.equal(nextSort("name:desc", "name"), "name:asc");
+  assert.equal(nextSort("name", "name"), "name:desc");
+  assert.equal(nextSort("name:desc", "dueDate", "desc"), "dueDate:desc");
+  assert.deepEqual(parseSort("balance:desc"), { field: "balance", dir: "desc" });
+  assert.equal(parseSort(""), null);
+  assert.equal(ariaSort("name:desc", "name"), "descending");
+  assert.equal(ariaSort("name:desc", "email"), "none");
+  assert.equal(ariaSort(undefined, "email"), "none");
+});
