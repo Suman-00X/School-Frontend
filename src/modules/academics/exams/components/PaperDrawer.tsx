@@ -94,7 +94,10 @@ const asNumber = (s: string) => (s.trim() === "" ? undefined : Number(s));
 
 /* The server's refusals name a field in the text; place them under it */
 const fieldOf = (message: string) =>
-  /maxMarks/i.test(message)
+  /* "Room Hall 1 is taken on … by Class 7-B (English, …)": another sitting there (AUD-060) */
+  /^Room .* is taken|^Room .* would hold/i.test(message)
+    ? "room"
+    : /maxMarks/i.test(message)
     ? "maxMarks"
     : /passMarks/i.test(message)
       ? "passMarks"
