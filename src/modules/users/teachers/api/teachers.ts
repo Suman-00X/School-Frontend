@@ -15,6 +15,8 @@ export type Teacher = {
   bloodGroup: string | null;
   description: string | null;
   createdAt: string;
+  /* The record's version: sent back when editing it (If-Match) */
+  updatedAt: string;
   user: UserSummary;
 };
 
@@ -25,7 +27,8 @@ export const useTeacher = (teacherId: string | undefined) => useApiGet<Teacher>(
 /* employeeCode is generated */
 export const createTeacher = (body: { user: Record<string, unknown>; profile: TeacherProfileBody }) => api.post<Teacher>("/users/teachers", body);
 
-export const updateTeacher = (teacherId: string, body: TeacherProfileBody) => api.patch<Teacher>(`/users/teachers/${teacherId}`, body);
+export const updateTeacher = (teacherId: string, body: TeacherProfileBody, version?: string) =>
+  api.patch<Teacher>(`/users/teachers/${teacherId}`, body, { version });
 
 /* ---- teaching (academics module, year-scoped by the header's year) ---- */
 

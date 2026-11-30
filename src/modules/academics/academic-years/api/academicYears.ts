@@ -34,8 +34,9 @@ const noYear = { academicYearId: null };
 
 export const createAcademicYear = (body: AcademicYearInput) => api.post<AcademicYearRecord>(ACADEMIC_YEARS_PATH, body, noYear);
 
-export const updateAcademicYear = ({ id, ...body }: Partial<AcademicYearInput> & { id: string }) =>
-  api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}`, body, noYear);
+/* version: the year's updatedAt as read (If-Match; 409 VERSION_CONFLICT when it changed since) */
+export const updateAcademicYear = ({ id, version, ...body }: Partial<AcademicYearInput> & { id: string; version?: string }) =>
+  api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}`, body, { ...noYear, version });
 
 export const archiveAcademicYear = (id: string) => api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, undefined, noYear);
 

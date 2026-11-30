@@ -127,7 +127,7 @@ function EditParentDrawer({ parent, onClose }: { parent: Parent; onClose: () => 
     if (!Object.keys(body).length) return onClose();
     const { annualIncome, ...text } = body;
     save.mutate(
-      { parentId: parent.id, ...text, ...(annualIncome !== undefined && { annualIncome: Number(annualIncome) }) },
+      { parentId: parent.id, version: parent.updatedAt, ...text, ...(annualIncome !== undefined && { annualIncome: Number(annualIncome) }) },
       {
         onSuccess: res => {
           toast.success(res.message);

@@ -42,6 +42,8 @@ export type StaffMember = {
   bloodGroup: string | null;
   description: string | null;
   createdAt: string;
+  /* The record's version: sent back when editing it (If-Match) */
+  updatedAt: string;
   user: { id: string; firstName: string; lastName: string; email: string; phone: string | null; role: Role };
 };
 
@@ -52,4 +54,5 @@ export const useStaffMember = (staffId: string | undefined) => useApiGet<StaffMe
 export const createStaffMember = (body: { role: string; user: Record<string, unknown>; profile: Record<string, unknown> }) =>
   api.post<StaffMember>("/users/staff", body);
 
-export const updateStaffMember = (staffId: string, body: Record<string, string>) => api.patch<StaffMember>(`/users/staff/${staffId}`, body);
+export const updateStaffMember = (staffId: string, body: Record<string, string>, version?: string) =>
+  api.patch<StaffMember>(`/users/staff/${staffId}`, body, { version });

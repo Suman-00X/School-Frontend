@@ -283,7 +283,7 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
   const toast = useToast();
   const original = { ...employmentFrom(teacher), experienceYears: teacher.experienceYears?.toString() ?? "" };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string | number>) => updateTeacher(teacher.id, body), { invalidate: ["/users"] });
+  const save = useApiMutation((body: Record<string, string | number>) => updateTeacher(teacher.id, body, teacher.updatedAt), { invalidate: ["/users"] });
 
   const close = () => {
     form.reset(original);

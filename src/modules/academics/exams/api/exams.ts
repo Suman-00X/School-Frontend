@@ -77,6 +77,8 @@ export type ExamPaper = {
   description: string | null;
   section: { id: string; sectionName: string };
   subject: { id: string; subjectName: string; subjectCode: string };
+  /* The record's version (If-Match when editing it) */
+  updatedAt: string;
 };
 
 export type PaperInput = {
@@ -109,13 +111,13 @@ export const papersPath = (examId: string) => `${EXAMS_PATH}/${examId}/papers`;
 export const createExam = (body: ExamInput) => api.post<Exam>(EXAMS_PATH, body);
 /* All or nothing, at most 200; names must not repeat */
 export const createExams = (exams: ExamInput[]) => api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
-export const updateExam = ({ id, ...body }: ExamPatch & { id: string }) => api.patch<Exam>(examPath(id), body);
+export const updateExam = ({ id, version, ...body }: ExamPatch & { id: string; version?: string }) => api.patch<Exam>(examPath(id), body, { version });
 /* Refused (409) once results are published, marks are recorded or a scheme combines the exam; its papers go with it */
 export const deleteExam = (examId: string) => api.delete<null>(examPath(examId));
 
 export const createPaper = ({ examId, ...body }: PaperInput & { examId: string }) => api.post<ExamPaper>(papersPath(examId), body);
-export const updatePaper = ({ examId, paperId, ...body }: PaperPatch & { examId: string; paperId: string }) =>
-  api.patch<ExamPaper>(`${papersPath(examId)}/${paperId}`, body);
+export const updatePaper = ({ examId, paperId, version, ...body }: PaperPatch & { examId: string; paperId: string; version?: string }) =>
+  api.patch<ExamPaper>(`${papersPath(examId)}/${paperId}`, body, { version });
 export const deletePaper = ({ examId, paperId }: { examId: string; paperId: string }) => api.delete<null>(`${papersPath(examId)}/${paperId}`);
 
 export const useExam = (examId: string | null | undefined) => useApiGet<Exam>(examId ? examPath(examId) : null);

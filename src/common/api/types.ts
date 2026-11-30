@@ -114,4 +114,6 @@ export type AcademicYear = {
   endDate: string;
   isCurrent: boolean;
   archivedAt: string | null;
+  /* The record's version (If-Match when editing it) */
+  updatedAt?: string;
 };

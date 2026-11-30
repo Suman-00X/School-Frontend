@@ -123,7 +123,7 @@ export function LessonDialog({
       /* An emptied room is cleared (null) */
       if ((room || null) !== slot.room) patch.room = room || null;
       if (!Object.keys(patch).length) return onClose();
-      const res = await update.mutateAsync({ id: slot.id, ...patch });
+      const res = await update.mutateAsync({ id: slot.id, version: slot.updatedAt, ...patch });
       done(res.message, at);
     } catch (err) {
       fail(err, at);

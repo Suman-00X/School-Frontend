@@ -102,7 +102,13 @@ export function SubjectDrawer({
       /* The API refuses null: an emptied note is sent as "" */
       const { subjectType, description, ...rest } = changes;
       update.mutate(
-        { id: subject.id, ...rest, ...(subjectType ? { subjectType } : {}), ...(description !== undefined ? { description: description ?? "" } : {}) },
+        {
+          id: subject.id,
+          version: subject.updatedAt,
+          ...rest,
+          ...(subjectType ? { subjectType } : {}),
+          ...(description !== undefined ? { description: description ?? "" } : {})
+        },
         { onSuccess: done, onError }
       );
     }

@@ -72,9 +72,14 @@ export const createHomework = (body: HomeworkInput) => api.post<Homework>(HOMEWO
 /* bucketId null takes the homework out of its bucket; maxMarks null makes it feedback only */
 export const updateHomework = ({
   id,
+  version,
   ...body
-}: Partial<Omit<HomeworkInput, "sectionId" | "subjectId" | "bucketId" | "maxMarks">> & { id: string; bucketId?: string | null; maxMarks?: number | null }) =>
-  api.patch<Homework>(homeworkPath(id), body);
+}: Partial<Omit<HomeworkInput, "sectionId" | "subjectId" | "bucketId" | "maxMarks">> & {
+  id: string;
+  bucketId?: string | null;
+  maxMarks?: number | null;
+  version?: string;
+}) => api.patch<Homework>(homeworkPath(id), body, { version });
 export const deleteHomework = (id: string) => api.delete<null>(homeworkPath(id));
 
 export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {

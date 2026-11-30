@@ -28,6 +28,9 @@ export type MarkEntry = {
   isAbsent: boolean;
   absenceReason?: AbsenceReason;
   remarks?: string;
+  /* The saved entry's updatedAt as loaded (null: none was saved); a 409 VERSION_CONFLICT
+     refuses the save when someone else saved the entry since */
+  version?: string | null;
 };
 
 /* GET /academics/marks rows */
@@ -42,6 +45,7 @@ export type MarkRecord = {
   absenceReason: AbsenceReason | null;
   remarks: string | null;
   evaluatedAt: string | null;
+  updatedAt: string;
   examPaper: {
     id: string;
     displayCode: string;

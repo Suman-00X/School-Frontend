@@ -222,7 +222,7 @@ export function PaperDrawer({
     if (paper) {
       if (!Object.keys(patch).length) return;
       update.mutate(
-        { examId: exam.id, paperId: paper.id, ...patch },
+        { examId: exam.id, paperId: paper.id, version: paper.updatedAt, ...patch },
         {
           onSuccess: res => {
             toast.success(res.message);

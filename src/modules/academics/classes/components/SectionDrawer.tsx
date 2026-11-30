@@ -173,7 +173,7 @@ export function SectionDrawer({
     if (now.deputyClassTeacherId !== section.deputyClassTeacherId) patch.deputyClassTeacherId = now.deputyClassTeacherId;
     if (now.description !== (section.description ?? "")) patch.description = now.description;
     if (!Object.keys(patch).length) return onClose();
-    update.mutate({ id: section.id, ...patch }, { onSuccess, onError });
+    update.mutate({ id: section.id, version: section.updatedAt, ...patch }, { onSuccess, onError });
   };
 
   /* The API can't unset a class teacher once set, only change it */

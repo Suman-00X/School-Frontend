@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCheck, Coffee, Lock } from "lucide-react";
-import { isApiError } from "@/common/api";
+import { isApiError, isVersionConflict } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, FooterStatus, GridEditor, roleLabel, Select, SkeletonBlock, TextInput, useToast, type GridRow, useUnsavedGuard } from "@/common/ui";
@@ -101,6 +101,8 @@ export function RegisterEditor({
   const [overrideReason, setOverrideReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  /* Someone else saved the register while it was open here (409 VERSION_CONFLICT) */
+  const [conflict, setConflict] = useState(false);
 
   const data = reg.data;
   const registerId = `${sectionId}|${date}|${kind}|${periodNumber}`;
@@ -117,8 +119,19 @@ export function RegisterEditor({
     setDirty(false);
     setRowErrors({});
     setError(null);
+    setConflict(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, registerId]);
+
+  /* After a conflict: drop the marks set here and show the register as saved by the other person */
+  const showSaved = () => {
+    if (!data) return;
+    setMarks(Object.fromEntries(data.students.map(s => [s.studentId, { status: s.status, remarks: s.remarks ?? "" }])));
+    setDirty(false);
+    setRowErrors({});
+    setError(null);
+    setConflict(false);
+  };
 
   useEffect(() => {
     setSubjectId(defaultSubjectId ?? "");
@@ -166,6 +179,8 @@ export function RegisterEditor({
       sectionId,
       date,
       kind,
+      /* As opened (or reloaded): refused if someone else saved the register meanwhile */
+      version: data?.version ?? null,
       records: students
         .filter(s => marks[s.studentId]?.status)
         .map(s => ({ studentId: s.studentId, status: marks[s.studentId]!.status!, ...(marks[s.studentId]!.remarks.trim() && { remarks: marks[s.studentId]!.remarks.trim() }) }))
@@ -202,6 +217,10 @@ export function RegisterEditor({
           }
           setRowErrors(byRow);
           setError(rest.join("; ") || "Some rows need a look.");
+        } else if (isVersionConflict(err)) {
+          /* The register was reloaded above; the marks set here stay on screen */
+          setConflict(true);
+          setError(`${err.message.replace(/ Reload it.*$/, "")} Your marks are still on screen: save again to replace theirs, or show theirs.`);
         } else setError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
       }
     });
@@ -357,6 +376,11 @@ export function RegisterEditor({
                     {marked} of {students.length} marked
                     {cleared.length > 0 && ` · ${cleared.length} to remove`}
                   </span>
+                  {conflict && (
+                    <Button onClick={showSaved} disabled={save.isPending || reg.isFetching}>
+                      Show their marks
+                    </Button>
+                  )}
                   <Button variant="primary" loading={save.isPending} onClick={submit} disabled={!dirty && data.taken}>
                     {data.taken ? "Save changes" : "Save register"}
                   </Button>

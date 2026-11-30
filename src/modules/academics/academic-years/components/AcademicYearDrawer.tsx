@@ -162,7 +162,7 @@ export function AcademicYearDrawer({
       };
       if (values.description.trim()) body.description = values.description.trim();
       create.mutate(body, { onSuccess: done, onError });
-    } else if (changes && Object.keys(changes).length) update.mutate({ id: year.id, ...changes }, { onSuccess: done, onError });
+    } else if (changes && Object.keys(changes).length) update.mutate({ id: year.id, version: year.updatedAt, ...changes }, { onSuccess: done, onError });
   };
 
   const busy = create.isPending || update.isPending;

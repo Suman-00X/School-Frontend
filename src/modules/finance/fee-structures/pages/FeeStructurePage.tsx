@@ -210,7 +210,7 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
       });
     } else
       update.mutate(
-        { id: structure.id, ...patch },
+        { id: structure.id, version: structure.updatedAt, ...patch },
         {
           onSuccess: res => {
             toast.success(res.message);

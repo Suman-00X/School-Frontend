@@ -87,7 +87,7 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
         onError: err => form.setServerErrors(err)
       });
     }
-    const patch: Parameters<typeof updateHomework>[0] = { id: homework.id };
+    const patch: Parameters<typeof updateHomework>[0] = { id: homework.id, version: homework.updatedAt };
     if (title !== homework.title) patch.title = title;
     if (description !== (homework.description ?? "")) patch.description = description;
     if (values.dueDate !== homework.dueDate) patch.dueDate = values.dueDate;

@@ -178,7 +178,7 @@ function EditStaffDrawer({ staff, open, onClose }: { staff: StaffMember; open: b
   const toast = useToast();
   const original = { designation: staff.designation ?? "", department: staff.department ?? "", ...employmentFrom(staff) };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string>) => updateStaffMember(staff.id, body), { invalidate: ["/users"] });
+  const save = useApiMutation((body: Record<string, string>) => updateStaffMember(staff.id, body, staff.updatedAt), { invalidate: ["/users"] });
 
   const close = () => {
     form.reset(original);

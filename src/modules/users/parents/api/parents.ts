@@ -16,6 +16,8 @@ export type Parent = {
   annualIncome?: string | null;
   description?: string | null;
   createdAt: string;
+  /* The record's version: sent back when editing it (If-Match) */
+  updatedAt: string;
   user: UserSummary;
 };
 
@@ -37,5 +39,5 @@ export const useAllParents = (enabled = true) =>
 export const createParent = (body: NewParentBody) => api.post<Parent>(PARENTS_PATH, body);
 
 /* The row comes back without `user`; callers refetch */
-export const updateParent = ({ parentId, ...body }: ParentProfileBody & { parentId: string }) =>
-  api.patch<Parent>(`${PARENTS_PATH}/${parentId}`, body);
+export const updateParent = ({ parentId, version, ...body }: ParentProfileBody & { parentId: string; version?: string }) =>
+  api.patch<Parent>(`${PARENTS_PATH}/${parentId}`, body, { version });

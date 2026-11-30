@@ -96,7 +96,8 @@ export const ASSESSMENTS_PATH = "/academics/assessments";
 export const assessmentPath = (id: string) => `${ASSESSMENTS_PATH}/${id}`;
 
 export const createAssessment = (body: AssessmentInput) => api.post<Assessment>(ASSESSMENTS_PATH, body);
-export const updateAssessment = ({ id, ...body }: AssessmentPatch & { id: string }) => api.patch<Assessment>(assessmentPath(id), body);
+export const updateAssessment = ({ id, version, ...body }: AssessmentPatch & { id: string; version?: string }) =>
+  api.patch<Assessment>(assessmentPath(id), body, { version });
 export const deleteAssessment = (id: string) => api.delete<null>(assessmentPath(id));
 /* At most 500 entries -> { created, updated, cleared } */
 export const recordItemMarks = ({ id, marks }: { id: string; marks: MarksEntry[] }) =>

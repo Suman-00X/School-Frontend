@@ -27,6 +27,9 @@ export type RequestOptions = {
   timeoutMs?: number;
   /* Extra request headers (e.g. Idempotency-Key on money-moving writes) */
   headers?: Record<string, string>;
+  /* Optimistic concurrency: the edited record's `updatedAt` as it was read, sent as If-Match.
+     The API answers 409 VERSION_CONFLICT (isVersionConflict) when someone changed it since. */
+  version?: string | null;
 };
 
 /* ---- events the session layer listens to ---- */
@@ -142,6 +145,7 @@ async function sendOnce(method: string, path: string, opts: RequestOptions): Pro
   const auth = opts.auth !== false;
   const doFetch = () => {
     const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
+    if (opts.version) headers["If-Match"] = `"${opts.version}"`;
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
     const session = sessionStore.get();
     if (auth && session) headers.Authorization = `Bearer ${session.accessToken}`;

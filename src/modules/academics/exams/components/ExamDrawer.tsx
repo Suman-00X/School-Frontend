@@ -98,7 +98,7 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
     if (exam) {
       if (!Object.keys(changes).length) return;
       update.mutate(
-        { id: exam.id, ...changes },
+        { id: exam.id, version: exam.updatedAt, ...changes },
         {
           onSuccess: res => {
             toast.success(res.message);

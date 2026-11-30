@@ -137,7 +137,7 @@ export function ConcessionDrawer({
       toast.success(res.message);
       onClose();
     };
-    if (concession) update.mutate({ id: concession.id, ...body }, { onSuccess: done, onError });
+    if (concession) update.mutate({ id: concession.id, version: concession.updatedAt, ...body }, { onSuccess: done, onError });
     else create.mutate(body as ConcessionInput, { onSuccess: done, onError });
   };
 

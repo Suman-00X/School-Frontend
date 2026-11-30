@@ -71,7 +71,7 @@ export function ClassDrawer({
     if (values.level !== klass.level) patch.level = values.level;
     if (description !== (klass.description ?? "")) patch.description = description;
     if (!Object.keys(patch).length) return onClose();
-    update.mutate({ id: klass.id, ...patch }, { onSuccess, onError });
+    update.mutate({ id: klass.id, version: klass.updatedAt, ...patch }, { onSuccess, onError });
   };
 
   const title = legacy ? `Set a level for ${klass.className}` : `Edit ${klass.className}`;

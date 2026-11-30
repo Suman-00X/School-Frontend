@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { api, type ListMeta, type Query } from "@/common/api";
+import { api, isVersionConflict, type ListMeta, type Query } from "@/common/api";
 
 /* academicYearId: this call's X-Academic-Year-Id instead of the header switcher's (part of the key) */
 type ReadOptions = { enabled?: boolean; key?: QueryKey; academicYearId?: string };
@@ -42,17 +42,25 @@ export function useApiMutation<TVars, TData = unknown>(
   opts: { invalidate?: string[]; onSuccess?: (res: { data: TData; message: string }, vars: TVars) => void } = {}
 ) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: fn,
-    onSuccess: async (res, vars) => {
-      if (opts.invalidate?.length)
-        await qc.invalidateQueries({
+  const refresh = () =>
+    opts.invalidate?.length
+      ? qc.invalidateQueries({
           predicate: query => {
             const first = query.queryKey[0];
             return typeof first === "string" && opts.invalidate!.some(p => first.startsWith(p));
           }
-        });
+        })
+      : Promise.resolve();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: async (res, vars) => {
+      await refresh();
       opts.onSuccess?.(res, vars);
+    },
+    /* Someone else saved the record first (409 VERSION_CONFLICT): reload it behind the form,
+       which keeps what was typed, so saving again applies the edits over the latest version */
+    onError: async err => {
+      if (isVersionConflict(err)) await refresh();
     }
   });
 }

@@ -6,7 +6,9 @@ import { useApiGet } from "@/common/hooks";
 export const useAccount = (userId: string | undefined) => useApiGet<Account>(userId ? `/users/${userId}` : null);
 
 /* Any subset of the person fields */
-export const updateAccount = (userId: string, body: Record<string, string>) => api.patch<Account>(`/users/${userId}`, body);
+/* version: the account's updatedAt as read (409 VERSION_CONFLICT when someone changed it since) */
+export const updateAccount = (userId: string, body: Record<string, string>, version?: string) =>
+  api.patch<Account>(`/users/${userId}`, body, { version });
 
 /* Signs the person out of every device at once */
 export const deactivateAccount = (userId: string) => api.delete<null>(`/users/${userId}`);

@@ -73,7 +73,8 @@ export const CONCESSIONS_PATH = "/finance/concessions";
 export const GRANTS_PATH = "/finance/concession-grants";
 
 export const createConcession = (body: ConcessionInput) => api.post<Concession>(CONCESSIONS_PATH, body);
-export const updateConcession = ({ id, ...body }: Partial<ConcessionInput> & { id: string }) => api.patch<Concession>(`${CONCESSIONS_PATH}/${id}`, body);
+export const updateConcession = ({ id, version, ...body }: Partial<ConcessionInput> & { id: string; version?: string }) =>
+  api.patch<Concession>(`${CONCESSIONS_PATH}/${id}`, body, { version });
 export const removeConcession = (id: string) => api.delete<unknown>(`${CONCESSIONS_PATH}/${id}`);
 
 /* academicYearId: default the current year */

@@ -149,7 +149,7 @@ export function AssessmentDrawer({
     }
     if (!Object.keys(patch).length) return onClose();
     update.mutate(
-      { id: assessment.id, ...patch },
+      { id: assessment.id, version: assessment.updatedAt, ...patch },
       {
         onSuccess: res => {
           toast.success(res.message);

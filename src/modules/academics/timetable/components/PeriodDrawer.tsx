@@ -95,7 +95,7 @@ export function PeriodDrawer({
     if (body.endTime !== before.endTime) patch.endTime = body.endTime;
     if (body.isBreak !== period.isBreak) patch.isBreak = body.isBreak;
     if (!Object.keys(patch).length) return onClose();
-    update.mutate({ id: period.id, ...patch }, { onSuccess: done, onError });
+    update.mutate({ id: period.id, version: period.updatedAt, ...patch }, { onSuccess: done, onError });
   };
 
   /* The name follows the number while it is still the default (or empty) */

@@ -47,7 +47,8 @@ export const createSubject = (body: SubjectInput) => api.post<Subject>(SUBJECTS_
 /* All or nothing, at most 200 */
 export const createSubjects = (subjects: SubjectInput[]) => api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
 
-export const updateSubject = ({ id, ...body }: Partial<SubjectInput> & { id: string }) => api.patch<Subject>(`${SUBJECTS_PATH}/${id}`, body);
+export const updateSubject = ({ id, version, ...body }: Partial<SubjectInput> & { id: string; version?: string }) =>
+  api.patch<Subject>(`${SUBJECTS_PATH}/${id}`, body, { version });
 
 /* Every subject the person may see (a teacher: the ones of their sections), by name */
 export function useSubjectOptions(enabled = true) {

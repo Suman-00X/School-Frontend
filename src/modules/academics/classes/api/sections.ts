@@ -18,6 +18,8 @@ export type Section = {
   class: { id: string; className: string; classOrder: number };
   classTeacher: TeacherRef;
   deputyClassTeacher: TeacherRef;
+  /* The record's version (If-Match when editing it) */
+  updatedAt: string;
 };
 
 export type SectionInput = {
@@ -38,7 +40,8 @@ export const createSection = (body: SectionInput) => api.post<Section>(SECTIONS_
 /* All or nothing, at most 200 */
 export const createSections = (sections: SectionInput[]) => api.post<Section[]>(`${SECTIONS_PATH}/bulk`, { sections });
 
-export const updateSection = ({ id, ...body }: Partial<SectionInput> & { id: string }) => api.patch<Section>(`${SECTIONS_PATH}/${id}`, body);
+export const updateSection = ({ id, version, ...body }: Partial<SectionInput> & { id: string; version?: string }) =>
+  api.patch<Section>(`${SECTIONS_PATH}/${id}`, body, { version });
 
 /* GET /users/teachers rows, as much as the pickers need */
 export type TeacherOption = {

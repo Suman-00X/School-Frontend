@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PenLine, Save, Undo2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { errorMessage, isApiError } from "@/common/api";
+import { errorMessage, isApiError, isVersionConflict } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, PageHeader, Select, SkeletonBlock, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
@@ -122,7 +122,8 @@ export default function MarksEntryPage() {
     [roster.data]
   );
 
-  /* Marks already saved in the section for the exam (with each entry's id, to clear it) */
+  /* Marks already saved in the section for the exam (with each entry's id, to clear it, and
+     version, so a save over marks someone else saved meanwhile is refused) */
   const saved = useQuery({
     queryKey: [MARKS_PATH, "grid", { examId, sectionId, papers: sectionPapers.map(p => p.id) }],
     enabled: !!examId && !!sectionId && students.length > 0,
@@ -130,13 +131,15 @@ export default function MarksEntryPage() {
       const byId = new Map(sectionPapers.map(p => [p.id, p]));
       const cells: Record<string, Cell> = {};
       const ids: Record<string, string> = {};
+      const versions: Record<string, string> = {};
       for (const m of await fetchSectionMarks(sectionId, examId)) {
         const p = byId.get(m.examPaperId);
         if (!p) continue;
         cells[cellKey(m.studentId, m.examPaperId)] = cellFromRecord(m, p);
         ids[cellKey(m.studentId, m.examPaperId)] = m.id;
+        versions[cellKey(m.studentId, m.examPaperId)] = m.updatedAt;
       }
-      return { cells, ids };
+      return { cells, ids, versions };
     }
   });
   const originals = useMemo(() => saved.data?.cells ?? {}, [saved.data]);
@@ -234,7 +237,7 @@ export default function MarksEntryPage() {
     const sent: Record<string, Cell> = Object.fromEntries(dirtyKeys.map(k => [k, edits[k]!]));
     const entries: MarkEntry[] = keys.map(k => {
       const [studentId, pid] = k.split(":") as [string, string];
-      return entryOf(studentId, paperById.get(pid)!, edits[k]!);
+      return { ...entryOf(studentId, paperById.get(pid)!, edits[k]!), version: saved.data?.versions[k] ?? null };
     });
     setSaving(true);
     const savedKeys: string[] = [];
@@ -258,11 +261,19 @@ export default function MarksEntryPage() {
           }
           setServerRowErrors(byStudent);
           const what = savedKeys.length ? `The first ${savedKeys.length} entries were saved; the rest were not.` : "Nothing was saved.";
-          setFormError(
-            refused.size
-              ? `${refused.size} ${refused.size === 1 ? "entry was" : "entries were"} refused (marked in red). ${what}`
-              : `${errorMessage(err).replace(/\.$/, "")}. ${what}`
-          );
+          if (isVersionConflict(err)) {
+            /* Someone else saved some of these meanwhile: load their marks under the typed ones
+               (kept), so the red rows show what changed and saving again applies these over them */
+            await qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(MARKS_PATH) });
+            setFormError(
+              `${refused.size} ${refused.size === 1 ? "entry was" : "entries were"} changed by someone else while you were typing (marked in red). ${what} Your entries are kept and their latest marks are loaded: check the red rows, then save again to keep yours.`
+            );
+          } else
+            setFormError(
+              refused.size
+                ? `${refused.size} ${refused.size === 1 ? "entry was" : "entries were"} refused (marked in red). ${what}`
+                : `${errorMessage(err).replace(/\.$/, "")}. ${what}`
+            );
           failed = true;
           break;
         }

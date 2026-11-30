@@ -13,6 +13,8 @@ export type Period = {
   startTime: string;
   endTime: string;
   isBreak: boolean;
+  /* The record's version (If-Match when editing it) */
+  updatedAt: string;
 };
 
 export type PeriodInput = {
@@ -33,6 +35,8 @@ export type GridSlot = {
   /* "Class 6-A" */
   section: { id: string; name: string } | null;
   room: string | null;
+  /* The lesson's version (If-Match when editing it) */
+  updatedAt?: string;
 };
 
 export type GridDay = { weekday: number; name: string; slots: GridSlot[] };
@@ -62,13 +66,15 @@ export const teacherGridPath = (teacherId: string) => `/academics/timetable/teac
 export const MY_TIMETABLE_PATH = "/me/teaching/timetable";
 
 export const createPeriod = (body: PeriodInput) => api.post<Period>(PERIODS_PATH, body);
-export const updatePeriod = ({ id, ...body }: Partial<PeriodInput> & { id: string }) => api.patch<Period>(`${PERIODS_PATH}/${id}`, body);
+export const updatePeriod = ({ id, version, ...body }: Partial<PeriodInput> & { id: string; version?: string }) =>
+  api.patch<Period>(`${PERIODS_PATH}/${id}`, body, { version });
 export const deletePeriod = (id: string) => api.delete<Period>(`${PERIODS_PATH}/${id}`);
 
 export const createSlot = (body: SlotInput) => api.post<unknown>(SLOTS_PATH, body);
 /* PATCH: null clears the room */
 export type SlotPatch = Partial<Omit<SlotInput, "sectionId" | "room">> & { room?: string | null };
-export const updateSlot = ({ id, ...body }: SlotPatch & { id: string }) => api.patch<unknown>(`${SLOTS_PATH}/${id}`, body);
+export const updateSlot = ({ id, version, ...body }: SlotPatch & { id: string; version?: string }) =>
+  api.patch<unknown>(`${SLOTS_PATH}/${id}`, body, { version });
 export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${id}`);
 
 /* Every write here can change any grid: refresh them all */

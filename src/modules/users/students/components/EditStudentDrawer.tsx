@@ -33,7 +33,7 @@ export function EditStudentDrawer({ student, onClose }: { student: Student; onCl
       Object.entries(body).map(([k, v]) => [k, v === "" && STUDENT_PROFILE_NULLABLE_KEYS.includes(k) ? null : v])
     );
     save.mutate(
-      { studentId: student.id, ...nulled },
+      { studentId: student.id, version: student.updatedAt, ...nulled },
       {
         onSuccess: res => {
           toast.success(res.message);

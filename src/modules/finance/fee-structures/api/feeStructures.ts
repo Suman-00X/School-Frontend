@@ -45,7 +45,8 @@ export const STRUCTURES_PATH = "/finance/fee-structures";
 
 export const createStructure = (body: StructureInput) => api.post<FeeStructure>(STRUCTURES_PATH, body);
 /* No classId on update */
-export const updateStructure = ({ id, ...body }: Partial<Omit<StructureInput, "classId">> & { id: string }) => api.patch<FeeStructure>(`${STRUCTURES_PATH}/${id}`, body);
+export const updateStructure = ({ id, version, ...body }: Partial<Omit<StructureInput, "classId">> & { id: string; version?: string }) =>
+  api.patch<FeeStructure>(`${STRUCTURES_PATH}/${id}`, body, { version });
 export const removeStructure = (id: string) => api.delete<unknown>(`${STRUCTURES_PATH}/${id}`);
 
 export const useStructure = (id: string | null) => useApiGet<FeeStructure>(id ? `${STRUCTURES_PATH}/${id}` : null);

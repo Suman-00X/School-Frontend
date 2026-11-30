@@ -63,7 +63,7 @@ export default function AcademicYearsPage() {
       confirmLabel: "Make current",
       tone: "primary"
     });
-    if (ok) makeCurrent.mutate({ id: y.id, isCurrent: true }, handlers);
+    if (ok) makeCurrent.mutate({ id: y.id, version: y.updatedAt, isCurrent: true }, handlers);
   };
 
   const askArchive = async (y: AcademicYear) => {

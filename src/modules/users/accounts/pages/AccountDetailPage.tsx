@@ -323,7 +323,7 @@ function EditAccountDrawer({ account, open, onClose }: { account: Account; open:
   const toast = useToast();
   const original = personFromAccount(account);
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string>) => updateAccount(account.id, body), { invalidate: ["/users"] });
+  const save = useApiMutation((body: Record<string, string>) => updateAccount(account.id, body, account.updatedAt), { invalidate: ["/users"] });
   const emailChanged = form.values.email.trim().toLowerCase() !== account.email.toLowerCase();
 
   const close = () => {
@@ -346,7 +346,7 @@ function EditAccountDrawer({ account, open, onClose }: { account: Account; open:
     } catch (e) {
       form.setServerErrors(e);
       /* 409: the email belongs to another account */
-      if (isApiError(e) && e.status === 409) form.setErrors({ email: e.message });
+      if (isApiError(e) && e.status === 409 && e.code !== "VERSION_CONFLICT") form.setErrors({ email: e.message });
     }
   };
 

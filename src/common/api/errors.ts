@@ -1,4 +1,5 @@
-export type ErrorDetail = { location?: string; field: string; message: string };
+/* `current`: on 409 VERSION_CONFLICT, the record as it is now (null when it is gone) */
+export type ErrorDetail = { location?: string; field: string; message: string; current?: unknown };
 
 /* Every non-2xx response from the API, with the backend's error envelope */
 export class ApiError extends Error {
@@ -40,6 +41,9 @@ export class ApiError extends Error {
 
 export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
 
+/* 409: someone else saved the record after it was read here (the version sent was stale) */
+export const isVersionConflict = (e: unknown): e is ApiError => isApiError(e) && e.code === "VERSION_CONFLICT";
+
 /* The server gave no answer within the client's time limit (api/timeout.ts). A write may still
    have been applied, so its message says to check before trying again. */
 export class RequestTimeoutError extends Error {
@@ -68,7 +72,10 @@ export const isNetworkError = (e: unknown) => e instanceof TypeError;
 export const MESSAGES = {
   generic: "Something went wrong. Please try again.",
   offline: "You're offline. Check your connection and try again.",
-  unreachable: "Can't reach the server. Check your connection and try again."
+  unreachable: "Can't reach the server. Check your connection and try again.",
+  /* Forms keep what was typed, and useApiMutation reloads the record behind them */
+  versionConflict:
+    "Someone else changed this record while you were editing it, so your changes were not saved. Your edits are still here: save again to apply them over the latest version, or cancel to see what changed."
 };
 
 /* A message fit to show a person, whatever was thrown: the API's own words for 4xx, never the
@@ -76,6 +83,8 @@ export const MESSAGES = {
 export function errorMessage(e: unknown): string {
   if (isApiError(e)) {
     if (e.status === 403) return e.message || "You don't have access to this.";
+    /* One record's form (registers and mark grids have their own wording, which names them) */
+    if (isVersionConflict(e) && /^Someone else changed this record/.test(e.message)) return MESSAGES.versionConflict;
     /* A short reference support can find in the server's logs (request ids start with it) */
     if (e.status >= 500) return MESSAGES.generic + (e.requestId ? ` (Reference ${e.requestId.slice(0, 8)})` : "");
     return e.message;

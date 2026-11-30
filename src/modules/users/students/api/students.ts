@@ -26,6 +26,8 @@ export type Student = {
   motherTongue?: string | null;
   description?: string | null;
   createdAt: string;
+  /* The record's version: sent back when editing it (If-Match) */
+  updatedAt: string;
   user: UserSummary;
 };
 
@@ -110,8 +112,12 @@ export const useAllStudents = (enabled = true) =>
 export const admitStudent = (body: AdmissionBody) => api.post<AdmissionResult>(STUDENTS_PATH, body);
 
 /* The row comes back without `user`; callers refetch */
-export const updateStudent = ({ studentId, ...body }: Partial<Record<keyof StudentProfileValues, string | null>> & { studentId: string }) =>
-  api.patch<Student>(`${STUDENTS_PATH}/${studentId}`, body);
+export const updateStudent = ({
+  studentId,
+  version,
+  ...body
+}: Partial<Record<keyof StudentProfileValues, string | null>> & { studentId: string; version?: string }) =>
+  api.patch<Student>(`${STUDENTS_PATH}/${studentId}`, body, { version });
 
 export const linkParent = ({ studentId, ...body }: { studentId: string; parentId: string; relation: ParentRelation; isPrimaryContact: boolean }) =>
   api.post<ParentLink>(`${STUDENTS_PATH}/${studentId}/parents`, body);

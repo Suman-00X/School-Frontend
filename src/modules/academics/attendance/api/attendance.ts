@@ -47,6 +47,8 @@ export type RegisterInfo = {
   teacher: { id: string; name: string } | null;
   taken: boolean;
   takenAt: string | null;
+  /* The register's version (null: not taken): sent back as RecordInput.version */
+  version: string | null;
   /* An account id, and that person's name */
   takenBy: string | null;
   takenByName: string | null;
@@ -67,6 +69,8 @@ export type RegisterDay = {
   periodNumber: number | null;
   taken: boolean;
   takenAt: string | null;
+  /* The register's version (null: not taken): sent back as RecordInput.version */
+  version: string | null;
   takenBy: string | null;
   takenByName: string | null;
   substitute: boolean;
@@ -87,6 +91,9 @@ export type RecordInput = {
   subjectId?: string;
   remarks?: string;
   overrideReason?: string;
+  /* The register's version as opened (null: it was not taken): a 409 VERSION_CONFLICT refuses
+     the save when someone else saved the register since */
+  version?: string | null;
   records: { studentId: string; status: AttendanceStatus; remarks?: string }[];
 };
 
