@@ -12,8 +12,9 @@ const ms = (value: unknown, fallback: number) => {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 };
 
-export const REQUEST_TIMEOUT_MS = ms(import.meta.env.VITE_API_TIMEOUT_MS, 30_000);
-export const LONG_REQUEST_TIMEOUT_MS = ms(import.meta.env.VITE_API_LONG_TIMEOUT_MS, 120_000);
+/* (env is optional so the unit tests can load this module outside Vite) */
+export const REQUEST_TIMEOUT_MS = ms(import.meta.env?.VITE_API_TIMEOUT_MS, 30_000);
+export const LONG_REQUEST_TIMEOUT_MS = ms(import.meta.env?.VITE_API_LONG_TIMEOUT_MS, 120_000);
 
 /* A signal that aborts when the caller's does, or when the time is up. The time covers the whole
    call, the response body included. AbortController + setTimeout rather than AbortSignal.any /

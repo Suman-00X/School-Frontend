@@ -20,6 +20,8 @@ npm run dev                 # http://localhost:5173 (proxies /api to :3000)
 
 `npm run build` type-checks and builds. Set `VITE_API_PROXY` to point the dev proxy at another backend.
 
+Unit tests of the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads) run with Node's own runner, no extra packages: `node --import ./test/unit/register.mjs --test "test/unit/*.test.ts"`.
+
 ## Layout
 
 Same shape as the backend: modules → submodules → folders per file type, with an `index` at each level.
