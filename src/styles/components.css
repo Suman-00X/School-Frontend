@@ -702,6 +702,15 @@ a.row-link:hover {
   .table-cards td .cell {
     min-width: 0;
   }
+  /* Desktop cell content asks for room (min-width, no wrapping) that a card doesn't have */
+  .table-cards td .cell > * {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  .table-cards td .cell .nowrap,
+  .table-cards td .cell .mono {
+    white-space: normal;
+  }
   /* Values read left to right under each other, numbers too */
   .table-cards td.align-right,
   .table-cards td.align-center {
