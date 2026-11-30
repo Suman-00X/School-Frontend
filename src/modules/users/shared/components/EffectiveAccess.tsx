@@ -10,6 +10,7 @@ const until = (s: PermissionSource) => (s.validTo ? ` until ${formatDate(s.valid
 
 function SourceChip({ source }: { source: PermissionSource }) {
   if (source.type === "ROLE") return <Badge>Role{source.role ? `: ${roleLabel(source.role)}` : ""}</Badge>;
+  if (source.type === "POLICY") return <Badge tone="success">Role policy{source.role ? `: ${roleLabel(source.role)}` : ""}</Badge>;
   if (source.type === "OPERATOR")
     return (
       <Badge tone="info">

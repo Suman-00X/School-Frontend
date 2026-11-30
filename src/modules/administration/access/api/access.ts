@@ -182,3 +182,26 @@ export type HandoverResult = {
 
 export const useHandover = () =>
   useApiMutation((body: HandoverBody) => api.post<HandoverResult>(`${BASE}/handovers`, body), { invalidate });
+
+/* ---- role policies: the school's changes to the built-in employee roles (ADMIN) ---- */
+
+export type PolicyPermission = {
+  key: string;
+  action: string;
+  label: string;
+  /* Held by the role in the built-in catalogue */
+  byDefault: boolean;
+  /* Held now (the default, less what was taken, plus what was added) */
+  held: boolean;
+  removable: boolean;
+  addable: boolean;
+};
+export type RolePolicySummary = { role: string; removed: string[]; added: string[]; updatedAt: string | null };
+export type RolePolicy = RolePolicySummary & {
+  modules: { module: string; label: string; resources: { resource: string; label: string; permissions: PolicyPermission[] }[] }[];
+};
+
+export const useRolePolicies = () => useApiGet<RolePolicySummary[]>(`${BASE}/role-policies`);
+export const useRolePolicy = (role: string) => useApiGet<RolePolicy>(role ? `${BASE}/role-policies/${role}` : null);
+export const saveRolePolicy = ({ role, removed, added }: { role: string; removed: string[]; added: string[] }) =>
+  api.put<RolePolicy>(`${BASE}/role-policies/${role}`, { removed, added });

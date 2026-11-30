@@ -6,3 +6,4 @@ export const OperatorRoleEditorPage = lazy(() => import("./OperatorRoleEditorPag
 export const OperatorRoleDetailPage = lazy(() => import("./OperatorRoleDetailPage"));
 export const AssignmentsPage = lazy(() => import("./AssignmentsPage"));
 export const HandoverWizardPage = lazy(() => import("./HandoverWizardPage"));
+export const RolePoliciesPage = lazy(() => import("./RolePoliciesPage"));

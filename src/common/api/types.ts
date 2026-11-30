@@ -58,7 +58,8 @@ export type Account = {
 
 /* GET /administration/access/me/access and /administration/access/users/:userId/access */
 export type PermissionSource = {
-  type: "ROLE" | "OPERATOR" | "OWNER";
+  /* POLICY: added to the role by the school's role policy */
+  type: "ROLE" | "POLICY" | "OPERATOR" | "OWNER";
   role?: string;
   operatorRoleId?: string;
   operatorRoleName?: string;
