@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TabItem } from "@/common/ui/Tabs";
+import { useStrip } from "./strip";
 
 /* The shell's header shows the module's submodule tabs. A page that drills into one record
    (a student, an account, an import) or into an area with its own sections replaces them with
@@ -47,6 +48,8 @@ export function DrillHeader({
   const claim = slot?.claim;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => claim?.(), []);
+  /* The tabs scroll on a phone: keep the current one in view */
+  const stripRef = useStrip<HTMLElement>(value);
   if (!slot?.node) return null;
   return createPortal(
     <div className="drill">
@@ -58,7 +61,7 @@ export function DrillHeader({
         {title}
       </h1>
       {tabs && (
-        <nav className="header-tabs" role="tablist">
+        <nav className="header-tabs" role="tablist" ref={stripRef}>
           {tabs
             .filter(t => !t.hidden)
             .map(t => (

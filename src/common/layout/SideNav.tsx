@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
+import { useStrip } from "./strip";
 
 /* A left list of sections inside the content area (for areas with more sections than fit
    in the header), grouped and collapsible:
@@ -22,9 +23,13 @@ export function SideNavLayout({ groups, children }: { groups: SideNavGroup[]; ch
 }
 
 export function SideNav({ groups }: { groups: SideNavGroup[] }) {
+  const { pathname } = useLocation();
   const visible = groups.map(g => ({ ...g, items: g.items.filter(i => !i.hidden) })).filter(g => (g.to ? !g.hidden : g.items.length));
+  /* On a narrow screen the list is one sideways row: the current section is brought into view */
+  const current = visible.flatMap(g => g.items).find(i => i.active)?.label ?? "";
+  const stripRef = useStrip<HTMLElement>(`${pathname}|${current}`);
   return (
-    <nav className="sidenav" aria-label="Sections">
+    <nav className="sidenav" aria-label="Sections" ref={stripRef}>
       {visible.map((g, i) => (
         <Group key={g.label ?? i} group={g} />
       ))}
@@ -54,7 +59,7 @@ function Group({ group }: { group: SideNavGroup }) {
         {item.label}
       </NavLink>
     ) : (
-      <button key={item.label} type="button" className={`sidenav-item${item.active ? " active" : ""}`} onClick={item.onClick}>
+      <button key={item.label} type="button" className={`sidenav-item${item.active ? " active" : ""}`} aria-current={item.active ? "true" : undefined} onClick={item.onClick}>
         {item.label}
       </button>
     )

@@ -86,7 +86,8 @@ Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `Rea
 - **Header:** the active module's submodules as tabs. The header is always the same height.
 - **Drill-in header:** a page about one record (student, account, import, role) or an area with its own sections renders `<DrillHeader back title tabs value onChange />` (`@/common/layout/ShellHeader`). It replaces the module tabs with a back arrow, a title and the page's own tabs. Do not render a second row of tabs inside such a page.
 - **Many sections:** an area with more sections than fit in the header uses `<SideNavLayout groups>` (`@/common/layout/SideNav`), a grouped list on the left of the content.
-- **Right panel:** shortcuts (quick add, my account, text size, day/night). Its actions also live in the account menu, because the panel is hidden on phones.
+- **Right panel:** shortcuts (quick add, my account, text size, day/night). Text size and day/night also live in the account menu.
+- **Narrow screens (960 px and below: phones, tablets, 200 % zoom):** the header has two rows: the menu button, where you are (the module's name or the drill-in title), Quick add, bell and account menu; then the tabs on a full-width row. The rail becomes a drawer behind the menu button (modules with their names, the year switcher at the top); while closed it is `inert`. Rows that scroll sideways (header tabs, a side list on a phone) bring the current item into view and fade the ends that hide more (`useStrip` in `common/layout/strip.ts`).
 
 ## Layout stability
 

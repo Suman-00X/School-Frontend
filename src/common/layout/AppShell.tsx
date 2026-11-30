@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { CaseSensitive, Ellipsis, LogOut, Menu as MenuIcon, Moon, Plus, Sun, UserRound } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useTextSize, useTheme } from "@/common/theme/preferences";
+import { useNarrowScreen } from "@/common/hooks/useMediaQuery";
 import { Avatar, Badge, Button, DISCARD_CHANGES, hasUnsavedChanges, Menu, MenuItem, PageLoader, roleLabel, Select, UnsavedChangesBlocker, useConfirm } from "@/common/ui";
 import { focusFirstMenuItem, menuKeyDown } from "@/common/ui/focus";
 import { fullName } from "@/common/utils/format";
@@ -13,16 +14,48 @@ import { activeLocation, BRAND_ICON, MODULES, QUICK_ACTIONS, tabTarget, type Nav
 import { NotificationBell } from "@/modules/communication";
 import { NoticeGate } from "@/modules/privacy";
 import { ShellHeaderContext, useShellHeaderSlot } from "./ShellHeader";
+import { useStrip } from "./strip";
 
 /* Left: one icon per module. Top: the module's submodule tabs (or a page's drill-in header).
-   Right: a thin panel of shortcuts. Every region has a fixed size, so nothing moves the content. */
+   Right: a thin panel of shortcuts. Every region has a fixed size, so nothing moves the content.
+   Narrow screens (phones, tablets, 200 % zoom): the header has two rows, the module's name (or
+   the drill-in title) with Quick add, bell and account menu, then the tabs on a row of their own;
+   the rail is a drawer behind the menu button with the modules named and the year switcher;
+   text size and day/night are in the account menu. */
 
 export function AppShell() {
   const { canAny } = useAuth();
   const location = useLocation();
+  const narrow = useNarrowScreen();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => setNavOpen(false), [location.pathname]);
   const { slot, setNode, drilled } = useShellHeaderSlot();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const railRef = useRef<HTMLElement>(null);
+  /* The drawer is open only on a narrow screen (widening the window closes it) */
+  const drawerOpen = narrow && navOpen;
+  /* Closed with Escape or the backdrop: focus goes back to the menu button once the header is
+     no longer inert (a link in the drawer instead moves focus to the new page's heading) */
+  const refocusMenu = useRef(false);
+  const closeDrawer = useCallback((refocus: boolean) => {
+    refocusMenu.current = refocus;
+    setNavOpen(false);
+  }, []);
+  /* Open: focus moves into the drawer, onto the current module; Escape closes it */
+  useEffect(() => {
+    if (!drawerOpen) {
+      if (refocusMenu.current) menuButtonRef.current?.focus();
+      refocusMenu.current = false;
+      return;
+    }
+    const rail = railRef.current;
+    (rail?.querySelector<HTMLElement>(".rail-item.active") ?? rail?.querySelector<HTMLElement>(".rail-item"))?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".select-pop")) closeDrawer(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [drawerOpen, closeDrawer]);
 
   const modules = MODULES.map(m => ({ ...m, tabs: m.tabs.filter(t => !t.permissions || canAny(...t.permissions)) })).filter(
     m => m.tabs.length > 0
@@ -44,20 +77,36 @@ export function AppShell() {
         >
           Skip to content
         </a>
-        <Rail modules={modules} activeId={active?.module.id} />
-        <div className="rail-backdrop" onClick={() => setNavOpen(false)} />
-        <header className="header">
-          <Button variant="ghost" icon={<MenuIcon />} className="header-menu" onClick={() => setNavOpen(o => !o)} aria-label="Open menu" />
+        {/* Closed on a narrow screen it is off-canvas: inert, so Tab never visits it */}
+        <Rail modules={modules} activeId={active?.module.id} narrow={narrow} railRef={railRef} inert={narrow && !navOpen} />
+        <div className="rail-backdrop" onClick={() => closeDrawer(true)} />
+        <header className="header" inert={drawerOpen}>
+          <Button
+            ref={menuButtonRef}
+            variant="ghost"
+            icon={<MenuIcon />}
+            className="header-menu"
+            onClick={() => setNavOpen(o => !o)}
+            aria-label="Menu"
+            aria-expanded={drawerOpen}
+            aria-controls="app-nav"
+          />
+          {/* Narrow screens: where you are, above the tabs (a drill-in header shows its own title) */}
+          {!drilled && active && (
+            <span className="header-title" aria-hidden>
+              {active.module.label}
+            </span>
+          )}
           <div className="header-main" ref={setNode}>
             {!drilled && active && <ModuleTabs module={active.module} />}
           </div>
           <div className="header-end">
-            <YearSwitcher />
+            {narrow ? <QuickAdd placement="header" /> : <YearSwitcher />}
             <NotificationBell />
             <UserMenu />
           </div>
         </header>
-        <main className="content" id="main-content" ref={mainRef} tabIndex={-1}>
+        <main className="content" id="main-content" ref={mainRef} tabIndex={-1} inert={drawerOpen}>
           <PageHeading fallback={active?.tab.label ?? active?.module.label ?? "Home"} mainRef={mainRef} />
           {/* A page's code loads on its first visit: the shell stays, the content shows a spinner */}
           <Suspense fallback={<PageLoader label="Loading…" />}>
@@ -65,7 +114,7 @@ export function AppShell() {
           </Suspense>
         </main>
         <UnsavedChangesBlocker />
-        <ShortcutPanel />
+        {!narrow && <ShortcutPanel />}
         {/* The school's privacy notice, once per version (AUD-034) */}
         <NoticeGate />
       </div>
@@ -166,11 +215,22 @@ function useSchoolBrand() {
 /* Module tiles take at most this share of the rail's height; the rest go under "More" */
 const RAIL_SHARE = 0.7;
 
-function Rail({ modules, activeId }: { modules: NavModule[]; activeId?: string }) {
+function Rail({
+  modules,
+  activeId,
+  narrow,
+  railRef,
+  inert
+}: {
+  modules: NavModule[];
+  activeId?: string;
+  narrow: boolean;
+  railRef: RefObject<HTMLElement | null>;
+  inert: boolean;
+}) {
   const brand = useSchoolBrand();
   const { can } = useAuth();
   const Brand = BRAND_ICON;
-  const railRef = useRef<HTMLElement>(null);
   const itemsRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(modules.length);
 
@@ -191,17 +251,22 @@ function Rail({ modules, activeId }: { modules: NavModule[]; activeId?: string }
     observer.observe(rail);
     observer.observe(items);
     return () => observer.disconnect();
-  }, []);
+  }, [railRef]);
 
-  const overflowing = modules.length > fit;
+  /* The drawer on a narrow screen lists every module (it scrolls); the rail puts the rest under More */
+  const overflowing = !narrow && modules.length > fit;
   const shown = overflowing ? modules.slice(0, fit - 1) : modules;
   const rest = overflowing ? modules.slice(fit - 1) : [];
 
   return (
-    <nav className="rail" aria-label="Modules" ref={railRef}>
-      <NavLink to="/" className="rail-brand" title={`${brand.name} (${brand.code})`}>
-        {brand.logoUrl ? <img src={brand.logoUrl} alt="" /> : <Brand size={20} />}
-      </NavLink>
+    <nav className="rail" id="app-nav" aria-label="Modules" ref={railRef} inert={inert}>
+      <div className="rail-head">
+        <NavLink to="/" className="rail-brand" title={`${brand.name} (${brand.code})`} aria-label={`${brand.name || "School"}: home`}>
+          {brand.logoUrl ? <img src={brand.logoUrl} alt="" /> : <Brand size={20} />}
+        </NavLink>
+        {narrow && <span className="rail-school">{brand.name}</span>}
+      </div>
+      {narrow && <YearSwitcher />}
       <div className="rail-items" ref={itemsRef}>
         {shown.map(m => (
           <NavLink key={m.id} to={tabTarget(m.tabs[0]!, can)} className={() => `rail-item${m.id === activeId ? " active" : ""}`} aria-current={m.id === activeId ? "page" : undefined}>
@@ -303,13 +368,18 @@ function ModuleTabs({ module }: { module: NavModule }) {
   const location = useLocation();
   const { can } = useAuth();
   const active = activeLocation(location.pathname, [module]);
+  /* On a phone the row scrolls: the current tab is brought into view on every page */
+  const stripRef = useStrip<HTMLElement>(`${module.id}:${active?.tab.to}`);
   return (
-    <nav className="header-tabs" aria-label={module.label}>
-      {module.tabs.map(t => (
-        <NavLink key={t.to} to={tabTarget(t, can)} className={() => `header-tab${active?.tab.to === t.to ? " active" : ""}`}>
-          {t.label}
-        </NavLink>
-      ))}
+    <nav className="header-tabs" aria-label={module.label} ref={stripRef}>
+      {module.tabs.map(t => {
+        const current = active?.tab.to === t.to;
+        return (
+          <Link key={t.to} to={tabTarget(t, can)} className={`header-tab${current ? " active" : ""}`} aria-current={current ? "page" : undefined}>
+            {t.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -342,6 +412,7 @@ function UserMenu() {
   const confirm = useConfirm();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
+  const { size, toggle: toggleSize } = useTextSize();
   const name = fullName(me?.account ?? session?.user) || "Account";
   return (
     <Menu
@@ -368,7 +439,10 @@ function UserMenu() {
           >
             My account
           </MenuItem>
-          {/* The shortcut panel is hidden on phones; its theme switch lives here too */}
+          {/* The shortcut panel is hidden on narrow screens; its text size and theme switches live here too */}
+          <MenuItem icon={<CaseSensitive />} onClick={toggleSize}>
+            {size === "large" ? "Normal text size" : "Larger text"}
+          </MenuItem>
           <MenuItem icon={theme === "dark" ? <Sun /> : <Moon />} onClick={toggle}>
             {theme === "dark" ? "Day mode" : "Night mode"}
           </MenuItem>
@@ -391,43 +465,58 @@ function UserMenu() {
   );
 }
 
-function ShortcutPanel() {
+/* "Quick add": the create actions the person may use. In the shortcut panel on wide screens,
+   in the header on narrow ones */
+function QuickAdd({ placement }: { placement: "panel" | "header" }) {
   const { canAny } = useAuth();
+  const navigate = useNavigate();
+  const actions = QUICK_ACTIONS.filter(a => canAny(...a.permissions));
+  if (!actions.length) return null;
+  return (
+    <Menu
+      align={placement === "panel" ? "side" : "right"}
+      trigger={(toggle, open) => (
+        <button
+          className={placement === "panel" ? "shortcut shortcut-primary" : "header-quick-add"}
+          onClick={toggle}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label="Quick add"
+          title="Quick add"
+        >
+          <Plus />
+        </button>
+      )}
+    >
+      {close => (
+        <>
+          <div className="menu-header">Quick add</div>
+          {actions.map(a => (
+            <MenuItem
+              key={a.to}
+              icon={<a.icon />}
+              onClick={() => {
+                close();
+                navigate(a.to);
+              }}
+            >
+              {a.label}
+            </MenuItem>
+          ))}
+        </>
+      )}
+    </Menu>
+  );
+}
+
+function ShortcutPanel() {
   const navigate = useNavigate();
   const { theme, toggle: toggleTheme } = useTheme();
   const { size, toggle: toggleSize } = useTextSize();
-  const actions = QUICK_ACTIONS.filter(a => canAny(...a.permissions));
   return (
     <aside className="shortcuts" aria-label="Shortcuts">
       <div className="shortcuts-group">
-        {actions.length > 0 && (
-          <Menu
-            align="side"
-            trigger={(toggle, open) => (
-              <button className="shortcut shortcut-primary" onClick={toggle} aria-expanded={open} aria-label="Quick add" title="Quick add">
-                <Plus />
-              </button>
-            )}
-          >
-            {close => (
-              <>
-                <div className="menu-header">Quick add</div>
-                {actions.map(a => (
-                  <MenuItem
-                    key={a.to}
-                    icon={<a.icon />}
-                    onClick={() => {
-                      close();
-                      navigate(a.to);
-                    }}
-                  >
-                    {a.label}
-                  </MenuItem>
-                ))}
-              </>
-            )}
-          </Menu>
-        )}
+        <QuickAdd placement="panel" />
         <button className="shortcut" onClick={() => navigate("/me/account")} aria-label="My account" title="My account">
           <UserRound />
         </button>

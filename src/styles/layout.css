@@ -467,11 +467,44 @@ html[data-text-size="large"] .dialog {
   zoom: 1.12;
 }
 
-/* ---------- Narrow screens: rail slides in, shortcuts move to the account menu ---------- */
+/* Rows of tabs or sections that scroll sideways: the ends that hide more items fade out
+   (useStrip sets data-more), so people see there is more to swipe to */
+.header-tabs[data-more],
+.sidenav[data-more] {
+  --fade: 28px;
+}
+.header-tabs[data-more="end"],
+.sidenav[data-more="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.header-tabs[data-more="start"],
+.sidenav[data-more="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+}
+.header-tabs[data-more="start end"],
+.sidenav[data-more="start end"] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+/* Shown on narrow screens only */
+.header-title,
+.rail-school,
+.header-quick-add {
+  display: none;
+}
+
+/* ---------- Narrow screens (phones, tablets, 200 % zoom) ----------
+   Header in two rows: menu, where you are (module or drill-in title), Quick add, bell, account;
+   then the tabs on their own full-width row. The rail is a drawer (modules named, year switcher
+   at its top), inert while closed. The shortcut panel's items are in the header and account menu. */
 .rail-backdrop {
   display: none;
 }
 @media (max-width: 960px) {
+  :root {
+    --header-row: 52px;
+    --tabs-row: 44px;
+    --header-height: calc(var(--header-row) + var(--tabs-row));
+  }
   .shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -481,18 +514,27 @@ html[data-text-size="large"] .dialog {
   .shortcuts {
     display: none;
   }
+
+  /* The drawer */
   .rail {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
-    width: var(--rail-width);
+    width: min(300px, 86vw);
+    align-items: stretch;
+    padding: 12px 10px 16px;
     transform: translateX(-100%);
-    transition: transform 0.2s;
+    visibility: hidden;
+    transition:
+      transform 0.2s,
+      visibility 0s 0.2s;
   }
   .shell.nav-open .rail {
     transform: none;
+    visibility: visible;
     box-shadow: var(--shadow-lg);
+    transition: transform 0.2s;
   }
   .shell.nav-open .rail-backdrop {
     display: block;
@@ -501,27 +543,135 @@ html[data-text-size="large"] .dialog {
     background: var(--overlay);
     z-index: 25;
   }
+  .rail-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 6px;
+    margin-bottom: 14px;
+  }
+  .rail-head .rail-brand {
+    margin-bottom: 0;
+  }
+  .rail-school {
+    display: block;
+    min-width: 0;
+    color: #fff;
+    font-weight: 650;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .rail .year-switch {
+    padding: 0 6px 12px;
+  }
+  .rail .year-switch .select {
+    width: 100%;
+    min-width: 0;
+  }
+  .rail-items {
+    gap: 2px;
+  }
+  .rail-item {
+    flex-direction: row;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 6px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    text-align: left;
+  }
+  .rail-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .rail-item.active {
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  /* The header's two rows */
   .header {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--header-row) var(--tabs-row);
+    grid-template-areas:
+      "menu back title end"
+      "tabs tabs tabs tabs";
+    align-items: center;
+    column-gap: 6px;
     padding: 0 8px;
   }
   .header .header-menu {
     display: inline-flex;
+    grid-area: menu;
+    width: 44px;
+    height: 44px;
   }
-  .header-tab {
-    padding: 0 10px;
-    font-size: 13.5px;
+  .header-main,
+  .drill {
+    display: contents;
   }
-  .year-switch .select {
+  .header-title {
+    display: block;
+    grid-area: title;
     min-width: 0;
-    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 650;
+    font-size: 16px;
   }
-  .year-flag {
-    display: none;
+  .drill-back {
+    grid-area: back;
+    width: 40px;
+    height: 40px;
   }
   .drill-title {
-    max-width: 140px;
-    padding: 0 8px;
+    grid-area: title;
+    max-width: none;
+    min-width: 0;
+    padding: 0 4px;
   }
+  .drill-actions {
+    grid-area: tabs;
+    justify-self: end;
+    margin: 0;
+  }
+  .header-end {
+    grid-area: end;
+    gap: 4px;
+  }
+  .header-tabs {
+    grid-area: tabs;
+    align-self: stretch;
+    margin: 0 -8px;
+    padding: 0 4px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .header-tab {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .header-quick-add {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: #fff;
+    cursor: pointer;
+  }
+  .header-quick-add:hover {
+    background: #2563eb;
+  }
+  .header-quick-add svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* Side lists: one row that scrolls sideways */
   .sidenav-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -529,6 +679,7 @@ html[data-text-size="large"] .dialog {
     position: static;
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: none;
   }
   .sidenav-group,
   .sidenav-group-items,
@@ -554,6 +705,11 @@ html[data-text-size="large"] .dialog {
   .sidenav-item {
     white-space: nowrap;
     width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail {
+    transition: none !important;
   }
 }
 
