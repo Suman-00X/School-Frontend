@@ -12,8 +12,13 @@ import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 
 const CLASS_SERIES = [
   { key: "billed", label: "Billed" },
-  { key: "collected", label: "Collected" },
+  { key: "collected", label: "Collected (net of refunds)" },
   { key: "outstanding", label: "Outstanding" }
+];
+
+const MONTH_SERIES = [
+  { key: "received", label: "Received" },
+  { key: "refunded", label: "Refunded" }
 ];
 
 /* RP-01 Fees: collections by month and method, the position per class, concessions, defaulters */
@@ -75,49 +80,61 @@ export function FeesTab() {
       {filters}
       <div className="dash-grid">
         <ChartCard
-          title="Collected by month"
+          title="Received and refunded by month"
+          subtitle="Receipts as taken (gross), and money paid back that month"
           loading={loading}
+          legend={<Legend items={MONTH_SERIES.map((s, i) => ({ label: s.label, color: seriesColor(i) }))} />}
           chart={
             <ColumnChart
-              ariaLabel="Fees collected by month"
+              ariaLabel="Fees received and refunded by month"
               height={240}
-              series={[{ key: "amount", label: "collected" }]}
+              series={MONTH_SERIES}
               formatValue={money}
               formatTick={compactMoney}
-              data={(d?.collections.byMonth ?? []).map(m => ({ label: monthLabel(m.month), values: { amount: m.amount }, note: `${m.payments} payment${m.payments === 1 ? "" : "s"}` }))}
+              data={(d?.collections.byMonth ?? []).map(m => ({
+                label: monthLabel(m.month),
+                values: { received: m.received, refunded: m.refunded },
+                note: `${m.payments} payment${m.payments === 1 ? "" : "s"} · net ${money(m.net)}`
+              }))}
               empty="No payments in this range"
             />
           }
-          table={<MiniTable head={["Month", "Collected", "Payments"]} rows={(d?.collections.byMonth ?? []).map(m => [monthLabel(m.month), money(m.amount), m.payments])} />}
+          table={
+            <MiniTable
+              head={["Month", "Received", "Refunded", "Net of refunds", "Payments"]}
+              rows={(d?.collections.byMonth ?? []).map(m => [monthLabel(m.month), money(m.received), money(m.refunded), money(m.net), m.payments])}
+            />
+          }
         />
         <ChartCard
-          title="By payment method"
+          title="Received by payment method"
+          subtitle="Receipts as taken (gross)"
           loading={loading}
           chart={
             <BarList
-              ariaLabel="Fees collected by payment method"
+              ariaLabel="Fees received by payment method"
               items={methods.map(m => ({ key: m.method, label: enumLabel(m.method), value: m.amount, display: money(m.amount), note: `${m.payments} payment${m.payments === 1 ? "" : "s"}` }))}
               empty="No payments in this range"
             />
           }
-          table={<MiniTable head={["Method", "Collected", "Payments"]} rows={methods.map(m => [enumLabel(m.method), money(m.amount), m.payments])} />}
+          table={<MiniTable head={["Method", "Received", "Payments"]} rows={methods.map(m => [enumLabel(m.method), money(m.amount), m.payments])} />}
         />
         <div className="span-2">
           <ChartCard
             title="By class"
-            subtitle="This academic year, after concessions"
+            subtitle="This academic year, after concessions; collected is net of refunds"
             loading={loading}
             legend={<Legend items={CLASS_SERIES.map((s, i) => ({ label: s.label, color: seriesColor(i) }))} />}
             chart={
               <ColumnChart
-                ariaLabel="Billed, collected and outstanding by class"
+                ariaLabel="Billed, collected net of refunds, and outstanding by class"
                 height={240}
                 series={CLASS_SERIES}
                 formatValue={money}
                 formatTick={compactMoney}
                 data={(d?.byClass ?? []).map(c => ({
                   label: c.className,
-                  values: { billed: c.billed, collected: c.collected, outstanding: c.outstanding },
+                  values: { billed: c.billed, collected: c.netCollected, outstanding: c.outstanding },
                   note: c.concessions ? `${money(c.concessions)} in concessions` : undefined
                 }))}
                 empty="Nothing billed yet"
@@ -125,8 +142,8 @@ export function FeesTab() {
             }
             table={
               <MiniTable
-                head={["Class", "Billed", "Concessions", "Collected", "Outstanding"]}
-                rows={(d?.byClass ?? []).map(c => [c.className, money(c.billed), money(c.concessions), money(c.collected), money(c.outstanding)])}
+                head={["Class", "Billed", "Concessions", "Collected (net of refunds)", "Outstanding"]}
+                rows={(d?.byClass ?? []).map(c => [c.className, money(c.billed), money(c.concessions), money(c.netCollected), money(c.outstanding)])}
               />
             }
           />

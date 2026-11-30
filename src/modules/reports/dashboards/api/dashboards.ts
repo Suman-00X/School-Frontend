@@ -7,10 +7,17 @@ export type Overview = {
   headcounts: { students: number; teachers: number; staff: number; sections: number; classes: number; admissionsLast30Days: number };
   attendanceToday: { date: string; sectionsTaken: number; sectionsTotal: number; absent: number; partlyAbsent: number; presentPercentage: number | null };
   fees: {
-    collectedThisMonth: number;
-    collectedThisYear: number;
+    /* received*: receipts (gross); refunded*: money paid back; netCollected*: received less refunded.
+       The month is the calendar month at the school, today's. */
+    receivedThisMonth: number;
+    refundedThisMonth: number;
+    netCollectedThisMonth: number;
+    receivedThisYear: number;
     refundedThisYear: number;
     netCollectedThisYear: number;
+    /* Older names of receivedThisMonth / receivedThisYear */
+    collectedThisMonth: number;
+    collectedThisYear: number;
     billed: number;
     outstanding: number;
     overdue: number;
@@ -40,10 +47,12 @@ export type FeesReport = {
   to: string;
   collections: {
     /* month "2026-06" */
-    byMonth: { month: string; amount: number; payments: number }[];
+    /* received: receipts (gross; amount is the same, older name); refunded: paid back that month; net: received - refunded */
+    byMonth: { month: string; amount: number; received: number; refunded: number; net: number; payments: number }[];
     byMethod: { method: string; amount: number; payments: number }[];
   };
-  byClass: { classId: string; className: string; billed: number; concessions: number; collected: number; outstanding: number }[];
+  /* netCollected: what the invoices hold as paid, net of refunds (collected: older name) */
+  byClass: { classId: string; className: string; billed: number; concessions: number; collected: number; netCollected: number; outstanding: number }[];
   concessions: { byCategory: { category: string; amount: number; students: number }[] };
   defaulters: {
     studentId: string;

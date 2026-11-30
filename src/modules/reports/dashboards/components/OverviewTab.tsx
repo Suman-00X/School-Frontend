@@ -61,12 +61,17 @@ export function OverviewTab() {
       <StatTiles>
         <StatTile
           loading={loading}
-          label="Net collected"
+          label="Net of refunds, this year"
           value={money(f?.netCollectedThisYear)}
-          hint={f && (f.refundedThisYear ? `${money(f.collectedThisYear)} less ${money(f.refundedThisYear)} refunded` : "Nothing refunded")}
+          hint={f && (f.refundedThisYear ? `${money(f.receivedThisYear)} received less ${money(f.refundedThisYear)} refunded` : "Nothing refunded")}
           title={f ? money(f.netCollectedThisYear) : undefined}
         />
-        <StatTile loading={loading} label="Collected this month" value={money(f?.collectedThisMonth)} hint={d && monthLabel(d.today.slice(0, 7))} />
+        <StatTile
+          loading={loading}
+          label="Received this month"
+          value={money(f?.receivedThisMonth)}
+          hint={d && f && (f.refundedThisMonth ? `${monthLabel(d.today.slice(0, 7))} · ${money(f.refundedThisMonth)} refunded, net ${money(f.netCollectedThisMonth)}` : monthLabel(d.today.slice(0, 7)))}
+        />
         <StatTile loading={loading} label="Outstanding" value={money(f?.outstanding)} hint={f && `Of ${money(f.billed)} billed`} />
         <StatTile
           loading={loading}
@@ -91,8 +96,9 @@ export function OverviewTab() {
             columns={3}
             items={[
               { label: "Billed", value: money(f.billed) },
-              { label: "Collected", value: money(f.collectedThisYear) },
+              { label: "Received (gross)", value: money(f.receivedThisYear) },
               { label: "Refunded", value: money(f.refundedThisYear) },
+              { label: "Net of refunds", value: money(f.netCollectedThisYear) },
               { label: "Concessions given", value: money(f.concessions) },
               { label: "Late fees charged", value: money(f.lateFees) },
               { label: "Late fees waived", value: money(f.lateFeesWaived) },
@@ -101,7 +107,7 @@ export function OverviewTab() {
             ]}
           />
         ) : (
-          <DescriptionList columns={3} items={Array.from({ length: 8 }, (_, i) => ({ label: " ", value: <span className="skeleton" style={{ display: "inline-block", width: "60%", height: 12 }} key={i} /> }))} />
+          <DescriptionList columns={3} items={Array.from({ length: 9 }, (_, i) => ({ label: " ", value: <span className="skeleton" style={{ display: "inline-block", width: "60%", height: 12 }} key={i} /> }))} />
         )}
       </Card>
     </div>
