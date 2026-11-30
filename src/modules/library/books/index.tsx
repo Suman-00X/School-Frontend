@@ -1,9 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import BooksPage from "./pages/BooksPage";
-import BookDetailPage from "./pages/BookDetailPage";
-import CataloguePage from "./pages/CataloguePage";
-import CatalogueEntryPage from "./pages/CatalogueEntryPage";
+import { BooksPage, BookDetailPage, CataloguePage, CatalogueEntryPage } from "./pages/lazy";
 
 /* LB-03: the staff view (/library/books) and the browse view everyone has (/library/catalogue) */
 export const routes: RouteObject[] = [

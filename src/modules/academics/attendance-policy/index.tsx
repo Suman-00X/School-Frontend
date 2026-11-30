@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import AttendancePolicyPage from "./pages/AttendancePolicyPage";
+import { AttendancePolicyPage } from "./pages/lazy";
 
 /* Inside Academics › Setup (see shared/components/SetupLayout). Its own folder, not attendance/,
    which holds the registers (another area of Academics). */

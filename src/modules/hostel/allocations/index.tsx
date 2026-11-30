@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import AllocationsPage from "./pages/AllocationsPage";
-import RolloverPage from "./pages/RolloverPage";
+import { AllocationsPage, RolloverPage } from "./pages/lazy";
 
 /* One allocation's drawer is a path of the page; the static rollover segment outranks it */
 export const routes: RouteObject[] = [

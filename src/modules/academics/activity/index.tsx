@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import AcademicsActivityPage from "./pages/AcademicsActivityPage";
+import { AcademicsActivityPage } from "./pages/lazy";
 
 export const routes: RouteObject[] = [
   {

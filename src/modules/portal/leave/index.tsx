@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import LeavePage from "./pages/LeavePage";
+import { LeavePage } from "./pages/lazy";
 
 /* Inside the portal layout */
 export const childRoutes: RouteObject[] = [

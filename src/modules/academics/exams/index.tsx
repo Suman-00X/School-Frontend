@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import ExamsPage from "./pages/ExamsPage";
-import ExamDetailPage from "./pages/ExamDetailPage";
+import { ExamsPage, ExamDetailPage } from "./pages/lazy";
 
 /* Inside the Exams & results area (side list) */
 export const areaRoutes: RouteObject[] = [

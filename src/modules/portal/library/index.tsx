@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import MyLibraryPage from "./pages/MyLibraryPage";
+import { MyLibraryPage } from "./pages/lazy";
 
 /* Everyone's own loans, reservations and fines (a parent: their children's) */
 export const routes: RouteObject[] = [

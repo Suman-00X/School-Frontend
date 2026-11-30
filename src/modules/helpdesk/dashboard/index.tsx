@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import DashboardPage from "./pages/DashboardPage";
+import { DashboardPage } from "./pages/lazy";
 
 /* helpdesk/dashboard: the helpdesk's figures (HD-05) */
 export const routes: RouteObject[] = [

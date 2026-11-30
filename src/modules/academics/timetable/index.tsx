@@ -1,8 +1,7 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import PeriodsPage from "./pages/PeriodsPage";
-import TimetablePage from "./pages/TimetablePage";
 import { routes as schedulingRoutes } from "../scheduling";
+import { PeriodsPage, TimetablePage } from "./pages/lazy";
 
 /* Inside Academics › Setup › Calendar (see shared/components/SetupLayout) */
 export const routes: RouteObject[] = [

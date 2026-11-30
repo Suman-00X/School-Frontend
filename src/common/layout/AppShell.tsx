@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { CaseSensitive, Ellipsis, LogOut, Menu as MenuIcon, Moon, Plus, Sun, UserRound } from "lucide-react";
@@ -6,7 +6,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useTextSize, useTheme } from "@/common/theme/preferences";
-import { Avatar, Badge, Button, DISCARD_CHANGES, hasUnsavedChanges, Menu, MenuItem, roleLabel, Select, UnsavedChangesBlocker, useConfirm } from "@/common/ui";
+import { Avatar, Badge, Button, DISCARD_CHANGES, hasUnsavedChanges, Menu, MenuItem, PageLoader, roleLabel, Select, UnsavedChangesBlocker, useConfirm } from "@/common/ui";
 import { focusFirstMenuItem, menuKeyDown } from "@/common/ui/focus";
 import { fullName } from "@/common/utils/format";
 import { activeLocation, BRAND_ICON, MODULES, QUICK_ACTIONS, tabTarget, type NavModule } from "@/app/navigation";
@@ -58,7 +58,10 @@ export function AppShell() {
         </header>
         <main className="content" id="main-content" ref={mainRef} tabIndex={-1}>
           <PageHeading fallback={active?.tab.label ?? active?.module.label ?? "Home"} mainRef={mainRef} />
-          <Outlet />
+          {/* A page's code loads on its first visit: the shell stays, the content shows a spinner */}
+          <Suspense fallback={<PageLoader label="Loading…" />}>
+            <Outlet />
+          </Suspense>
         </main>
         <UnsavedChangesBlocker />
         <ShortcutPanel />

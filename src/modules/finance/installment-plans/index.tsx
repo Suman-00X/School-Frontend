@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import InstallmentPlansPage from "./pages/InstallmentPlansPage";
-import PlanAssignmentsPage from "./pages/PlanAssignmentsPage";
+import { InstallmentPlansPage, PlanAssignmentsPage } from "./pages/lazy";
 
 /* Inside Finance › Setup (side list) */
 export const routes: RouteObject[] = [

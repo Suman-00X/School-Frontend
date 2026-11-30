@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import RoutesPage from "./pages/RoutesPage";
-import RouteDetailPage from "./pages/RouteDetailPage";
+import { RoutesPage, RouteDetailPage } from "./pages/lazy";
 
 export const routes: RouteObject[] = [
   { path: "/transport/routes", element: <RequirePermission permission="transport.routes.read"><RoutesPage /></RequirePermission> },

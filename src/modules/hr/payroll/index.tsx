@@ -1,10 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import PayrollRunDetailPage from "./pages/PayrollRunDetailPage";
-import PayrollRunsPage from "./pages/PayrollRunsPage";
-import PayslipPage from "./pages/PayslipPage";
-import SalaryRedirect from "./pages/SalaryRedirect";
-import SalarySetupPage from "./pages/SalarySetupPage";
+import { PayrollRunDetailPage, PayrollRunsPage, PayslipPage, SalaryRedirect, SalarySetupPage } from "./pages/lazy";
 
 /* hr/payroll: salary setup (HR-02), payroll runs (HR-05) and payslips (HR-06) */
 export const routes: RouteObject[] = [

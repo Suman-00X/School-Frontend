@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import LibraryActivityPage from "./pages/LibraryActivityPage";
+import { LibraryActivityPage } from "./pages/lazy";
 
 /* Shown inside Library › Setup (side list) */
 export const setupRoutes: RouteObject[] = [

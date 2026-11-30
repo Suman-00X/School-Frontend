@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import AccountsListPage from "./pages/AccountsListPage";
-import AccountDetailPage from "./pages/AccountDetailPage";
+import { AccountsListPage, AccountDetailPage } from "./pages/lazy";
 
 /* List page: shown inside User Management (Admin), with its side list */
 export const listRoutes: RouteObject[] = [

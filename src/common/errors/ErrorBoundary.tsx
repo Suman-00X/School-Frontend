@@ -1,10 +1,12 @@
-import { Component, useEffect, type ErrorInfo, type ReactNode } from "react";
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import { isRouteErrorResponse, useLocation, useNavigate, useRouteError } from "react-router-dom";
-import { ServerCrash } from "lucide-react";
+import { RefreshCw, ServerCrash, WifiOff } from "lucide-react";
+import { useOnline } from "@/common/hooks/useOnline";
 import { Button, ButtonLink } from "@/common/ui/Button";
 import { NotFound } from "@/common/ui/ErrorState";
 import { EmptyState } from "@/common/ui/Feedback";
 import { Page } from "@/common/ui/PageHeader";
+import { isChunkLoadError, reloadForNewVersion } from "./chunks";
 import { describeError, reportError } from "./report";
 
 /* Errors thrown while a page renders. Three layers, so the least possible is lost:
@@ -15,6 +17,36 @@ import { describeError, reportError } from "./report";
    People see a plain message with "Try again" and "Go home"; the stack is shown in development only. */
 
 const MESSAGE = "The rest of the app still works. Try again, or go back to the home page.";
+
+/* A page's files could not be loaded: a new version is out, or the connection dropped. Offline,
+   it says so and reloads by itself once the connection is back. */
+function NewVersion() {
+  const online = useOnline();
+  const [offlineAtFirst] = useState(() => !online);
+  useEffect(() => {
+    if (online && offlineAtFirst) window.location.reload();
+  }, [online, offlineAtFirst]);
+  if (!online)
+    return (
+      <EmptyState
+        icon={<WifiOff />}
+        title="You're offline"
+        message="This page hasn't been opened on this device yet, so it needs a connection. It will load as soon as you're back online."
+      />
+    );
+  return (
+    <EmptyState
+      icon={<RefreshCw />}
+      title="This page couldn't be loaded"
+      message="A new version of the app may be available, or the connection dropped. Reload to continue."
+      actions={
+        <Button variant="primary" onClick={() => window.location.reload()}>
+          Reload
+        </Button>
+      }
+    />
+  );
+}
 
 function DevDetails({ error }: { error: unknown }) {
   if (!import.meta.env.DEV) return null;
@@ -31,7 +63,20 @@ export function RouteError() {
   const error = useRouteError();
   const location = useLocation();
   const navigate = useNavigate();
-  useEffect(() => reportError(error, { source: "route", path: location.pathname }), [error, location.pathname]);
+  const chunk = isChunkLoadError(error);
+  useEffect(() => {
+    /* Once by itself; if that already happened, the panel below offers it */
+    if (chunk && reloadForNewVersion()) return;
+    reportError(error, { source: chunk ? "chunk" : "route", path: location.pathname });
+  }, [error, chunk, location.pathname]);
+  if (chunk)
+    return (
+      <Page>
+        <div role="alert">
+          <NewVersion />
+        </div>
+      </Page>
+    );
   if (isRouteErrorResponse(error) && error.status === 404)
     return (
       <Page>
@@ -88,7 +133,17 @@ function FullPageError({ error, onRetry }: { error: unknown; onRetry: () => void
 
 export function RootRouteError() {
   const error = useRouteError();
-  useEffect(() => reportError(error, { source: "route" }), [error]);
+  const chunk = isChunkLoadError(error);
+  useEffect(() => {
+    if (chunk && reloadForNewVersion()) return;
+    reportError(error, { source: chunk ? "chunk" : "route" });
+  }, [error, chunk]);
+  if (chunk)
+    return (
+      <div className="page-loader full" role="alert">
+        <NewVersion />
+      </div>
+    );
   return <FullPageError error={error} onRetry={() => window.location.reload()} />;
 }
 

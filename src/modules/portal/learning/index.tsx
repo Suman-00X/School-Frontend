@@ -1,13 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import OverviewPage from "./pages/OverviewPage";
-import TimetablePage from "./pages/TimetablePage";
-import AttendancePage from "./pages/AttendancePage";
-import ResultsPage from "./pages/ResultsPage";
-import AdmitCardsPage from "./pages/AdmitCardsPage";
-import CalendarPage from "./pages/CalendarPage";
-import TeachingSectionsPage from "./pages/TeachingSectionsPage";
-import TeachingTimetablePage from "./pages/TeachingTimetablePage";
+import { OverviewPage, TimetablePage, AttendancePage, ResultsPage, AdmitCardsPage, CalendarPage, TeachingSectionsPage, TeachingTimetablePage } from "./pages/lazy";
 
 /* Pages of one child, inside the portal layout (/me/students/:studentId/…) */
 export const childRoutes: RouteObject[] = [

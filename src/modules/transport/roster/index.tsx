@@ -1,7 +1,7 @@
 import type { RouteObject } from "react-router-dom";
 import { Navigate, useParams } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import RosterPage from "./pages/RosterPage";
+import { RosterPage } from "./pages/lazy";
 
 /* The spec's path for one route's roster opens the roster page on that route */
 function RouteRosterRedirect() {

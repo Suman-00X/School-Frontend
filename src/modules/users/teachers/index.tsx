@@ -1,8 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import TeachersListPage from "./pages/TeachersListPage";
-import NewTeacherPage from "./pages/NewTeacherPage";
-import TeacherDetailPage from "./pages/TeacherDetailPage";
+import { TeachersListPage, NewTeacherPage, TeacherDetailPage } from "./pages/lazy";
 
 /* List and create pages: shown inside User Management (Admin), with its side list */
 export const listRoutes: RouteObject[] = [

@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import StockChecksPage from "./pages/StockChecksPage";
-import StockCheckPage from "./pages/StockCheckPage";
+import { StockChecksPage, StockCheckPage } from "./pages/lazy";
 
 /* LB-07 */
 export const routes: RouteObject[] = [

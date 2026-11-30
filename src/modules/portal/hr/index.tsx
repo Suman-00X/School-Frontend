@@ -1,8 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import MyAttendancePage from "./pages/MyAttendancePage";
-import MyLeavePage from "./pages/MyLeavePage";
-import MyPayslipsPage from "./pages/MyPayslipsPage";
+import { MyAttendancePage, MyLeavePage, MyPayslipsPage } from "./pages/lazy";
 
 /* Every employee's own attendance, leave and payslips */
 export const routes: RouteObject[] = [

@@ -1,7 +1,7 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import ClassTimetableGeneratorPage from "./pages/ClassTimetableGeneratorPage";
 import { GENERATE_TIMETABLE_PATH } from "./api/scheduling";
+import { ClassTimetableGeneratorPage } from "./pages/lazy";
 
 /* Inside Academics › Setup › Calendar, next to Timetables (mounted by the timetable submodule's routes) */
 export const routes: RouteObject[] = [

@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import GradingPage from "./pages/GradingPage";
+import { GradingPage } from "./pages/lazy";
 
 /* Inside Academics › Setup (see shared/components/SetupLayout). Grade scales, result policies and
    assessment schemes are configured here (their own backend submodules); results are published

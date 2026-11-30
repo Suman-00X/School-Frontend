@@ -46,6 +46,8 @@ src/
 
 Each submodule has `pages/`, `components/`, `api/` and an `index.tsx` that exports its `routes`. A module's `index.ts` collects its submodules' routes; `app/router.tsx` mounts the modules.
 
+Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `React.lazy`, and its `index.tsx` imports them from there (never `import X from "./pages/X"`), so each page downloads on its first visit. The shell shows a spinner in the content area meanwhile; a page whose file is gone after a release reloads the app once, then offers a Reload button. The sign-in and password-link pages stay in the main bundle.
+
 ## Conventions
 
 - **Permissions decide what is shown.** Use `useAuth().can("users.accounts.update")` or `<Can permission=…>` for buttons, and `RequirePermission` on routes. Check permission keys, never role names. The backend still checks every call.

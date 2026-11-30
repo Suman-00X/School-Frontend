@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import InboxPage from "./pages/InboxPage";
-import SendMessagePage from "./pages/SendMessagePage";
+import { InboxPage, SendMessagePage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [

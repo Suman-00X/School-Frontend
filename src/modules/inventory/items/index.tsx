@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import ItemDetailPage from "./pages/ItemDetailPage";
-import ItemsPage from "./pages/ItemsPage";
+import { ItemDetailPage, ItemsPage } from "./pages/lazy";
 
 /* inventory/items (IN-03) */
 export const routes: RouteObject[] = [

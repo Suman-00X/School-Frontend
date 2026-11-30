@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import { PublicOnly, RequireAuth } from "@/common/auth";
 import { RootRouteError, RouteError } from "@/common/errors";
 import { AppShell } from "@/common/layout/AppShell";
-import { NotFound, Page } from "@/common/ui";
+import { NotFound, Page, PageLoader } from "@/common/ui";
 import { linkRoutes as authLinkRoutes, publicRoutes as authPublicRoutes, routes as authRoutes } from "@/modules/auth";
 import { routes as homeRoutes } from "@/modules/home";
 import { importListRoutes, routes as administrationRoutes } from "@/modules/administration";
@@ -24,6 +25,12 @@ import { routes as helpdeskRoutes } from "@/modules/helpdesk";
    rail and header stay); anything above it (sign-in pages, the shell itself) gets <RootRouteError> */
 export const router = createBrowserRouter([
   {
+    /* Pages load their code on first visit; outside the shell this shows while one loads */
+    element: (
+      <Suspense fallback={<PageLoader full />}>
+        <Outlet />
+      </Suspense>
+    ),
     errorElement: <RootRouteError />,
     children: [
       {

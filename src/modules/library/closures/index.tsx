@@ -1,7 +1,7 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { SETUP_READERS } from "../policy";
-import ClosuresPage from "./pages/ClosuresPage";
+import { ClosuresPage } from "./pages/lazy";
 
 /* LB-02; inside Library › Setup */
 export const setupRoutes: RouteObject[] = [

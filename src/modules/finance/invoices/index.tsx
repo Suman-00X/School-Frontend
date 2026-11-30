@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import InvoicesPage from "./pages/InvoicesPage";
-import InvoiceDetailPage from "./pages/InvoiceDetailPage";
+import { InvoicesPage, InvoiceDetailPage } from "./pages/lazy";
 
 /* Finance › Invoices (header tab); an invoice is a drill-in page */
 export const routes: RouteObject[] = [

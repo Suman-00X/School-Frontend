@@ -1,11 +1,7 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { AccessLayout } from "./components/AccessLayout";
-import OperatorRolesListPage from "./pages/OperatorRolesListPage";
-import OperatorRoleEditorPage from "./pages/OperatorRoleEditorPage";
-import OperatorRoleDetailPage from "./pages/OperatorRoleDetailPage";
-import AssignmentsPage from "./pages/AssignmentsPage";
-import HandoverWizardPage from "./pages/HandoverWizardPage";
+import { OperatorRolesListPage, OperatorRoleEditorPage, OperatorRoleDetailPage, AssignmentsPage, HandoverWizardPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell.
    The "Access control" area (header tab /administration/access) has a side list of sections;

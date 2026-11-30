@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import NepPolicyPage from "./pages/NepPolicyPage";
+import { NepPolicyPage } from "./pages/lazy";
 
 /* Inside Academics › Setup › Policy (see shared/components/SetupLayout) */
 export const routes: RouteObject[] = [

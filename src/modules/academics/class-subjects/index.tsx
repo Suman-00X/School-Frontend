@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import CurriculumPage from "./pages/CurriculumPage";
+import { CurriculumPage } from "./pages/lazy";
 
 /* Inside Academics › Setup › Curriculum (see shared/components/SetupLayout) */
 export const routes: RouteObject[] = [

@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import HrActivityPage from "./pages/HrActivityPage";
+import { HrActivityPage } from "./pages/lazy";
 
 /* hr activity log (MA-01): owners and ADMIN only */
 export const routes: RouteObject[] = [

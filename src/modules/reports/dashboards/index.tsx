@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import DashboardsPage from "./pages/DashboardsPage";
+import { DashboardsPage } from "./pages/lazy";
 
 const KEYS = ["reports.dashboards.overview", "reports.dashboards.attendance", "reports.dashboards.fees", "reports.dashboards.academics"];
 

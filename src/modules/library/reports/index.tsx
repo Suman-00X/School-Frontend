@@ -1,6 +1,6 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import ReportsPage from "./pages/ReportsPage";
+import { ReportsPage } from "./pages/lazy";
 
 /* LB-08 */
 export const routes: RouteObject[] = [

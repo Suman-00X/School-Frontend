@@ -11,6 +11,21 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) }
   },
+  /* Pages are lazy (each module's pages/lazy.ts), so each loads its own chunk on first visit.
+     React, the router and TanStack Query go in one vendor chunk and the icons in another: they
+     change rarely, so browsers keep them across releases. */
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "vendor", test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler|@tanstack)[\\/]/, priority: 2 },
+            { name: "icons", test: /node_modules[\\/]lucide-react[\\/]/, priority: 1 }
+          ]
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     proxy: {

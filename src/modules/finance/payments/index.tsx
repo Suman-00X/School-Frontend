@@ -3,9 +3,7 @@ import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { areaRoutes as settlementRoutes } from "../settlements";
 import { PaymentsLayout } from "./components/PaymentsLayout";
-import CounterPage from "./pages/CounterPage";
-import PaymentsPage from "./pages/PaymentsPage";
-import RefundsPage from "./pages/RefundsPage";
+import { CounterPage, PaymentsPage, RefundsPage } from "./pages/lazy";
 
 const read = (page: ReactNode) => <RequirePermission permission="finance.payments.read">{page}</RequirePermission>;
 

@@ -1,7 +1,6 @@
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
-import EnrollmentsPage from "./pages/EnrollmentsPage";
-import PromotionWizardPage from "./pages/PromotionWizardPage";
+import { EnrollmentsPage, PromotionWizardPage } from "./pages/lazy";
 
 /* The "Enrollments" header tab of Academics */
 export const routes: RouteObject[] = [

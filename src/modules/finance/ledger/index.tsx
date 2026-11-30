@@ -1,12 +1,7 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { LedgerLayout } from "./components/LedgerLayout";
-import AccountsPage from "./pages/AccountsPage";
-import AccountLedgerPage from "./pages/AccountLedgerPage";
-import JournalPage from "./pages/JournalPage";
-import NewJournalEntryPage from "./pages/NewJournalEntryPage";
-import TrialBalancePage from "./pages/TrialBalancePage";
-import IncomeSummaryPage from "./pages/IncomeSummaryPage";
+import { AccountsPage, AccountLedgerPage, JournalPage, NewJournalEntryPage, TrialBalancePage, IncomeSummaryPage } from "./pages/lazy";
 
 /* Finance › Ledger (FI-13): accounts, journal, trial balance and income summary in one side list.
    A journal entry opens as a drawer over the journal. */

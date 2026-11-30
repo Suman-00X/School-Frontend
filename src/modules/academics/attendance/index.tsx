@@ -1,10 +1,8 @@
 import { type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { AttendanceLayout } from "./components/AttendanceLayout";
-import CoverPage from "./pages/CoverPage";
-import MissingRegistersPage from "./pages/MissingRegistersPage";
-import RegisterPage from "./pages/RegisterPage";
 import { LeaveRequestsPage } from "../student-leaves";
+import { CoverPage, MissingRegistersPage, RegisterPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell. The "Attendance" header tab is a side list of
    sections; the attendance policy (/academics/attendance/policy) belongs to Setup. */
