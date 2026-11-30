@@ -5,13 +5,18 @@ import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { useApiMutation } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, FormActions, Kpi, Page, PageHeader, Select, Stepper, useConfirm, useToast } from "@/common/ui";
+import { useCapacityOverride } from "@/common/components/capacity-override";
+import { useApiList, useApiMutation } from "@/common/hooks";
+import { Alert, Badge, Button, ButtonLink, Card, DataTable, EmptyState, FormActions, Kpi, Page, PageHeader, Select, Stepper, useConfirm, useToast } from "@/common/ui";
+import { formatDate, formatDateTime, todayIso } from "@/common/utils/format";
 import { SectionSelect, sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
 import { ENROLLMENTS_PAGE, SETUP_PATHS } from "../../shared/utils/paths";
 import {
   ENROLLMENTS_PATH,
+  PROMOTIONS_PATH,
   promoteSection,
+  undoPromotion,
+  type PromotionBatch,
   studentLabel,
   useRoster,
   useYearSections,
@@ -50,6 +55,12 @@ export default function PromotionWizardPage() {
   const roster = useRoster(fromSection);
   const targetSections = useYearSections(toYear);
   const run = useApiMutation(promoteSection, { invalidate: [ENROLLMENTS_PATH] });
+  const undo = useApiMutation(undoPromotion, { invalidate: [ENROLLMENTS_PATH] });
+  const capacity = useCapacityOverride();
+  /* Promotions out of the header's year: each can be undone as a whole (AUD-061) */
+  const promotions = useApiList<PromotionBatch>(PROMOTIONS_PATH, { limit: 10 });
+  /* Before the year ends: the students stay in this year's registers until the new year is current */
+  const early = !!year && todayIso() <= year.endDate;
 
   const students = useMemo(
     () => (roster.data ?? []).filter(e => e.status === "ACTIVE").sort((a, b) => (a.rollNumber ?? "").localeCompare(b.rollNumber ?? "", undefined, { numeric: true })),
@@ -98,23 +109,57 @@ export default function PromotionWizardPage() {
       .map(e => ({ e, c: choiceOf(e) }))
       .filter(({ c }) => c.action !== "PROMOTE" || (c.toSectionId && c.toSectionId !== toSection))
       .map(({ e, c }) => ({ studentId: e.studentId, action: c.action, ...(c.action !== "LEAVE" && c.toSectionId ? { toSectionId: c.toSectionId } : {}) }));
+    const here = source ? sectionTitle(source) : "the section";
     const ok = await confirm({
-      title: `Promote ${source ? sectionTitle(source) : "the section"} into ${toYearName}?`,
-      message: `${counts.PROMOTE} promoted, ${counts.REPEAT} repeating, ${counts.LEAVE} leaving. Their ${year?.yearName ?? ""} enrollments close (marked left); leavers' transport seats and hostel beds end.`,
-      confirmLabel: "Promote",
+      title: `Promote ${here} into ${toYearName}?`,
+      message: early
+        ? `${counts.PROMOTE} promoted, ${counts.REPEAT} repeating, ${counts.LEAVE} leaving. ${year?.yearName} runs until ${formatDate(year!.endDate)}: the students are enrolled in ${toYearName} now and stay in ${here} (attendance, marks, fees) until ${toYearName} becomes the current year; leavers leave then. You can undo this promotion.`
+        : `${counts.PROMOTE} promoted, ${counts.REPEAT} repeating, ${counts.LEAVE} leaving. Their ${year?.yearName ?? ""} enrollments close (marked left); leavers' transport seats and hostel beds end. You can undo this promotion.`,
+      confirmLabel: early ? "Promote early" : "Promote",
       tone: "primary"
     });
     if (!ok) return;
-    run.mutate(
-      { fromSectionId: fromSection, toAcademicYearId: toYear, toSectionId: toSection, overrides },
-      {
-        onSuccess: res => {
-          toast.success(res.message || "Section promoted");
-          setResult(res.data);
+    const send = (capacityOverrideReason?: string) =>
+      run.mutate(
+        {
+          fromSectionId: fromSection,
+          toAcademicYearId: toYear,
+          toSectionId: toSection,
+          overrides,
+          ...(early && { confirmEarly: true }),
+          ...(capacityOverrideReason && { capacityOverrideReason })
         },
-        onError: err => setMessage(errorMessage(err))
-      }
-    );
+        {
+          onSuccess: res => {
+            toast.success(res.message || "Section promoted");
+            setResult(res.data);
+          },
+          /* A full target section: an administrator may place the students anyway, with a reason */
+          onError: async err => {
+            const reason = await capacity.ask(err);
+            if (reason) return send(reason);
+            setMessage(errorMessage(err));
+          }
+        }
+      );
+    send();
+  };
+
+  const undoBatch = async (batchId: string, what: string) => {
+    const ok = await confirm({
+      title: `Undo the promotion of ${what}?`,
+      message: "Their new enrollments are removed and their enrollments in this year are open again, as before the promotion. Refused once the new year has their attendance, marks or invoices.",
+      confirmLabel: "Undo promotion"
+    });
+    if (!ok) return false;
+    try {
+      const res = await undo.mutateAsync(batchId);
+      toast.success(res.message);
+      return true;
+    } catch (err) {
+      toast.error(err);
+      return false;
+    }
   };
 
   const crumbs = [{ label: "Enrollments", to: ENROLLMENTS_PAGE }, { label: "Promote a section" }];
@@ -127,9 +172,15 @@ export default function PromotionWizardPage() {
         <div className="kpis">
           <Kpi label="Promoted" value={result.promoted} />
           <Kpi label="Repeating" value={result.repeated} />
-          <Kpi label="Left" value={result.left} />
+          <Kpi label={result.deferred ? "Leaving at year end" : "Left"} value={result.left} />
           <Kpi label="Skipped" value={result.skipped.length} hint={result.skipped.length ? "See below" : undefined} />
         </div>
+        {result.deferred && (
+          <Alert tone="info">
+            The students stay in {source ? sectionTitle(source) : "their section"} for the rest of {year?.yearName} (attendance, marks, fees) and move when {toYearName} becomes the
+            current year.
+          </Alert>
+        )}
         <Card flush title="Skipped" subtitle={result.skipped.length ? "Nothing changed for these students" : undefined}>
           <DataTable
             rows={result.skipped}
@@ -143,6 +194,21 @@ export default function PromotionWizardPage() {
         </Card>
         <FormActions>
           <ButtonLink to={`${ENROLLMENTS_PAGE}?section=${fromSection}`}>Back to the roster</ButtonLink>
+          {result.promotionBatchId && (
+            <Button
+              loading={undo.isPending}
+              onClick={() =>
+                void undoBatch(result.promotionBatchId!, source ? sectionTitle(source) : "this section").then(done => {
+                  if (done) {
+                    setResult(null);
+                    setStep(0);
+                  }
+                })
+              }
+            >
+              Undo this promotion
+            </Button>
+          )}
           <Button
             variant="primary"
             onClick={() => {
@@ -163,6 +229,36 @@ export default function PromotionWizardPage() {
     <Page>
       <PageHeader title="Promote a section" subtitle={`From ${year?.yearName ?? "this year"} into another year, one section at a time`} breadcrumbs={crumbs} />
       <Stepper steps={STEPS} current={step} onStepClick={setStep} />
+      {capacity.dialog}
+      {step === 0 && (promotions.rows?.length ?? 0) > 0 && (
+        <Card flush title="Recent promotions" subtitle={`Out of ${year?.yearName ?? "this year"}: each can be undone as a whole`}>
+          <DataTable
+            rows={promotions.rows ?? []}
+            rowKey={b => b.id}
+            columns={[
+              {
+                key: "section",
+                header: "Section",
+                render: b => (b.fromSectionId ? (sourceSections.byId.get(b.fromSectionId) ? sectionTitle(sourceSections.byId.get(b.fromSectionId)!) : "A section") : "One student")
+              },
+              { key: "when", header: "When", render: b => formatDateTime(b.createdAt) },
+              { key: "counts", header: "Moved", render: b => `${b.counts.promoted} promoted, ${b.counts.repeated} repeating, ${b.counts.left} leaving` },
+              {
+                key: "state",
+                header: "",
+                render: b =>
+                  b.undoneAt ? (
+                    <Badge>Undone</Badge>
+                  ) : (
+                    <Button size="sm" loading={undo.isPending && undo.variables === b.id} onClick={() => void undoBatch(b.id, b.fromSectionId && sourceSections.byId.get(b.fromSectionId) ? sectionTitle(sourceSections.byId.get(b.fromSectionId)!) : "one student")}>
+                      Undo
+                    </Button>
+                  )
+              }
+            ]}
+          />
+        </Card>
+      )}
       {step === 0 && (
         <Card title="Sections">
           {!targets.options.length ? (

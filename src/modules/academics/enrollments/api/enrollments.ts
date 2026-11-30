@@ -52,6 +52,8 @@ export type PromoteInput = {
   toSectionId: string;
   admissionType?: AdmissionType;
   capacityOverrideReason?: string;
+  /* Before the old year has ended: required, and the old enrollment stays open until the new year is current */
+  confirmEarly?: boolean;
 };
 export const promote = (body: PromoteInput) => api.post<Enrollment>(`${ENROLLMENTS_PATH}/promotions`, body, { academicYearId: null });
 
@@ -64,6 +66,7 @@ export type BulkPromoteInput = {
   toSectionId: string;
   overrides: PromotionOverride[];
   capacityOverrideReason?: string;
+  confirmEarly?: boolean;
 };
 export type BulkPromotionResult = {
   promoted: number;
@@ -71,7 +74,29 @@ export type BulkPromotionResult = {
   left: number;
   skipped: { studentId: string; reason: string }[];
   enrollments: Enrollment[];
+  /* Promoted before the year ended: the students stay in their section until the new year is current */
+  deferred: boolean;
+  /* To undo it (null when nobody was moved) */
+  promotionBatchId: string | null;
 };
+
+/* A promotion as kept for undoing it (GET /academics/enrollments/promotions, the header's year as the source) */
+export type PromotionBatch = {
+  id: string;
+  fromAcademicYearId: string;
+  toAcademicYearId: string;
+  fromSectionId: string | null;
+  toSectionId: string;
+  deferred: boolean;
+  sourcesClosedAt: string | null;
+  createdAt: string;
+  undoneAt: string | null;
+  counts: { promoted: number; repeated: number; left: number };
+};
+export const PROMOTIONS_PATH = `${ENROLLMENTS_PATH}/promotions`;
+/* Removes the new enrollments and reopens the old ones (refused once the new year has attendance, marks or invoices) */
+export const undoPromotion = (id: string) =>
+  api.delete<{ removed: number; reopened: number }>(`${PROMOTIONS_PATH}/${id}`);
 export const promoteSection = (body: BulkPromoteInput) => api.post<BulkPromotionResult>(`${ENROLLMENTS_PATH}/promotions/bulk`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const studentLabel = (e: Pick<Enrollment, "student">) => `${e.student.user.firstName} ${e.student.user.lastName}`.trim();

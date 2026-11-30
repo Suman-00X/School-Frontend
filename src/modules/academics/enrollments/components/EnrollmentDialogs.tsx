@@ -4,7 +4,8 @@ import { errorMessage, isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Dialog, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import { Button, Dialog, Field, RadioGroup, Select, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
+import { formatDate, todayIso } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import { SETUP_PATHS } from "../../shared/utils/paths";
@@ -125,6 +126,7 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
 /* Promote one student into a section of another year; this year's enrollment closes */
 export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment; onClose: () => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const { selected: year } = useAcademicYear();
   const targets = useTargetYears();
   const [toYear, setToYear] = useState(targets.defaultId);
@@ -137,7 +139,7 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
   const capacity = useCapacityOverride();
   const name = studentLabel(enrollment);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!toYear) errs.toAcademicYearId = "Pick the year";
@@ -146,6 +148,18 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
     setFormError(null);
     if (Object.keys(errs).length || !year) return;
     const from = year.id;
+    /* Before the year ends (AUD-061): say what happens, and confirm it */
+    const early = todayIso() <= year.endDate;
+    if (early) {
+      const nextYear = targets.options.find(o => o.value === toYear)?.label ?? "the next year";
+      const ok = await confirm({
+        title: `Promote ${name} early?`,
+        message: `${year.yearName} runs until ${formatDate(year.endDate)}. ${name} is enrolled in ${nextYear} now and stays in their current section (attendance, marks, fees) until ${nextYear} becomes the current year. You can undo it from Promote a section.`,
+        confirmLabel: "Promote early",
+        tone: "primary"
+      });
+      if (!ok) return;
+    }
     const send = (capacityOverrideReason?: string) =>
       run.mutate(
         {
@@ -154,6 +168,7 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
           toAcademicYearId: toYear,
           toSectionId: toSection,
           admissionType,
+          ...(early && { confirmEarly: true }),
           ...(capacityOverrideReason && { capacityOverrideReason })
         },
         {
