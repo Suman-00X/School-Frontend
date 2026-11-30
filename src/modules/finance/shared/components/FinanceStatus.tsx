@@ -42,6 +42,8 @@ export function PaymentStatus({ status }: { status: string }) {
 
 const REFUND: Record<string, { label: string; tone: Tone }> = {
   REQUESTED: { label: "Waiting for approval", tone: "warning" },
+  /* Approved; the gateway's answer is awaited (recorded once it comes) */
+  SUBMITTING: { label: "Sent to the gateway", tone: "info" },
   PENDING: { label: "Being paid out", tone: "info" },
   PROCESSED: { label: "Refunded", tone: "success" },
   FAILED: { label: "Failed", tone: "danger" },

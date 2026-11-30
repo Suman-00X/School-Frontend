@@ -31,7 +31,8 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export const REFUND_METHODS = ["ORIGINAL", "CASH", "CHEQUE", "UPI", "BANK_TRANSFER"] as const;
 export type RefundMethod = (typeof REFUND_METHODS)[number];
 
-export const REFUND_STATUSES = ["REQUESTED", "PENDING", "PROCESSED", "FAILED", "REJECTED"] as const;
+/* SUBMITTING: approved, waiting for the payment gateway's answer (not in the books yet) */
+export const REFUND_STATUSES = ["REQUESTED", "SUBMITTING", "PENDING", "PROCESSED", "FAILED", "REJECTED"] as const;
 export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 export const CREDIT_ENTRY_TYPES = ["OVERPAYMENT", "APPLIED", "REFUNDED", "REFUND_REVERSED"] as const;

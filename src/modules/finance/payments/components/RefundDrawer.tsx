@@ -148,6 +148,8 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
               {r.rejectedAt && <TimelineItem tone="danger" title={`Rejected by ${actorName(r.rejecter) || "an administrator"}`} at={r.rejectedAt} note={r.rejectionReason} />}
               {r.processedAt && <TimelineItem tone="success" title={`Paid back${r.refundNumber ? ` · ${r.refundNumber}` : ""}`} at={r.processedAt} />}
               {r.status === "PENDING" && <TimelineItem tone="warning" title="Being paid out by the gateway" />}
+              {r.status === "SUBMITTING" && <TimelineItem tone="warning" title="Sent to the gateway; its answer is awaited and recorded as soon as it comes" />}
+              {r.gatewayError && r.status === "REQUESTED" && <TimelineItem tone="danger" title="The gateway refused it; approve again to retry" note={r.gatewayError} />}
               {r.failedAt && <TimelineItem tone="danger" title="Failed: the money went back on the invoice or credit" at={r.failedAt} />}
               {r.status === "REQUESTED" && <TimelineItem tone="warning" title="Waiting for an administrator" />}
             </ol>

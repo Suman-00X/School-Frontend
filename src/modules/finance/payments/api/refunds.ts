@@ -24,6 +24,8 @@ export type Refund = {
   reference: string | null;
   gatewayProvider: string | null;
   gatewayRefundId: string | null;
+  /* The gateway's last refusal (the request waits for approval again) */
+  gatewayError?: string | null;
   autoApproved: boolean;
   approvedAt: string | null;
   rejectedAt: string | null;
