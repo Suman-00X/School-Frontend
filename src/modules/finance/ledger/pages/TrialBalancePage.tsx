@@ -47,7 +47,7 @@ export default function TrialBalancePage() {
           onRowClick={a => navigate(OPS_PATHS.account(a.accountId))}
           columns={[
             { key: "code", header: "Code", width: 90, render: a => <span className="mono">{a.code}</span> },
-            { key: "name", header: "Account", render: a => a.name },
+            { key: "name", primary: true, header: "Account", render: a => a.name },
             { key: "accountType", header: "Type", render: a => <span className="muted">{ACCOUNT_TYPE_LABELS[a.accountType]}</span> },
             { key: "debit", header: "Debit", align: "right", render: a => <Amount value={a.debit} format={money} dashZero /> },
             { key: "credit", header: "Credit", align: "right", render: a => <Amount value={a.credit} format={money} dashZero /> }

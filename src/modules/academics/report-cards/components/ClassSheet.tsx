@@ -28,6 +28,7 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
     { key: "roll", header: "Roll", width: 80, render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span> },
     {
       key: "name",
+      primary: true,
       header: "Student",
       render: s => (
         <span className="row nowrap" style={{ gap: 6 }}>

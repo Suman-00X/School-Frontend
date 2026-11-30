@@ -116,7 +116,7 @@ export default function EnrollmentsPage() {
               }
               columns={[
                 { key: "roll", header: "Roll", width: 100, render: e => (e.rollNumber ? <span className="mono">{e.rollNumber}</span> : <span className="muted">—</span>) },
-                { key: "name", header: "Name", render: e => <span style={{ fontWeight: 550 }}>{studentLabel(e)}</span> },
+                { key: "name", primary: true, header: "Name", render: e => <span style={{ fontWeight: 550 }}>{studentLabel(e)}</span> },
                 { key: "code", header: "Code", render: e => <span className="mono small">{e.student.studentCode}</span> },
                 { key: "admission", header: "Admission no.", render: e => <span className="mono small">{e.student.admissionNumber ?? "—"}</span> },
                 { key: "type", header: "Type", render: e => <Badge>{admissionLabel(e.admissionType)}</Badge> },

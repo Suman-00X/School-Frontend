@@ -131,7 +131,7 @@ export function AcademicsTab() {
             onRowClick={can("users.students.read") ? s => navigate(`/users/students/${s.studentId}?tab=results`) : undefined}
             columns={[
               { key: "rank", header: "#", width: 36, render: s => (d?.toppers.indexOf(s) ?? 0) + 1 },
-              { key: "name", header: "Student", render: s => `${s.firstName} ${s.lastName}` },
+              { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },
               { key: "section", header: "Section" },
               { key: "percentage", header: "Score", align: "right", render: s => <strong>{pct(s.percentage)}</strong> },
               { key: "grade", header: "Grade", render: s => s.grade ?? (s.gpa !== null ? `GPA ${s.gpa}` : <span className="muted">—</span>) }

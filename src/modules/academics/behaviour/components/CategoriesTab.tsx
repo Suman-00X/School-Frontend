@@ -61,6 +61,7 @@ export function CategoriesTab() {
     },
     {
       key: "label",
+      primary: true,
       header: "Category",
       render: c => (
         <div style={{ minWidth: 160 }}>

@@ -84,6 +84,7 @@ export default function CategoriesPage() {
             },
             {
               key: "name",
+              primary: true,
               header: "Category",
               render: c => (
                 <span className="hd-subject-cell">

@@ -34,6 +34,7 @@ export default function AccountsPage() {
     { key: "code", header: "Code", width: 90, render: a => <span className="mono">{a.code}</span> },
     {
       key: "name",
+      primary: true,
       header: "Name",
       render: a => (
         <div>

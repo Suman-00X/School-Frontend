@@ -36,7 +36,7 @@ export default function StudentsListPage() {
   const columns: Column<Student>[] = [
     { key: "studentCode", header: "Student code", width: 150, render: s => <span className="mono">{s.studentCode}</span> },
     { key: "admissionNumber", header: "Admission no.", width: 130 },
-    { key: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    { key: "name", primary: true, header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
     /* Contact columns only for those who may read them (users.students.readContact) */
     ...(can("users.students.readContact")
       ? ([

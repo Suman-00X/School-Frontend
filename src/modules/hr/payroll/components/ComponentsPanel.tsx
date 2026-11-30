@@ -68,7 +68,7 @@ export function ComponentsPanel() {
           }
           columns={[
             { key: "code", header: "Code", width: 110, render: c => <span className="mono">{c.code}</span> },
-            { key: "name", header: "Name", render: c => <strong>{c.name}</strong> },
+            { key: "name", primary: true, header: "Name", render: c => <strong>{c.name}</strong> },
             { key: "kind", header: "Kind", render: c => <KindBadge kind={c.kind} /> },
             { key: "calculation", header: "Calculation", render: c => (c.calculation === "FIXED" ? "Fixed amount" : "Percent of basic") },
             { key: "default", header: "Default", align: "right", render: c => <CalculationText calculation={c.calculation} value={c.defaultValue} /> },

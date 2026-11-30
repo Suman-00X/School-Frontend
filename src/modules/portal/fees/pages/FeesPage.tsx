@@ -106,14 +106,12 @@ export default function FeesPage() {
                   key: "pay",
                   header: "",
                   align: "right",
-                  width: 90,
+                  action: true,
                   render: i =>
                     canPay && isPayable(i) ? (
-                      <span onClick={e => e.stopPropagation()}>
-                        <Button size="sm" variant="primary" icon={<CreditCard />} onClick={() => setPaying(i)}>
-                          Pay
-                        </Button>
-                      </span>
+                      <Button size="sm" variant="primary" icon={<CreditCard />} onClick={() => setPaying(i)}>
+                        Pay {money(i.balance)}
+                      </Button>
                     ) : null
                 }
               ]}

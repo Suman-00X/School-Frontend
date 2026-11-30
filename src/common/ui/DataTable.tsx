@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ListMeta } from "@/common/api";
 import { useOnline } from "@/common/hooks/useOnline";
@@ -15,6 +15,15 @@ export type Column<T> = {
   align?: "left" | "right" | "center";
   width?: number | string;
   className?: string;
+  /* The record's name (the card's title on phones). Default: the first column that is not an action */
+  primary?: boolean;
+  /* Buttons for the row (Pay, Renew, edit…): at the foot of the card on phones, never off-screen.
+     Default: the "actions" column, or a last column without a header */
+  action?: boolean;
+  /* The cell's label on phones when the header is not plain text (an empty header shows none) */
+  label?: string;
+  /* Left out of the phone card (a detail the record page shows anyway) */
+  hideOnPhone?: boolean;
 };
 
 export type Selection = {
@@ -24,6 +33,24 @@ export type Selection = {
   isSelectable?: (id: string) => boolean;
 };
 
+/* How each column shows: its role on a phone card (title, label/value line or footer action) */
+function columnRoles<T>(columns: Column<T>[]) {
+  const isAction = (c: Column<T>, i: number) => c.action ?? (c.key === "actions" || (i === columns.length - 1 && i > 0 && c.header === ""));
+  const actions = new Set(columns.filter(isAction).map(c => c.key));
+  const primary = (columns.find(c => c.primary) ?? columns.find(c => !actions.has(c.key)))?.key;
+  return {
+    className: (c: Column<T>) =>
+      [c.align && `align-${c.align}`, c.className, c.key === primary && "cell-primary", actions.has(c.key) && "cell-actions", c.hideOnPhone && "cell-phone-hidden"]
+        .filter(Boolean)
+        .join(" ") || undefined,
+    /* No label on the title or the actions, or under an empty header */
+    label: (c: Column<T>) => (c.key === primary || actions.has(c.key) ? undefined : c.label ?? (typeof c.header === "string" && c.header ? c.header : undefined))
+  };
+}
+
+/* layout "cards" (default): below 641 px each row is a card (title, labelled values, its
+   buttons at the foot), so nothing needs a sideways scroll on a phone. "scroll" keeps the
+   columns (a grid whose columns are compared across rows) and scrolls sideways. */
 export function DataTable<T>({
   columns,
   rows,
@@ -36,7 +63,8 @@ export function DataTable<T>({
   selection,
   bulkActions,
   meta,
-  onPageChange
+  onPageChange,
+  layout = "cards"
 }: {
   columns: Column<T>[];
   rows: T[] | undefined;
@@ -51,8 +79,10 @@ export function DataTable<T>({
   bulkActions?: ReactNode;
   meta?: ListMeta;
   onPageChange?: (page: number) => void;
+  layout?: "cards" | "scroll";
 }) {
   const online = useOnline();
+  const roles = columnRoles(columns);
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
 
   const list = rows ?? [];
@@ -94,7 +124,7 @@ export function DataTable<T>({
         </div>
       )}
       <div className="table-wrap">
-        <table className="table">
+        <table className={["table", layout === "cards" && "table-cards", selection && "has-check"].filter(Boolean).join(" ")}>
           <thead>
             <tr>
               {selection && (
@@ -115,8 +145,10 @@ export function DataTable<T>({
                   <tr key={i}>
                     {selection && <td className="cell-check" />}
                     {columns.map(c => (
-                      <td key={c.key}>
-                        <Skeleton width="70%" />
+                      <td key={c.key} className={roles.className(c)} data-label={roles.label(c)}>
+                        <div className="cell">
+                          <Skeleton width="70%" />
+                        </div>
                       </td>
                     ))}
                   </tr>
@@ -128,7 +160,7 @@ export function DataTable<T>({
                     <tr
                       key={id}
                       className={[onRowClick && "clickable", checked && "selected"].filter(Boolean).join(" ") || undefined}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
+                      onClick={onRowClick ? e => rowClicked(e) && onRowClick(row) : undefined}
                     >
                       {selection && (
                         <td className="cell-check" onClick={e => e.stopPropagation()}>
@@ -142,8 +174,8 @@ export function DataTable<T>({
                         </td>
                       )}
                       {columns.map(c => (
-                        <td key={c.key} className={[c.align && `align-${c.align}`, c.className].filter(Boolean).join(" ") || undefined}>
-                          {c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode) ?? <span className="muted">—</span>}
+                        <td key={c.key} className={roles.className(c)} data-label={roles.label(c)}>
+                          <div className="cell">{c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode) ?? <span className="muted">—</span>}</div>
                         </td>
                       ))}
                     </tr>
@@ -161,6 +193,16 @@ export function DataTable<T>({
       {meta && onPageChange && meta.total > 0 && <Pagination meta={meta} onPageChange={onPageChange} />}
     </div>
   );
+}
+
+/* A click on the row itself opens it; one on a control inside it (a button, link, checkbox),
+   in text being selected, or in something the row opened in a portal (a menu, a dialog) does not */
+function rowClicked(e: MouseEvent<HTMLTableRowElement>) {
+  const target = e.target as Element;
+  if (!e.currentTarget.contains(target)) return false;
+  const control = target.closest("a[href], button, input, select, textarea, label, [role='button'], [role='checkbox'], [role='switch'], [role='menuitem']");
+  if (control && e.currentTarget.contains(control)) return false;
+  return !window.getSelection()?.toString();
 }
 
 export function Pagination({ meta, onPageChange }: { meta: ListMeta; onPageChange: (page: number) => void }) {

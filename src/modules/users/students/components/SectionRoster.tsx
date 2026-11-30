@@ -73,6 +73,7 @@ export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionI
         { key: "rollNumber", header: "Roll no.", width: 110, render: e => <span className="mono">{e.rollNumber}</span> },
         {
           key: "student",
+          primary: true,
           header: "Student",
           render: e => (
             <PersonCell

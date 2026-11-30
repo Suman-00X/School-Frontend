@@ -60,6 +60,7 @@ export default function QueuePage() {
     { key: "number", header: "Ticket", width: 96, render: t => <span className="mono nowrap">{t.ticketNumber}</span> },
     {
       key: "subject",
+      primary: true,
       header: "Subject",
       render: t => (
         <span className="hd-subject-cell">

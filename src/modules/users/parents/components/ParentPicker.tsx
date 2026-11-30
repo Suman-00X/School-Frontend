@@ -73,7 +73,7 @@ export function ParentPicker({
                 width: 36,
                 render: p => (p.id === value?.id ? <Check size={16} aria-label="Chosen" style={{ color: "var(--primary)" }} /> : null)
               },
-              { key: "name", header: "Parent", render: p => <PersonCell name={fullName(p.user)} sub={p.user.email} /> },
+              { key: "name", primary: true, header: "Parent", render: p => <PersonCell name={fullName(p.user)} sub={p.user.email} /> },
               { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
               { key: "parentCode", header: "Code", render: p => <span className="mono">{p.parentCode}</span> }
             ]}

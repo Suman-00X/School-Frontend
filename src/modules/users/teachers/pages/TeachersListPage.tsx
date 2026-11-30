@@ -27,7 +27,7 @@ export default function TeachersListPage() {
 
   const columns: Column<Teacher>[] = [
     { key: "employeeCode", header: "Code", width: 140, render: t => <span className="mono">{t.employeeCode}</span> },
-    { key: "name", header: "Name", render: t => <PersonCell name={fullName(t.user)} /> },
+    { key: "name", primary: true, header: "Name", render: t => <PersonCell name={fullName(t.user)} /> },
     { key: "phone", header: "Phone", render: t => t.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: t => t.user.email },
     { key: "qualification", header: "Qualification", render: t => t.qualification || <span className="muted">—</span> },

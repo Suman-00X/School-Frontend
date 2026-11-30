@@ -294,7 +294,7 @@ function SubmissionsTab({ homework: h, canGrade }: { homework: Homework; canGrad
         onRowClick={s => setOpenId(s.studentId)}
         columns={[
           { key: "rollNumber", header: "Roll", width: 90, render: s => <span className="mono">{s.rollNumber ?? "—"}</span> },
-          { key: "name", header: "Student", render: s => <strong>{name(s)}</strong> },
+          { key: "name", primary: true, header: "Student", render: s => <strong>{name(s)}</strong> },
           { key: "status", header: "Status", render: s => <SubmissionBadge status={s.status} /> },
           { key: "submittedAt", header: "Handed in", render: s => (s.submission ? <span className="nowrap">{formatDateTime(s.submission.submittedAt)}</span> : <span className="muted">—</span>) },
           {

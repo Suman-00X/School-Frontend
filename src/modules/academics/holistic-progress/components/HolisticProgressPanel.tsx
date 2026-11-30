@@ -48,7 +48,7 @@ export function HolisticProgressPanel({
   const subjects = data?.subjects.length ?? 0;
   const columns: Column<HpcSectionStudent>[] = [
     { key: "roll", header: "Roll", width: 80, render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span> },
-    { key: "name", header: "Student", render: s => `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() },
+    { key: "name", primary: true, header: "Student", render: s => `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() },
     {
       key: "subjects",
       header: "Subjects assessed",

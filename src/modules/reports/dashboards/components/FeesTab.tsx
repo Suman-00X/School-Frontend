@@ -183,7 +183,7 @@ export function FeesTab() {
             onRowClick={can("users.students.read") ? s => navigate(`/users/students/${s.studentId}?tab=fees`) : undefined}
             columns={[
               { key: "admissionNumber", header: "Adm. no.", render: s => <span className="mono">{s.admissionNumber}</span> },
-              { key: "name", header: "Student", render: s => `${s.firstName} ${s.lastName}` },
+              { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },
               { key: "section", header: "Section" },
               { key: "invoices", header: "Invoices", align: "right" },
               { key: "oldestDueDate", header: "Oldest due", render: s => <span className="nowrap">{formatDate(s.oldestDueDate)}</span> },

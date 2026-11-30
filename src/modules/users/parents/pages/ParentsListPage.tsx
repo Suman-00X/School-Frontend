@@ -38,7 +38,7 @@ export default function ParentsListPage() {
 
   const columns: Column<Parent>[] = [
     { key: "parentCode", header: "Parent code", width: 140, render: p => <span className="mono">{p.parentCode}</span> },
-    { key: "name", header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
+    { key: "name", primary: true, header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
     { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: p => p.user.email }
   ];

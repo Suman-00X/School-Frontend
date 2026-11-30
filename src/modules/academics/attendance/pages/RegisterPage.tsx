@@ -248,7 +248,7 @@ function SummaryTab() {
   const subjectNames = periodWise ? [...new Map((s?.students ?? []).flatMap(st => st.subjects ?? []).map(x => [x.subjectId, x.name ?? "Subject"])).entries()] : [];
   const columns: Column<Row>[] = [
     { key: "rollNumber", header: "Roll", width: 90, render: r => <span className="mono">{r.rollNumber ?? "—"}</span> },
-    { key: "name", header: "Student", render: r => <strong>{studentName(r)}</strong> },
+    { key: "name", primary: true, header: "Student", render: r => <strong>{studentName(r)}</strong> },
     { key: "percentage", header: periodWise ? "Periods attended" : "Attendance", render: r => <Percent value={r.percentage} bar /> },
     { key: "days", header: "Days", align: "right", render: r => <span className="nowrap">{r.attendedDays} / {r.countableDays}</span> },
     { key: "absent", header: "Absent", align: "right", render: r => r.counts.ABSENT },

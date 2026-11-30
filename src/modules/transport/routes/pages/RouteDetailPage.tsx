@@ -218,7 +218,7 @@ function StopsCard({ route, canManage }: { route: RouteDetail; canManage: boolea
 
   const columns: Column<Stop>[] = [
     { key: "sequence", header: "#", width: 44, render: s => <span className="muted">{s.sequence}</span> },
-    { key: "name", header: "Stop", render: s => <strong>{s.name}</strong> },
+    { key: "name", primary: true, header: "Stop", render: s => <strong>{s.name}</strong> },
     { key: "pickup", header: "Pickup", render: s => hhmm(s.pickupTime) || <span className="muted">—</span> },
     { key: "drop", header: "Drop", render: s => hhmm(s.dropTime) || <span className="muted">—</span> },
     { key: "landmark", header: "Landmark", render: s => s.landmark || <span className="muted">—</span> },
@@ -271,7 +271,7 @@ function StudentsCard({ route, canAssign, onAssign }: { route: RouteDetail; canA
   const list = useApiList<SeatAssignment>(ASSIGNMENTS_PATH, { routeId: route.id, status: "ACTIVE", page, limit: 20 });
 
   const columns: Column<SeatAssignment>[] = [
-    { key: "student", header: "Student", render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} /> },
+    { key: "student", primary: true, header: "Student", render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} /> },
     { key: "stop", header: "Stop", render: a => `${a.stop.sequence}. ${a.stop.name}` },
     { key: "direction", header: "Direction", render: a => directionLabel(a.direction) },
     { key: "from", header: "From", render: a => <span className="nowrap">{formatDate(a.startDate)}</span> }

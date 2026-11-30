@@ -30,7 +30,7 @@ export default function HomeworkListPage() {
 
   const columns: Column<Homework>[] = [
     { key: "subject", header: "Subject", width: 150, render: h => h.subject?.subjectName ?? <span className="muted">—</span> },
-    { key: "title", header: "Title", render: h => <strong style={{ fontWeight: 550 }}>{h.title}</strong> },
+    { key: "title", primary: true, header: "Title", render: h => <strong style={{ fontWeight: 550 }}>{h.title}</strong> },
     {
       key: "dueDate",
       header: "Due",

@@ -27,7 +27,7 @@ export default function StaffListPage() {
 
   const columns: Column<StaffMember>[] = [
     { key: "employeeCode", header: "Code", width: 130, render: s => <span className="mono">{s.employeeCode}</span> },
-    { key: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    { key: "name", primary: true, header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
     { key: "role", header: "Role", render: s => <RoleBadge role={s.user.role} /> },
     { key: "designation", header: "Designation", render: s => s.designation || <span className="muted">—</span> },
     { key: "department", header: "Department", render: s => s.department || <span className="muted">—</span> },

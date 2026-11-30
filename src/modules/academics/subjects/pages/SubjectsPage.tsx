@@ -66,7 +66,7 @@ export default function SubjectsPage() {
           }
           columns={[
             { key: "code", header: "Code", width: 100, render: s => <span className="mono">{s.subjectCode}</span> },
-            { key: "name", header: "Subject", render: s => <strong style={{ fontWeight: 550 }}>{s.subjectName}</strong> },
+            { key: "name", primary: true, header: "Subject", render: s => <strong style={{ fontWeight: 550 }}>{s.subjectName}</strong> },
             { key: "type", header: "Type", width: 110, render: s => subjectTypeLabel(s.subjectType) || <span className="muted">—</span> },
             {
               key: "default",

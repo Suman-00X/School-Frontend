@@ -89,7 +89,7 @@ export default function ItemsPage() {
           }
           columns={[
             { key: "sku", header: "SKU", render: i => <span className="mono small nowrap">{i.sku}</span> },
-            { key: "name", header: "Name", render: i => <strong>{i.name}</strong> },
+            { key: "name", primary: true, header: "Name", render: i => <strong>{i.name}</strong> },
             { key: "category", header: "Category", render: i => i.category?.name ?? <span className="muted">—</span> },
             { key: "unit", header: "Unit", render: i => <span className="mono small">{i.unit}</span> },
             { key: "stock", header: "In stock", align: "right", render: i => <strong className="in-num" style={{ color: i.isLowStock && !i.discontinued ? "var(--danger-text)" : undefined }}>{qty(i.stockOnHand)}</strong> },
