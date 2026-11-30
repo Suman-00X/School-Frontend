@@ -2,8 +2,10 @@ import { useEffect, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
+import { useAuth } from "@/common/auth";
+import { DeleteRecordButton } from "@/common/components/delete-record";
 import { Button, Drawer, Field, Textarea, useToast } from "@/common/ui";
-import { CLASSES_PATH, updateClass, type ClassInput, type ClassLevel, type LevelRow, type SchoolClass } from "../api/classes";
+import { CLASSES_PATH, deleteClass, updateClass, type ClassInput, type ClassLevel, type LevelRow, type SchoolClass } from "../api/classes";
 import { SECTIONS_PATH } from "../api/sections";
 import { LevelPicker } from "./LevelPicker";
 
@@ -26,6 +28,7 @@ export function ClassDrawer({
   onSaved?: (saved: SchoolClass) => void;
 }) {
   const toast = useToast();
+  const { can } = useAuth();
   const { selected: year } = useAcademicYear();
   const form = useForm<Values>({ level: "", description: "" });
   const update = useApiMutation(updateClass, { invalidate: [CLASSES_PATH] });
@@ -85,6 +88,15 @@ export function ClassDrawer({
       footerStatus={form.formError}
       footer={
         <>
+          {can("academics.classes.remove") && (
+            <DeleteRecordButton
+              what={klass.className}
+              message="Only a class nothing uses yet (no sections in any year, subjects or fee structures) can be deleted. This cannot be undone."
+              remove={() => deleteClass(klass.id)}
+              invalidate={[CLASSES_PATH]}
+              onDeleted={onClose}
+            />
+          )}
           <Button onClick={onClose}>Cancel</Button>
           <Button
             type="submit"

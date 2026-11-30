@@ -38,6 +38,8 @@ export const createAcademicYear = (body: AcademicYearInput) => api.post<Academic
 export const updateAcademicYear = ({ id, version, ...body }: Partial<AcademicYearInput> & { id: string; version?: string }) =>
   api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}`, body, { ...noYear, version });
 
+/* Only a year that is not current and that nothing belongs to (409 names what does) */
+export const deleteAcademicYear = (id: string) => api.delete<null>(`${ACADEMIC_YEARS_PATH}/${id}`, noYear);
 export const archiveAcademicYear = (id: string) => api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, undefined, noYear);
 
 export const restoreAcademicYear = (id: string) => api.delete<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, noYear);

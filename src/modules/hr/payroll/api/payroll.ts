@@ -121,6 +121,8 @@ export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALA
 
 export const runPayroll = (body: { month: string; notes?: string }) => api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const recalculateRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+/* A draft run made by mistake, with its draft payslips (a finalized run cannot be deleted) */
+export const deleteRun = (id: string) => api.delete<null>(`${RUNS_PATH}/${id}`);
 export const finalizeRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const downloadPayslip = (id: string) => api.download(`${PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");

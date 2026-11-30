@@ -45,5 +45,7 @@ export const createClass = (body: ClassInput) => api.post<SchoolClass>(CLASSES_P
 export const createClasses = (classes: ClassInput[]) => api.post<SchoolClass[]>(`${CLASSES_PATH}/bulk`, { classes });
 
 /* The level changes only while the class has no sections (else 409). description: "" clears it. */
+/* Only a class nothing uses yet (409 names what does) */
+export const deleteClass = (id: string) => api.delete<null>(`${CLASSES_PATH}/${id}`);
 export const updateClass = ({ id, version, ...body }: Partial<ClassInput> & { id: string; version?: string }) =>
   api.patch<SchoolClass>(`${CLASSES_PATH}/${id}`, body, { version });

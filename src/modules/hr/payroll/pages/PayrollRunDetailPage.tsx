@@ -26,7 +26,8 @@ import { formatDateTime } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
 import { useMoney } from "../../shared/hooks/useMoney";
 import { monthLabel } from "../../shared/utils/format";
-import { downloadPayslip, finalizeRun, recalculateRun, RUNS_PATH, useRunPayslips, type PayrollRun, type Payslip } from "../api/payroll";
+import { DeleteRecordButton } from "@/common/components/delete-record";
+import { deleteRun, downloadPayslip, finalizeRun, recalculateRun, RUNS_PATH, useRunPayslips, type PayrollRun, type Payslip } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
 import "../../shared/hr.css";
 
@@ -175,6 +176,17 @@ export default function PayrollRunDetailPage() {
                 <ButtonLink variant="ghost" icon={<History />} to={`/hr/activity?entityId=${runId}`}>
                   History
                 </ButtonLink>
+              )}
+              {draft && can("hr.payrollRuns.run") && (
+                /* A draft for the wrong month (AUD-052); a finalized run stays */
+                <DeleteRecordButton
+                  what={`the draft payroll for ${label}`}
+                  message="The draft and its payslips are deleted. Nothing has been paid or shown to staff yet. This cannot be undone."
+                  remove={() => deleteRun(runId!)}
+                  invalidate={[RUNS_PATH]}
+                  disabled={finalize.isPending || recalc.isPending}
+                  onDeleted={() => navigate("/hr/payroll-runs")}
+                />
               )}
               {draft && can("hr.payrollRuns.run") && (
                 <Button icon={<RefreshCw />} loading={recalc.isPending} disabled={finalize.isPending} onClick={doRecalc}>

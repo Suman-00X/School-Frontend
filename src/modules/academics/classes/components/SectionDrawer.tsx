@@ -7,7 +7,8 @@ import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, ButtonLink, DescriptionList, Drawer, Select, Tabs, TextInput, Textarea, useToast, type TabItem } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
 import type { SchoolClass } from "../api/classes";
-import { SECTIONS_PATH, updateSection, useTeacherOptions, type Section, type SectionInput } from "../api/sections";
+import { DeleteRecordButton } from "@/common/components/delete-record";
+import { deleteSection, SECTIONS_PATH, updateSection, useTeacherOptions, type Section, type SectionInput } from "../api/sections";
 import { RollNumbersDialog } from "./RollNumbersDialog";
 import { sectionLinks, SectionStudentsTab, SectionSubjectsTab, SectionTeachersTab, SectionTimetableTab } from "./SectionTabs";
 
@@ -254,6 +255,15 @@ export function SectionDrawer({
     shown === "details"
       ? canEdit && (
           <>
+            {can("academics.sections.remove") && (
+              <DeleteRecordButton
+                what={`section ${label}`}
+                message={`Only a section nothing uses yet (no students, papers, timetable, registers or teachers) can be deleted; its subjects go with it. This cannot be undone.`}
+                remove={() => deleteSection(section.id)}
+                invalidate={[SECTIONS_PATH]}
+                onDeleted={onClose}
+              />
+            )}
             <Button onClick={onClose}>Cancel</Button>
             <Button type="submit" form="section-form" variant="primary" loading={update.isPending}>
               Save changes

@@ -47,6 +47,8 @@ export const createSubject = (body: SubjectInput) => api.post<Subject>(SUBJECTS_
 /* All or nothing, at most 200 */
 export const createSubjects = (subjects: SubjectInput[]) => api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
 
+/* Only a subject nothing uses yet (409 names what does) */
+export const deleteSubject = (id: string) => api.delete<null>(`${SUBJECTS_PATH}/${id}`);
 export const updateSubject = ({ id, version, ...body }: Partial<SubjectInput> & { id: string; version?: string }) =>
   api.patch<Subject>(`${SUBJECTS_PATH}/${id}`, body, { version });
 

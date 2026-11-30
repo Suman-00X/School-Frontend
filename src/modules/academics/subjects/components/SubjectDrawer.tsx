@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { changedFields, useApiMutation, useForm } from "@/common/hooks";
+import { useAuth } from "@/common/auth";
+import { DeleteRecordButton } from "@/common/components/delete-record";
 import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
 import { CLASS_SUBJECTS_PATH } from "../../class-subjects/api/classSubjects";
 import { SECTION_SUBJECTS_PATH } from "../../section-subjects/api/sectionSubjects";
-import { createSubject, SUBJECT_CODE, SUBJECT_TYPES, SUBJECTS_PATH, subjectTypeLabel, updateSubject, type Subject, type SubjectType } from "../api/subjects";
+import { createSubject, deleteSubject, SUBJECT_CODE, SUBJECT_TYPES, SUBJECTS_PATH, subjectTypeLabel, updateSubject, type Subject, type SubjectType } from "../api/subjects";
 import { suggestCode } from "../utils/subjectCode";
 
 type Kind = "required" | "optional";
@@ -46,6 +48,7 @@ export function SubjectDrawer({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const { can } = useAuth();
   const form = useForm<Values>(EMPTY);
   const [codeTouched, setCodeTouched] = useState(false);
   /* Class and section subjects embed the subject's name and code */
@@ -140,6 +143,15 @@ export function SubjectDrawer({
       footerStatus={form.formError}
       footer={
         <>
+          {subject && canEdit && can("academics.subjects.remove") && (
+            <DeleteRecordButton
+              what={`${subject.subjectName} (${subject.subjectCode})`}
+              message="Only a subject nothing uses yet (no classes, sections, papers or teachers) can be deleted. This cannot be undone."
+              remove={() => deleteSubject(subject.id)}
+              invalidate={[SUBJECTS_PATH]}
+              onDeleted={onClose}
+            />
+          )}
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" form="subject-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!changes && !Object.keys(changes).length}>
             {subject ? "Save changes" : "Add subject"}

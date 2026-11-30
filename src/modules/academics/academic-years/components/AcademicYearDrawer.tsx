@@ -1,11 +1,15 @@
 import { useEffect, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAuth } from "@/common/auth";
+import { DeleteRecordButton } from "@/common/components/delete-record";
 import { useForm } from "@/common/hooks";
 import { Badge, Button, Checkbox, DescriptionList, Drawer, Field, Switch, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
+  ACADEMIC_YEARS_PATH,
   createAcademicYear,
+  deleteAcademicYear,
   offDaysLabel,
   SATURDAY,
   SATURDAY_WEEKS,
@@ -79,6 +83,7 @@ export function AcademicYearDrawer({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const { can } = useAuth();
   const { years } = useAcademicYear();
   const form = useForm<Values>(EMPTY);
   const create = useAcademicYearMutation(createAcademicYear, { everything: v => !!v.isCurrent });
@@ -211,6 +216,15 @@ export function AcademicYearDrawer({
       footerStatus={form.formError}
       footer={
         <>
+          {year && canEdit && !year.isCurrent && !year.archivedAt && can("academics.academicYears.remove") && (
+            <DeleteRecordButton
+              what={`academic year ${year.yearName}`}
+              message="Only a year nothing belongs to yet (no sections, exams, fees or calendar) can be deleted. This cannot be undone."
+              remove={() => deleteAcademicYear(year.id)}
+              invalidate={[ACADEMIC_YEARS_PATH]}
+              onDeleted={onClose}
+            />
+          )}
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" form="academic-year-form" variant="primary" loading={busy} disabled={!!changes && !Object.keys(changes).length}>
             {year ? "Save changes" : "Create year"}

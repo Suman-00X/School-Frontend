@@ -40,6 +40,8 @@ export const createSection = (body: SectionInput) => api.post<Section>(SECTIONS_
 /* All or nothing, at most 200 */
 export const createSections = (sections: SectionInput[]) => api.post<Section[]>(`${SECTIONS_PATH}/bulk`, { sections });
 
+/* Only a section nothing uses yet (409 names what does); its subjects go with it */
+export const deleteSection = (id: string) => api.delete<null>(`${SECTIONS_PATH}/${id}`);
 export const updateSection = ({ id, version, ...body }: Partial<SectionInput> & { id: string; version?: string }) =>
   api.patch<Section>(`${SECTIONS_PATH}/${id}`, body, { version });
 
