@@ -8,8 +8,9 @@ import { fullName } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
 import { StudentBehaviourTab } from "@/modules/academics";
 import { StudentAccountLink } from "@/modules/finance";
+import { EraseButton, StudentConsentsTab } from "@/modules/privacy";
 import { DrillName, RecordHeader } from "@/modules/users/shared";
-import { useStudent, type Student } from "../api/students";
+import { useStudent, useStudentParents, type Student } from "../api/students";
 import { useFileLink, useStudentFiles } from "../api/records";
 import { EditStudentDrawer } from "../components/EditStudentDrawer";
 import { OverviewTab } from "../components/OverviewTab";
@@ -34,7 +35,8 @@ export default function StudentProfilePage() {
     { id: "fees", label: "Fees", hidden: !can("finance.invoices.read") },
     { id: "attendance", label: "Attendance", hidden: !can("academics.attendance.read") },
     { id: "results", label: "Results", hidden: !can("academics.reportCards.read") },
-    { id: "behaviour", label: "Behaviour", hidden: !can("academics.behaviourRemarks.read") }
+    { id: "behaviour", label: "Behaviour", hidden: !can("academics.behaviourRemarks.read") },
+    { id: "consents", label: "Consents", hidden: !can("privacy.consents.read") }
   ];
   const [tab, setTab] = useTabParam(tabs);
 
@@ -66,6 +68,7 @@ export default function StudentProfilePage() {
           {tab === "attendance" && <AttendanceTab studentId={s.id} />}
           {tab === "results" && <ResultsTab studentId={s.id} />}
           {tab === "behaviour" && <StudentBehaviourTab studentId={s.id} studentName={fullName(s.user)} />}
+          {tab === "consents" && <ConsentsTab studentId={s.id} />}
         </>
       )}
     </Page>
@@ -125,6 +128,8 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
             {/* FI-11: the student's invoices, payments and balance (shown with finance.invoices.read) */}
             <StudentAccountLink studentId={studentId} />
             <InviteButton userIds={s ? [s.userId] : []} names={s ? { [s.userId]: name } : {}} />
+            {/* AUD-016: not "deactivate" (sign-in) or "left" (enrolment): erases the data */}
+            <EraseButton subjectType="STUDENT" subjectId={s?.id ?? ""} name={name} backTo="/users/students" />
             {can("users.students.update") && (
               <Button variant="primary" icon={<Pencil />} disabled={!s} onClick={() => setEditing(true)}>
                 Edit
@@ -136,4 +141,12 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
       {editing && s && <EditStudentDrawer student={s} onClose={() => setEditing(false)} />}
     </>
   );
+}
+
+/* The student's consents, with the linked parents to say who decided */
+function ConsentsTab({ studentId }: { studentId: string }) {
+  const { can } = useAuth();
+  const links = useStudentParents(studentId, can("users.students.readParents"));
+  const parents = (links.rows ?? []).map(l => ({ id: l.parentId, name: fullName(l.parent.user), relation: l.relation }));
+  return <StudentConsentsTab studentId={studentId} parents={parents} />;
 }

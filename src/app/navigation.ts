@@ -68,7 +68,9 @@ export const MODULES: NavModule[] = [
       { label: "My leave", to: "/hr/me/leave", permissions: ["hr.leaveRequests.readOwn", "hr.leaveBalances.readOwn"] },
       { label: "My payslips", to: "/hr/me/payslips", permissions: ["hr.payslips.readOwn"] },
       { label: "Library", to: "/library/my-loans", permissions: ["library.loans.readOwn", "library.holds.own"] },
-      { label: "Calendar", to: "/me/calendar", permissions: ["portal.learning.calendar"] }
+      { label: "Calendar", to: "/me/calendar", permissions: ["portal.learning.calendar"] },
+      /* Everyone: the school's privacy notice, its grievance officer, my data and requests */
+      { label: "My privacy", to: "/me/privacy", permissions: ["portal.privacy.read"] }
     ]
   },
   {
@@ -380,7 +382,19 @@ export const MODULES: NavModule[] = [
       },
       { label: "School settings", to: "/administration/settings", permissions: ["administration.settings.read"] },
       { label: "Access control", to: "/administration/access", permissions: ["administration.access.read"] },
-      { label: "Audit log", to: "/administration/audit-logs", permissions: ["administration.auditLogs.read"] }
+      { label: "Audit log", to: "/administration/audit-logs", permissions: ["administration.auditLogs.read"] },
+      {
+        label: "Privacy",
+        to: "/privacy/settings",
+        permissions: ["privacy.settings.read", "privacy.notices.read", "privacy.consents.read", "privacy.erasures.read"],
+        match: ["/privacy"],
+        opens: [
+          { to: "/privacy/settings", permission: "privacy.settings.read" },
+          { to: "/privacy/notice", permission: "privacy.notices.read" },
+          { to: "/privacy/consents", permission: "privacy.consents.read" },
+          { to: "/privacy/erasures", permission: "privacy.erasures.read" }
+        ]
+      }
     ]
   }
 ];

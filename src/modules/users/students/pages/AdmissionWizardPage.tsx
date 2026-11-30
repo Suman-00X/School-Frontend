@@ -15,7 +15,8 @@ import { ParentsStep } from "../components/admission/ParentsStep";
 import { EnrollmentStep } from "../components/admission/EnrollmentStep";
 import { ReviewStep } from "../components/admission/ReviewStep";
 import { AdmissionSuccess } from "../components/admission/AdmissionSuccess";
-import { STEPS, cardsPayload, routeAdmissionError, validateCards, type EnrollmentValues, type ParentCard } from "../components/admission/state";
+import { REVIEW_STEP, STEPS, cardName, cardsPayload, routeAdmissionError, validateCards, type EnrollmentValues, type ParentCard } from "../components/admission/state";
+import { ConsentsStep, admissionConsentsPayload, emptyAdmissionConsents } from "@/modules/privacy";
 
 /* PE-03, in the User Management list area: student → parents → enrollment → review, then one POST
    (a single transaction) */
@@ -82,6 +83,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   const [enrollment, setEnrollment] = useState<EnrollmentValues>({ academicYearId: defaultYearId, classId: "", sectionId: "", admissionType: "NEW" });
   const [enrollmentErrors, setEnrollmentErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AdmissionResult | null>(null);
+  const [consents, setConsents] = useState(emptyAdmissionConsents);
   const admit = useApiMutation(admitStudent, { invalidate: ["/users", "/academics/enrollments"] });
   /* Leaving the page or closing the tab would drop what was typed: ask first (not once admitted) */
   const [blank] = useState(() => JSON.stringify([person.values, profile.values, enrollment]));
@@ -125,7 +127,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   };
 
   const submit = () => {
-    for (let s = 0; s < 3; s++)
+    for (let s = 0; s < REVIEW_STEP; s++)
       if (!validateStep(s)) {
         setStep(s);
         setMessage("Please correct the highlighted fields.");
@@ -136,7 +138,8 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
         user: personPayload(person.values),
         profile: Object.fromEntries(Object.entries(profile.values).filter(([, v]) => v.trim() !== "")),
         parents: cardsPayload(cards),
-        enrollment: { academicYearId: enrollment.academicYearId, sectionId: enrollment.sectionId, admissionType: enrollment.admissionType }
+        enrollment: { academicYearId: enrollment.academicYearId, sectionId: enrollment.sectionId, admissionType: enrollment.admissionType },
+        ...(admissionConsentsPayload(consents).length ? { consents: admissionConsentsPayload(consents) } : {})
       },
       {
         onSuccess: res => {
@@ -193,7 +196,17 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           />
         </Card>
       )}
-      {step === 3 && <ReviewStep person={person.values} profile={profile.values} cards={cards} enrollment={enrollment} years={years} onEdit={go} />}
+      {step === 3 && (
+        <ConsentsStep
+          values={consents}
+          parents={cards.map(cardName)}
+          onChange={value => {
+            setConsents(value);
+            setMessage(null);
+          }}
+        />
+      )}
+      {step === REVIEW_STEP && <ReviewStep person={person.values} profile={profile.values} cards={cards} enrollment={enrollment} years={years} onEdit={go} />}
 
       {/* The form-level message sits in the actions bar (fixed height), never above the step */}
       <FormActions error={message}>
@@ -208,7 +221,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
         <Button variant="ghost" onClick={() => go(2)} style={{ visibility: step === 1 && cards.length === 0 ? undefined : "hidden" }}>
           Skip
         </Button>
-        {step < 3 ? (
+        {step < REVIEW_STEP ? (
           <Button variant="primary" onClick={next} style={{ minWidth: 132 }}>
             Next <ChevronRight size={16} />
           </Button>

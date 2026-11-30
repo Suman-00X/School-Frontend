@@ -11,6 +11,7 @@ import { focusFirstMenuItem, menuKeyDown } from "@/common/ui/focus";
 import { fullName } from "@/common/utils/format";
 import { activeLocation, BRAND_ICON, MODULES, QUICK_ACTIONS, tabTarget, type NavModule } from "@/app/navigation";
 import { NotificationBell } from "@/modules/communication";
+import { NoticeGate } from "@/modules/privacy";
 import { ShellHeaderContext, useShellHeaderSlot } from "./ShellHeader";
 
 /* Left: one icon per module. Top: the module's submodule tabs (or a page's drill-in header).
@@ -65,6 +66,8 @@ export function AppShell() {
         </main>
         <UnsavedChangesBlocker />
         <ShortcutPanel />
+        {/* The school's privacy notice, once per version (AUD-034) */}
+        <NoticeGate />
       </div>
     </ShellHeaderContext.Provider>
   );

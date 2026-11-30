@@ -86,6 +86,8 @@ export type AdmissionBody = {
   profile: Partial<StudentProfileValues>;
   parents: AdmissionParent[];
   enrollment: { academicYearId: string; sectionId: string; admissionType: string };
+  /* What the parents decided on the form (privacy, AUD-034); a parent by position in `parents` */
+  consents?: { purpose: string; status: "GIVEN" | "REFUSED"; givenByParentIndex?: number }[];
 };
 
 export type AdmissionResult = Student & { parents: ParentLink[]; enrollment: Enrollment };

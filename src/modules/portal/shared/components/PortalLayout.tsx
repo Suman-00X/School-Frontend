@@ -63,7 +63,8 @@ export function PortalLayout() {
         { label: "Certificates", to: `${base}/certificates`, hidden: !can("portal.certificates.read") },
         { label: "Fees", to: `${base}/fees`, hidden: !can("portal.fees.read") },
         { label: "Transport & hostel", to: `${base}/transport-hostel`, hidden: !canAny("transport.myTransport.read", "hostel.myHostel.read") },
-        { label: "Helpdesk", to: `${base}/helpdesk`, hidden: !can("portal.helpdesk.raise") }
+        { label: "Helpdesk", to: `${base}/helpdesk`, hidden: !can("portal.helpdesk.raise") },
+        { label: "Privacy", to: `${base}/privacy`, hidden: !can("portal.privacy.readConsents") }
       ]
     }
   ];

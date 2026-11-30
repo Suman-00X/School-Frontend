@@ -6,6 +6,7 @@ import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Alert, Button, ButtonLink, DescriptionList, Drawer, ErrorState, Skeleton, StatusBadge, useToast, type DLItem } from "@/common/ui";
 import { formatDate, formatDateTime, formatMoney, fullName, enumLabel } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
+import { EraseButton } from "@/modules/privacy";
 import { nestedFieldMap, patchFrom, useSchoolCurrency } from "@/modules/users/shared";
 import { updateParent, useParent, type Parent } from "../api/parents";
 import { PARENT_PROFILE_KEYS, PARENT_PROFILE_TEXT_KEYS, parentProfileFrom, validateParentProfile } from "../utils/profile";
@@ -41,6 +42,7 @@ function ParentDrawerFor({ parentId, onClose }: { parentId: string | null; onClo
             </ButtonLink>
           )}
           <InviteButton userIds={p ? [p.userId] : []} names={p ? { [p.userId]: fullName(p.user) } : {}} />
+          <EraseButton subjectType="PARENT" subjectId={p?.id ?? ""} name={p ? fullName(p.user) : ""} backTo="/users/parents" />
           {can("users.parents.update") && (
             <Button variant="primary" icon={<Pencil />} disabled={!p} onClick={() => setEditing(true)}>
               Edit

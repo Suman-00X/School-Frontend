@@ -13,6 +13,7 @@ import { childRoutes as feesChildren, routes as feesRoutes } from "./fees";
 import { childRoutes as transportHostelChildren } from "./transport-hostel";
 import { routes as libraryRoutes } from "./library";
 import { routes as hrRoutes } from "./hr";
+import { childRoutes as privacyChildren } from "@/modules/privacy";
 
 /* My school: a child's pages share the portal layout (child switcher + side list);
    records (a homework, an invoice) open full width; then everyone's self-service pages */
@@ -21,7 +22,7 @@ export const routes: RouteObject[] = [
   {
     path: "/me/students/:studentId",
     element: createElement(RequirePermission, { permission: "portal.learning.students", children: createElement(PortalLayout) }),
-    children: [...learningChildren, ...homeworkChildren, ...diaryChildren, ...behaviourChildren, ...certificateChildren, ...leaveChildren, ...helpdeskChildren, ...feesChildren, ...transportHostelChildren]
+    children: [...learningChildren, ...homeworkChildren, ...diaryChildren, ...behaviourChildren, ...certificateChildren, ...leaveChildren, ...helpdeskChildren, ...feesChildren, ...transportHostelChildren, ...privacyChildren]
   },
   ...homeworkRoutes,
   ...feesRoutes,

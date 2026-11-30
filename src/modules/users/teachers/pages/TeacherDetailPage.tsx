@@ -23,6 +23,7 @@ import {
 } from "@/common/ui";
 import { enumLabel, formatDate, fullName } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
+import { EraseButton } from "@/modules/privacy";
 import { DrillName, EMPLOYMENT_KEYS, EMPLOYMENT_TEXT_KEYS, EmploymentFields, RecordHeader, employmentFrom, patchFrom } from "@/modules/users/shared";
 import {
   updateTeacher,
@@ -104,6 +105,8 @@ export default function TeacherDetailPage() {
                 Edit profile
               </Button>
             )}
+            {/* AUD-016: after the account is deactivated (sign-in), erases the person's data */}
+            <EraseButton subjectType="TEACHER" subjectId={t?.id ?? ""} name={name} backTo="/users/teachers" />
           </>
         }
       />

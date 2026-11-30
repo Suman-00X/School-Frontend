@@ -20,6 +20,7 @@ import { routes as inventoryRoutes } from "@/modules/inventory";
 import { routes as reportsRoutes } from "@/modules/reports";
 import { routes as filesRoutes } from "@/modules/files";
 import { routes as helpdeskRoutes } from "@/modules/helpdesk";
+import { routes as privacyRoutes } from "@/modules/privacy";
 
 /* Errors thrown while rendering: under the shell only the content area shows <RouteError> (the
    rail and header stay); anything above it (sign-in pages, the shell itself) gets <RootRouteError> */
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
                   ...reportsRoutes,
                   ...filesRoutes,
                   ...helpdeskRoutes,
+                  ...privacyRoutes,
                   ...administrationRoutes,
                   {
                     path: "*",

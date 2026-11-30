@@ -1,0 +1,18 @@
+/* Privacy notice text and the admission consent rows */
+.privacy-notice-text h3 {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+}
+.privacy-notice-text p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.consent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}

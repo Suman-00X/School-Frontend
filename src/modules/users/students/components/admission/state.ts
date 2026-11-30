@@ -3,7 +3,8 @@ import { emptyPerson, personPayload, validatePerson, type PersonValues, type Use
 import { emptyParentProfile, parentProfilePayload, validateParentProfile, type ParentProfileValues } from "@/modules/users/parents";
 import type { AdmissionParent, ParentRelation } from "../../api/students";
 
-export const STEPS = ["Student", "Parents", "Enrollment", "Review"];
+export const STEPS = ["Student", "Parents", "Enrollment", "Consents", "Review"];
+export const REVIEW_STEP = STEPS.length - 1;
 export const MAX_PARENTS = 4;
 
 /* An existing parent as the wizard needs it (from the picker or a sibling's links) */
@@ -97,7 +98,7 @@ export function routeAdmissionError(
   err: unknown,
   ctx: { studentEmail: string; cards: ParentCard[]; knownStudentEmails: Set<string>; knownParentEmails: Set<string> }
 ): RoutedErrors {
-  const r: RoutedErrors = { step: 3, person: {}, profile: {}, cards: {}, enrollment: {}, message: null };
+  const r: RoutedErrors = { step: REVIEW_STEP, person: {}, profile: {}, cards: {}, enrollment: {}, message: null };
   const card = (i: number) => (r.cards[i] ??= { errors: {} });
   const at = (step: number) => (r.step = Math.min(r.step, step));
 
@@ -126,6 +127,9 @@ export function routeAdmissionError(
       } else if ((m = /^enrollment\.(\w+)$/.exec(d.field))) {
         r.enrollment[m[1]] ??= d.message;
         at(2);
+      } else if (/^consents/.test(d.field)) {
+        unplaced.push(`Consents: ${d.message}`);
+        at(3);
       } else unplaced.push(`${d.field} ${d.message}`);
     }
     r.message = unplaced.length ? unplaced.join("; ") : "Please correct the highlighted fields.";
@@ -150,6 +154,13 @@ export function routeAdmissionError(
       at(0);
     }
     r.message = msg;
+    return r;
+  }
+
+  /* The school records consent at admission, or a consent names no parent of the form */
+  if (/consent/i.test(msg)) {
+    r.message = msg;
+    at(3);
     return r;
   }
 
