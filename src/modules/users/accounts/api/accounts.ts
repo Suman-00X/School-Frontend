@@ -11,6 +11,13 @@ export const updateAccount = (userId: string, body: Record<string, string>) => a
 /* Signs the person out of every device at once */
 export const deactivateAccount = (userId: string) => api.delete<null>(`/users/${userId}`);
 
+/* A deactivated account active again: same email, password, profile and history */
+export const restoreAccount = (userId: string) => api.post<Account>(`/users/${userId}/restore`, {});
+
+/* An employee's new role; signs them out everywhere. The answer says what happened to the profile. */
+export type RoleChange = Account & { previousRole: string; profile: string };
+export const changeRole = ({ userId, role }: { userId: string; role: string }) => api.put<RoleChange>(`/users/${userId}/role`, { role });
+
 /* ---- the role profile behind an account ---- */
 
 type ProfileRow = { id: string; userId: string; employeeCode?: string };

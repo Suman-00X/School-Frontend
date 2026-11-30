@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users } from "lucide-react";
+import { RotateCcw, Users } from "lucide-react";
 import { ROLES, type Account } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import {
   Badge,
+  Button,
   Card,
   DataTable,
   EmptyState,
@@ -16,16 +17,17 @@ import {
   Select,
   StatusBadge,
   roleLabel,
+  useToast,
   type Column
 } from "@/common/ui";
 import { formatDateTime, fullName, relativeTime } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
+import { restoreAccount } from "../api/accounts";
 
-/* Deactivated accounts (INACTIVE) drop out of every list: the API doesn't list them yet (gap).
-   The option says so, and so does the empty state; nothing is added under the filter. */
+/* "Deactivated" (INACTIVE) lists the accounts that were deactivated, each with Restore */
 const STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Active" },
-  { value: "INACTIVE", label: "Inactive (not listed yet)" },
+  { value: "INACTIVE", label: "Deactivated" },
   { value: "BLOCKED", label: "Blocked" }
 ];
 
@@ -47,7 +49,11 @@ function AccountsTable() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   /* Names of everyone selected, across pages, for the "Not invited" table */
   const [names, setNames] = useState<Record<string, string>>({});
-  const canInvite = can("auth.credentials.invite");
+  const deactivated = params.status === "INACTIVE";
+  const canInvite = can("auth.credentials.invite") && !deactivated;
+  const toast = useToast();
+  const restore = useApiMutation(restoreAccount, { invalidate: ["/users"] });
+  const [restoring, setRestoring] = useState<string | null>(null);
   const select = (next: Set<string>) => {
     setSelected(next);
     const picked = (list.rows ?? []).filter(a => next.has(a.id));
@@ -71,11 +77,45 @@ function AccountsTable() {
           <span className="muted">Never</span>
         )
     },
-    {
-      key: "passwordChangedAt",
-      header: "Password set",
-      render: a => (a.passwordChangedAt ? <Badge tone="success">Yes</Badge> : <Badge>No</Badge>)
-    }
+    deactivated
+      ? {
+          key: "updatedAt",
+          header: "Deactivated",
+          render: a => (a.updatedAt ? <span className="nowrap">{formatDateTime(a.updatedAt)}</span> : <span className="muted">—</span>)
+        }
+      : {
+          key: "passwordChangedAt",
+          header: "Password set",
+          render: a => (a.passwordChangedAt ? <Badge tone="success">Yes</Badge> : <Badge>No</Badge>)
+        },
+    ...(deactivated && can("users.accounts.restore")
+      ? ([
+          {
+            key: "restore",
+            header: "",
+            align: "right",
+            render: a => (
+              <div className="row-actions" onClick={e => e.stopPropagation()}>
+                <Button
+                  size="sm"
+                  icon={<RotateCcw />}
+                  loading={restoring === a.id}
+                  onClick={() => {
+                    setRestoring(a.id);
+                    restore.mutate(a.id, {
+                      onSuccess: res => toast.success(res.message),
+                      onError: e => toast.error(e),
+                      onSettled: () => setRestoring(null)
+                    });
+                  }}
+                >
+                  Restore
+                </Button>
+              </div>
+            )
+          }
+        ] satisfies Column<Account>[])
+      : [])
   ];
 
   return (
@@ -111,12 +151,8 @@ function AccountsTable() {
         selection={canInvite ? { selected, onChange: select } : undefined}
         bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
         empty={
-          params.status === "INACTIVE" ? (
-            <EmptyState
-              icon={<Users />}
-              title="Deactivated accounts are not listed yet"
-              message="Deactivating an account removes it from the lists. Choose another status to see accounts."
-            />
+          deactivated ? (
+            <EmptyState icon={<Users />} title="No deactivated accounts" message="Accounts deactivated from their page are listed here, to restore one." />
           ) : (
             <EmptyState icon={<Users />} title="No accounts match these filters." />
           )

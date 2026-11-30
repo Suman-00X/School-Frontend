@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Mail, Pencil, Phone, ShieldPlus, UserX } from "lucide-react";
+import { ExternalLink, Mail, Pencil, Phone, RotateCcw, ShieldPlus, UserCog, UserX } from "lucide-react";
 import { EMPLOYEE_ROLES, isApiError, type Account } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
 import { useApiMutation, useForm } from "@/common/hooks";
 import {
+  Alert,
   Button,
   ButtonLink,
   Card,
@@ -15,11 +16,13 @@ import {
   ErrorState,
   Page,
   RoleBadge,
+  Select,
   SkeletonBlock,
   StatusBadge,
   useConfirm,
   useTabParam,
-  useToast
+  useToast,
+  roleLabel
 } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime, fullName } from "@/common/utils/format";
 import { DrillHeader } from "@/common/layout/ShellHeader";
@@ -34,7 +37,7 @@ import {
   personFromAccount,
   validatePerson
 } from "@/modules/users/shared";
-import { deactivateAccount, updateAccount, useAccount, useRoleProfile } from "../api/accounts";
+import { changeRole, deactivateAccount, restoreAccount, updateAccount, useAccount, useRoleProfile } from "../api/accounts";
 
 /* AD-06 · One user account: Account, Access and Activity tabs in the drill-in header */
 export default function AccountDetailPage() {
@@ -45,8 +48,11 @@ export default function AccountDetailPage() {
   const confirm = useConfirm();
   const account = useAccount(userId);
   const [editing, setEditing] = useState(false);
+  const [changingRole, setChangingRole] = useState(false);
 
   const a = account.data;
+  /* A deactivated account is read-only here until it is restored */
+  const removed = a?.isActive === false;
   /* Operator roles go to employees only; students and parents hold just their built-in role */
   const holdsAccess = !a || EMPLOYEE_ROLES.includes(a.role);
   const tabs = [
@@ -59,6 +65,7 @@ export default function AccountDetailPage() {
   const qc = useQueryClient();
   /* Invalidated by hand after leaving: refetching this page's account would only 404 */
   const deactivate = useApiMutation(() => deactivateAccount(userId));
+  const restore = useApiMutation(() => restoreAccount(userId), { invalidate: ["/users"] });
 
   const name = a ? fullName(a) : "";
   const isSelf = session?.user.id === userId;
@@ -120,11 +127,34 @@ export default function AccountDetailPage() {
           )
         }
         actions={
+          removed ? (
+            can("users.accounts.restore") && (
+              <Button
+                variant="primary"
+                icon={<RotateCcw />}
+                loading={restore.isPending}
+                onClick={() =>
+                  restore.mutate(undefined, {
+                    onSuccess: res => toast.success(res.message),
+                    onError: e => toast.error(e)
+                  })
+                }
+              >
+                Restore account
+              </Button>
+            )
+          ) : (
           <>
             <InviteButton userIds={[userId]} names={{ [userId]: name }} disabled={!a} />
             {can("users.accounts.update") && (
               <Button icon={<Pencil />} disabled={!a} onClick={() => setEditing(true)}>
                 Edit
+              </Button>
+            )}
+            {/* Employees only: students and parents keep their role; nobody changes their own */}
+            {can("users.accounts.changeRole") && !isSelf && a && EMPLOYEE_ROLES.includes(a.role) && (
+              <Button icon={<UserCog />} onClick={() => setChangingRole(true)}>
+                Change role
               </Button>
             )}
             {can("users.accounts.deactivate") && !isSelf && (
@@ -133,8 +163,14 @@ export default function AccountDetailPage() {
               </Button>
             )}
           </>
+          )
         }
       />
+      {removed && (
+        <Alert tone="warning" title="This account is deactivated">
+          {a.firstName} can't sign in. Restoring the account brings back the same sign-in, profile and history.
+        </Alert>
+      )}
       {!a ? (
         <SkeletonBlock lines={8} />
       ) : (
@@ -155,6 +191,7 @@ export default function AccountDetailPage() {
           )}
           {tab === "activity" && <ActivityLog basePath="/administration/audit-logs" fixed={{ userId: a.id }} compact title={`What ${a.firstName} did`} />}
           <EditAccountDrawer account={a} open={editing} onClose={() => setEditing(false)} />
+          {changingRole && <ChangeRoleDrawer account={a} onClose={() => setChangingRole(false)} />}
         </>
       )}
     </Page>
@@ -216,6 +253,68 @@ function AccountTab({ account: a }: { account: Account }) {
         </Card>
       </div>
     </div>
+  );
+}
+
+/* An employee's role (ADMIN). The server checks the rules (a teacher hands over their classes
+   first) and says what happened to the profile. */
+function ChangeRoleDrawer({ account, onClose }: { account: Account; onClose: () => void }) {
+  const toast = useToast();
+  const [role, setRole] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const save = useApiMutation(changeRole, { invalidate: ["/users", "/administration/access"] });
+  const toTeacher = role === "TEACHER";
+  const fromTeacher = account.role === "TEACHER";
+
+  const submit = () => {
+    if (!role) return setError("Choose the new role");
+    setError(null);
+    save.mutate(
+      { userId: account.id, role },
+      {
+        onSuccess: res => {
+          toast.success(res.message);
+          onClose();
+        },
+        onError: e => setError(isApiError(e) ? e.message : String(e))
+      }
+    );
+  };
+
+  return (
+    <Drawer
+      open
+      onClose={onClose}
+      title={`Change ${fullName(account)}'s role`}
+      subtitle={<>Now {roleLabel(account.role)}</>}
+      footerStatus={error}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" loading={save.isPending} onClick={submit}>
+            Change role
+          </Button>
+        </>
+      }
+    >
+      <div className="stack">
+        <Select
+          label="New role"
+          required
+          value={role}
+          placeholder="Choose a role"
+          options={EMPLOYEE_ROLES.filter(r => r !== account.role).map(r => ({ value: r, label: roleLabel(r) }))}
+          onChange={e => setRole(e.target.value)}
+        />
+        <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
+          <li>They are signed out of every device; their next sign-in has the new role's access.</li>
+          {fromTeacher && <li>A teacher must hand over their class, deputy and subject duties first. Their teaching history stays as it was.</li>}
+          {toTeacher && <li>A teacher profile is created from their employment details; their staff record and documents stay.</li>}
+          {!fromTeacher && !toTeacher && role && <li>Their staff profile stays as it is.</li>}
+          <li>Operator roles and module ownership they hold are not changed; review them on the Access tab.</li>
+        </ul>
+      </div>
+    </Drawer>
   );
 }
 

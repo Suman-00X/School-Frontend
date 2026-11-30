@@ -4,7 +4,7 @@ import { STAFF_ROLES, STAFF_ROLE_INFO } from "../api/staff";
 /* Every staff role with a one-line description; the module manager roles read "Owner of …" */
 export function RolePicker({ value, onChange, error }: { value: string; onChange: (role: string) => void; error?: string }) {
   return (
-    <Field label="Role" required error={error} hint="The role can't be changed after the account is created.">
+    <Field label="Role" required error={error} hint="An administrator can change it later, on the account's page.">
       <div className="stack-sm" role="radiogroup" aria-label="Role">
         {STAFF_ROLES.map(r => (
           <label key={r} className="check" style={{ alignItems: "flex-start" }}>

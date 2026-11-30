@@ -16,7 +16,8 @@ import {
   pick,
   validatePerson,
   type EmploymentValues,
-  type PersonValues
+  type PersonValues,
+  DeactivatedAccountAlert
 } from "@/modules/users/shared";
 import { createTeacher } from "../api/teachers";
 import { experienceError } from "../utils/teacher";
@@ -99,6 +100,7 @@ export default function NewTeacherPage() {
             }
           ]}
         />
+        <DeactivatedAccountAlert error={create.error} />
         <FormActions error={form.formError}>
           <ButtonLink to="/users/teachers">Cancel</ButtonLink>
           <Button type="submit" variant="primary" loading={create.isPending}>

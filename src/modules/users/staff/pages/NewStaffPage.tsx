@@ -14,7 +14,8 @@ import {
   personPayload,
   pick,
   validatePerson,
-  type PersonValues
+  type PersonValues,
+  DeactivatedAccountAlert
 } from "@/modules/users/shared";
 import { STAFF_PROFILE_KEYS, createStaffMember } from "../api/staff";
 import { RolePicker } from "../components/RolePicker";
@@ -100,6 +101,7 @@ export default function NewStaffPage() {
             }
           ]}
         />
+        <DeactivatedAccountAlert error={create.error} />
         <FormActions error={form.formError}>
           <ButtonLink to="/users/staff">Cancel</ButtonLink>
           <Button type="submit" variant="primary" loading={create.isPending}>
