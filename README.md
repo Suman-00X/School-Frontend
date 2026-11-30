@@ -53,6 +53,7 @@ Each submodule has `pages/`, `components/`, `api/` and an `index.tsx` that expor
 - **Messages:** show the API's `message` in toasts after writes (`toast.success(res.message)`) and errors as they come (`toast.error(err)`). Map `VALIDATION_ERROR` details onto fields with `form.setServerErrors(err, fieldMap)`.
 - **Lists:** pagination and filters live in the URL (`useListParams`). Use `DataTable` with `meta` and `onPageChange`.
 - **Destructive actions** use `useConfirm()` with a message that names the record.
+- **Unsaved work:** a page whose input would be lost calls `useUnsavedGuard(dirty)` (one line): leaving it inside the app asks "Discard unsaved changes?" and closing the browser tab warns. Call `guard.release()` before navigating away right after a save; pass `{ blockSearchChanges: false }` when a new query string keeps the work on screen. `Drawer`/`Dialog` ask before Escape, a click outside or the X discards edited fields on their own; pass `dirty` to follow a form's state, or `dirty={false}` when their inputs are filters.
 - **Generated files** (exports, templates, PDFs) use `api.download(path, query)`, which sends the token. **Uploaded files** use the signed `…/download-url` link.
 - Styling uses the existing classes and tokens. Inline styles only for one-off spacing.
 

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/common/auth";
 import { useForm } from "@/common/hooks";
-import { Badge, Button, Card, ErrorState, Field, FormActions, RadioGroup, Switch, TextInput, useToast } from "@/common/ui";
+import { Badge, Button, Card, ErrorState, Field, FormActions, RadioGroup, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import type { FineDayBasis, LibraryPolicy } from "../../shared/api/types";
@@ -145,6 +145,7 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
 
   const changes = patchOf(original, values);
   const dirty = Object.keys(changes).length > 0;
+  useUnsavedGuard(dirty);
   const disabled = !canEdit || !policy || update.isPending;
   const thresholdMissing = !!policy?.setupNeeded.includes("fineBlockThreshold");
 

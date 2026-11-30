@@ -16,6 +16,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Check, Search } from "lucide-react";
+import { notifyEdit } from "./edits";
 import { Field } from "./Form";
 import { fieldLabelId, fieldMessageId } from "./fieldText";
 
@@ -128,6 +129,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     if (row.value === value) return;
     const target = { value: row.value, name: name ?? "" };
     onChange?.({ target, currentTarget: target } as unknown as ChangeEvent<HTMLSelectElement>);
+    notifyEdit(triggerRef.current);
   };
 
   /* Keep the list on the trigger while the page or a drawer scrolls; close on a click outside */

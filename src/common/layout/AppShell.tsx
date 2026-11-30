@@ -6,7 +6,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useTextSize, useTheme } from "@/common/theme/preferences";
-import { Avatar, Badge, Button, Menu, MenuItem, roleLabel, Select } from "@/common/ui";
+import { Avatar, Badge, Button, DISCARD_CHANGES, hasUnsavedChanges, Menu, MenuItem, roleLabel, Select, UnsavedChangesBlocker, useConfirm } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { activeLocation, BRAND_ICON, MODULES, QUICK_ACTIONS, tabTarget, type NavModule } from "@/app/navigation";
 import { NotificationBell } from "@/modules/communication";
@@ -46,6 +46,7 @@ export function AppShell() {
         <main className="content">
           <Outlet />
         </main>
+        <UnsavedChangesBlocker />
         <ShortcutPanel />
       </div>
     </ShellHeaderContext.Provider>
@@ -218,6 +219,7 @@ function YearSwitcher() {
 
 function UserMenu() {
   const { me, session, signOut } = useAuth();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
   const name = fullName(me?.account ?? session?.user) || "Account";
@@ -254,8 +256,10 @@ function UserMenu() {
           <MenuItem
             icon={<LogOut />}
             danger
-            onClick={() => {
+            onClick={async () => {
               close();
+              /* Signing out drops the page's unsaved work too: ask first */
+              if (hasUnsavedChanges() && !(await confirm({ ...DISCARD_CHANGES, confirmLabel: "Discard and sign out" }))) return;
               void signOut();
             }}
           >

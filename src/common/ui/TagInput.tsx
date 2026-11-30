@@ -1,5 +1,6 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { notifyEdit } from "./edits";
 import { Field } from "./Form";
 import { fieldMessageId } from "./fieldText";
 import "./TagInput.css";
@@ -38,6 +39,10 @@ export function TagInput({
 }) {
   const id = useId();
   const [draft, setDraft] = useState("");
+  const change = (next: string[]) => {
+    onChange(next);
+    notifyEdit(document.getElementById(id));
+  };
   const full = max !== undefined && value.length >= max;
 
   const add = (text: string) => {
@@ -48,7 +53,7 @@ export function TagInput({
     if (!parts.length) return;
     const next = [...value];
     for (const p of parts) if (!next.some(v => v.toLowerCase() === p.toLowerCase()) && (max === undefined || next.length < max)) next.push(p);
-    onChange(next);
+    change(next);
     setDraft("");
   };
 
@@ -58,7 +63,7 @@ export function TagInput({
       e.preventDefault();
       add(draft);
     } else if (e.key === "Backspace" && !draft && value.length) {
-      onChange(value.slice(0, -1));
+      change(value.slice(0, -1));
     }
   };
 
@@ -69,7 +74,7 @@ export function TagInput({
           <span key={v + i} className="chip">
             {v}
             {!disabled && (
-              <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`Remove ${v}`}>
+              <button type="button" onClick={() => change(value.filter((_, j) => j !== i))} aria-label={`Remove ${v}`}>
                 <X />
               </button>
             )}

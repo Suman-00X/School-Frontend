@@ -5,7 +5,7 @@ import { FileText, History, RotateCcw, Save } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useDebounce } from "@/common/hooks";
-import { Alert, Badge, Button, Card, Dialog, Drawer, Select, Spinner, Tabs, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
+import { Alert, Badge, Button, Card, Dialog, Drawer, Select, Spinner, Tabs, TextInput, Textarea, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import {
@@ -33,16 +33,13 @@ import { CertificatePreview } from "./CertificatePreview";
    opened or restored. */
 export function FormatEditor() {
   const { can } = useAuth();
-  const confirm = useConfirm();
   const [search, setSearch] = useSearchParams();
   const raw = search.get("format") as FormatType | null;
   const type: FormatType = raw && FORMAT_ORDER.includes(raw) ? raw : "BONAFIDE";
-  const [dirty, setDirty] = useState(false);
 
-  const choose = async (next: string) => {
+  /* With unsaved changes the app asks before showing another format (the editor's useUnsavedGuard) */
+  const choose = (next: string) => {
     if (next === type) return;
-    if (dirty && !(await confirm({ title: "Discard your changes?", message: "The format you are editing has changes that aren't saved.", confirmLabel: "Discard" }))) return;
-    setDirty(false);
     setSearch(prev => {
       const params = new URLSearchParams(prev);
       params.set("format", next);
@@ -53,12 +50,12 @@ export function FormatEditor() {
   return (
     <div className="stack">
       <Tabs tabs={FORMAT_ORDER.map(t => ({ id: t, label: FORMAT_SHORT[t] }))} value={type} onChange={choose} />
-      <TypeEditor key={type} type={type} canManage={can("academics.certificateFormats.manage")} onDirty={setDirty} />
+      <TypeEditor key={type} type={type} canManage={can("academics.certificateFormats.manage")} />
     </div>
   );
 }
 
-function TypeEditor({ type, canManage, onDirty }: { type: FormatType; canManage: boolean; onDirty: (dirty: boolean) => void }) {
+function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean }) {
   const toast = useToast();
   const format = useFormat(type);
   const [draft, setDraft] = useState<FormatDraft | null>(null);
@@ -87,15 +84,9 @@ function TypeEditor({ type, canManage, onDirty }: { type: FormatType; canManage:
 
   const isDirty = () => !!draft && !!base && (draft.html !== base.html || draft.css !== base.css || draft.name !== base.name);
   const dirty = isDirty();
-  useEffect(() => onDirty(dirty), [dirty, onDirty]);
 
-  /* Ask before leaving the page with unsaved changes */
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  /* Ask before showing another format, leaving the page or closing the tab with unsaved changes */
+  useUnsavedGuard(dirty);
 
   const debounced = useDebounce(draft, 500);
   const preview = useQuery({

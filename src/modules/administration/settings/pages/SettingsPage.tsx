@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type FormEvent } from "react";
 import { useAuth } from "@/common/auth";
 import { changedFields, useForm } from "@/common/hooks";
-import { Alert, Button, Card, ErrorState, FormActions, Page, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import { Alert, Button, Card, ErrorState, FormActions, Page, Select, TextInput, Textarea, useToast, useUnsavedGuard } from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import { useSettings, useUpdateSettings, type SchoolSettings, type SettingsChanges } from "../api/settings";
 import { LogoCard } from "../components/LogoCard";
@@ -92,6 +92,7 @@ function SettingsForm({ settings, canEdit, loading }: { settings: SchoolSettings
 
   const changes = changedFields(original, values);
   const dirty = Object.keys(changes).length > 0;
+  useUnsavedGuard(dirty);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

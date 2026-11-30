@@ -3,25 +3,7 @@ import { CalendarX2, ChevronLeft, ChevronRight, UserCheck } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useListParams } from "@/common/hooks";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  FormActions,
-  GridEditor,
-  SearchInput,
-  SkeletonBlock,
-  StatTile,
-  StatTiles,
-  Switch,
-  TextInput,
-  useConfirm,
-  useToast,
-  type GridChoice,
-  type GridRow
-} from "@/common/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, FormActions, GridEditor, SearchInput, SkeletonBlock, StatTile, StatTiles, Switch, TextInput, useConfirm, useToast, type GridChoice, type GridRow, useUnsavedGuard } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { matchesSearch } from "@/modules/users/shared";
 import {
@@ -97,6 +79,8 @@ export function RegisterPanel() {
   const editable = can("hr.staffAttendance.record") && !closed && !!data;
   const changed = rows.filter(r => draft[r.userId] && !same(draft[r.userId]!, original[r.userId]!));
   const dirty = changed.length > 0;
+  /* The date picker asks itself before showing another day */
+  useUnsavedGuard(dirty, { blockSearchChanges: false });
 
   const changeDate = async (next: string) => {
     if (!next || next === date) return;

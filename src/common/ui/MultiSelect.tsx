@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
+import { notifyEdit } from "./edits";
 import { Field } from "./Form";
 import { fieldLabelId, fieldMessageId } from "./fieldText";
 import type { Option } from "./Select";
@@ -103,10 +104,14 @@ export function MultiSelect({
   }, [open, active]);
 
   const full = max !== undefined && value.length >= max;
+  const change = (next: string[]) => {
+    onChange(next);
+    notifyEdit(triggerRef.current);
+  };
   const toggle = (o: Option) => {
     if (o.disabled) return;
-    if (chosen.has(o.value)) onChange(value.filter(v => v !== o.value));
-    else if (!full) onChange([...value, o.value]);
+    if (chosen.has(o.value)) change(value.filter(v => v !== o.value));
+    else if (!full) change([...value, o.value]);
   };
 
   const shown = rows.filter(o => !o.disabled);
@@ -114,7 +119,7 @@ export function MultiSelect({
   const selectShown = () => {
     const next = [...value];
     for (const o of shown) if (!chosen.has(o.value) && (max === undefined || next.length < max)) next.push(o.value);
-    onChange(next);
+    change(next);
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -234,7 +239,7 @@ export function MultiSelect({
               </button>
             )}
             {value.length > 0 && (
-              <button type="button" className="btn btn-ghost btn-sm" onMouseDown={e => e.preventDefault()} onClick={() => onChange([])}>
+              <button type="button" className="btn btn-ghost btn-sm" onMouseDown={e => e.preventDefault()} onClick={() => change([])}>
                 Clear
               </button>
             )}

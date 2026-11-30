@@ -4,7 +4,7 @@ import type { AcademicYear } from "@/common/api";
 import { CalendarRange, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, PageLoader, Stepper, useToast } from "@/common/ui";
+import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, PageLoader, Stepper, useToast, useUnsavedGuard } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { PersonFields, emptyPerson, personPayload, validatePerson } from "@/modules/users/shared";
 import type { Parent } from "@/modules/users/parents";
@@ -83,6 +83,9 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   const [enrollmentErrors, setEnrollmentErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AdmissionResult | null>(null);
   const admit = useApiMutation(admitStudent, { invalidate: ["/users", "/academics/enrollments"] });
+  /* Leaving the page or closing the tab would drop what was typed: ask first (not once admitted) */
+  const [blank] = useState(() => JSON.stringify([person.values, profile.values, enrollment]));
+  useUnsavedGuard(!result && (cards.length > 0 || JSON.stringify([person.values, profile.values, enrollment]) !== blank));
 
   const go = (to: number) => {
     setMessage(null);

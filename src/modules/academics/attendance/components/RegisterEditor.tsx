@@ -4,7 +4,7 @@ import { CheckCheck, Coffee, Lock } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, FooterStatus, GridEditor, roleLabel, Select, SkeletonBlock, TextInput, useToast, type GridRow } from "@/common/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, FooterStatus, GridEditor, roleLabel, Select, SkeletonBlock, TextInput, useToast, type GridRow, useUnsavedGuard } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
   ATTENDANCE_INVALIDATE,
@@ -94,6 +94,8 @@ export function RegisterEditor({
   });
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [dirty, setDirty] = useState(false);
+  /* Another day, section, tab or page would drop the marks: ask first */
+  useUnsavedGuard(dirty);
   const [subjectId, setSubjectId] = useState("");
   const [note, setNote] = useState("");
   const [overrideReason, setOverrideReason] = useState("");

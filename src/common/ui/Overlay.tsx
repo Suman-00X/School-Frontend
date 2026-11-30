@@ -3,61 +3,64 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "./Button";
 import { focusFirstInvalid } from "./focus";
+import { useEdited, useLayer } from "./layers";
+import { DISCARD_CHANGES, useUnsavedGuard } from "./unsaved";
 
-function useEscape(open: boolean, onClose: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-}
-
-function useBodyLock(open: boolean) {
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-}
-
-/* Side panel for viewing and editing a record */
-export function Drawer({
-  open,
-  onClose,
-  title,
-  subtitle,
-  footer,
-  footerStatus,
-  wide,
-  children
-}: {
+type OverlayProps = {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  subtitle?: ReactNode;
   footer?: ReactNode;
   /* Form-level error or note, shown at the start of the footer (the footer's height never changes) */
   footerStatus?: ReactNode;
   wide?: boolean;
+  /* Unsaved input: Escape, a click outside and the close button ask before discarding it, and
+     closing the browser tab warns. Default: true once the person has edited a field inside
+     (search boxes and [data-dirty-ignore] don't count). Pass false for a panel whose inputs aren't
+     data (filters), true/false to follow a form's own state. Buttons the page renders (Cancel,
+     Save) call onClose themselves and are not asked about. */
+  dirty?: boolean;
   children: ReactNode;
-}) {
-  useEscape(open, onClose);
-  useBodyLock(open);
-  if (!open) return null;
+};
+
+/* Close on Escape, a click outside or the X, but ask first when there is unsaved input */
+function useGuardedClose(dirty: boolean, onClose: () => void) {
+  const confirm = useConfirm();
+  /* Navigation is not blocked for a drawer: pages close it and navigate after a save */
+  useUnsavedGuard(dirty, { blockNavigation: false });
+  const asking = useRef(false);
+  return useCallback(async () => {
+    if (dirty) {
+      if (asking.current) return;
+      asking.current = true;
+      const ok = await confirm(DISCARD_CHANGES);
+      asking.current = false;
+      if (!ok) return;
+    }
+    onClose();
+  }, [dirty, onClose, confirm]);
+}
+
+/* Side panel for viewing and editing a record */
+export function Drawer(props: OverlayProps & { subtitle?: ReactNode }) {
+  return props.open ? <DrawerPanel {...props} /> : null;
+}
+
+function DrawerPanel({ onClose, title, subtitle, footer, footerStatus, wide, dirty, children }: OverlayProps & { subtitle?: ReactNode }) {
+  const panelRef = useRef<HTMLElement>(null);
+  const edited = useEdited(panelRef);
+  const requestClose = useGuardedClose(dirty ?? edited, onClose);
+  useLayer(requestClose);
   return createPortal(
     <>
-      <div className="overlay" onClick={onClose} />
-      <aside className={`drawer${wide ? " drawer-wide" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}>
+      <div className="overlay" onClick={() => void requestClose()} />
+      <aside ref={panelRef} className={`drawer${wide ? " drawer-wide" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}>
         <div className="drawer-header">
           <div style={{ minWidth: 0 }}>
             <h2>{title}</h2>
             {subtitle && <div className="small muted" style={{ marginTop: 2 }}>{subtitle}</div>}
           </div>
-          <Button variant="ghost" size="sm" icon={<X />} onClick={onClose} aria-label="Close" />
+          <Button variant="ghost" size="sm" icon={<X />} onClick={() => void requestClose()} aria-label="Close" />
         </div>
         <div className="drawer-body">{children}</div>
         {footer && (
@@ -72,36 +75,27 @@ export function Drawer({
   );
 }
 
-export function Dialog({
-  open,
-  onClose,
-  title,
-  footer,
-  footerStatus,
-  wide,
-  full,
-  children
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: ReactNode;
-  footer?: ReactNode;
-  footerStatus?: ReactNode;
-  wide?: boolean;
-  /* Nearly the whole screen: a workspace (e.g. planning a day) rather than a question */
-  full?: boolean;
-  children: ReactNode;
-}) {
-  useEscape(open, onClose);
-  useBodyLock(open);
-  if (!open) return null;
+export function Dialog(
+  props: OverlayProps & {
+    /* Nearly the whole screen: a workspace (e.g. planning a day) rather than a question */
+    full?: boolean;
+  }
+) {
+  return props.open ? <DialogPanel {...props} /> : null;
+}
+
+function DialogPanel({ onClose, title, footer, footerStatus, wide, full, dirty, children }: OverlayProps & { full?: boolean }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const edited = useEdited(panelRef);
+  const requestClose = useGuardedClose(dirty ?? edited, onClose);
+  useLayer(requestClose);
   return createPortal(
     <>
-      <div className="overlay overlay-dialog" onClick={onClose} />
-      <div className={`dialog${wide ? " dialog-wide" : ""}${full ? " dialog-full" : ""}`} role="dialog" aria-modal="true">
+      <div className="overlay overlay-dialog" onClick={() => void requestClose()} />
+      <div ref={panelRef} className={`dialog${wide ? " dialog-wide" : ""}${full ? " dialog-full" : ""}`} role="dialog" aria-modal="true">
         <div className="dialog-header">
           <h2>{title}</h2>
-          <Button variant="ghost" size="sm" icon={<X />} onClick={onClose} aria-label="Close" />
+          <Button variant="ghost" size="sm" icon={<X />} onClick={() => void requestClose()} aria-label="Close" />
         </div>
         <div className="dialog-body">{children}</div>
         {footer && (
@@ -149,6 +143,7 @@ type ConfirmOptions = {
   title: string;
   message?: ReactNode;
   confirmLabel?: string;
+  cancelLabel?: string;
   tone?: "danger" | "primary";
 };
 
@@ -179,7 +174,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         title={pending?.title}
         footer={
           <>
-            <Button onClick={() => close(false)}>Cancel</Button>
+            <Button onClick={() => close(false)}>{pending?.cancelLabel ?? "Cancel"}</Button>
             <Button ref={confirmRef} variant={pending?.tone === "primary" ? "primary" : "danger"} onClick={() => close(true)}>
               {pending?.confirmLabel ?? "Confirm"}
             </Button>

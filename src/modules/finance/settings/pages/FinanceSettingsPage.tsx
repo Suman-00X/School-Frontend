@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Card, ErrorState, FormActions, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
+import { Button, Card, ErrorState, FormActions, PageHeader, SkeletonBlock, useToast, useUnsavedGuard } from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import { PaymentSettingsCard } from "../../payment-settings";
 import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName, useMoney } from "../../shared";
@@ -62,6 +62,7 @@ function LimitForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: 
 
   const value = parseAmount(text);
   const dirty = value !== settings.refundApprovalLimit;
+  useUnsavedGuard(dirty);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

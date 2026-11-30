@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Alert, Button, Card, Checkbox, ErrorState, SkeletonBlock, Switch, TextInput, useToast } from "@/common/ui";
+import { Alert, Button, Card, Checkbox, ErrorState, SkeletonBlock, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import "../../holistic-progress/holistic.css";
 import { NEP_POLICY_PATH, updateNepPolicy, type NepPolicy, type NepPolicyChanges, type NepStage } from "../api/nepPolicy";
@@ -49,6 +49,7 @@ function NepPolicyForm({ policy }: { policy: NepPolicy }) {
   if (draft.apaarExport !== saved.apaarExport) changes.apaarExport = draft.apaarExport;
   if (code !== saved.udiseCode) changes.udiseCode = code || null;
   const dirty = Object.keys(changes).length > 0;
+  useUnsavedGuard(dirty);
 
   const submit = () =>
     save.mutate(changes, {

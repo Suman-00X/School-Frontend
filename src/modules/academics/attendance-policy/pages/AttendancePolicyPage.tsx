@@ -4,7 +4,7 @@ import { CalendarClock } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Button, Card, Checkbox, ErrorState, Field, FormActions, Page, PageHeader, RadioGroup, Skeleton, TextInput, useConfirm, useToast } from "@/common/ui";
+import { Button, Card, Checkbox, ErrorState, Field, FormActions, Page, PageHeader, RadioGroup, Skeleton, TextInput, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDate, relativeTime, todayIso } from "@/common/utils/format";
 import {
   ATTENDANCE_POLICY_PATH,
@@ -223,6 +223,7 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
     if (values.lowAttendanceMinDays !== original.lowAttendanceMinDays) changes.lowAttendanceMinDays = Number(values.lowAttendanceMinDays);
   }
   const dirty = Object.keys(changes).length > 0;
+  useUnsavedGuard(dirty);
 
   const set = <K extends keyof Rules>(k: K, v: Rules[K]) => {
     setValues(x => ({ ...x, [k]: v }));

@@ -7,7 +7,7 @@ import { PenLine, Save, Undo2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, PageHeader, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, PageHeader, Select, SkeletonBlock, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useSectionOptions, sectionTitle } from "../../shared/components/SectionSelect";
 import { fetchAll, paperTitle, timeRange, useAllExams, useExamPapers } from "../../exams/api/exams";
@@ -161,6 +161,8 @@ export default function MarksEntryPage() {
 
   const paperById = useMemo(() => new Map(sectionPapers.map(p => [p.id, p])), [sectionPapers]);
   const dirtyKeys = Object.keys(edits).filter(k => !sameCell(edits[k], originals[k]));
+  /* Another page or tab would drop the typed marks: ask first (another exam or section asks below) */
+  useUnsavedGuard(dirtyKeys.length > 0, { blockSearchChanges: false });
   const problems = useMemo(() => {
     const out: Record<string, string> = {};
     for (const key of Object.keys(edits)) {

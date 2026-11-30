@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Alert, Button, Card, ErrorState, FormActions, Page, PageHeader, Switch, TextInput, useToast } from "@/common/ui";
+import { Alert, Button, Card, ErrorState, FormActions, Page, PageHeader, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatMoney, relativeTime } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import {
@@ -74,6 +74,7 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
     if (values.maxOverdueAmount !== original.maxOverdueAmount) changes.maxOverdueAmount = Number(values.maxOverdueAmount);
   }
   const dirty = Object.keys(changes).length > 0;
+  useUnsavedGuard(dirty);
   const disabled = !canEdit || !policy || save.isPending;
 
   const set = <K extends keyof Values>(k: K, v: Values[K]) => {
