@@ -1,31 +1,63 @@
-/* AC-18 · Behaviour: every remark written in students' log books this year, with filters.
-   Teachers see their sections' remarks and the ones they wrote; any teacher can write one. */
+/* AC-18 · Behaviour: every remark written in students' log books this year, with filters;
+   the follow-ups to do, the year's trends, the merit points leaderboard, and (management)
+   the school's categories. Teachers see their sections' remarks and the ones they wrote;
+   any teacher can write one. */
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { MessageSquareWarning, Plus } from "lucide-react";
+import { EyeOff, ListChecks, MessageSquareWarning, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Page, Select, TextInput, type Column } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, Page, Select, Tabs, TextInput, useTabParam, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { PageIntro } from "../../shared/components/PageIntro";
 import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
-import { BEHAVIOUR_PATH, KIND_OF, REMARK_CATEGORIES, REMARK_KINDS, categoryLabel, type BehaviourRemark } from "../api/behaviour";
+import { BEHAVIOUR_PATH, KIND_OF, REMARK_KINDS, SEVERITIES, SEVERITY_OF, formatPoints, useBehaviourCategories, type BehaviourRemark } from "../api/behaviour";
+import { CategoriesTab } from "../components/CategoriesTab";
+import { FollowUpsTab } from "../components/FollowUpsTab";
+import { LeaderboardTab } from "../components/LeaderboardTab";
 import { RemarkDrawer } from "../components/RemarkDrawer";
+import { TrendsTab } from "../components/TrendsTab";
+import "../components/behaviour.css";
 
 const ACK_OPTIONS = [
   { value: "true", label: "Waiting for a parent" },
   { value: "false", label: "Acknowledged" }
 ];
 
+const VISIBILITY_OPTIONS = [
+  { value: "false", label: "Shown to the family" },
+  { value: "true", label: "Staff only" }
+];
+
 export default function BehaviourPage() {
+  const { can } = useAuth();
+  const tabs = [
+    { id: "log", label: "Log" },
+    { id: "follow-ups", label: "Follow-ups", hidden: !can("academics.behaviourFollowUps.read") },
+    { id: "trends", label: "Trends" },
+    { id: "leaderboard", label: "Leaderboard" },
+    { id: "categories", label: "Categories", hidden: !can("academics.behaviourCategories.manage") }
+  ];
+  const [tab, setTab] = useTabParam(tabs);
+
+  return (
+    <Page>
+      <Tabs tabs={tabs} value={tab} onChange={setTab} />
+      {tab === "follow-ups" ? <FollowUpsTab /> : tab === "trends" ? <TrendsTab /> : tab === "leaderboard" ? <LeaderboardTab /> : tab === "categories" ? <CategoriesTab /> : <LogTab />}
+    </Page>
+  );
+}
+
+function LogTab() {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const teaching = useMyTeaching();
   const sections = useSectionOptions();
-  const { params, setParam, setPage } = useListParams({ sectionId: "", studentId: "", kind: "", category: "", from: "", to: "", unacknowledged: "" });
+  const categories = useBehaviourCategories();
+  const { params, setParam, setPage } = useListParams({ sectionId: "", studentId: "", kind: "", severity: "", categoryId: "", staffOnly: "", from: "", to: "", unacknowledged: "" });
   const list = useApiList<BehaviourRemark>(BEHAVIOUR_PATH, params);
   const [open, setOpen] = useState<{ remark: BehaviourRemark | null } | null>(null);
   const filtered = Object.entries(params).some(([k, v]) => k !== "page" && k !== "limit" && v);
@@ -58,8 +90,18 @@ export default function BehaviourPage() {
         return <span className="nowrap">{s ? sectionTitle(s) : "—"}</span>;
       }
     },
-    { key: "kind", header: "Kind", render: r => <Badge tone={KIND_OF[r.kind].tone}>{KIND_OF[r.kind].label}</Badge> },
-    { key: "category", header: "About", render: r => <span className="nowrap">{categoryLabel(r.category)}</span> },
+    {
+      key: "kind",
+      header: "Kind",
+      render: r => (
+        <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+          <Badge tone={KIND_OF[r.kind].tone}>{KIND_OF[r.kind].label}</Badge>
+          {r.severity && <Badge tone={SEVERITY_OF[r.severity].tone}>{SEVERITY_OF[r.severity].label}</Badge>}
+        </div>
+      )
+    },
+    { key: "category", header: "About", render: r => <span className="nowrap">{r.category?.label ?? "—"}</span> },
+    { key: "points", header: "Points", align: "right", render: r => <span className={`bh-points ${r.points > 0 ? "is-up" : r.points < 0 ? "is-down" : "muted"}`}>{formatPoints(r.points)}</span> },
     {
       key: "remark",
       header: "Remark",
@@ -72,8 +114,25 @@ export default function BehaviourPage() {
     { key: "recorder", header: "Written by", render: r => <span className="nowrap">{r.recorder ? `${r.recorder.firstName} ${r.recorder.lastName}` : "—"}</span> },
     {
       key: "ack",
-      header: "Parent",
-      render: r => (r.acknowledgedAt ? <Badge tone="success">Seen {formatDate(r.acknowledgedAt)}</Badge> : <Badge>Waiting</Badge>)
+      header: "Family",
+      render: r => (
+        <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+          {r.staffOnly ? (
+            <Badge>
+              <EyeOff size={12} /> Staff only
+            </Badge>
+          ) : r.acknowledgedAt ? (
+            <Badge tone="success">Seen {formatDate(r.acknowledgedAt)}</Badge>
+          ) : (
+            <Badge>Waiting</Badge>
+          )}
+          {!!r.openFollowUps && (
+            <span className="row small muted nowrap" style={{ gap: 2 }} title="Open follow-ups">
+              <ListChecks size={14} /> {r.openFollowUps}
+            </span>
+          )}
+        </div>
+      )
     }
   ];
 
@@ -84,20 +143,29 @@ export default function BehaviourPage() {
   );
 
   return (
-    <Page>
+    <>
       <PageIntro actions={newButton}>
         {teaching.scoped
-          ? "Behaviour remarks in your sections and the ones you wrote. Students and parents read them in the app."
-          : "Behaviour remarks written in students' log books this year. Students and parents read them in the app."}
+          ? "Behaviour remarks in your sections and the ones you wrote. Students and parents read them in the app, except staff-only ones."
+          : "Behaviour remarks written in students' log books this year. Students and parents read them in the app, except staff-only ones."}
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
           <Select label="Section" className="select-sm" value={params.sectionId} onChange={e => setParam("sectionId", e.target.value)} options={sectionOptions} placeholder="All sections" />
           <StudentSelect label="Student" className="select-sm" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="All students" />
           <Select label="Kind" className="select-sm" value={params.kind} onChange={e => setParam("kind", e.target.value)} options={REMARK_KINDS.map(k => ({ value: k.value, label: k.label }))} placeholder="Any kind" />
-          <Select label="About" className="select-sm" value={params.category} onChange={e => setParam("category", e.target.value)} options={REMARK_CATEGORIES} placeholder="Any category" />
+          <Select label="Severity" className="select-sm" value={params.severity} onChange={e => setParam("severity", e.target.value)} options={SEVERITIES.map(s => ({ value: s.value, label: s.label }))} placeholder="Any severity" />
+          <Select
+            label="About"
+            className="select-sm"
+            value={params.categoryId}
+            onChange={e => setParam("categoryId", e.target.value)}
+            options={(categories.data ?? []).map(c => ({ value: c.id, label: c.label }))}
+            placeholder="Any category"
+          />
           <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
           <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <Select label="Shown to" className="select-sm" value={params.staffOnly} onChange={e => setParam("staffOnly", e.target.value)} options={VISIBILITY_OPTIONS} placeholder="Everyone or staff" />
           <Select label="Parent" className="select-sm" value={params.unacknowledged} onChange={e => setParam("unacknowledged", e.target.value)} options={ACK_OPTIONS} placeholder="Seen or not" />
         </div>
         <DataTable
@@ -112,7 +180,7 @@ export default function BehaviourPage() {
           columns={columns}
           empty={
             filtered ? (
-              <EmptyState icon={<MessageSquareWarning />} title="No remarks match" message="Try another section, student, kind or dates." />
+              <EmptyState icon={<MessageSquareWarning />} title="No remarks match" message="Try another section, student, kind, severity or dates." />
             ) : (
               <EmptyState icon={<MessageSquareWarning />} title="No remarks yet" message="Appreciation, notes, concerns and incidents written about students show here." actions={newButton} />
             )
@@ -120,6 +188,6 @@ export default function BehaviourPage() {
         />
       </Card>
       <RemarkDrawer open={!!open} remark={open?.remark ?? null} onClose={() => setOpen(null)} />
-    </Page>
+    </>
   );
 }

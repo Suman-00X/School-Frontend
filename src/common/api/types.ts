@@ -12,7 +12,8 @@ export type Role =
   | "LIBRARIAN"
   | "TRANSPORT_MANAGER"
   | "HOSTEL_MANAGER"
-  | "INVENTORY_MANAGER";
+  | "INVENTORY_MANAGER"
+  | "HELPDESK_MANAGER";
 
 export const ROLES: Role[] = [
   "ADMIN",
@@ -26,7 +27,8 @@ export const ROLES: Role[] = [
   "LIBRARIAN",
   "TRANSPORT_MANAGER",
   "HOSTEL_MANAGER",
-  "INVENTORY_MANAGER"
+  "INVENTORY_MANAGER",
+  "HELPDESK_MANAGER"
 ];
 
 export const EMPLOYEE_ROLES: Role[] = ROLES.filter(r => r !== "STUDENT" && r !== "PARENT");

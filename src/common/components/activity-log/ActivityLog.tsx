@@ -42,7 +42,8 @@ export const AUDIT_MODULES = [
   "transport",
   "hostel",
   "hr",
-  "inventory"
+  "inventory",
+  "helpdesk"
 ];
 
 const METHODS = ["POST", "PUT", "PATCH", "DELETE"];

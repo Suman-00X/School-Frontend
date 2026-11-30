@@ -1,15 +1,26 @@
 import type { ReactNode } from "react";
-import { CheckCheck, Clock } from "lucide-react";
+import { CheckCheck, Clock, EyeOff, ListChecks } from "lucide-react";
 import type { ListMeta } from "@/common/api";
 import { Badge, EmptyState, Kpi, Pagination, SkeletonBlock, roleLabel } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
-import { KIND_OF, REMARK_KINDS, categoryLabel, type BehaviourRemark, type BehaviourSummary, type RemarkPerson } from "../api/behaviour";
+import {
+  FOLLOW_UP_STATUS_OF,
+  KIND_OF,
+  REMARK_KINDS,
+  SEVERITY_OF,
+  formatPoints,
+  type BehaviourRemark,
+  type BehaviourSummary,
+  type RemarkPerson
+} from "../api/behaviour";
 import "./behaviour.css";
 
 const personName = (p: RemarkPerson | null) => (p ? `${p.firstName} ${p.lastName}`.trim() : "Someone");
 
-/* The log book: one entry per remark, newest first, coloured by kind. Shared by the student
-   profile (staff) and the portal (student, parents); `actions` adds per-entry buttons. */
+/* The log book: one entry per remark, newest first, coloured by kind, with its severity and
+   merit points. Shared by the student profile (staff: staff-only entries and open follow-ups
+   are marked) and the portal (student, parents: the follow-ups shared with them);
+   `actions` adds per-entry buttons. */
 export function BehaviourLog({
   rows,
   loading,
@@ -39,7 +50,18 @@ export function BehaviourLog({
               <div className="bh-entry-head">
                 <div className="row" style={{ gap: 8, minWidth: 0 }}>
                   <Badge tone={kind.tone}>{kind.label}</Badge>
-                  <span className="bh-category">{categoryLabel(r.category)}</span>
+                  {r.severity && <Badge tone={SEVERITY_OF[r.severity].tone}>{SEVERITY_OF[r.severity].label}</Badge>}
+                  <span className="bh-category">{r.category?.label ?? "—"}</span>
+                  {r.points !== 0 && (
+                    <span className={`bh-points ${r.points > 0 ? "is-up" : "is-down"}`} title="Merit points">
+                      {formatPoints(r.points)}
+                    </span>
+                  )}
+                  {r.staffOnly && (
+                    <span className="row small muted nowrap" style={{ gap: 4 }} title="Hidden from the student and the parents">
+                      <EyeOff size={14} /> Staff only
+                    </span>
+                  )}
                   <span className="muted small nowrap">{formatDate(r.occurredOn)}</span>
                   {showStudent && r.student && (
                     <span className="small nowrap">
@@ -56,12 +78,29 @@ export function BehaviourLog({
                   {r.actionTaken}
                 </p>
               )}
+              {!!r.followUps?.length && (
+                <ul className="bh-followups small">
+                  {r.followUps.map(f => (
+                    <li key={f.id} className="row" style={{ gap: 6 }}>
+                      <ListChecks size={14} />
+                      <span>{f.actionType}</span>
+                      {f.dueDate && <span className="muted">· by {formatDate(f.dueDate)}</span>}
+                      <Badge tone={FOLLOW_UP_STATUS_OF[f.status].tone}>{FOLLOW_UP_STATUS_OF[f.status].label}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="bh-foot small muted">
                 <span>
                   By {personName(r.recorder)}
                   {r.recorder?.role ? ` (${roleLabel(r.recorder.role)})` : ""}
                 </span>
-                <Acknowledgement remark={r} />
+                {!!r.openFollowUps && (
+                  <span className="row" style={{ gap: 4 }}>
+                    <ListChecks size={14} /> {r.openFollowUps} open follow-up{r.openFollowUps === 1 ? "" : "s"}
+                  </span>
+                )}
+                {r.staffOnly ? <span>Not shown to the family</span> : <Acknowledgement remark={r} />}
               </div>
             </li>
           );
@@ -86,7 +125,7 @@ function Acknowledgement({ remark: r }: { remark: BehaviourRemark }) {
   );
 }
 
-/* The year in numbers: one tile per kind, and what waits for a parent */
+/* The year in numbers: one tile per kind, the merit points, and what waits for a parent */
 export function BehaviourKpis({ summary, loading }: { summary: BehaviourSummary | undefined; loading?: boolean }) {
   if (loading && !summary) return <SkeletonBlock lines={2} />;
   if (!summary) return null;
@@ -95,6 +134,11 @@ export function BehaviourKpis({ summary, loading }: { summary: BehaviourSummary 
       {REMARK_KINDS.map(k => (
         <Kpi key={k.value} label={k.label} value={summary.counts[k.value]} />
       ))}
+      <Kpi
+        label="Merit points"
+        value={formatPoints(summary.points.net)}
+        hint={`${summary.points.earned} earned · ${summary.points.lost} lost`}
+      />
       <Kpi
         label="Awaiting acknowledgement"
         value={summary.unacknowledged}

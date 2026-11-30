@@ -3,16 +3,18 @@ import { Lock, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation } from "@/common/hooks";
+import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Menu, MenuItem, Tabs, useConfirm, useToast } from "@/common/ui";
-import { BEHAVIOUR_PATH, REMARK_KINDS, deleteRemark, useBehaviourSummary, type BehaviourRemark } from "../api/behaviour";
+import { BEHAVIOUR_PATH, REMARK_KINDS, TRENDS_PATH, deleteRemark, useBehaviourSummary, type BehaviourRemark, type BehaviourTrends } from "../api/behaviour";
+import { MonthlyPointsChart } from "./BehaviourCharts";
 import { BehaviourKpis, BehaviourLog, NoRemarks } from "./BehaviourLog";
 import { RemarkDrawer } from "./RemarkDrawer";
 
 const KIND_TABS = [{ id: "", label: "All" }, ...REMARK_KINDS.map(k => ({ id: k.value, label: k.label }))];
 
-/* PE-02 › Behaviour: the student's log book for the header's year, with the year's counts.
-   Teachers see the entries from the sections they teach and their own. */
+/* PE-02 › Behaviour: the student's log book for the header's year, with the year's counts,
+   merit points and their month-by-month trend. Teachers see the entries from the sections
+   they teach and their own. */
 export function StudentBehaviourTab({ studentId, studentName }: { studentId: string; studentName: string }) {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
@@ -22,6 +24,7 @@ export function StudentBehaviourTab({ studentId, studentName }: { studentId: str
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<{ remark: BehaviourRemark | null } | null>(null);
   const summary = useBehaviourSummary(studentId);
+  const trends = useApiGet<BehaviourTrends>(TRENDS_PATH, { studentId });
   const list = useApiList<BehaviourRemark>(BEHAVIOUR_PATH, { studentId, kind: kind || undefined, page, limit: 20 });
   const remove = useApiMutation(deleteRemark, { invalidate: [BEHAVIOUR_PATH] });
   const canRecord = can("academics.behaviourRemarks.record") && !readOnly;
@@ -48,6 +51,11 @@ export function StudentBehaviourTab({ studentId, studentName }: { studentId: str
   return (
     <div className="stack">
       <BehaviourKpis summary={summary.data} loading={summary.isLoading} />
+      {!!trends.data?.totals.total && (
+        <Card title="Merit points by month" subtitle="Earned minus lost">
+          <MonthlyPointsChart monthly={trends.data.monthly} height={160} />
+        </Card>
+      )}
       <Card flush title="Log book" actions={addButton}>
         <div style={{ padding: "0 14px" }}>
           <Tabs

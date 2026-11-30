@@ -17,6 +17,7 @@ import { routes as hrRoutes } from "@/modules/hr";
 import { routes as inventoryRoutes } from "@/modules/inventory";
 import { routes as reportsRoutes } from "@/modules/reports";
 import { routes as filesRoutes } from "@/modules/files";
+import { routes as helpdeskRoutes } from "@/modules/helpdesk";
 
 export const router = createBrowserRouter([
   {
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
           ...inventoryRoutes,
           ...reportsRoutes,
           ...filesRoutes,
+          ...helpdeskRoutes,
           ...administrationRoutes,
           {
             path: "*",

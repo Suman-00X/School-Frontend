@@ -13,6 +13,7 @@ import {
   House,
   IdCard,
   KeyRound,
+  LifeBuoy,
   MessageSquarePlus,
   LibraryBig,
   Megaphone,
@@ -305,6 +306,20 @@ export const MODULES: NavModule[] = [
       { label: "Activity", to: "/inventory/activity", permissions: ["inventory.activity.read"] }
     ]
   },
+  /* Helpdesk (D-89): everyone's own tickets and the FAQs, the handlers' queue, the dashboard and categories */
+  {
+    id: "helpdesk",
+    label: "Helpdesk",
+    icon: LifeBuoy,
+    tabs: [
+      { label: "My tickets", to: "/helpdesk/my-tickets", permissions: ["helpdesk.tickets.raise"] },
+      { label: "FAQs", to: "/helpdesk/faqs", permissions: ["helpdesk.tickets.raise"] },
+      { label: "Queue", to: "/helpdesk/queue", permissions: ["helpdesk.tickets.handle"], match: ["/helpdesk/tickets"] },
+      { label: "Dashboard", to: "/helpdesk/dashboard", permissions: ["helpdesk.reports.read"] },
+      { label: "Categories", to: "/helpdesk/categories", permissions: ["helpdesk.categories.manage"] },
+      { label: "Activity", to: "/helpdesk/activity", permissions: ["helpdesk.activity.read"] }
+    ]
+  },
   {
     id: "reports",
     label: "Reports",
@@ -392,7 +407,8 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { label: "New exam", to: "/academics/exams?new=1", icon: ClipboardList, permissions: ["academics.exams.create"] },
   { label: "Enter marks", to: "/academics/marks", icon: PenLine, permissions: ["academics.marks.record"] },
   { label: "Record stock received", to: "/inventory/movements?new=RECEIPT", icon: Package, permissions: ["inventory.stock.move"] },
-  { label: "Issue stock", to: "/inventory/movements?new=ISSUE", icon: Package, permissions: ["inventory.stock.move"] }
+  { label: "Issue stock", to: "/inventory/movements?new=ISSUE", icon: Package, permissions: ["inventory.stock.move"] },
+  { label: "Raise a ticket", to: "/helpdesk/my-tickets?raise=1", icon: LifeBuoy, permissions: ["helpdesk.tickets.raise"] }
 ];
 
 export const BRAND_ICON = School;

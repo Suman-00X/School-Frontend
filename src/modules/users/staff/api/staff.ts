@@ -11,7 +11,8 @@ export const STAFF_ROLES = [
   "TRANSPORT_MANAGER",
   "HOSTEL_MANAGER",
   "HR_MANAGER",
-  "INVENTORY_MANAGER"
+  "INVENTORY_MANAGER",
+  "HELPDESK_MANAGER"
 ] as const satisfies readonly Role[];
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -25,7 +26,8 @@ export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: st
   TRANSPORT_MANAGER: { label: "Owner of Transport", description: "Runs vehicles, routes and seats, and who helps (Transport manager)." },
   HOSTEL_MANAGER: { label: "Owner of Hostel", description: "Runs hostels, rooms and allocations, and who helps (Hostel manager)." },
   HR_MANAGER: { label: "Owner of HR", description: "Runs leave, staff attendance and payroll, and who helps (HR manager)." },
-  INVENTORY_MANAGER: { label: "Owner of Inventory", description: "Runs items, vendors and stock, and who helps (Inventory manager)." }
+  INVENTORY_MANAGER: { label: "Owner of Inventory", description: "Runs items, vendors and stock, and who helps (Inventory manager)." },
+  HELPDESK_MANAGER: { label: "Owner of Helpdesk", description: "Runs the helpdesk: every ticket, categories' handlers, FAQs and reports, and who helps (Helpdesk manager)." }
 };
 
 export type StaffMember = {

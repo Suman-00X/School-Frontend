@@ -43,7 +43,17 @@ export { SubstitutionHighlight, SubstitutionOverlay, MyDutiesCard } from "./subs
 export { LowAttendanceHighlight } from "./attendance";
 
 /* Behaviour log books (AC-18): the student profile's tab and the portal's page (PO-12) */
-export { StudentBehaviourTab, BehaviourLog, BehaviourKpis, NoRemarks, type BehaviourRemark, type BehaviourSummary } from "./behaviour";
+export {
+  StudentBehaviourTab,
+  BehaviourLog,
+  BehaviourKpis,
+  NoRemarks,
+  MonthlyKindsChart,
+  MonthlyPointsChart,
+  type BehaviourRemark,
+  type BehaviourSummary,
+  type BehaviourTrends
+} from "./behaviour";
 /* Certificates (AC-19): the portal's page (PO-13) reuses the viewer */
 export { CertificatePreview, openPdf, TYPE_ORDER as CERTIFICATE_TYPE_ORDER, TYPE_SHORT as CERTIFICATE_TYPE_SHORT, type CertificateType } from "./certificates";
 /* Student leave (AC-09c): the portal's page (PO-14) applies and lists it */
