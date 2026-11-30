@@ -6,7 +6,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Checkbox, DescriptionList, Dialog, Field, RadioGroup, Select, SkeletonBlock, Stepper, useToast, type Option } from "@/common/ui";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";
-import { StudentSelect, useStudentOptions } from "@/modules/users";
+import { StudentSelect, useStudentRecord } from "@/modules/users";
 import { useClassOptions } from "../../shared";
 import { ASSIGNMENTS_PATH, assignPlan, assignPlanBulk, installmentsLabel, usePlanOptions, type AssignResult } from "../api/installmentPlans";
 
@@ -58,7 +58,7 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
   const plans = usePlanOptions(open);
   const classes = useClassOptions(open);
   const sections = useSectionOptions(open);
-  const students = useStudentOptions(open);
+  const chosenStudent = useStudentRecord(open && scope === "student" ? studentId : null);
   const roster = useRoster(open && scope === "students" ? sectionId : "");
   const invalidate = [ASSIGNMENTS_PATH, "/finance/invoices", "/finance/students"];
   const single = useApiMutation(assignPlan, { invalidate });
@@ -84,7 +84,7 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
 
   const who = (() => {
     if (scope === "student") {
-      const s = students.byId.get(studentId);
+      const s = chosenStudent;
       return s ? `${s.user.firstName} ${s.user.lastName} (${s.admissionNumber})` : "";
     }
     if (scope === "section") return sections.byId.get(sectionId) ? sectionTitle(sections.byId.get(sectionId)!) : "";

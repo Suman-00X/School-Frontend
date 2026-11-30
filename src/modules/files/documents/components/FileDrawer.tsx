@@ -12,10 +12,10 @@ import { useDownload, useFileNames } from "./fileParts";
 export function FileDrawer({ id, onClose, onDelete }: { id: string; onClose: () => void; onDelete: (f: StoredFile) => void }) {
   const { can } = useAuth();
   const q = useApiGet<StoredFile>(`${FILES_PATH}/${id}`);
-  const names = useFileNames();
+  const f = q.data;
+  const names = useFileNames(f ? [f] : []);
   const download = useDownload();
   const [busy, setBusy] = useState(false);
-  const f = q.data;
 
   const owner = f && names.owner(f);
   const link = f && names.ownerLink(f);

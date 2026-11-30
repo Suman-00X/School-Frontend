@@ -1,4 +1,4 @@
-import { forwardRef, type ChangeEventHandler, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useState, type ChangeEventHandler, type InputHTMLAttributes, type ReactNode } from "react";
 import { ScanBarcode } from "lucide-react";
 import { Badge, Select } from "@/common/ui";
 import type { CopyStatus, HoldStatus, ItemType, LoanStatus } from "../api/types";
@@ -121,15 +121,20 @@ export function BorrowerSelect({
   className?: string;
   disabled?: boolean;
 }) {
-  const { options, isLoading } = useBorrowers(known);
+  /* The chosen borrower stays named while the search shows others */
+  const [picked, setPicked] = useState<Borrower | null>(null);
+  const { options, byId, isLoading, onSearch } = useBorrowers(picked && picked.userId === value ? [...(known ?? []), picked] : known);
   return (
     <Select
       label={label}
       value={value}
-      onChange={onChange}
+      onChange={e => {
+        setPicked(byId.get(e.target.value) ?? null);
+        onChange(e);
+      }}
       options={options}
-      searchable
-      placeholder={isLoading ? "Loading borrowers…" : (placeholder ?? "Search by name")}
+      onSearch={onSearch}
+      placeholder={isLoading && !value ? "Loading borrowers…" : (placeholder ?? "Search by name")}
       required={required}
       error={error}
       hint={hint}

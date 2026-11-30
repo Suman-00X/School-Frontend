@@ -1,18 +1,17 @@
-import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
+import { useServerSearch } from "@/common/hooks";
 import { Button, DataTable, EmptyState, ErrorState, PersonCell, SearchInput, SkeletonBlock } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { matchesSearch } from "@/modules/users/shared";
-import { useAllParents, type Parent } from "../api/parents";
+import { PARENTS_PATH, type Parent } from "../api/parents";
 
-const SHOWN = 50;
+const SHOWN = 20;
 /* The result box has one height whatever the search finds, so typing or picking never moves
    what comes after the picker (or resizes a centred dialog) */
 const RESULTS_HEIGHT = 280;
 
-/* Pick an existing parent by name, email, phone or code. The API has no parent search,
-   so up to 500 parents are loaded once and filtered here. The chosen parent is named in a
-   line above the search and ticked in the list; the picker keeps its shape either way. */
+/* Pick an existing parent by name, email, phone or code, searched on the server as the person
+   types (the first 20 matches, by name). The chosen parent is named in a line above the search
+   and ticked in the list; the picker keeps its shape either way. */
 export function ParentPicker({
   value,
   onChange,
@@ -24,18 +23,9 @@ export function ParentPicker({
   /* Parent ids that can't be picked (already linked or already on the form) */
   exclude?: string[];
 }) {
-  const [search, setSearch] = useState("");
-  const all = useAllParents();
-
-  const matches = useMemo(() => {
-    const rows = (all.data?.rows ?? []).filter(p => !exclude.includes(p.id));
-    return search.trim()
-      ? rows.filter(p => matchesSearch(search, p.user.firstName, p.user.lastName, p.user.email, p.user.phone, p.parentCode))
-      : rows;
-  }, [all.data, search, exclude]);
-
-  const total = all.data?.total ?? 0;
-  const loaded = all.data?.rows.length ?? 0;
+  const all = useServerSearch<Parent>(PARENTS_PATH, { query: { sort: "name" }, limit: SHOWN, idOf: p => p.id });
+  const search = all.search;
+  const matches = all.matches.filter(p => !exclude.includes(p.id));
   return (
     <div className="stack-sm">
       <div className="row-between" style={{ minHeight: 30, flexWrap: "nowrap" }}>
@@ -53,7 +43,7 @@ export function ParentPicker({
           Clear
         </Button>
       </div>
-      <SearchInput autoFocus={!value} placeholder="Search by name, email, phone or parent code" value={search} onChange={e => setSearch(e.target.value)} />
+      <SearchInput autoFocus={!value} placeholder="Search by name, email, phone or parent code" value={search} onChange={e => all.setSearch(e.target.value)} />
       <div style={{ height: RESULTS_HEIGHT, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
         {all.isLoading ? (
           <div style={{ padding: 14 }}>
@@ -63,7 +53,7 @@ export function ParentPicker({
           <ErrorState error={all.error} onRetry={() => void all.refetch()} />
         ) : (
           <DataTable
-            rows={matches.slice(0, SHOWN)}
+            rows={matches}
             rowKey={p => p.id}
             onRowClick={p => onChange(p)}
             columns={[
@@ -83,8 +73,7 @@ export function ParentPicker({
       </div>
       {/* A reserved line for the notes about what can be searched */}
       <div className="small muted" style={{ minHeight: 17 }}>
-        {matches.length > SHOWN && `Showing ${SHOWN} of ${matches.length} matches. Type more to narrow it down. `}
-        {total > loaded && `Only the newest ${loaded} of ${total} parents can be searched here.`}
+        {all.total > all.matches.length && `Showing the first ${all.matches.length} of ${all.total}. Type more of a name, email, phone or code to narrow it down.`}
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { Badge, Button, Card, DataTable, EmptyState, Page, Select, Tabs, useConf
 import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_PERMISSIONS, OWNER_TYPES, useStaffRecords, type OwnerType, type StoredFile } from "../api/documents";
+import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_PERMISSIONS, OWNER_TYPES, useStaffSearch, type OwnerType, type StoredFile } from "../api/documents";
 import { FileDrawer } from "../components/FileDrawer";
 import { FileTypeIcon, useDownload, useFileNames } from "../components/fileParts";
 import { UploadDrawer } from "../components/UploadDrawer";
@@ -30,8 +30,8 @@ export default function DocumentsPage() {
     page: params.page,
     limit: params.limit
   });
-  const names = useFileNames();
-  const staff = useStaffRecords();
+  const names = useFileNames(list.rows);
+  const staff = useStaffSearch(ownerType === "STAFF" ? params.ownerId : "");
   const download = useDownload();
   const [openId, setOpenId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -139,6 +139,7 @@ export default function DocumentsPage() {
         className="select-sm"
         value={params.ownerId}
         options={staff.options}
+        onSearch={staff.onSearch}
         searchable
         disabled={!staff.allowed}
         placeholder={staff.allowed ? "All staff" : "All staff (you can't list staff)"}

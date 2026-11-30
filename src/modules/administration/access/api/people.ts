@@ -24,13 +24,13 @@ async function listAll(path: string, signal: AbortSignal): Promise<Person[]> {
 
 /* Staff and teachers the person may list. Module owners can list neither (backend gap), so
    `canList` is false for them and the picker falls back to known people and a pasted id. */
-export function useEmployees() {
+export function useEmployees(enabled = true) {
   const { can } = useAuth();
   const staff = can("users.staff.read");
   const teachers = can("users.teachers.read");
   const q = useQuery({
     queryKey: ["/users/employees-for-access", { staff, teachers }],
-    enabled: staff || teachers,
+    enabled: enabled && (staff || teachers),
     staleTime: 5 * 60_000,
     queryFn: async ({ signal }) => {
       const [s, t] = await Promise.all([

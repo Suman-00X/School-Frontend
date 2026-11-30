@@ -7,7 +7,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm, useIdempotencyKey } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Field, Page, Skeleton, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { StudentSelect, studentName, useStudentOptions } from "@/modules/users";
+import { StudentSelect, studentName, useStudentRecord } from "@/modules/users";
 import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
 import { PageIntro } from "../../shared/components/PageIntro";
 import { InvoiceStatus } from "../../shared/components/FinanceStatus";
@@ -33,8 +33,7 @@ export default function CounterPage() {
   const invoiceId = search.get("invoiceId") ?? "";
   const { selected: year } = useAcademicYear();
   const statement = useStatement(studentId || null, year?.id);
-  const { byId } = useStudentOptions();
-  const student = byId.get(studentId);
+  const student = useStudentRecord(studentId);
   const [done, setDone] = useState<{ payment: Payment; message: string } | null>(null);
 
   const setParams = (next: { studentId?: string; invoiceId?: string }) =>

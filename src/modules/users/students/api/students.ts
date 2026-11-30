@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { api, type Query } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
-import { fetchAllPages, type PersonValues, type UserSummary } from "@/modules/users/shared";
+import type { PersonValues, UserSummary } from "@/modules/users/shared";
 import type { ParentProfileBody } from "@/modules/users/parents";
 import type { Enrollment } from "./placement";
 
@@ -99,15 +98,6 @@ export const useStudent = (studentId: string | undefined) => useApiGet<Student>(
 
 export const useStudentParents = (studentId: string | null | undefined, enabled = true) =>
   useApiList<StudentParent>(`${STUDENTS_PATH}/${studentId}/parents`, { limit: 100 }, { enabled: !!studentId && enabled });
-
-/* The sibling picker loads up to 500 and filters on the device (the list's ?search= serves the students page) */
-export const useAllStudents = (enabled = true) =>
-  useQuery({
-    queryKey: [STUDENTS_PATH, "all"],
-    enabled,
-    staleTime: 60_000,
-    queryFn: () => fetchAllPages<Student>(STUDENTS_PATH)
-  });
 
 export const admitStudent = (body: AdmissionBody) => api.post<AdmissionResult>(STUDENTS_PATH, body);
 

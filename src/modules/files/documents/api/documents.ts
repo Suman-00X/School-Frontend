@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import { useRecordsById, useServerSearch } from "@/common/hooks";
 import { fullName } from "@/common/utils/format";
-import { fetchAllPages } from "@/modules/users/shared";
 
 export const OWNER_TYPES = ["STUDENT", "STAFF", "GENERAL"] as const;
 export type OwnerType = (typeof OWNER_TYPES)[number];
@@ -86,26 +85,26 @@ export const downloadUrl = (id: string) => api.get<{ url: string; fileName: stri
 
 type StaffRow = { id: string; userId: string; employeeCode: string; designation: string | null; user: { id: string; firstName: string; lastName: string; email: string; role: string } };
 
-/* Staff records the person may list (ADMIN, PRINCIPAL), for the owner picker and names */
-export function useStaffRecords() {
+/* Staff records the person may list (ADMIN, PRINCIPAL) for the owner picker: searched on the
+   server as the person types (20 matches), with the chosen one fetched by id */
+export function useStaffSearch(chosen: string) {
   const { can } = useAuth();
   const allowed = can("users.staff.read");
-  const q = useQuery({
-    queryKey: ["/users/staff", "all"],
-    enabled: allowed,
-    staleTime: 60_000,
-    queryFn: () => fetchAllPages<StaffRow>("/users/staff", {}, 1000)
-  });
-  const rows = q.data?.rows;
-  const options = useMemo(
-    () =>
-      (rows ?? [])
-        .map(s => ({ value: s.id, label: fullName(s.user), description: [s.employeeCode, s.designation].filter(Boolean).join(" · ") }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    [rows]
-  );
-  const byId = useMemo(() => new Map((rows ?? []).map(s => [s.id, s])), [rows]);
-  return { allowed, options, byId, isLoading: q.isLoading };
+  const s = useServerSearch<StaffRow>("/users/staff", { chosen: [chosen], enabled: allowed, query: { sort: "name" }, idOf: r => r.id });
+  const options = useMemo(() => {
+    const seen = new Set<string>();
+    return [...s.chosen, ...s.matches]
+      .filter(r => !seen.has(r.id) && !!seen.add(r.id))
+      .map(r => ({ value: r.id, label: fullName(r.user), description: [r.employeeCode, r.designation].filter(Boolean).join(" · ") }));
+  }, [s.chosen, s.matches]);
+  return { allowed, options, onSearch: s.setSearch, isLoading: s.isLoading };
+}
+
+/* Staff records by id (the owners named on screen) */
+export function useStaffById(ids: string[]) {
+  const { can } = useAuth();
+  const allowed = can("users.staff.read");
+  return { allowed, byId: useRecordsById<StaffRow>("/users/staff", ids, { enabled: allowed, idOf: r => r.id }) };
 }
 
 /* "PDF", "Word", "Image"… from the content type */

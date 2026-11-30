@@ -22,6 +22,7 @@ export function MultiSelect({
   disabled,
   required,
   searchable,
+  onSearch,
   max,
   noun = "selected",
   "aria-label": ariaLabel
@@ -38,6 +39,9 @@ export function MultiSelect({
   disabled?: boolean;
   required?: boolean;
   searchable?: boolean;
+  /* Search on the server: called with what is typed (and "" on opening); the options are then
+     the chosen ones and the server's matches, shown as they are (implies searchable) */
+  onSearch?: (query: string) => void;
   /* At most this many can be picked */
   max?: number;
   /* "12 students" rather than "12 selected" */
@@ -54,13 +58,13 @@ export function MultiSelect({
   const popRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const withSearch = searchable ?? options.length > 10;
+  const withSearch = !!onSearch || (searchable ?? options.length > 10);
   const chosen = useMemo(() => new Set(value), [value]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : options;
-  }, [options, query]);
+    return q && !onSearch ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : options;
+  }, [options, query, onSearch]);
 
   const position = useCallback(() => {
     const r = triggerRef.current?.getBoundingClientRect();
@@ -160,6 +164,7 @@ export function MultiSelect({
       onClick={() => {
         if (open) return hide();
         setQuery("");
+        onSearch?.("");
         setActive(0);
         position();
         setOpen(true);
@@ -168,6 +173,7 @@ export function MultiSelect({
         if (!open && (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           setQuery("");
+          onSearch?.("");
           setActive(0);
           position();
           setOpen(true);
@@ -196,6 +202,7 @@ export function MultiSelect({
               aria-label="Search options"
               onChange={e => {
                 setQuery(e.target.value);
+                onSearch?.(e.target.value);
                 setActive(0);
               }}
             />

@@ -4,7 +4,7 @@ import { useApiMutation } from "@/common/hooks";
 import { Button, Drawer, Field, FileDrop, RadioGroup, Select, TextInput, useToast } from "@/common/ui";
 import { formatBytes } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
-import { FILE_RULES, FILES_PATH, OWNER_LABELS, uploadFile, useStaffRecords, type FileCategory, type OwnerType } from "../api/documents";
+import { FILE_RULES, FILES_PATH, OWNER_LABELS, uploadFile, useStaffSearch, type FileCategory, type OwnerType } from "../api/documents";
 import { DocumentTypeFields } from "./DocumentTypeFields";
 import { needsAadhaarConfirmation } from "../utils/documentTypes";
 
@@ -12,9 +12,9 @@ import { needsAadhaarConfirmation } from "../utils/documentTypes";
    Every field keeps its place whatever is chosen (the owner field is disabled for General). */
 export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, onClose }: { ownerType: OwnerType; ownerId?: string; onClose: () => void }) {
   const toast = useToast();
-  const staff = useStaffRecords();
   const [ownerType, setOwnerType] = useState<OwnerType>(initialType);
   const [ownerId, setOwnerId] = useState(initialOwner ?? "");
+  const staff = useStaffSearch(ownerType === "STAFF" ? ownerId : "");
   const [category, setCategory] = useState<FileCategory>("DOCUMENT");
   const [description, setDescription] = useState("");
   const [documentType, setDocumentType] = useState("");
@@ -113,9 +113,9 @@ export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, on
             required
             value={ownerId}
             options={staff.options}
-            searchable
+            onSearch={staff.onSearch}
             disabled={!staff.allowed}
-            placeholder={!staff.allowed ? "You can't list staff records" : staff.isLoading ? "Loading staff…" : "Search by name or code"}
+            placeholder={!staff.allowed ? "You can't list staff records" : "Search by name or code"}
             hint={staff.allowed ? "Teachers' documents go under Whole school" : "Ask an administrator to file staff documents"}
             onChange={e => {
               setOwnerId(e.target.value);

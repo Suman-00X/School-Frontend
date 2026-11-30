@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { MessageSquare, UserPlus } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, Card, Field, FormActions, MultiSelect, Page, Select, Switch, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
-import { useStudentOptions } from "@/modules/users";
+import { Button, Card, Field, FormActions, MultiSelect, Page, Select, Switch, TextInput, Textarea, useConfirm, useToast, type Option } from "@/common/ui";
+import { useStudentSearch } from "@/modules/users";
 import { useSectionOptions } from "@/modules/academics";
 import { useEmployees } from "@/modules/administration";
 import { PageIntro } from "../../shared/components/PageIntro";
@@ -48,7 +48,14 @@ export default function SendMessagePage() {
   const [sectionId, setSectionId] = useState("");
   const [adding, setAdding] = useState(false);
 
-  const students = useStudentOptions();
+  /* Students are searched on the server as the person types; the names of those ticked are kept
+     (students added a section at a time are counted, not named) */
+  const students = useStudentSearch();
+  const [ticked, setTicked] = useState<Map<string, Option>>(new Map());
+  const studentOptions = useMemo(() => {
+    const shown = new Set(students.options.map(o => o.value));
+    return [...studentIds.filter(id => !shown.has(id) && ticked.has(id)).map(id => ticked.get(id)!), ...students.options];
+  }, [students.options, studentIds, ticked]);
   const sections = useSectionOptions(can("academics.enrollments.read"));
   const employees = useEmployees();
   const send = useApiMutation(sendMessage);
@@ -136,13 +143,14 @@ export default function SendMessagePage() {
               <div className="stack">
                 <MultiSelect
                   label="Students (and their parents)"
-                  options={students.options}
+                  options={studentOptions}
+                  onSearch={students.onSearch}
                   value={studentIds}
                   onChange={next => {
+                    setTicked(t => new Map([...t, ...students.options.filter(o => next.includes(o.value)).map(o => [o.value, o] as const)]));
                     setStudentIds(next);
                     form.setErrors(e => ({ ...e, recipients: "" }));
                   }}
-                  searchable
                   max={MAX_RECIPIENTS}
                   noun="students"
                   disabled={!students.allowed}

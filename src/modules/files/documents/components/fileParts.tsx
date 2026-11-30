@@ -2,8 +2,9 @@ import { FileImage, FileSpreadsheet, FileText, File as FileIconGeneric } from "l
 import { useAuth } from "@/common/auth";
 import { useToast } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { studentName, useStudentOptions } from "@/modules/users";
-import { downloadUrl, kindOf, useStaffRecords, type StoredFile } from "../api/documents";
+import { useRecordsById } from "@/common/hooks";
+import { studentName, type StudentRef } from "@/modules/users";
+import { downloadUrl, kindOf, useStaffById, type StoredFile } from "../api/documents";
 
 export function FileTypeIcon({ contentType }: { contentType: string }) {
   const kind = kindOf(contentType);
@@ -11,12 +12,15 @@ export function FileTypeIcon({ contentType }: { contentType: string }) {
   return <Icon size={16} className="muted" aria-label={kind} />;
 }
 
-/* Names for owners and uploaders. Rows carry the owner's name (ownerName); the lists the person may
-   read fill in older rows. Uploaders come with their name ("You" for the viewer). */
-export function useFileNames() {
-  const { me } = useAuth();
-  const students = useStudentOptions();
-  const staff = useStaffRecords();
+/* Names for owners and uploaders. Rows carry the owner's name (ownerName); for older rows the
+   students and staff of the files on screen are fetched by id (when the person may read them).
+   Uploaders come with their name ("You" for the viewer). */
+export function useFileNames(files: Pick<StoredFile, "ownerType" | "ownerId">[] = []) {
+  const { me, can } = useAuth();
+  const canStudents = can("users.students.read");
+  const studentIds = files.filter(f => f.ownerType === "STUDENT").map(f => f.ownerId);
+  const students = { allowed: canStudents, byId: useRecordsById<StudentRef>("/users/students", studentIds, { enabled: canStudents, idOf: r => r.id }) };
+  const staff = useStaffById(files.filter(f => f.ownerType === "STAFF").map(f => f.ownerId));
   return {
     owner: (f: Pick<StoredFile, "ownerType" | "ownerId" | "ownerName">): string | null => {
       if (f.ownerType === "GENERAL") return "Whole school";

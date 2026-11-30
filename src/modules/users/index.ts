@@ -14,4 +14,5 @@ export const routes: RouteObject[] = [...studentRoutes, ...parentRoutes, ...teac
 export { UserManagementLayout } from "./shared/components/UserManagementLayout";
 
 /* For other modules: pick and name a student */
-export { StudentSelect, useStudentOptions, studentName, type StudentRef } from "./shared/components/StudentSelect";
+export { StudentSelect } from "./shared/components/StudentSelect";
+export { useStudentSearch, useStudentRecord, studentName, studentOption, type StudentRef } from "./shared/api/studentSearch";

@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, Copy, Link2, Plus, Trash2, UsersRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
+import { useServerSearch } from "@/common/hooks";
 import { Button, Card, Checkbox, DataTable, Dialog, EmptyState, ErrorState, Menu, MenuItem, PersonCell, SearchInput, Select, SkeletonBlock, Switch } from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
-import { PARENT_RELATIONS, PersonFields, matchesSearch, useSchoolCurrency, type PersonValues } from "@/modules/users/shared";
+import { PARENT_RELATIONS, PersonFields, useSchoolCurrency, type PersonValues } from "@/modules/users/shared";
 import { ParentPicker, ParentProfileFields, type ParentProfileValues } from "@/modules/users/parents";
-import { useAllStudents, useStudentParents, type Student } from "../../api/students";
+import { STUDENTS_PATH, useStudentParents, type Student } from "../../api/students";
 import { MAX_PARENTS, cardName, newCard, type ParentCard, type PickedParent } from "./state";
 
 const relationOptions = enumOptions(PARENT_RELATIONS);
@@ -204,7 +205,7 @@ function ParentCardView({
 
 type SiblingPick = { parent: PickedParent; relation: string; isPrimaryContact: boolean };
 
-/* Pick the sibling (the API has no student search: up to 500 loaded and filtered here), then tick their parents */
+/* Pick the sibling (searched on the server as the person types: the first 20 matches), then tick their parents */
 function SiblingDialog({
   room,
   takenIds,
@@ -216,16 +217,12 @@ function SiblingDialog({
   onClose: () => void;
   onPick: (picked: SiblingPick[]) => void;
 }) {
-  const [search, setSearch] = useState("");
   const [sibling, setSibling] = useState<Student | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const students = useAllStudents(!sibling);
+  const students = useServerSearch<Student>(STUDENTS_PATH, { enabled: !sibling, query: { sort: "name" }, idOf: s => s.id });
+  const search = students.search;
+  const matches = students.matches;
   const links = useStudentParents(sibling?.id, !!sibling);
-
-  const matches = useMemo(() => {
-    const rows = students.data?.rows ?? [];
-    return search.trim() ? rows.filter(s => matchesSearch(search, s.user.firstName, s.user.lastName, s.studentCode, s.admissionNumber, s.user.email)) : rows;
-  }, [students.data, search]);
 
   const available = (links.rows ?? []).filter(l => !takenIds.includes(l.parentId));
   const tooMany = ticked.size > room;
@@ -257,7 +254,7 @@ function SiblingDialog({
       <div style={{ minHeight: PICK_HEIGHT + 90 }}>
         {!sibling ? (
           <div className="stack-sm">
-            <SearchInput autoFocus placeholder="Search the sibling by name, student code or admission number" value={search} onChange={e => setSearch(e.target.value)} />
+            <SearchInput autoFocus placeholder="Search the sibling by name, student code or admission number" value={search} onChange={e => students.setSearch(e.target.value)} />
             <div style={{ height: PICK_HEIGHT, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
               {students.isLoading ? (
                 <div style={{ padding: 14 }}>
@@ -267,7 +264,7 @@ function SiblingDialog({
                 <ErrorState error={students.error} onRetry={() => void students.refetch()} />
               ) : (
                 <DataTable
-                  rows={matches.slice(0, 50)}
+                  rows={matches}
                   rowKey={s => s.id}
                   onRowClick={s => {
                     setSibling(s);
@@ -284,9 +281,7 @@ function SiblingDialog({
             </div>
             {/* A reserved line for the notes about what can be searched */}
             <div className="small muted" style={{ minHeight: 17 }}>
-              {matches.length > 50 && `Showing 50 of ${matches.length} matches. Type more to narrow it down. `}
-              {(students.data?.total ?? 0) > (students.data?.rows.length ?? 0) &&
-                `Only the newest ${students.data!.rows.length} of ${students.data!.total} students can be searched here.`}
+              {students.total > matches.length && `Showing the first ${matches.length} of ${students.total}. Type more of a name or number to narrow it down.`}
             </div>
           </div>
         ) : (

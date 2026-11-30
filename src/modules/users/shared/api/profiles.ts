@@ -11,7 +11,9 @@ export type UserSummary = {
   role: string;
 };
 
-/* For lists the API can't search: load up to `max` rows, 100 a page, and filter on the device */
+/* For short lists a screen needs whole (fee heads, vendors, salary components): up to `max` rows,
+   100 a page; `total` says how many there are. Not for people: student, parent, staff and
+   borrower pickers search on the server (useServerSearch, useStudentSearch). */
 export async function fetchAllPages<T>(path: string, query: Query = {}, max = 500): Promise<{ rows: T[]; total: number }> {
   const rows: T[] = [];
   let total = 0;

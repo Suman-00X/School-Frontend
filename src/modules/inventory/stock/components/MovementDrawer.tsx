@@ -6,7 +6,7 @@ import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, useConfirm, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
-import { StudentSelect, studentName, useStudentOptions } from "@/modules/users";
+import { StudentSelect, studentName, useStudentRecord } from "@/modules/users";
 import { useMoney } from "../../shared/hooks/useMoney";
 import { qty, quantityProblem, round2, signed, weightedAverage, type MovementType } from "../../shared/utils/format";
 import { useAllItems, type Item } from "../../items/api/items";
@@ -50,7 +50,7 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
   const fixedItem = preset?.item ?? null;
   const items = useAllItems(open && !fixedItem);
   const vendors = useAllVendors(open && can("inventory.vendors.read"));
-  const students = useStudentOptions(open);
+  const canListStudents = can("users.students.read");
   const staff = useEmployees();
   const today = todayIso();
   const canAdjust = can("inventory.stock.adjust");
@@ -61,7 +61,7 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
     quantity: "",
     unitCost: preset?.unitCost !== undefined ? String(preset.unitCost) : "",
     vendorId: preset?.vendorId ?? "",
-    who: students.allowed ? "student" : "text",
+    who: canListStudents ? "student" : "text",
     studentId: "",
     staffUserId: "",
     issuedTo: "",
@@ -71,6 +71,7 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
   });
   const form = useForm<Values>(blank());
   const { values, errors } = form;
+  const chosenStudent = useStudentRecord(open && values.who === "student" ? values.studentId : null);
   const save = useApiMutation(recordMovement, { invalidate: ["/inventory/items", MOVEMENTS_PATH, "/inventory/reports"] });
 
   useEffect(() => {
@@ -85,9 +86,9 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
   const cost = Number(values.unitCost);
 
   const whoOptions = [
-    students.allowed && { value: "student" as Who, label: "A student" },
+    canListStudents && { value: "student" as Who, label: "A student" },
     staff.canList && { value: "staff" as Who, label: "Staff or teacher" },
-    { value: "text" as Who, label: students.allowed || staff.canList ? "Someone else or a place" : "Name or place" }
+    { value: "text" as Who, label: canListStudents || staff.canList ? "Someone else or a place" : "Name or place" }
   ].filter(Boolean) as { value: Who; label: string }[];
 
   /* Stock and average cost before → after, as far as the form is filled in */
@@ -114,7 +115,7 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
 
   const recipient = (): { issuedToUserId?: string; issuedTo?: string; name: string } | null => {
     if (values.who === "student" && values.studentId) {
-      const s = students.byId.get(values.studentId);
+      const s = chosenStudent;
       return s ? { issuedToUserId: s.userId, name: studentName(s) } : null;
     }
     if (values.who === "staff" && values.staffUserId) {

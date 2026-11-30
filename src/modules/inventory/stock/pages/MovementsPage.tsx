@@ -6,10 +6,10 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, EmptyState, Page, Select, TextInput } from "@/common/ui";
 import { useEmployees } from "@/modules/administration";
-import { studentName, useStudentOptions } from "@/modules/users";
+import { studentName, useStudentSearch } from "@/modules/users";
 import { useAllItems } from "../../items/api/items";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { MOVEMENT_LABELS, MOVEMENT_TYPES, type MovementType } from "../../shared/utils/format";
+import { MOVEMENT_LABELS, MOVEMENT_TYPES, personName, type MovementType } from "../../shared/utils/format";
 import { useAllVendors } from "../../vendors/api/vendors";
 import { MOVEMENTS_PATH, type Movement } from "../api/stock";
 import { LedgerTable } from "../components/LedgerTable";
@@ -31,7 +31,9 @@ export default function MovementsPage() {
   });
   const items = useAllItems(can("inventory.items.read"));
   const vendors = useAllVendors(can("inventory.vendors.read"));
-  const students = useStudentOptions();
+  /* Students are searched on the server as the person types (by user id here: the filter's value) */
+  const students = useStudentSearch();
+  const [peopleQuery, setPeopleQuery] = useState("");
   const staff = useEmployees();
   const [openRow, setOpenRow] = useState<Movement | null>(null);
   const canMove = can("inventory.stock.move");
@@ -55,12 +57,16 @@ export default function MovementsPage() {
       );
   };
 
-  /* Students (and staff, when the person may list them) for the "issued to" filter */
+  /* Students matching the search (and staff, when the person may list them) for the "issued to"
+     filter; the chosen person is named from the movements it shows when not among them */
   const people = useMemo(() => {
-    const out = students.students.map(s => ({ value: s.userId, label: studentName(s), description: `Student · ${s.admissionNumber}` }));
-    for (const p of staff.people) out.push({ value: p.id, label: p.name, description: "Staff" });
+    const out = students.matches.map(s => ({ value: s.userId, label: studentName(s), description: `Student · ${s.admissionNumber}` }));
+    const q = peopleQuery.trim().toLowerCase();
+    for (const p of staff.people) if (!q || p.name.toLowerCase().includes(q)) out.push({ value: p.id, label: p.name, description: "Staff" });
+    const chosen = params.issuedToUserId && !out.some(o => o.value === params.issuedToUserId) && list.rows?.find(m => m.issuedToUserId === params.issuedToUserId)?.issuedToUser;
+    if (chosen) out.push({ value: params.issuedToUserId, label: personName(chosen), description: "" });
     return out.sort((a, b) => a.label.localeCompare(b.label));
-  }, [students.students, staff.people]);
+  }, [students.matches, staff.people, peopleQuery, params.issuedToUserId, list.rows]);
 
   const filtered = Object.entries(params).some(([k, v]) => k !== "page" && k !== "limit" && v);
   const recordButton = canMove && (
@@ -103,13 +109,16 @@ export default function MovementsPage() {
               onChange={e => setParam("vendorId", e.target.value)}
             />
           )}
-          {people.length > 0 && (
+          {(students.allowed || people.length > 0) && (
             <Select
               label="Issued to"
               className="select-sm"
               value={params.issuedToUserId}
               placeholder="Anyone"
-              searchable
+              onSearch={q => {
+                students.onSearch(q);
+                setPeopleQuery(q);
+              }}
               options={people}
               onChange={e => setParam("issuedToUserId", e.target.value)}
             />

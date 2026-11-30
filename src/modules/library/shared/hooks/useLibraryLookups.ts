@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/common/auth";
+import { useServerSearch } from "@/common/hooks";
 import { roleLabel, type Option } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
-import { useStudentOptions } from "@/modules/users";
+import { useStudentSearch } from "@/modules/users";
 import { fetchAllPages, useSchoolCurrency } from "@/modules/users/shared";
 import type { Book, CatalogueEntry } from "../api/types";
 
@@ -22,36 +23,44 @@ type DirectoryRow = { userId: string; name: string; role: string; className: str
 
 export const BORROWERS_PATH = "/library/borrowers";
 
-/* Everyone who may borrow, for the desk's picker. GET /library/borrowers (library.loans.read) lists
-   every active student and employee, with the class and admission number; the picker searches it.
-   Others fall back to the student list and (for admins) the staff and teacher lists. `known` adds
-   people already on screen. */
+/* People who may borrow, for the borrower picker, searched on the server as the person types
+   (20 matches, never the whole directory). With library.loans.read: GET /library/borrowers?search=
+   (every active student and employee, with the class and admission number). Others: the student
+   list's search and (for admins) the staff and teacher lists. `known` adds people already on
+   screen (the chosen one included), so their names show whatever the search. */
 export function useBorrowers(known: Borrower[] = []) {
   const { can } = useAuth();
   const viaDesk = can("library.loans.read");
-  const report = useQuery({
-    queryKey: [BORROWERS_PATH, "all"],
-    enabled: viaDesk,
-    staleTime: 5 * 60_000,
-    queryFn: async () => (await fetchAllPages<DirectoryRow>(BORROWERS_PATH, {}, 5000)).rows
-  });
-  const students = useStudentOptions(!viaDesk);
-  const employees = useEmployees();
+  const desk = useServerSearch<DirectoryRow>(BORROWERS_PATH, { enabled: viaDesk, idOf: r => r.userId });
+  const students = useStudentSearch([], !viaDesk);
+  const employees = useEmployees(!viaDesk);
+  const [query, setQuery] = useState("");
+  const onSearch = useCallback(
+    (q: string) => {
+      setQuery(q);
+      if (viaDesk) desk.setSearch(q);
+      else students.onSearch(q);
+    },
+    [viaDesk, desk, students]
+  );
 
   const knownKey = known.map(k => k.userId).join();
   const borrowers = useMemo(() => {
     const byId = new Map<string, Borrower>();
     if (viaDesk)
-      for (const r of report.data ?? [])
+      for (const r of desk.matches)
         byId.set(r.userId, { userId: r.userId, name: r.name, role: r.role, className: r.className ?? undefined, admissionNumber: r.admissionNumber ?? undefined });
     else {
-      for (const s of students.students) byId.set(s.userId, { userId: s.userId, name: `${s.user.firstName} ${s.user.lastName}`.trim(), role: "STUDENT" });
-      for (const p of employees.people) if (p.role !== "PARENT") byId.set(p.id, { userId: p.id, name: p.name, role: p.role ?? "" });
+      const q = query.trim().toLowerCase();
+      for (const s of students.matches)
+        byId.set(s.userId, { userId: s.userId, name: `${s.user.firstName} ${s.user.lastName}`.trim(), role: "STUDENT", admissionNumber: s.admissionNumber });
+      for (const p of employees.people)
+        if (p.role !== "PARENT" && (!q || p.name.toLowerCase().includes(q))) byId.set(p.id, { userId: p.id, name: p.name, role: p.role ?? "" });
     }
     for (const k of known) if (!byId.has(k.userId)) byId.set(k.userId, k);
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viaDesk, report.data, students.students, employees.people, knownKey]);
+  }, [viaDesk, desk.matches, students.matches, employees.people, query, knownKey]);
 
   const options = useMemo<Option[]>(
     () =>
@@ -63,10 +72,10 @@ export function useBorrowers(known: Borrower[] = []) {
     [borrowers]
   );
   const byId = useMemo(() => new Map(borrowers.map(b => [b.userId, b])), [borrowers]);
-  const isLoading = viaDesk ? report.isLoading : students.isLoading || employees.isLoading;
+  const isLoading = viaDesk ? desk.isLoading : students.isLoading || employees.isLoading;
   /* Staff can be picked only through the borrower list or the staff lists */
   const coversStaff = viaDesk || can("users.staff.read") || can("users.teachers.read");
-  return { borrowers, options, byId, isLoading, coversStaff };
+  return { borrowers, options, byId, isLoading, coversStaff, onSearch };
 }
 
 /* Every title, for book pickers (the staff list when allowed, else the public catalogue) */
