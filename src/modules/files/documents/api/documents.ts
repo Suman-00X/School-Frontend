@@ -16,6 +16,8 @@ export type StoredFile = {
   /* Student or staff-member id; the school's id for GENERAL */
   ownerId: string;
   category: FileCategory;
+  /* Student and staff files (AUD-067); absent on files from before types existed */
+  documentType?: string | null;
   fileName: string;
   contentType: string;
   size: number;
@@ -57,11 +59,21 @@ export const OWNER_LABELS: Record<OwnerType, { tab: string; one: string }> = {
   GENERAL: { tab: "General", one: "Whole school" }
 };
 
-export const uploadFile = (input: { ownerType: OwnerType; ownerId: string; category: FileCategory; description: string; file: File }) => {
+export const uploadFile = (input: {
+  ownerType: OwnerType;
+  ownerId: string;
+  category: FileCategory;
+  description: string;
+  file: File;
+  documentType?: string;
+  aadhaarMasked?: boolean;
+}) => {
   const form = new FormData();
   form.append("ownerType", input.ownerType);
   if (input.ownerType !== "GENERAL") form.append("ownerId", input.ownerId);
   form.append("category", input.category);
+  if (input.documentType && input.category === "DOCUMENT") form.append("documentType", input.documentType);
+  if (input.aadhaarMasked) form.append("aadhaarMasked", "true");
   if (input.description.trim()) form.append("description", input.description.trim());
   form.append("file", input.file);
   return api.upload<StoredFile>(FILES_PATH, form);

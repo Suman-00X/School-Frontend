@@ -13,6 +13,8 @@ export type StoredFile = {
   ownerType: string;
   ownerId: string;
   category: FileCategory;
+  /* AUD-067; absent on files from before types existed */
+  documentType?: string | null;
   fileName: string;
   contentType: string;
   size: number;
@@ -52,11 +54,27 @@ export const FILE_RULES: Record<FileCategory, { accept: string; maxBytes: number
 export const useStudentFiles = (studentId: string, enabled = true, category?: FileCategory) =>
   useApiGet<StoredFile[]>("/files", { ownerType: "STUDENT", ownerId: studentId, category, limit: 100 }, { enabled });
 
-export const uploadStudentFile = ({ studentId, file, category, description }: { studentId: string; file: File; category: FileCategory; description: string }) => {
+export const uploadStudentFile = ({
+  studentId,
+  file,
+  category,
+  description,
+  documentType,
+  aadhaarMasked
+}: {
+  studentId: string;
+  file: File;
+  category: FileCategory;
+  description: string;
+  documentType?: string;
+  aadhaarMasked?: boolean;
+}) => {
   const form = new FormData();
   form.append("ownerType", "STUDENT");
   form.append("ownerId", studentId);
   form.append("category", category);
+  if (category === "DOCUMENT" && documentType) form.append("documentType", documentType);
+  if (aadhaarMasked) form.append("aadhaarMasked", "true");
   if (description.trim()) form.append("description", description.trim());
   form.append("file", file);
   return api.upload<StoredFile>("/files", form);

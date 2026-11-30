@@ -5,6 +5,8 @@ import { Button, Drawer, Field, FileDrop, RadioGroup, Select, TextInput, useToas
 import { formatBytes } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { FILE_RULES, FILES_PATH, OWNER_LABELS, uploadFile, useStaffRecords, type FileCategory, type OwnerType } from "../api/documents";
+import { DocumentTypeFields } from "./DocumentTypeFields";
+import { needsAadhaarConfirmation } from "../utils/documentTypes";
 
 /* FL-01 upload: who the file belongs to, what kind it is, a description and the file itself.
    Every field keeps its place whatever is chosen (the owner field is disabled for General). */
@@ -15,6 +17,9 @@ export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, on
   const [ownerId, setOwnerId] = useState(initialOwner ?? "");
   const [category, setCategory] = useState<FileCategory>("DOCUMENT");
   const [description, setDescription] = useState("");
+  const [documentType, setDocumentType] = useState("");
+  const [aadhaarMasked, setAadhaarMasked] = useState(false);
+  const typed = ownerType !== "GENERAL" && category === "DOCUMENT";
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -31,11 +36,13 @@ export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, on
     const errs: Record<string, string> = {};
     if (ownerType !== "GENERAL" && !ownerId) errs.ownerId = ownerType === "STUDENT" ? "Pick the student" : "Pick the staff member";
     if (!file) errs.file = "Choose a file";
+    if (typed && !documentType) errs.documentType = "Choose what the document is";
+    if (typed && needsAadhaarConfirmation(documentType) && !aadhaarMasked) errs.documentType = "Confirm any Aadhaar in it is masked";
     setErrors(errs);
     setFormError(Object.keys(errs).length ? "Fill in the highlighted fields." : null);
     if (Object.keys(errs).length) return;
     upload.mutate(
-      { ownerType, ownerId, category, description, file: file! },
+      { ownerType, ownerId, category, description, file: file!, ...(typed && { documentType, aadhaarMasked }) },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -133,6 +140,21 @@ export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, on
             ]}
           />
         </Field>
+        {typed && (
+          <DocumentTypeFields
+            documentType={documentType}
+            onDocumentType={t => {
+              setDocumentType(t);
+              clear("documentType");
+            }}
+            aadhaarMasked={aadhaarMasked}
+            onAadhaarMasked={m => {
+              setAadhaarMasked(m);
+              clear("documentType");
+            }}
+            error={errors.documentType || undefined}
+          />
+        )}
         <TextInput label="Description" maxLength={300} placeholder="e.g. Birth certificate" value={description} onChange={e => setDescription(e.target.value)} hint="Optional, up to 300 characters" />
         <Field label="File" required error={errors.file || undefined} hint={file ? `${formatBytes(file.size)} of ${formatBytes(rule.maxBytes)}` : undefined}>
           <FileDrop

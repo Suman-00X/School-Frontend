@@ -6,6 +6,7 @@ import { Button, Card, DataTable, Drawer, EmptyState, FileDrop, Select, TextInpu
 import { formatBytes, formatDateTime } from "@/common/utils/format";
 import { FILE_RULES, deleteFile, getDownloadLink, uploadStudentFile, useStudentFiles, type FileCategory, type StoredFile } from "../api/records";
 import type { Student } from "../api/students";
+import { DocumentTypeFields, documentTypeLabel, needsAadhaarConfirmation } from "@/modules/files";
 
 const CATEGORIES = [
   { value: "PHOTO", label: "Photo" },
@@ -55,7 +56,7 @@ export function DocumentsTab({ student }: { student: Student }) {
         </span>
       )
     },
-    { key: "category", header: "Category", render: f => (f.category === "PHOTO" ? "Photo" : "Document") },
+    { key: "category", header: "Type", render: f => (f.category === "PHOTO" ? "Photo" : documentTypeLabel(f.documentType)) },
     { key: "description", header: "Description", render: f => f.description || <span className="muted">—</span> },
     { key: "size", header: "Size", align: "right", render: f => formatBytes(f.size) },
     {
@@ -118,6 +119,8 @@ function UploadDrawer({ student, onClose }: { student: Student; onClose: () => v
   const toast = useToast();
   const [category, setCategory] = useState<FileCategory>("DOCUMENT");
   const [description, setDescription] = useState("");
+  const [documentType, setDocumentType] = useState("");
+  const [aadhaarMasked, setAadhaarMasked] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const upload = useApiMutation(uploadStudentFile, { invalidate: ["/files"] });
@@ -126,9 +129,12 @@ function UploadDrawer({ student, onClose }: { student: Student; onClose: () => v
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!file) return setError("Choose a file to upload.");
+    if (category === "DOCUMENT" && !documentType) return setError("Choose what the document is.");
+    if (category === "DOCUMENT" && needsAadhaarConfirmation(documentType) && !aadhaarMasked)
+      return setError("Confirm that any Aadhaar in the file is masked.");
     setError(null);
     upload.mutate(
-      { studentId: student.id, file, category, description },
+      { studentId: student.id, file, category, description, ...(category === "DOCUMENT" && { documentType, aadhaarMasked }) },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -170,6 +176,9 @@ function UploadDrawer({ student, onClose }: { student: Student; onClose: () => v
           }}
           hint={category === "PHOTO" ? "The newest photo is shown on the profile." : undefined}
         />
+        {category === "DOCUMENT" && (
+          <DocumentTypeFields documentType={documentType} onDocumentType={setDocumentType} aadhaarMasked={aadhaarMasked} onAadhaarMasked={setAadhaarMasked} />
+        )}
         <TextInput label="Description" maxLength={300} value={description} onChange={e => setDescription(e.target.value)} placeholder="e.g. Birth certificate" />
         <FileDrop accept={rule.accept} maxBytes={rule.maxBytes} hint={rule.hint} file={file} onFile={f => {
             setFile(f);
