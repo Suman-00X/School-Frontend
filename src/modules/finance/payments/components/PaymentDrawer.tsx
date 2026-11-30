@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Ban, Download, Undo2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Button, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, SkeletonBlock, useToast } from "@/common/ui";
+import { Alert, Button, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { UserName, useMoney } from "../../shared";
 import { Amount, InvoiceStatus, PaymentStatus, RefundStatus } from "../../shared/components/FinanceStatus";
@@ -75,6 +75,11 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
         <SkeletonBlock lines={10} />
       ) : (
         <div className="stack">
+          {p.reviewReason && p.status !== "SUCCEEDED" && (
+            <Alert tone="danger" title="Needs review: not recorded as paid">
+              {p.reviewReason}. Check it in the payment gateway's dashboard (refund it there, or ask the family to pay the rest).
+            </Alert>
+          )}
           <DescriptionList
             items={[
               { label: "Status", value: <PaymentStatus status={p.status} /> },

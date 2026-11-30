@@ -5,7 +5,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Banknote } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column, type Option } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column, type Option } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
 import { StudentSelect } from "@/modules/users";
@@ -17,11 +17,16 @@ import { usePayments, type Payment } from "../api/payments";
 import { PaymentDrawer } from "../components/PaymentDrawer";
 import { dateRange } from "../utils/dateRange";
 
+const REVIEW = "NEEDS_REVIEW";
+
 const STATUS_OPTIONS = [
   { value: "SUCCEEDED", label: "Received" },
   { value: "PENDING", label: "Waiting", description: "Online payments not confirmed yet" },
   { value: "FAILED", label: "Failed" },
-  { value: "VOIDED", label: "Void", description: "Counter payments undone as recorded by mistake" }
+  { value: "VOIDED", label: "Void", description: "Counter payments undone as recorded by mistake" },
+  { value: "EXPIRED", label: "Expired", description: "Online orders nobody paid" },
+  /* Not a status: online payments the gateway reported differently from their order */
+  { value: REVIEW, label: "Needs review", description: "The gateway reported another amount or currency" }
 ];
 
 const DEFAULTS = { studentId: "", invoiceId: "", receivedBy: "", method: "", status: "", from: "", to: "" };
@@ -47,7 +52,16 @@ export default function PaymentsPage() {
   const money = useMoney();
   const { params, setParam, setParams, setPage } = useListParams(DEFAULTS);
   const { from, to, studentId, invoiceId, receivedBy, method, status, page, limit } = params;
-  const list = usePayments({ studentId, invoiceId, receivedBy, method, status, ...dateRange(from, to), page, limit });
+  const list = usePayments({
+    studentId,
+    invoiceId,
+    receivedBy,
+    method,
+    ...(status === REVIEW ? { needsReview: "true" } : { status }),
+    ...dateRange(from, to),
+    page,
+    limit
+  });
   const filtered = Object.keys(DEFAULTS).some(k => params[k as keyof typeof DEFAULTS]);
   const receivers = useReceiverOptions(list.rows);
   /* Only from an invoice's page: its number, once its payments are loaded */
@@ -64,7 +78,16 @@ export default function PaymentsPage() {
     { key: "amount", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
     { key: "method", header: "Method", render: p => methodLabel(p.method) },
     { key: "receivedBy", header: "Received by", render: p => p.receivedByName ?? <span className="muted">—</span> },
-    { key: "status", header: "Status", render: p => <PaymentStatus status={p.status} /> },
+    {
+      key: "status",
+      header: "Status",
+      render: p => (
+        <span className="chips" style={{ flexWrap: "nowrap" }}>
+          <PaymentStatus status={p.status} />
+          {p.reviewReason && p.status !== "SUCCEEDED" && <Badge tone="danger">Needs review</Badge>}
+        </span>
+      )
+    },
     { key: "excessAmount", header: "Credit kept", align: "right", render: p => <Amount value={p.excessAmount} format={money} dashZero /> },
     { key: "refundedAmount", header: "Refunded", align: "right", render: p => <Amount value={p.refundedAmount} format={money} dashZero /> }
   ];

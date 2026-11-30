@@ -28,7 +28,8 @@ const PAYMENT: Record<string, { label: string; tone: Tone }> = {
   PENDING: { label: "Waiting", tone: "warning" },
   SUCCEEDED: { label: "Received", tone: "success" },
   FAILED: { label: "Failed", tone: "danger" },
-  VOIDED: { label: "Void", tone: "neutral" }
+  VOIDED: { label: "Void", tone: "neutral" },
+  EXPIRED: { label: "Expired", tone: "neutral" }
 };
 
 export function PaymentStatus({ status }: { status: string }) {

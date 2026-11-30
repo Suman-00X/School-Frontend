@@ -24,8 +24,8 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const OFFLINE_METHODS = ["CASH", "CHEQUE", "UPI", "CARD", "BANK_TRANSFER"] as const;
 export type OfflineMethod = (typeof OFFLINE_METHODS)[number];
 
-/* VOIDED: a counter payment recorded by mistake, undone by an administrator */
-export const PAYMENT_STATUSES = ["PENDING", "SUCCEEDED", "FAILED", "VOIDED"] as const;
+/* VOIDED: a counter payment recorded by mistake, undone by an administrator; EXPIRED: an online order nobody paid */
+export const PAYMENT_STATUSES = ["PENDING", "SUCCEEDED", "FAILED", "VOIDED", "EXPIRED"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const REFUND_METHODS = ["ORIGINAL", "CASH", "CHEQUE", "UPI", "BANK_TRANSFER"] as const;

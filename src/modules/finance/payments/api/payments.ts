@@ -34,6 +34,8 @@ export type Payment = {
   voidReason?: string | null;
   /* Why an administrator dated it before the back-dating window */
   backdateReason?: string | null;
+  /* An online payment the gateway reported differently from its order: not settled, for finance staff to check */
+  reviewReason?: string | null;
   createdAt: string;
   invoice: {
     id: string;
@@ -56,6 +58,8 @@ export type PaymentFilters = {
   receivedBy?: string;
   method?: string;
   status?: string;
+  /* "true": online payments the gateway reported differently from their order */
+  needsReview?: string;
   from?: string;
   to?: string;
   page?: number;
