@@ -64,9 +64,40 @@ textarea {
   color: inherit;
 }
 
+/* Keyboard focus: a 2px outline (not a shadow: it survives forced-colours mode and isn't the
+   25%-opacity halo that vanished on dark surfaces). Dark regions switch the colour with
+   --focus-color; items inside scrolling strips draw it inside their box so it isn't clipped. */
 :focus-visible {
+  outline: 2px solid var(--focus-color, var(--focus));
+  outline-offset: 2px;
+}
+.header,
+.rail {
+  --focus-color: var(--focus-inverse);
+}
+.rail-more-panel {
+  --focus-color: var(--focus);
+}
+.header-tab:focus-visible,
+.rail-item:focus-visible,
+.tab:focus-visible,
+.sidenav-item:focus-visible,
+.sidenav-group-label:focus-visible,
+.menu-item:focus-visible,
+.rail-more-item:focus-visible {
+  outline-offset: -3px;
+}
+/* A dialog, drawer or page heading that receives focus is itself the cue */
+[role="dialog"]:focus-visible,
+[role="alertdialog"]:focus-visible,
+main:focus-visible,
+[tabindex="-1"]:is(h1, h2):focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 .muted {

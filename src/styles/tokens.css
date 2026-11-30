@@ -41,6 +41,11 @@
   --sidebar-active: #312e81;
   --sidebar-active-text: #ffffff;
 
+  /* Keyboard focus: a solid 2px outline, at least 3:1 against every surface it sits on.
+     --focus on page surfaces, --focus-inverse on the dark header and rail; the soft halo is only
+     an extra for text fields */
+  --focus: #4338ca;
+  --focus-inverse: #c7d2fe;
   --focus-ring: 0 0 0 3px rgb(79 70 229 / 0.25);
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
   --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
@@ -96,6 +101,7 @@
     --sidebar-hover: #151c28;
     --sidebar-active: #272463;
     --header-bg: #121a2b;
+    --focus: #a5b4fc;
 
     --overlay: rgb(0 0 0 / 0.6);
     color-scheme: dark;
@@ -135,6 +141,7 @@
     --sidebar-hover: #151c28;
     --sidebar-active: #272463;
     --header-bg: #121a2b;
+    --focus: #a5b4fc;
 
     --overlay: rgb(0 0 0 / 0.6);
     color-scheme: dark;
