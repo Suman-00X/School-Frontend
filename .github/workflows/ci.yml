@@ -1,0 +1,57 @@
+name: CI
+
+# Required checks for master (branch protection, see School-Backend docs/OPERATIONS.md ›
+# Release process): "Typecheck, lint and build", "Dependency audit".
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned by commit SHA (the tag in the comment); Dependabot proposes updates
+jobs:
+  build:
+    name: Typecheck, lint and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc -b
+      # Errors fail the job; the existing warnings are reported (fix them, then add --deny-warnings)
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npx vite build
+      - name: Bundle size
+        run: |
+          echo "### Bundle" >> "$GITHUB_STEP_SUMMARY"
+          ls -l dist/assets | awk 'NR>1 {printf "- %s: %.1f kB\n", $9, $5/1024}' >> "$GITHUB_STEP_SUMMARY"
+      # No test runner yet; this starts running tests as soon as package.json has a test script
+      - name: Tests
+        run: npm test --if-present
+
+  # Blocking: the production dependencies have no high advisory today (2026-11-30)
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm audit --omit=dev --audit-level=high
