@@ -8,7 +8,8 @@ import { AVAILABILITY_PATH, type Availability } from "../api/allocations";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /* Room and bed for a stay: rooms that take residents, with the beds free for the whole range
-   (GET /hostel/bed-availability). Leaving the bed blank takes the lowest one free. */
+   (GET /hostel/bed-availability). With a student, only hostels they may stay in (boys/girls rule).
+   Leaving the bed blank takes the lowest one free. */
 export function BedFields({
   fromDate,
   toDate,
@@ -17,7 +18,8 @@ export function BedFields({
   onRoom,
   onBed,
   errors,
-  exclude
+  exclude,
+  studentId
 }: {
   fromDate: string;
   toDate: string;
@@ -28,10 +30,12 @@ export function BedFields({
   errors: { roomId?: string; bedNumber?: string };
   /* The bed being moved from (a transfer): not offered */
   exclude?: { roomId: string; bedNumber: number };
+  /* The student the bed is for: hostels they may not stay in are left out */
+  studentId?: string;
 }) {
   const currency = useSchoolCurrency();
   const ready = ISO.test(fromDate) && (!toDate || (ISO.test(toDate) && toDate >= fromDate));
-  const q = useApiGet<Availability>(ready ? AVAILABILITY_PATH : null, { fromDate, toDate: toDate || undefined });
+  const q = useApiGet<Availability>(ready ? AVAILABILITY_PATH : null, { fromDate, toDate: toDate || undefined, studentId: studentId || undefined });
 
   const rooms = useMemo(
     () =>
@@ -85,7 +89,7 @@ export function BedFields({
         placeholder={!ready ? "Pick the dates first" : q.isLoading ? "Loading rooms…" : "Pick a room"}
         disabled={!ready}
         error={errors.roomId}
-        hint="Rooms that take residents, with the beds free for the whole stay"
+        hint={studentId ? "Rooms this student may stay in, with the beds free for the whole stay" : "Rooms that take residents, with the beds free for the whole stay"}
       />
       <Select
         label="Bed"

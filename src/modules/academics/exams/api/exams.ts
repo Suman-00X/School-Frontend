@@ -28,7 +28,6 @@ export type Exam = {
   updatedAt: string;
 };
 
-/* PATCH can't clear dates, type or scale (the API refuses null); "" clears the description */
 export type ExamInput = {
   examName: string;
   examType?: ExamType;
@@ -36,6 +35,14 @@ export type ExamInput = {
   endDate?: string;
   gradeScaleId?: string;
   description?: string;
+};
+
+/* PATCH: null clears the type, the dates and the scale; "" clears the description */
+export type ExamPatch = Partial<Omit<ExamInput, "examType" | "startDate" | "endDate" | "gradeScaleId">> & {
+  examType?: ExamType | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  gradeScaleId?: string | null;
 };
 
 export type PaperComponent = "THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL";
@@ -86,8 +93,14 @@ export type PaperInput = {
   description?: string;
 };
 
-/* Section, subject, grading type and component are fixed once the paper exists */
-export type PaperPatch = Partial<Omit<PaperInput, "sectionId" | "subjectId" | "gradingType" | "component">>;
+/* Section, subject, grading type and component are fixed once the paper exists; null clears
+   the date, the times and the room */
+export type PaperPatch = Partial<Omit<PaperInput, "sectionId" | "subjectId" | "gradingType" | "component" | "examDate" | "startTime" | "endTime" | "room">> & {
+  examDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  room?: string | null;
+};
 
 export const EXAMS_PATH = "/academics/exams";
 export const examPath = (examId: string) => `${EXAMS_PATH}/${examId}`;
@@ -96,7 +109,7 @@ export const papersPath = (examId: string) => `${EXAMS_PATH}/${examId}/papers`;
 export const createExam = (body: ExamInput) => api.post<Exam>(EXAMS_PATH, body);
 /* All or nothing, at most 200; names must not repeat */
 export const createExams = (exams: ExamInput[]) => api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
-export const updateExam = ({ id, ...body }: Partial<ExamInput> & { id: string }) => api.patch<Exam>(examPath(id), body);
+export const updateExam = ({ id, ...body }: ExamPatch & { id: string }) => api.patch<Exam>(examPath(id), body);
 /* Refused (409) once results are published, marks are recorded or a scheme combines the exam; its papers go with it */
 export const deleteExam = (examId: string) => api.delete<null>(examPath(examId));
 

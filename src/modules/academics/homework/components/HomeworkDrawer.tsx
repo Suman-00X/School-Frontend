@@ -61,7 +61,7 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     if (values.maxMarks) {
       const n = Number(values.maxMarks);
       if (!(n > 0 && n <= 1000)) e.maxMarks = "More than 0, at most 1000";
-    } else if (homework?.maxMarks) e.maxMarks = "Marked homework keeps its marks; change the number instead";
+    }
     if (values.bucketId && !values.maxMarks) e.bucketId = "Only homework marked out of marks can count; set the marks first";
     form.setErrors(e);
     return !Object.keys(e).length;
@@ -91,7 +91,9 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     if (title !== homework.title) patch.title = title;
     if (description !== (homework.description ?? "")) patch.description = description;
     if (values.dueDate !== homework.dueDate) patch.dueDate = values.dueDate;
-    if (values.maxMarks && Number(values.maxMarks) !== homework.maxMarks) patch.maxMarks = Number(values.maxMarks);
+    /* Emptied: feedback only from now on (refused once a submission has marks) */
+    const maxMarks = values.maxMarks ? Number(values.maxMarks) : null;
+    if (maxMarks !== homework.maxMarks) patch.maxMarks = maxMarks;
     if (values.allowLateSubmission !== homework.allowLateSubmission) patch.allowLateSubmission = values.allowLateSubmission;
     if (values.bucketId !== (homework.assessment?.bucketId ?? "")) patch.bucketId = values.bucketId || null;
     if (Object.keys(patch).length === 1) return onClose();
@@ -167,7 +169,7 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
             step="any"
             {...form.text("maxMarks")}
             error={errors.maxMarks}
-            hint={homework?.maxMarks ? "Marked homework stays marked" : "Leave empty for feedback only"}
+            hint={homework?.maxMarks ? "Empty it for feedback only (not once a submission has marks)" : "Leave empty for feedback only"}
           />
         </div>
         <Switch label="Accept late submissions" checked={values.allowLateSubmission} onChange={v => form.set("allowLateSubmission", v)} />

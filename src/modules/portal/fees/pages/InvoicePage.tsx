@@ -27,11 +27,13 @@ export default function InvoicePage() {
   const { studentId = "", invoiceId = "" } = useParams();
   const { can } = useAuth();
   const toast = useToast();
-  const currency = useSchoolCurrency();
+  const schoolCurrency = useSchoolCurrency();
   const students = useMyStudents();
   const student = students.data?.find(s => s.id === studentId);
   const inv = useApiGet<InvoiceDetail>(student ? invoicePath(studentId, invoiceId) : null);
   const i = inv.data;
+  /* The invoice carries the school's currency (families can't read the settings) */
+  const currency = i?.currency ?? schoolCurrency;
   const unavailable = useOnlinePaymentsUnavailable();
   const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);

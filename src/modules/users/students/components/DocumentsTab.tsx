@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Download, FileImage, FileText, Trash2, Upload } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
@@ -17,13 +17,11 @@ export function DocumentsTab({ student }: { student: Student }) {
   const { can, me } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const files = useStudentFiles(student.id);
   const [category, setCategory] = useState("");
+  const files = useStudentFiles(student.id, true, (category || undefined) as FileCategory | undefined);
   const [uploading, setUploading] = useState(false);
   const remove = useApiMutation((f: StoredFile) => deleteFile(f.id), { invalidate: ["/files"] });
-
-  /* The API ignores ?category= (gap), so the filter runs here */
-  const rows = useMemo(() => (files.data ?? []).filter(f => !category || f.category === category), [files.data, category]);
+  const rows = files.data;
 
   const download = async (f: StoredFile) => {
     /* Open the tab first so the browser doesn't block it as a pop-up; the link expires, so never cache it */
@@ -66,8 +64,7 @@ export function DocumentsTab({ student }: { student: Student }) {
       render: f => (
         <span className="nowrap">
           {formatDateTime(f.createdAt)}
-          {/* uploadedBy is only an id (gap): name it when it's the viewer */}
-          {f.uploadedBy === me?.account.id && <span className="muted"> · you</span>}
+          {f.uploadedBy === me?.account.id ? <span className="muted"> · you</span> : f.uploadedByName && <span className="muted"> · {f.uploadedByName}</span>}
         </span>
       )
     },
@@ -105,7 +102,7 @@ export function DocumentsTab({ student }: { student: Student }) {
     >
       <DataTable
         columns={columns}
-        rows={files.data ? rows : undefined}
+        rows={rows}
         rowKey={f => f.id}
         loading={files.isLoading}
         error={files.error}

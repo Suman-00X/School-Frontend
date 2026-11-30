@@ -4,7 +4,7 @@ import { CalendarRange, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Button, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
 import { installmentsLabel, PLANS_PATH, removePlan, type InstallmentPlan } from "../api/installmentPlans";
 import { PlanDrawer } from "../components/PlanDrawer";
 import { PlanTimeline } from "../components/PlanTimeline";
@@ -76,7 +76,10 @@ export default function InstallmentPlansPage() {
               >
                 <div className="card-header">
                   <div style={{ minWidth: 0 }}>
-                    <h2>{p.name}</h2>
+                    <h2 className="row">
+                      {p.name}
+                      {p.inUse && <Badge tone="warning">Invoices issued</Badge>}
+                    </h2>
                     <div className="card-subtitle">
                       {installmentsLabel(p.installmentCount)}
                       {p.description ? ` · ${p.description}` : ""}

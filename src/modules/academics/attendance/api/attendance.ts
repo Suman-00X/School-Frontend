@@ -33,8 +33,9 @@ export type AttendancePolicy = {
   scheduled: { mode: AttendanceMode; effectiveFrom: string }[];
 };
 
-export type FreeMark = { id: string; reason: string; markedBy: string; markedAt: string };
-export type LockOverride = { reason: string; by: string; at: string };
+/* markedByName, byName: the person's display name (null when the account is gone) */
+export type FreeMark = { id: string; reason: string; markedBy: string; markedByName: string | null; markedAt: string };
+export type LockOverride = { reason: string; by: string; byName: string | null; at: string };
 
 /* One register of a section's day ("DAY", "FN", "AN", "P1" …) */
 export type RegisterInfo = {
@@ -46,8 +47,9 @@ export type RegisterInfo = {
   teacher: { id: string; name: string } | null;
   taken: boolean;
   takenAt: string | null;
-  /* An account id */
+  /* An account id, and that person's name */
   takenBy: string | null;
+  takenByName: string | null;
   substitute: boolean;
   free: FreeMark | null;
   lockOverride: LockOverride | null;
@@ -66,6 +68,7 @@ export type RegisterDay = {
   taken: boolean;
   takenAt: string | null;
   takenBy: string | null;
+  takenByName: string | null;
   substitute: boolean;
   free: FreeMark | null;
   locked: boolean;
@@ -90,7 +93,7 @@ export type RecordInput = {
 export type RecordResult = {
   created: boolean;
   overridden: boolean;
-  session: { id: string; label: string; kind: RegisterKind; periodNumber: number; substitute: boolean };
+  session: { id: string; label: string; kind: RegisterKind; periodNumber: number; substitute: boolean; takenBy: string; takenByName: string | null };
   summary: { rosterSize: number; marked: number; unmarked: number; counts: Record<AttendanceStatus, number> };
 };
 
@@ -151,6 +154,7 @@ export type CoverPeriod = {
   timetabled: { subject: { id: string; subjectName: string }; teacher: { id: string; name: string | null } | null } | null;
   taken: boolean;
   takenBy: string | null;
+  takenByName: string | null;
   substitute: boolean;
   subjectTaught: { id: string; subjectName: string } | null;
   free: FreeMark | null;
@@ -166,6 +170,7 @@ export type FreePeriod = {
   label: string;
   reason: string;
   markedBy: string;
+  markedByName: string | null;
   markedAt: string;
   lockOverride: LockOverride | null;
 };
@@ -182,6 +187,9 @@ export type MissingRegister = {
   responsible: { teacherId: string; userId: string; name: string } | null;
   responsibleAs: "CLASS_TEACHER" | "TIMETABLED_TEACHER" | "SUBJECT_TEACHER" | null;
   reason: string;
+  /* Past the edit window: taking it now needs an override role and a reason */
+  locked: boolean;
+  editableUntil: string;
   free?: FreeMark;
 };
 export type MissingRegisters = {
@@ -209,6 +217,13 @@ export const markFree = (body: { sectionId: string; date: string; periodNumber: 
   api.post<FreePeriod>(FREE_PERIODS_PATH, body);
 export const removeFree = ({ id, overrideReason }: { id: string; overrideReason?: string }) =>
   api.delete<FreePeriod>(`${FREE_PERIODS_PATH}/${id}`, { query: { overrideReason } });
+
+/* DELETE /register/students/:studentId: one student's mark out of a register (the same
+   rules as taking it); the register goes with its last mark */
+export type RemoveMarkInput = { sectionId: string; date: string; kind: RegisterKind; periodNumber?: number; studentId: string; overrideReason?: string };
+export type RemovedMark = { studentId: string; date: string; kind: RegisterKind; periodNumber: number; label: string; registerRemoved: boolean; overridden: boolean };
+export const removeMark = ({ studentId, ...query }: RemoveMarkInput) =>
+  api.delete<RemovedMark>(`${REGISTER_PATH}/students/${studentId}`, { query });
 
 /* "DAY", "FN", "AN", "P3" */
 export const registerKey = (kind: RegisterKind, periodNumber = 0) =>
@@ -287,7 +302,8 @@ export type LowAttendanceStudent = {
   percentage: number;
   basis: "DAYS" | "PERIODS";
   attendedDays: number;
-  countableDays: number;
+  /* Days the student was marked (untaken registers are left out) */
+  countedDays: number;
   toRecover: ToRecover;
 };
 

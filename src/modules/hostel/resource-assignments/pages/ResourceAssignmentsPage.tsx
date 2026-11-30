@@ -18,7 +18,16 @@ const columns: Column<ResourceAssignment>[] = [
   { key: "resource", header: "Resource", render: a => <strong>{a.resource.name}</strong> },
   { key: "type", header: "Type", render: a => resourceTypeLabel(a.resource) },
   { key: "student", header: "Student", render: a => <PersonCell name={studentName(a.student)} sub={a.student.admissionNumber} /> },
-  { key: "bed", header: "Bed", render: a => (a.allocation ? `Bed ${a.allocation.bedNumber}` : <span className="muted">—</span>) },
+  {
+    key: "bed",
+    header: "Room / bed",
+    render: a =>
+      a.room || a.allocation ? (
+        <span className="nowrap">{[a.room && `Room ${a.room.roomNumber}`, a.allocation && `Bed ${a.allocation.bedNumber}`].filter(Boolean).join(" · ")}</span>
+      ) : (
+        <span className="muted">—</span>
+      )
+  },
   { key: "from", header: "From", render: a => <span className="nowrap">{formatDate(a.fromDate)}</span> },
   { key: "to", header: "To", render: a => (a.toDate ? <span className="nowrap">{formatDate(a.toDate)}</span> : <span className="muted">No end</span>) },
   { key: "phase", header: "Phase", render: a => <PhaseBadge phase={a.phase} /> },

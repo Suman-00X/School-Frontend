@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Wallet } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Badge, Button, Card, DataTable, EmptyState, PersonCell, RoleBadge, SearchInput, Select, type Column } from "@/common/ui";
-import { todayIso } from "@/common/utils/format";
 import { matchesSearch } from "@/modules/users/shared";
 import { useHrEmployees } from "../../shared/api/employees";
 import { useMoney } from "../../shared/hooks/useMoney";
@@ -29,8 +28,9 @@ const SHOW = [
   { value: "without", label: "No salary yet", description: "Payroll leaves them out" }
 ];
 
-/* HR-02 Employee salaries. There is no "current salary" endpoint, so every revision is loaded and
-   grouped per employee here. With a full employee directory, people without a salary are listed too. */
+/* HR-02 Employee salaries. Every revision is loaded and grouped per employee here; the server marks
+   the one in force today (isCurrent). With a full employee directory, people without a salary are
+   listed too. */
 export function EmployeeSalariesPanel() {
   const { can } = useAuth();
   const money = useMoney();
@@ -40,7 +40,6 @@ export function EmployeeSalariesPanel() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [show, setShow] = useState("");
-  const today = todayIso();
 
   const rows = useMemo<Row[]>(() => {
     const byUser = new Map<string, Row>();
@@ -54,8 +53,10 @@ export function EmployeeSalariesPanel() {
     }
     for (const row of byUser.values()) {
       row.revisions.sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
-      row.current = row.revisions.find(r => r.effectiveFrom <= today) ?? null;
-      row.upcoming = [...row.revisions].reverse().find(r => r.effectiveFrom > today) ?? null;
+      row.current = row.revisions.find(r => r.isCurrent) ?? null;
+      /* The next one after the current salary (with none in force yet, every revision is ahead) */
+      const after = row.current?.effectiveFrom ?? "";
+      row.upcoming = [...row.revisions].reverse().find(r => r.effectiveFrom > after) ?? null;
     }
     for (const e of employees) {
       const row = byUser.get(e.userId);
@@ -63,7 +64,7 @@ export function EmployeeSalariesPanel() {
       else if (complete) byUser.set(e.userId, { userId: e.userId, name: e.name, role: e.role ?? null, code: e.employeeCode ?? null, revisions: [], current: null, upcoming: null });
     }
     return [...byUser.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [salaries.data, employees, complete, today]);
+  }, [salaries.data, employees, complete]);
 
   const openId = params.get("userId");
   const newFor = params.get("new");

@@ -10,10 +10,12 @@ import {
   ATTENDANCE_INVALIDATE,
   recordAttendance,
   REGISTER_PATH,
+  removeMark,
   STATUS_CHOICES,
   useLockRules,
   type AttendanceStatus,
   type RecordInput,
+  type RecordResult,
   type RegisterDay,
   type RegisterKind
 } from "../api/attendance";
@@ -27,11 +29,36 @@ const studentName = (s: { firstName?: string; lastName?: string }) => [s.firstNa
 /* A full-day leave covers every register of the day; a half day, its own session */
 const leaveCovers = (leave: OnLeave, kind: RegisterKind) => leave.session === "FULL_DAY" || leave.session === kind;
 
+/* Save a register: the marks set, then the saved marks cleared (each removed on its own;
+   the register goes with its last mark) */
+type SaveInput = { body: RecordInput; cleared: string[] };
+const saveRegister = async ({ body, cleared }: SaveInput) => {
+  const recorded = body.records.length ? await recordAttendance(body) : null;
+  let registerRemoved = false;
+  for (const studentId of cleared) {
+    const res = await removeMark({
+      sectionId: body.sectionId,
+      date: body.date,
+      kind: body.kind,
+      ...(body.kind === "PERIOD" && { periodNumber: body.periodNumber }),
+      studentId,
+      ...(body.overrideReason && { overrideReason: body.overrideReason })
+    });
+    registerRemoved = res.data.registerRemoved;
+  }
+  const removed = cleared.length ? `${cleared.length} mark(s) removed` : "";
+  const message = registerRemoved
+    ? "Every mark was removed: the register is no longer taken"
+    : [recorded?.message, removed].filter(Boolean).join("; ");
+  return { data: { recorded: recorded?.data ?? null, removed: cleared.length, registerRemoved }, message };
+};
+
 /* AC-09 one register: the section's students with one-tap statuses (keyboard: P A L H E),
-   a remark each, "Mark all present", and Save. Locked registers are read-only, except for
-   the policy's override roles, who must give a reason. Period registers carry the subject
-   taught (the timetable's unless a substitute taught another). Students with leave their
-   parents asked for show it; "Mark all present" marks those on approved leave excused. */
+   a remark each, "Mark all present", and Save. Clearing a saved mark (tap it again, or
+   Delete) removes it on save. Locked registers are read-only, except for the policy's
+   override roles, who must give a reason. Period registers carry the subject taught (the
+   timetable's unless a substitute taught another). Students with leave their parents
+   asked for show it; "Mark all present" marks those on approved leave excused. */
 export function RegisterEditor({
   sectionId,
   date,
@@ -62,7 +89,9 @@ export function RegisterEditor({
   const query = { sectionId, date, kind, ...(kind === "PERIOD" && { periodNumber }) };
   const reg = useApiGet<RegisterDay>(REGISTER_PATH, query);
   const leaves = useOnLeave(sectionId, date, can("academics.studentLeaves.read"));
-  const save = useApiMutation(recordAttendance, { invalidate: [...ATTENDANCE_INVALIDATE, "/academics/attendance/cover"] });
+  const save = useApiMutation<SaveInput, { recorded: RecordResult | null; removed: number; registerRemoved: boolean }>(saveRegister, {
+    invalidate: [...ATTENDANCE_INVALIDATE, "/academics/attendance/cover"]
+  });
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [dirty, setDirty] = useState(false);
   const [subjectId, setSubjectId] = useState("");
@@ -100,6 +129,8 @@ export function RegisterEditor({
   const locked = !!data?.locked;
   const editable = canRecord && !data?.free && (!locked || lock.canOverride);
   const marked = students.filter(s => marks[s.studentId]?.status).length;
+  /* Saved marks cleared here: removed on save */
+  const cleared = students.filter(s => s.status && !marks[s.studentId]?.status).map(s => s.studentId);
 
   const set = (studentId: string, status: string | null) => {
     setMarks(m => ({ ...m, [studentId]: { status: status as AttendanceStatus | null, remarks: m[studentId]?.remarks ?? "" } }));
@@ -127,7 +158,7 @@ export function RegisterEditor({
 
   const submit = () => {
     setError(null);
-    if (!marked) return setError("Mark at least one student.");
+    if (!marked && !cleared.length) return setError("Mark at least one student.");
     if (locked && !overrideReason.trim()) return setError("This register is locked: give the reason for the change.");
     const body: RecordInput = {
       sectionId,
@@ -145,14 +176,17 @@ export function RegisterEditor({
     }
     if (note.trim()) body.remarks = note.trim();
     if (locked) body.overrideReason = overrideReason.trim();
-    save.mutate(body, {
+    save.mutate({ body, cleared }, {
       onSuccess: res => {
         toast.success(res.message);
-        if (res.data.summary.unmarked > 0) toast.warning(`${res.data.summary.unmarked} student(s) not marked in this register.`);
+        const unmarked = res.data.recorded?.summary.unmarked ?? 0;
+        if (unmarked > 0 && !res.data.registerRemoved) toast.warning(`${unmarked} student(s) not marked in this register.`);
         setDirty(false);
         onSaved?.();
       },
       onError: err => {
+        /* Some changes may have been saved before the failure: show what is stored now */
+        void reg.refetch();
         if (isApiError(err) && err.isValidation) {
           /* records.3.status → that student's row */
           const byRow: Record<string, string> = {};
@@ -182,7 +216,7 @@ export function RegisterEditor({
       {data.taken ? (
         <span>
           Taken {formatDateTime(data.takenAt)}
-          {data.takenBy && data.takenBy === session?.user.id ? " by you" : ""}
+          {data.takenBy && data.takenBy === session?.user.id ? " by you" : data.takenByName ? ` by ${data.takenByName}` : ""}
         </span>
       ) : (
         <span>Not taken yet</span>
@@ -193,7 +227,11 @@ export function RegisterEditor({
           <Lock size={12} /> Locked after {formatDate(data.editableUntil)}
         </Badge>
       )}
-      {data.lockOverride && <Badge>Changed after lock: {data.lockOverride.reason}</Badge>}
+      {data.lockOverride && (
+        <Badge>
+          Changed after lock{data.lockOverride.byName ? ` by ${data.lockOverride.byName}` : ""}: {data.lockOverride.reason}
+        </Badge>
+      )}
     </span>
   );
 
@@ -240,7 +278,7 @@ export function RegisterEditor({
         <EmptyState
           icon={<Coffee />}
           title="Free period"
-          message={`${data.free.reason}. A free period has no register and counts in nobody's attendance.`}
+          message={`${data.free.reason}${data.free.markedByName ? ` (marked by ${data.free.markedByName})` : ""}. A free period has no register and counts in nobody's attendance.`}
           actions={<Link to="/academics/attendance/cover?tab=free" className="btn btn-sm">See free periods</Link>}
         />
       ) : students.length === 0 ? (
@@ -256,8 +294,8 @@ export function RegisterEditor({
             value={rowId => marks[rowId]?.status ?? null}
             onChange={editable ? (rowId, _col, value) => set(rowId, value) : undefined}
             rowHeader="Student"
-            /* The API only adds or changes marks, so a taken register's marks can't be cleared */
-            allowClear={!data.taken}
+            /* A saved mark cleared here is removed on save */
+            allowClear
             extraColumns={[
               {
                 key: "remarks",
@@ -315,6 +353,7 @@ export function RegisterEditor({
                 <div className="row">
                   <span className="small muted nowrap">
                     {marked} of {students.length} marked
+                    {cleared.length > 0 && ` · ${cleared.length} to remove`}
                   </span>
                   <Button variant="primary" loading={save.isPending} onClick={submit} disabled={!dirty && data.taken}>
                     {data.taken ? "Save changes" : "Save register"}

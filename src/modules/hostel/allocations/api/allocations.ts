@@ -38,10 +38,14 @@ export type AvailabilityRoom = {
   freeBeds: number[];
 };
 
-/* GET /hostel/bed-availability: beds free for the whole range, in rooms that take residents */
+/* GET /hostel/bed-availability: beds free for the whole range, in rooms that take residents
+   (?studentId= or ?gender=: only hostels that take them) */
 export type Availability = {
   fromDate: string;
   toDate: string | null;
+  studentId: string | null;
+  /* The gender filtered by (the student's recorded one), or null */
+  gender: string | null;
   totals: { hostels: number; rooms: number; capacity: number; free: number };
   hostels: {
     id: string;
@@ -82,8 +86,12 @@ export const transferBed = ({ id, ...body }: { id: string; roomId: string; bedNu
 
 export const vacateBed = ({ id, ...body }: { id: string; vacatedOn?: string; notes?: string }) => api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
 
-export const cancelAllocation = ({ id, reason }: { id: string; reason?: string }) =>
-  api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/cancellation`, reason ? { reason } : {});
+/* A transfer's booking gives back the bed the student moved from, unless restorePrevious is false */
+export const cancelAllocation = ({ id, reason, restorePrevious }: { id: string; reason?: string; restorePrevious?: boolean }) =>
+  api.post<Allocation & { restoredAllocation: Allocation | null }>(`${ALLOCATIONS_PATH}/${id}/cancellation`, {
+    ...(reason && { reason }),
+    ...(restorePrevious === false && { restorePrevious })
+  });
 
 export const runRollover = (body: { toAcademicYearId: string; includeResources: boolean; dryRun: boolean }) => api.post<RolloverResult>(ROLLOVERS_PATH, body);
 

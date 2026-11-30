@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import { fetchAll } from "../../shared/api/fetchAll";
 
 /* Marks of students in exam papers (backend academics/marks) */
 
@@ -51,15 +52,23 @@ export type MarkRecord = {
     exam: { id: string; examName: string; examType: string | null };
     subject: { id: string; subjectName: string; subjectCode: string };
   };
+  student?: { id: string; admissionNumber: string | null; user: { firstName: string; lastName: string } };
 };
 
 export const MARKS_PATH = "/academics/marks";
 
-/* All or nothing, at most 500 entries -> { created, updated } */
+/* All or nothing, at most 500 entries -> { created, updated }. A refusal lists every refused
+   entry (details: marks.<index>, or marks.<index>.<field> for a malformed one) */
 export const recordMarks = (marks: MarkEntry[]) =>
   api.post<{ created: number; updated: number }>(`${MARKS_PATH}/bulk`, {
     marks
   });
+
+/* Clear one saved entry: the student has no result in the paper again */
+export const clearMark = (id: string) => api.delete<MarkRecord>(`${MARKS_PATH}/${id}`);
+
+/* Every mark of a section in one exam (the marks grid) */
+export const fetchSectionMarks = (sectionId: string, examId: string) => fetchAll<MarkRecord>(MARKS_PATH, { sectionId, examId }, { max: 10_000 });
 
 /* One student's marks in one exam */
 export const fetchStudentMarks = async (studentId: string, examId: string) =>
@@ -107,18 +116,4 @@ export function useTeachingSections() {
     /* Report cards are for the class teacher only (not the deputy) */
     isClassTeacher: (sectionId: string) => !teacher || !!bySection.get(sectionId)?.isClassTeacher
   };
-}
-
-/* Run tasks with at most `limit` at a time (one marks call per student) */
-export async function inBatches<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await run(items[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return out;
 }

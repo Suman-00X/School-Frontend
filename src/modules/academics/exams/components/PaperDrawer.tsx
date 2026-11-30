@@ -169,12 +169,13 @@ export function PaperDrawer({
   const before = paper ? toValues(paper) : null;
   const graded = values.gradingType === "GRADE";
 
+  /* An emptied date, time or room is cleared (null) */
   const patch: PaperPatch = {};
   if (before) {
-    if (values.examDate !== before.examDate && values.examDate) patch.examDate = values.examDate;
-    if (values.startTime !== before.startTime && values.startTime) patch.startTime = values.startTime;
-    if (values.endTime !== before.endTime && values.endTime) patch.endTime = values.endTime;
-    if (values.room.trim() !== before.room && values.room.trim()) patch.room = values.room.trim();
+    if (values.examDate !== before.examDate) patch.examDate = values.examDate || null;
+    if (values.startTime !== before.startTime) patch.startTime = values.startTime || null;
+    if (values.endTime !== before.endTime) patch.endTime = values.endTime || null;
+    if (values.room.trim() !== before.room) patch.room = values.room.trim() || null;
     if (!graded && values.maxMarks !== before.maxMarks && values.maxMarks) patch.maxMarks = Number(values.maxMarks);
     if (!graded && values.passMarks !== before.passMarks && values.passMarks) patch.passMarks = Number(values.passMarks);
     if (values.description.trim() !== before.description) patch.description = values.description.trim();
@@ -195,14 +196,8 @@ export function PaperDrawer({
       else if (pass !== undefined && max !== undefined && pass > max) e.passMarks = "Can't be more than the maximum";
     }
     if (values.startTime && values.endTime && values.endTime <= values.startTime) e.endTime = "Must be after the start time";
-    if (before) {
-      const kept = "Can be changed but not removed";
-      if (before.examDate && !values.examDate) e.examDate = kept;
-      if (before.startTime && !values.startTime) e.startTime = kept;
-      if (before.endTime && !values.endTime) e.endTime = kept;
-      if (before.room && !values.room.trim()) e.room = kept;
-      if (!graded && before.passMarks && !values.passMarks) e.passMarks = kept;
-    }
+    /* The pass mark can be changed but not removed */
+    if (before && !graded && before.passMarks && !values.passMarks) e.passMarks = "Can be changed but not removed";
     form.setErrors(e);
     return Object.keys(e).length === 0;
   };

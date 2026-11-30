@@ -43,7 +43,8 @@ function OverviewCard({ title, to, linkLabel, loading, error, children }: { titl
   );
 }
 
-/* PO-01 · Portal home: the selected child's day at a glance */
+/* PO-01 · Portal home: the selected child's day at a glance (always the current year; the
+   year picker changes the other pages) */
 export default function OverviewPage() {
   const { student } = usePortalStudent();
   const { can } = useAuth();
@@ -154,9 +155,10 @@ function HomeworkCard({ studentId, to }: { studentId: string; to: string }) {
 }
 
 function FeesCard({ studentId, to }: { studentId: string; to: string }) {
-  const currency = useSchoolCurrency();
+  const schoolCurrency = useSchoolCurrency();
   const st = useApiGet<Statement>(feesPath(studentId));
   const s = st.data;
+  const currency = s?.currency ?? schoolCurrency;
   const next = s?.invoices.filter(isPayable).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   return (
     <OverviewCard title="Fees" to={to} linkLabel="Fee statement" loading={st.isLoading} error={st.error}>

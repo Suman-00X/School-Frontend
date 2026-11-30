@@ -77,6 +77,7 @@ export function ResourceAssignmentDrawer({ id, onClose }: { id: string | null; o
             items={[
               { label: "Type", value: resourceTypeLabel(a.resource) },
               { label: "Student", value: `${studentName(a.student)} · ${a.student.admissionNumber}` },
+              { label: "Room", value: a.room ? `Room ${a.room.roomNumber}` : "Hostel-wide" },
               {
                 label: "Bed",
                 value: a.allocation ? (

@@ -2,9 +2,25 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 
+/* A year the child was enrolled in (any status): the years the portal's pages can show */
+export type PortalYear = {
+  academicYearId: string;
+  yearName: string;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+  archived: boolean;
+  sectionId: string;
+  section: string;
+  rollNumber: string | null;
+  status: string;
+};
+
 /* GET /me/students: the signed-in student, or a parent's linked children */
 export type PortalStudent = {
   id: string;
+  /* The child's own account */
+  userId: string;
   studentCode: string;
   admissionNumber: string | null;
   firstName: string;
@@ -17,6 +33,8 @@ export type PortalStudent = {
     rollNumber: string | null;
     status: string;
   } | null;
+  /* Newest first */
+  years: PortalYear[];
 };
 
 export const MY_STUDENTS_PATH = "/me/students";

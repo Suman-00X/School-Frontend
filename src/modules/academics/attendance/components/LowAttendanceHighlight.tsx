@@ -60,8 +60,8 @@ function LowAttendanceDialog({ data, onClose }: { data: LowAttendance; onClose: 
     <Dialog open wide onClose={onClose} title={`Below ${data.threshold}% attendance`}>
       <div className="stack">
         <p className="small muted" style={{ margin: 0 }}>
-          <TrendingDown className="low-att-inline-icon" /> Attendance from the start of the year to {formatDate(data.asOf)}, counted once a student has{" "}
-          {plural(data.minDays, "school day")}. Parents are told when their child falls below {data.threshold}%.
+          <TrendingDown className="low-att-inline-icon" /> Attendance from the start of the year to {formatDate(data.asOf)}, on the days registers were taken,
+          once a student has {plural(data.minDays, "such day")}. Parents are told when their child falls below {data.threshold}%.
         </p>
         {data.sections.map(entry => (
           <section key={entry.section.id} className="low-att-section">

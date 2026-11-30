@@ -1,6 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
-import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { InstallmentPlan } from "../../installment-plans";
 
@@ -25,6 +23,8 @@ export type FeeStructure = {
   defaultInstallmentPlanId: string | null;
   /* Default first */
   installmentPlans: OfferedPlan[];
+  /* Invoices have been issued from it: its items are frozen and it can't be removed */
+  inUse: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -52,16 +52,3 @@ export const useStructure = (id: string | null) => useApiGet<FeeStructure>(id ? 
 
 /* "School default", the rule's name, or "None" */
 export const lateFeeLabel = (s: Pick<FeeStructure, "chargesLateFee" | "lateFeeRule">) => (!s.chargesLateFee ? "None" : (s.lateFeeRule?.name ?? "School default"));
-
-/* Whether invoices were issued from the structure (its items are then frozen). Needs invoices.read;
-   null when unknown, and the server's 409 tells. */
-export function useStructureHasInvoices(id: string | null) {
-  const { can } = useAuth();
-  const q = useQuery({
-    queryKey: ["/finance/invoices", { feeStructureId: id, limit: 1, probe: true }],
-    enabled: !!id && can("finance.invoices.read"),
-    staleTime: 30_000,
-    queryFn: async () => ((await api.get<unknown[]>("/finance/invoices", { feeStructureId: id, limit: 1 })).meta?.total ?? 0) > 0
-  });
-  return q.data ?? null;
-}

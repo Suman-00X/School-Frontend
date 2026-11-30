@@ -17,11 +17,21 @@ const STATUS_OPTIONS = [
   { value: "ALL", label: "All requests" }
 ];
 
+/* ?sort= on the server: a field, "-" first for descending */
+const SORT_OPTIONS = [
+  { value: "-fromDate", label: "Latest leave first" },
+  { value: "fromDate", label: "Soonest leave first" },
+  { value: "createdAt", label: "Oldest applications first", description: "Waiting longest" },
+  { value: "-createdAt", label: "Newest applications first" },
+  { value: "-days", label: "Longest leave first" },
+  { value: "days", label: "Shortest leave first" }
+];
+
 const nameOf = (r: LeaveRequest) => (r.user ? `${r.user.firstName} ${r.user.lastName}`.trim() : "—");
 
 /* HR-04 Requests tab: opens on pending requests, so it works as the approval queue */
 export function RequestsPanel() {
-  const { params, setParam, setPage } = useListParams({ status: "PENDING", userId: "", leaveTypeId: "", from: "", to: "" });
+  const { params, setParam, setPage } = useListParams({ status: "PENDING", userId: "", leaveTypeId: "", from: "", to: "", sort: "-fromDate" });
   const query = {
     page: params.page,
     limit: params.limit,
@@ -29,7 +39,8 @@ export function RequestsPanel() {
     userId: params.userId || undefined,
     leaveTypeId: params.leaveTypeId || undefined,
     from: params.from || undefined,
-    to: params.to || undefined
+    to: params.to || undefined,
+    sort: params.sort
   };
   const list = useApiList<LeaveRequest>(LEAVE_REQUESTS_PATH, query);
   const types = useApiList<LeaveType>(LEAVE_TYPES_PATH, { limit: 100 });
@@ -102,6 +113,7 @@ export function RequestsPanel() {
           />
           <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
           <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <Select label="Sort" className="select-sm" fieldClassName="filter-wide" value={params.sort} onChange={e => setParam("sort", e.target.value)} options={SORT_OPTIONS} required />
         </div>
         <DataTable
           rows={list.rows}

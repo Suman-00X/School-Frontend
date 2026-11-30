@@ -99,7 +99,7 @@ export default function ConcessionGrantsPage() {
             { key: "category", header: "Category", render: g => <Badge tone="info">{CATEGORY_LABELS[g.concession.category]}</Badge> },
             { key: "year", header: "Year", width: 90, render: g => yearName.get(g.academicYearId)?.yearName ?? <span className="muted">—</span> },
             { key: "reason", header: "Reason", render: g => <span className="muted">{g.reason || "—"}</span> },
-            { key: "grantedBy", header: "Granted by", render: g => <UserName id={g.grantedBy} /> },
+            { key: "grantedBy", header: "Granted by", render: g => <UserName id={g.grantedBy} name={g.grantedByName} /> },
             { key: "createdAt", header: "Date", width: 110, render: g => <span className="nowrap">{formatDate(g.createdAt)}</span> },
             {
               key: "actions",

@@ -214,6 +214,7 @@ function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectionId: st
               ) : (
                 <span className="muted">Nothing timetabled</span>
               )}
+              {p.taken && p.takenByName && <div className="small muted">Taken by {p.takenByName}</div>}
             </div>
             <div className="cover-card-actions">
               {p.free ? (
@@ -310,11 +311,24 @@ function FreePeriods() {
             render: f => (
               <div>
                 <div>{f.reason}</div>
-                {f.lockOverride && <div className="small muted">Changed after lock: {f.lockOverride.reason}</div>}
+                {f.lockOverride && (
+                  <div className="small muted">
+                    Changed after lock{f.lockOverride.byName ? ` by ${f.lockOverride.byName}` : ""}: {f.lockOverride.reason}
+                  </div>
+                )}
               </div>
             )
           },
-          { key: "markedAt", header: "Marked", render: f => <span className="small muted nowrap">{formatDateTime(f.markedAt)}</span> },
+          {
+            key: "markedAt",
+            header: "Marked",
+            render: f => (
+              <div className="small muted">
+                <div className="nowrap">{formatDateTime(f.markedAt)}</div>
+                {f.markedByName && <div>by {f.markedByName}</div>}
+              </div>
+            )
+          },
           {
             key: "actions",
             header: "",

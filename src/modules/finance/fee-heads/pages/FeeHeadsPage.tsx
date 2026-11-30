@@ -1,20 +1,13 @@
 /* FI-01 · Fee heads: what the school charges for (list + drawer) */
 import { useState } from "react";
 import { Pencil, Plus, Tags, Trash2 } from "lucide-react";
-import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, PageHeader, useConfirm, useToast } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, PageHeader, useConfirm, useToast } from "@/common/ui";
 import { FEE_HEADS_PATH, removeFeeHead, type FeeHead } from "../api/feeHeads";
 import { FeeHeadDrawer } from "../components/FeeHeadDrawer";
 
-type StructureRow = { name: string; items: { feeHeadId: string }[] };
-
-/* The structures of the header's year that charge this head (the server lets it be removed anyway) */
-async function structuresUsing(headId: string) {
-  const res = await api.get<StructureRow[]>("/finance/fee-structures", { limit: 100 });
-  return res.data.filter(s => s.items.some(i => i.feeHeadId === headId)).map(s => s.name);
-}
+const IN_USE = "Used by a fee structure, concession or invoice: it can't be removed";
 
 export default function FeeHeadsPage() {
   const { can } = useAuth();
@@ -26,21 +19,11 @@ export default function FeeHeadsPage() {
   const canManage = can("finance.feeHeads.manage");
   const remove = useApiMutation(removeFeeHead, { invalidate: [FEE_HEADS_PATH] });
 
+  /* Only unused heads (the button is disabled otherwise; the server's 409 names what uses it) */
   const askRemove = async (h: FeeHead) => {
-    let usedBy: string[] = [];
-    if (can("finance.feeStructures.read")) usedBy = await structuresUsing(h.id).catch(() => []);
     const ok = await confirm({
       title: `Remove ${h.name}?`,
-      message: usedBy.length ? (
-        <div className="stack-sm">
-          <p>
-            <strong>{h.name}</strong> is still charged by {usedBy.length === 1 ? "a fee structure" : `${usedBy.length} fee structures`} this year: {usedBy.join(", ")}.
-          </p>
-          <p>Removing it doesn't change those structures or invoices already issued. Take it out of the structures first if they should stop charging it.</p>
-        </div>
-      ) : (
-        `${h.name} (${h.code}) will no longer be offered for new fee structures and concessions. Invoices already issued keep it.`
-      ),
+      message: `${h.name} (${h.code}) will no longer be offered for new fee structures and concessions.`,
       confirmLabel: "Remove fee head"
     });
     if (ok) remove.mutate(h.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
@@ -71,6 +54,17 @@ export default function FeeHeadsPage() {
             { key: "code", header: "Code", width: 120, render: h => <span className="mono">{h.code}</span> },
             { key: "description", header: "Description", render: h => <span className="muted">{h.description || "—"}</span> },
             {
+              key: "inUse",
+              header: "",
+              width: 90,
+              render: h =>
+                h.inUse ? (
+                  <span title={IN_USE}>
+                    <Badge>In use</Badge>
+                  </span>
+                ) : null
+            },
+            {
               key: "actions",
               header: "",
               align: "right",
@@ -79,7 +73,15 @@ export default function FeeHeadsPage() {
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
                     <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ head: h })} aria-label={`Edit ${h.name}`} title="Edit" />
-                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(h)} aria-label={`Remove ${h.name}`} title="Remove" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(h)}
+                      disabled={h.inUse}
+                      aria-label={`Remove ${h.name}`}
+                      title={h.inUse ? IN_USE : "Remove"}
+                    />
                   </div>
                 )
             }

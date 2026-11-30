@@ -25,6 +25,7 @@ export type Payment = {
   gatewayOrderId: string | null;
   gatewayPaymentId: string | null;
   receivedBy: string | null;
+  receivedByName: string | null;
   notes: string | null;
   createdAt: string;
   invoice: {
@@ -41,7 +42,18 @@ export type Payment = {
   student: StudentBrief | null;
 };
 
-export type PaymentFilters = { studentId?: string; method?: string; status?: string; from?: string; to?: string; page?: number; limit?: number };
+export type PaymentFilters = {
+  studentId?: string;
+  invoiceId?: string;
+  /* The user who received it */
+  receivedBy?: string;
+  method?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  limit?: number;
+};
 
 export const usePayments = (filters: PaymentFilters) => useApiList<Payment>(PAYMENTS_PATH, filters as Query);
 

@@ -36,16 +36,16 @@ const outcome = (r: StudentLeave) => {
 
 /* PO-14 · Leave: a parent applies for the child's leave (days or half a day) and follows the
    class teacher's decision; pending leave, or approved leave before it starts, can be
-   cancelled. The student sees the list. */
+   cancelled. The student sees the list. An earlier year (the side list's year picker) is read-only. */
 export default function LeavePage() {
-  const { student } = usePortalStudent();
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
   const { can } = useAuth();
   const toast = useToast();
-  const canApply = can("portal.leaveRequests.apply");
-  const canCancel = can("portal.leaveRequests.cancel");
+  const canApply = can("portal.leaveRequests.apply") && !readOnly;
+  const canCancel = can("portal.leaveRequests.cancel") && !readOnly;
   const { params, setParams, setPage } = useListParams({ status: "" });
   const path = leavePath(student.id);
-  const list = useApiList<StudentLeave>(path, { status: params.status || undefined, page: params.page, limit: params.limit });
+  const list = useApiList<StudentLeave>(path, { status: params.status || undefined, page: params.page, limit: params.limit }, { academicYearId });
   const [applying, setApplying] = useState(false);
   const [cancelling, setCancelling] = useState<StudentLeave | null>(null);
   const [reason, setReason] = useState("");
@@ -116,7 +116,7 @@ export default function LeavePage() {
     <Page>
       <PageHeader
         title="Leave"
-        subtitle={studentFullName(student)}
+        subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
         actions={
           canApply && (
             <Button variant="primary" icon={<CalendarPlus />} onClick={() => setApplying(true)}>
@@ -142,7 +142,7 @@ export default function LeavePage() {
             empty={
               <EmptyState
                 icon={<Plane />}
-                title={params.status ? "No requests here" : "No leave requests this year"}
+                title={params.status ? "No requests here" : readOnly && year ? `No leave requests in ${year.yearName}` : "No leave requests this year"}
                 message={canApply ? "When your child will miss school, apply here: the class teacher approves it and the absence is excused." : "Leave your parents apply for shows here."}
               />
             }

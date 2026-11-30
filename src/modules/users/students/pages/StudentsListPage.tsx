@@ -1,23 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Download, FileUp, GraduationCap, UserPlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useListParams } from "@/common/hooks";
+import { useDebounce, useListParams } from "@/common/hooks";
 import { api } from "@/common/api";
-import { Button, ButtonLink, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageHeader, PersonCell, Switch, useToast, type Column } from "@/common/ui";
+import { Button, ButtonLink, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageHeader, PersonCell, SearchInput, Switch, useToast, type Column } from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
 import { useStudents, type Student } from "../api/students";
 import { SectionPickers, SectionRosterTable } from "../components/SectionRoster";
 
-/* PE-01: every student (the API has no search or filters: gap), or one section's roster */
+/* PE-01: every student, searched by name, admission number, student code, email, phone or
+   current roll number; or one section's roster */
 export default function StudentsListPage() {
   const { can } = useAuth();
   const navigate = useNavigate();
-  const { params, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "" });
+  const { params, setParam, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "", search: "" });
   const bySection = params.view === "section";
   const canBrowse = can("academics.enrollments.read") && can("academics.classes.read") && can("academics.sections.read");
-  const list = useStudents({ page: params.page, limit: params.limit }, !bySection);
+  const [search, setSearch] = useState(params.search);
+  const debounced = useDebounce(search.trim(), 300);
+  useEffect(() => {
+    if (debounced !== params.search) setParam("search", debounced);
+  }, [debounced, params.search, setParam]);
+  const list = useStudents({ page: params.page, limit: params.limit, search: params.search }, !bySection);
 
   /* Selection is by account (what invitations take); names label the skipped dialog across pages */
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -62,23 +68,34 @@ export default function StudentsListPage() {
         }
       />
       <Card flush>
-        {/* One filter bar for both views: the view switch, then the section pickers (kept in place,
-            hidden, while browsing everyone), so switching never inserts anything above the table */}
-        {canBrowse && (
-          <div className="filter-bar">
-            <div className="field" style={{ minWidth: 0 }}>
-              <span className="field-label">View</span>
-              <div style={{ height: 30, display: "flex", alignItems: "center" }}>
-                <Switch
-                  label="Browse by section"
-                  checked={bySection}
-                  onChange={on => setParams({ view: on ? "section" : "", classId: "", sectionId: "" })}
-                />
+        {/* One filter bar for both views: the view switch, the section pickers (kept in place,
+            hidden, while browsing everyone) and the search (hidden while browsing a section), so
+            switching never inserts anything above the table */}
+        <div className="filter-bar" style={{ alignItems: "flex-end" }}>
+          {canBrowse && (
+            <>
+              <div className="field" style={{ minWidth: 0 }}>
+                <span className="field-label">View</span>
+                <div style={{ height: 30, display: "flex", alignItems: "center" }}>
+                  <Switch
+                    label="Browse by section"
+                    checked={bySection}
+                    onChange={on => setParams({ view: on ? "section" : "", classId: "", sectionId: "" })}
+                  />
+                </div>
               </div>
-            </div>
-            <SectionPickers visible={bySection} classId={params.classId} sectionId={params.sectionId} onChange={setParams} />
+              <SectionPickers visible={bySection} classId={params.classId} sectionId={params.sectionId} onChange={setParams} />
+            </>
+          )}
+          <div style={{ marginLeft: canBrowse ? "auto" : undefined, visibility: bySection ? "hidden" : undefined }} aria-hidden={bySection || undefined}>
+            <SearchInput
+              placeholder="Name, admission, roll number or email"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search students"
+            />
           </div>
-        )}
+        </div>
         {bySection ? (
           <SectionRosterTable sectionId={params.sectionId} page={params.page} onPageChange={setPage} />
         ) : (
@@ -95,17 +112,21 @@ export default function StudentsListPage() {
             selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
             bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
             empty={
-              <EmptyState
-                icon={<GraduationCap />}
-                title="No students yet"
-                message="Admit students one by one, or import a class list from a CSV file."
-                actions={
-                  <>
-                    {admitButton(true)}
-                    {importButton}
-                  </>
-                }
-              />
+              params.search ? (
+                <EmptyState icon={<GraduationCap />} title="No students match" message="Try part of the name, the admission or roll number, or the email." />
+              ) : (
+                <EmptyState
+                  icon={<GraduationCap />}
+                  title="No students yet"
+                  message="Admit students one by one, or import a class list from a CSV file."
+                  actions={
+                    <>
+                      {admitButton(true)}
+                      {importButton}
+                    </>
+                  }
+                />
+              )
             }
           />
         )}

@@ -45,7 +45,7 @@ export type Invoice = {
   student: StudentBrief | null;
   isOverdue: boolean;
   concessions: { concessionId: string; name: string; amount: number }[];
-  lateFeeWaiver: { amount: number; reason: string; waivedAt: string; waivedBy: string } | null;
+  lateFeeWaiver: { amount: number; reason: string; waivedAt: string; waivedBy: string; waivedByName?: string | null } | null;
   createdAt: string;
 };
 
@@ -64,6 +64,7 @@ export type InvoicePayment = {
   paidAt: string | null;
   reference: string | null;
   receivedBy: string | null;
+  receivedByName?: string | null;
   notes: string | null;
   createdAt: string;
 };

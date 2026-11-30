@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookMarked, BookOpen, Plus, Wallet } from "lucide-react";
+import { BookMarked, BookOpen, Plus, RefreshCw, Wallet } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import {
@@ -31,6 +31,7 @@ import {
   MY_HOLDS_PATH,
   MY_LOANS_PATH,
   cancelHold,
+  renewLoan,
   useMyLibraryAccounts,
   type Hold,
   type LibraryAccount,
@@ -85,7 +86,7 @@ export default function MyLibraryPage() {
           )}
         </div>
         )}
-        {tab === "loans" && <LoansTab view={params.loans} who={who} forFamily={forFamily} page={params.page} onPage={setPage} />}
+        {tab === "loans" && <LoansTab view={params.loans} who={who} forFamily={forFamily} page={params.page} onPage={setPage} canRenew={can("library.loans.renewOwn")} />}
         {tab === "holds" && <HoldsTab view={params.holds} who={who} forFamily={forFamily} kids={kids} page={params.page} onPage={setPage} canReserve={can("library.holds.own")} />}
         {tab === "fines" && <FinesTab accounts={accounts.data} error={accounts.error} onRetry={() => void accounts.refetch()} who={who} forFamily={forFamily} />}
       </Card>
@@ -93,17 +94,20 @@ export default function MyLibraryPage() {
   );
 }
 
-/* With a child picked, the rows are filtered here (the API has no borrower filter for self-service):
-   one page of 100, no paging */
-function useOwnList<T extends { borrowerUserId: string }>(path: string, query: Record<string, string | number | boolean | undefined>, who: string, page: number) {
-  const list = useApiList<T>(path, who ? { ...query, limit: 100 } : { ...query, page, limit: 20 });
-  return { ...list, rows: who ? list.rows?.filter(r => r.borrowerUserId === who) : list.rows, meta: who ? undefined : list.meta };
+/* With a child picked, the API returns only that child's rows */
+function useOwnList<T>(path: string, query: Record<string, string | number | boolean | undefined>, who: string, page: number) {
+  return useApiList<T>(path, { ...query, borrowerUserId: who || undefined, page, limit: 20 });
 }
 
-function LoansTab({ view, who, forFamily, page, onPage }: { view: string; who: string; forFamily: boolean; page: number; onPage: (p: number) => void }) {
+function LoansTab({ view, who, forFamily, page, onPage, canRenew }: { view: string; who: string; forFamily: boolean; page: number; onPage: (p: number) => void; canRenew: boolean }) {
   const currency = useSchoolCurrency();
+  const toast = useToast();
   const query = view === "out" ? { status: "ISSUED" } : view === "overdue" ? { overdue: true } : {};
   const list = useOwnList<Loan>(MY_LOANS_PATH, query, who, page);
+  const renew = useApiMutation(renewLoan, { invalidate: [MY_LOANS_PATH, MY_FINES_PATH] });
+  /* The library's other rules (someone waiting, fines, other overdue books) are checked on the
+     server, which says why in the error */
+  const renewable = (l: Loan) => l.status === "ISSUED" && !l.isOverdue && l.renewalCount < l.maxRenewals;
 
   const columns: Column<Loan>[] = [
     {
@@ -150,7 +154,34 @@ function LoansTab({ view, who, forFamily, page, onPage }: { view: string; who: s
         ) : (
           <span className="muted">—</span>
         )
-    }
+    },
+    ...(canRenew && view !== "all"
+      ? [
+          {
+            key: "actions",
+            header: "",
+            align: "right" as const,
+            width: 100,
+            render: (l: Loan) =>
+              renewable(l) ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<RefreshCw />}
+                  title={`Renewed ${l.renewalCount} of ${l.maxRenewals} times`}
+                  loading={renew.isPending && renew.variables === l.id}
+                  onClick={() => renew.mutate(l.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })}
+                >
+                  Renew
+                </Button>
+              ) : l.status === "ISSUED" && !l.isOverdue ? (
+                <span className="small muted" title="Return it at the library desk">
+                  No renewals left
+                </span>
+              ) : null
+          }
+        ]
+      : [])
   ];
 
   return (

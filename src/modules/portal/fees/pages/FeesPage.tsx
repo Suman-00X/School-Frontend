@@ -33,9 +33,11 @@ export default function FeesPage() {
   const { can } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const currency = useSchoolCurrency();
+  const schoolCurrency = useSchoolCurrency();
   const statement = useApiGet<Statement>(feesPath(student.id));
   const s = statement.data;
+  /* The statement carries the school's currency (families can't read the settings) */
+  const currency = s?.currency ?? schoolCurrency;
   const unavailable = useOnlinePaymentsUnavailable();
   const canPay = can("portal.fees.pay") && !unavailable;
   const [paying, setPaying] = useState<Invoice | null>(null);

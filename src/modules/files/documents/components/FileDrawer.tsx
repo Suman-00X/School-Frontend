@@ -68,7 +68,7 @@ export function FileDrawer({ id, onClose, onDelete }: { id: string; onClose: () 
             { label: "Type", value: `${kindOf(f.contentType)} (${f.contentType})` },
             { label: "Size", value: formatBytes(f.size) },
             { label: "Uploaded", value: formatDateTime(f.createdAt) },
-            { label: "Uploaded by", value: names.uploader(f.uploadedBy), hidden: !names.uploader(f.uploadedBy) },
+            { label: "Uploaded by", value: names.uploader(f), hidden: !names.uploader(f) },
             {
               label: "Checksum (SHA-256)",
               value: f.checksum && (

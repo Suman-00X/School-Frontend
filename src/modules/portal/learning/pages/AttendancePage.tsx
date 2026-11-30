@@ -41,11 +41,14 @@ const RANGES = [
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
 
 /* PO-03 · Attendance: totals for a range, a month calendar coloured by the day's mark, and
-   per-subject attendance in period-wise schools. Clicking a day shows its sessions or periods. */
+   per-subject attendance in period-wise schools. Clicking a day shows its sessions or periods.
+   An earlier year (the side list's year picker) opens on its last month. */
 export default function AttendancePage() {
-  const { student } = usePortalStudent();
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
   const { params, setParams } = useListParams({ range: "year", month: "", from: "", to: "" });
-  const month = params.month || monthOf(todayIso());
+  const lastDay = year && year.endDate < todayIso() ? year.endDate : todayIso();
+  const month = params.month || monthOf(lastDay);
+  const ranges = readOnly ? RANGES.map(r => (r.value === "year" ? { ...r, label: "Whole year" } : r)) : RANGES;
   const [openDay, setOpenDay] = useState<AttendanceDay | null>(null);
 
   const query = useMemo(() => {
@@ -55,8 +58,9 @@ export default function AttendancePage() {
   }, [params.range, params.from, params.to, month]);
   const waitingForDates = params.range === "custom" && !("from" in query);
 
-  const att = useApiGet<StudentAttendance>(student.current && !waitingForDates ? attendancePath(student.id) : null, query, {
-    key: [attendancePath(student.id), query]
+  const att = useApiGet<StudentAttendance>(year && !waitingForDates ? attendancePath(student.id) : null, query, {
+    key: [attendancePath(student.id), query, academicYearId ?? "current"],
+    academicYearId
   });
   const a = att.data;
 
@@ -66,7 +70,7 @@ export default function AttendancePage() {
     [a]
   );
 
-  if (!student.current)
+  if (!year)
     return (
       <Page>
         <PageHeader title="Attendance" subtitle={studentFullName(student)} />
@@ -78,10 +82,10 @@ export default function AttendancePage() {
 
   return (
     <Page>
-      <PageHeader title="Attendance" subtitle={studentFullName(student)} />
+      <PageHeader title="Attendance" subtitle={readOnly ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
       <Card flush>
         <div className="filter-bar">
-          <Select label="Range" className="select-sm" value={params.range} required options={RANGES} onChange={e => setParams({ range: e.target.value })} />
+          <Select label="Range" className="select-sm" value={params.range} required options={ranges} onChange={e => setParams({ range: e.target.value })} />
           {params.range === "custom" && (
             <>
               <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParams({ from: e.target.value })} />
@@ -108,8 +112,8 @@ export default function AttendancePage() {
           <Card>
             <MonthCalendar
               month={month}
-              onMonthChange={m => setParams({ month: m === monthOf(todayIso()) ? "" : m })}
-              maxMonth={monthOf(todayIso())}
+              onMonthChange={m => setParams({ month: m === monthOf(lastDay) ? "" : m })}
+              maxMonth={monthOf(lastDay)}
               events={events}
               onEventClick={id => setOpenDay(byDate.get(id) ?? null)}
               onDayClick={d => byDate.get(d) && setOpenDay(byDate.get(d)!)}

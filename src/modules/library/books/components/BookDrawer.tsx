@@ -87,8 +87,6 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
     if (!values.title.trim()) e.title = "is required";
     const year = values.publishedYear.trim();
     if (year && (!/^\d{4}$/.test(year) || Number(year) > new Date().getFullYear() + 1)) e.publishedYear = "must be a year such as 2019";
-    if (book && !year && book.publishedYear) e.publishedYear = "can be changed but not removed";
-    if (book && !values.category.trim() && book.category) e.category = "can be changed but not removed";
     if (values.isbn.trim() && !/^[0-9Xx\s-]{10,17}$/.test(values.isbn.trim())) e.isbn = "must be an ISBN-10 or ISBN-13";
     form.setErrors(e);
     return !Object.keys(e).length;
@@ -98,8 +96,9 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
     const body: BookInput = { title: values.title.trim(), authors, itemType: values.itemType };
     for (const k of TEXT) body[k] = values[k].trim();
     body.isbn = values.isbn.trim() || null;
-    if (values.publishedYear.trim()) body.publishedYear = Number(values.publishedYear);
-    if (values.category.trim()) body.category = values.category.trim();
+    /* An empty year or category clears it (null) */
+    body.publishedYear = values.publishedYear.trim() ? Number(values.publishedYear) : null;
+    body.category = values.category.trim() || null;
     body.subjectId = values.subjectId || null;
     return body;
   };
@@ -125,6 +124,8 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
       for (const k of TEXT) if (!body[k]) delete body[k];
       if (!body.isbn) delete body.isbn;
       if (!body.subjectId) delete body.subjectId;
+      if (!body.publishedYear) delete body.publishedYear;
+      if (!body.category) delete body.category;
       create.mutate(body, {
         onSuccess: res => {
           toast.success(res.message);
@@ -143,8 +144,8 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
     for (const k of TEXT) if (body[k] !== before[k]) changes[k] = body[k];
     const isbnNow = values.isbn.replace(/[\s-]/g, "").toUpperCase() || null;
     if (isbnNow !== (book.isbn ?? null)) changes.isbn = body.isbn;
-    if (body.publishedYear && body.publishedYear !== book.publishedYear) changes.publishedYear = body.publishedYear;
-    if (body.category && body.category !== book.category) changes.category = body.category;
+    if ((body.publishedYear ?? null) !== (book.publishedYear ?? null)) changes.publishedYear = body.publishedYear;
+    if ((body.category ?? null) !== (book.category ?? null)) changes.category = body.category;
     if ((body.subjectId ?? null) !== (book.subjectId ?? null)) changes.subjectId = body.subjectId;
     if (!Object.keys(changes).length) return onClose();
     update.mutate(
@@ -217,9 +218,9 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
             label="Category"
             creatable
             {...form.text("category")}
-            placeholder="Pick or type a category"
+            placeholder="No category"
             options={categoryOptions}
-            hint="e.g. Fiction, Science, Biography"
+            hint="Pick one or type a new one, e.g. Fiction, Science, Biography"
           />
           <Select label="Subject" {...form.text("subjectId")} placeholder="No subject" options={subjects} hint="Links the book to a school subject" />
           <TextInput label="Shelf" maxLength={50} placeholder="e.g. F-4" {...form.text("shelfLocation")} />

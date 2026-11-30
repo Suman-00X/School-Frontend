@@ -14,7 +14,8 @@ import {
   type GridDay,
   type GridPeriod,
   type GridSlot,
-  type SlotInput
+  type SlotInput,
+  type SlotPatch
 } from "../api/timetable";
 import { cellKey } from "./TimetableGrid";
 
@@ -114,25 +115,13 @@ export function LessonDialog({
         const res = await create.mutateAsync(body);
         return done(res.message);
       }
-      const patch: Partial<Omit<SlotInput, "sectionId">> = {};
+      const patch: SlotPatch = {};
       if (values.subjectId !== slot.subject?.id) patch.subjectId = values.subjectId;
       if (teacherId && teacherId !== slot.teacher?.id) patch.teacherId = teacherId;
       if (weekday !== day.weekday) patch.weekday = weekday;
       if (values.periodId !== period.id) patch.periodId = values.periodId;
-      if (room && room !== slot.room) patch.room = room;
-      if (!room && slot.room) {
-        /* The API can't clear a room: place the lesson again without one (and put it back if that fails) */
-        await remove.mutateAsync(slot.id);
-        try {
-          const res = await create.mutateAsync({ sectionId, weekday, periodId: values.periodId, subjectId: values.subjectId, ...(teacherId && { teacherId }) });
-          return done(res.message, at);
-        } catch (err) {
-          await create
-            .mutateAsync({ sectionId, weekday: day.weekday, periodId: period.id, subjectId: slot.subject!.id, ...(slot.teacher && { teacherId: slot.teacher.id }), room: slot.room! })
-            .catch(() => undefined);
-          throw err;
-        }
-      }
+      /* An emptied room is cleared (null) */
+      if ((room || null) !== slot.room) patch.room = room || null;
       if (!Object.keys(patch).length) return onClose();
       const res = await update.mutateAsync({ id: slot.id, ...patch });
       done(res.message, at);

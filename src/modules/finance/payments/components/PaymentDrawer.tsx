@@ -72,7 +72,7 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
               { label: "Amount", value: money(p.amount) },
               { label: "Method", value: methodLabel(p.method) },
               { label: "Reference", value: p.reference },
-              { label: "Received by", value: <UserName id={p.receivedBy} /> },
+              { label: "Received by", value: <UserName id={p.receivedBy} name={p.receivedByName} /> },
               { label: "Invoice balance after", value: p.balanceAfter === null ? null : money(p.balanceAfter) },
               { label: "Kept as credit", value: p.excessAmount ? money(p.excessAmount) : null, hidden: !p.excessAmount },
               { label: "Refunded", value: p.refundedAmount ? money(p.refundedAmount) : null, hidden: !p.refundedAmount },

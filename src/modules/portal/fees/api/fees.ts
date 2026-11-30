@@ -55,6 +55,8 @@ export type CreditEntry = { id: string; entryType: "OVERPAYMENT" | "APPLIED" | "
 export type Statement = {
   studentId: string;
   academicYearId: string;
+  /* The school's currency (families can't read the school settings) */
+  currency: string;
   installmentPlan: { id: string; name: string; installmentCount: number } | null;
   concessions: { grantId: string; name: string; category: string | null; concessionType: string; value: number; amount: number; reason: string | null }[];
   totals: { gross: number; concessions: number; lateFees: number; lateFeesWaived: number; billed: number; paid: number; refunded: number; balance: number; overdue: number };
@@ -65,7 +67,7 @@ export type Statement = {
   creditEntries: CreditEntry[];
 };
 
-export type InvoiceDetail = Invoice & { payments: Payment[]; creditApplications: { id: string; amount: number; createdAt: string }[] };
+export type InvoiceDetail = Invoice & { currency: string; payments: Payment[]; creditApplications: { id: string; amount: number; createdAt: string }[] };
 
 export type PaymentOrder = {
   paymentId: string;

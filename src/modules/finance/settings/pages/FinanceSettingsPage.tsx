@@ -45,7 +45,7 @@ function RefundApprovalCard() {
 function LastChanged({ s }: { s: FinanceSettings }) {
   return (
     <>
-      Last changed {relativeTime(s.updatedAt)} by <UserName id={s.updatedBy} />
+      Last changed {relativeTime(s.updatedAt)} by <UserName id={s.updatedBy} name={s.updatedByName} />
     </>
   );
 }

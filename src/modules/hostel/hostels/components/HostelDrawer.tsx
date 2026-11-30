@@ -76,7 +76,8 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
     if (values.residentGender && values.residentGender !== before.residentGender) out.residentGender = values.residentGender;
     if ((warden?.id ?? null) !== hostel.wardenUserId) out.wardenUserId = warden?.id ?? null;
     if (values.address.trim() !== before.address) out.address = values.address.trim();
-    if (values.contactPhone.trim() !== before.contactPhone) out.contactPhone = values.contactPhone.trim();
+    /* An emptied phone is cleared (null) */
+    if (values.contactPhone.trim() !== before.contactPhone) out.contactPhone = values.contactPhone.trim() || null;
     if (values.description.trim() !== before.description) out.description = values.description.trim();
     return out;
   })();
@@ -90,7 +91,6 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
     if (!values.residentGender) e.residentGender = "Pick who lives here";
     const phone = values.contactPhone.trim();
     if (phone && !/^[+0-9 ()-]{5,20}$/.test(phone)) e.contactPhone = "A phone number such as +91 98860 00068";
-    else if (!phone && before?.contactPhone) e.contactPhone = "The phone can be changed but not removed";
     form.setErrors(e);
     return Object.keys(e).length === 0;
   };

@@ -55,6 +55,8 @@ export type Submission = {
   feedback: string | null;
   gradedBy: string | null;
   gradedAt: string | null;
+  /* What the student attached (open one with submissionAttachmentUrl) */
+  attachments: StoredFile[];
 };
 
 /* GET /academics/homework/:homeworkId/submissions: every student of the section */
@@ -67,8 +69,12 @@ export const HOMEWORK_PATH = "/academics/homework";
 export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${id}`;
 
 export const createHomework = (body: HomeworkInput) => api.post<Homework>(HOMEWORK_PATH, body);
-/* bucketId null takes the homework out of its bucket */
-export const updateHomework = ({ id, ...body }: Partial<Omit<HomeworkInput, "sectionId" | "subjectId" | "bucketId">> & { id: string; bucketId?: string | null }) => api.patch<Homework>(homeworkPath(id), body);
+/* bucketId null takes the homework out of its bucket; maxMarks null makes it feedback only */
+export const updateHomework = ({
+  id,
+  ...body
+}: Partial<Omit<HomeworkInput, "sectionId" | "subjectId" | "bucketId" | "maxMarks">> & { id: string; bucketId?: string | null; maxMarks?: number | null }) =>
+  api.patch<Homework>(homeworkPath(id), body);
 export const deleteHomework = (id: string) => api.delete<null>(homeworkPath(id));
 
 export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
@@ -79,6 +85,9 @@ export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
 export const removeAttachment = ({ id, fileId }: { id: string; fileId: string }) => api.delete<null>(`${homeworkPath(id)}/attachments/${fileId}`);
 /* A signed link valid for 15 minutes; needs no token */
 export const attachmentUrl = (id: string, fileId: string) => api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${fileId}/download-url`);
+/* The same for a file a student attached to their submission */
+export const submissionAttachmentUrl = (id: string, submissionId: string, fileId: string) =>
+  api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/submissions/${submissionId}/attachments/${fileId}/download-url`);
 
 export const gradeSubmission = ({ id, submissionId, ...body }: { id: string; submissionId: string; status: "GRADED" | "RETURNED"; marksAwarded?: number; feedback?: string }) =>
   api.post<Submission>(`${homeworkPath(id)}/submissions/${submissionId}/grading`, body);

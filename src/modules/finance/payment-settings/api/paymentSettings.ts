@@ -17,6 +17,7 @@ export type PaymentSettings = {
   webhookSecret?: string | null;
   verifiedAt?: string | null;
   configuredBy?: string | null;
+  configuredByName?: string | null;
   updatedAt?: string;
 };
 

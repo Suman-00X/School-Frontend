@@ -34,13 +34,13 @@ export function JournalEntryDrawer({ entryId, onClose }: { entryId: string | nul
   const money = useMoney();
   const entry = useJournalEntry(entryId);
   const e = entry.data;
-  /* A manual entry and its reversal share the source id: more than one entry means it was reversed */
-  const siblings = useJournal({ sourceType: "MANUAL", sourceId: e?.sourceId, limit: 10 }, { enabled: !!e && e.sourceType === "MANUAL" });
-  const reversal = siblings.rows?.find(s => s.reversalOfId === e?.id) ?? null;
+  const reversal = e?.reversedBy ?? null;
+  /* A reversal names its original by id only; the two share the source id, so its number comes from there */
+  const siblings = useJournal({ sourceType: "MANUAL", sourceId: e?.sourceId, limit: 10 }, { enabled: !!e?.reversalOfId && e.sourceType === "MANUAL" });
   const original = e?.reversalOfId ? siblings.rows?.find(s => s.id === e.reversalOfId) : null;
   const [reversing, setReversing] = useState(false);
   const reverse = useLedgerMutation(reverseEntry);
-  const canReverse = !!e && can("finance.ledger.post") && e.sourceType === "MANUAL" && !e.reversalOfId && !siblings.isLoading && !reversal;
+  const canReverse = !!e && can("finance.ledger.post") && e.sourceType === "MANUAL" && !e.reversalOfId && !reversal;
   const link = e ? sourceLink(e) : null;
 
   return (

@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { AlertTriangle, Bus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, Select, useConfirm, useToast, type Column } from "@/common/ui";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES, VEHICLE_STATUSES } from "../../shared/utils/format";
+import { routeLabel, VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES, VEHICLE_STATUSES } from "../../shared/utils/format";
 import { removeVehicle, VEHICLES_PATH, type Vehicle } from "../api/vehicles";
 import { DocumentBadges } from "../components/DocumentBadges";
 import { VehicleDrawer } from "../components/VehicleDrawer";
@@ -54,6 +55,18 @@ export default function VehiclesPage() {
       render: v => [v.make, v.model].filter(Boolean).join(" ") || <span className="muted">—</span>
     },
     { key: "capacity", header: "Seats", align: "right", width: 70 },
+    {
+      key: "route",
+      header: "Route",
+      render: v =>
+        v.route ? (
+          <Link to={`/transport/routes/${v.route.id}`} title={v.route.name} onClick={e => e.stopPropagation()}>
+            {routeLabel(v.route)}
+          </Link>
+        ) : (
+          <span className="muted">—</span>
+        )
+    },
     { key: "driverName", header: "Driver", render: v => v.driverName || <span className="muted">—</span> },
     { key: "driverPhone", header: "Driver phone", render: v => (v.driverPhone ? <span className="nowrap">{v.driverPhone}</span> : <span className="muted">—</span>) },
     {

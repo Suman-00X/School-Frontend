@@ -56,7 +56,8 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
           onClose();
         },
         onError: err => {
-          if (isApiError(err) && err.status === 409 && /roll ?number/i.test(err.message)) setErrors({ rollNumber: "This roll number is already taken in the section" });
+          /* The server names the clash: "Roll number 6A-012 is already used in Class 6-A, by …" */
+          if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))) setErrors({ rollNumber: err.message });
           else if (isApiError(err) && err.status === 409) setErrors({ studentId: err.message });
           else if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
           setFormError(errorMessage(err));

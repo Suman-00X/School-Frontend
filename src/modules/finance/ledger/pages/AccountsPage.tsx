@@ -20,10 +20,11 @@ export default function AccountsPage() {
   const remove = useLedgerMutation(removeAccount);
   const canManage = can("finance.ledger.manageAccounts");
 
+  /* Only a school's own accounts with no entries (the button is disabled for used ones) */
   const askRemove = async (a: LedgerAccount) => {
     const ok = await confirm({
       title: `Remove ${a.code} ${a.name}?`,
-      message: "Only an account with no entries can be removed. Its code becomes free again.",
+      message: "It has no entries, so it can be removed. Its code becomes free again.",
       confirmLabel: "Remove account"
     });
     if (ok) remove.mutate(a.id, { onSuccess: res => toast.success(res.message || `${a.code} ${a.name} removed`), onError: e => toast.error(e) });
@@ -55,7 +56,17 @@ export default function AccountsPage() {
         canManage ? (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
             <Button size="sm" variant="ghost" icon={<Pencil />} title="Edit" aria-label={`Edit ${a.name}`} onClick={() => setDrawer({ account: a })} />
-            {!a.isSystem && <Button size="sm" variant="ghost" icon={<Trash2 />} title="Remove" aria-label={`Remove ${a.name}`} onClick={() => void askRemove(a)} />}
+            {!a.isSystem && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Trash2 />}
+                title={a.inUse ? "It has journal entries: it can no longer be removed" : "Remove"}
+                aria-label={`Remove ${a.name}`}
+                disabled={a.inUse}
+                onClick={() => void askRemove(a)}
+              />
+            )}
           </div>
         ) : null
     }

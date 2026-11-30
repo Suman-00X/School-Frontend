@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, FileDown, History, RefreshCw, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiMutation } from "@/common/hooks";
+import { useApiGet, useApiList, useApiMutation, useDebounce } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {
   Button,
@@ -23,7 +23,6 @@ import {
   type Column
 } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { matchesSearch } from "@/modules/users/shared";
 import { useHrEmployees } from "../../shared/api/employees";
 import { useMoney } from "../../shared/hooks/useMoney";
 import { monthLabel } from "../../shared/utils/format";
@@ -42,9 +41,12 @@ export default function PayrollRunDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const run = useApiGet<PayrollRun>(`${RUNS_PATH}/${runId}`);
-  const slips = useRunPayslips(runId);
   const { employees, complete } = useHrEmployees();
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const term = useDebounce(search.trim());
+  /* The table: one page, searched on the server (name, code, designation or payslip number) */
+  const slips = useApiList<Payslip>(`${RUNS_PATH}/${runId}/payslips`, { search: term || undefined, page, limit: 50 });
   const [showMissing, setShowMissing] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   /* Returned by the run and by recalculation only */
@@ -57,13 +59,15 @@ export default function PayrollRunDetailPage() {
   const label = r ? (r.monthLabel ?? monthLabel(r.month)) : "";
   const draft = r?.status === "DRAFT";
 
-  /* Who is left out: from the last run / recalculation, else worked out from the employee directory */
+  /* Who is left out: from the last run / recalculation, else worked out from the employee directory
+     against every payslip of the run (loaded only for this) */
+  const everySlip = useRunPayslips(!fromAction && complete ? runId : undefined);
   const missing = useMemo<Missing[] | null>(() => {
     if (fromAction) return fromAction;
-    if (!complete || !slips.data) return null;
-    const paid = new Set(slips.data.map(s => s.userId));
+    if (!complete || !everySlip.data) return null;
+    const paid = new Set(everySlip.data.map(s => s.userId));
     return employees.filter(e => !paid.has(e.userId)).map(e => ({ userId: e.userId, name: e.name }));
-  }, [fromAction, complete, slips.data, employees]);
+  }, [fromAction, complete, everySlip.data, employees]);
 
   const doRecalc = () =>
     recalc.mutate(runId, {
@@ -106,7 +110,7 @@ export default function PayrollRunDetailPage() {
       </Page>
     );
 
-  const visible = (slips.data ?? []).filter(s => !search.trim() || matchesSearch(search, s.employeeName, s.employeeCode, s.designation, s.payslipNumber));
+  const total = slips.meta?.total;
 
   const columns: Column<Payslip>[] = [
     { key: "name", header: "Employee", render: s => <PersonCell name={s.employeeName} sub={s.designation ?? undefined} /> },
@@ -196,21 +200,31 @@ export default function PayrollRunDetailPage() {
 
       <Card flush>
         <div className="hr-toolbar">
-          <SearchInput placeholder="Search name, code or number" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search payslips" />
+          <SearchInput
+            placeholder="Search name, code or number"
+            value={search}
+            onChange={e => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Search payslips"
+          />
           <span className="small muted" style={{ marginLeft: "auto" }}>
-            {slips.data ? `${slips.data.length} payslip${slips.data.length === 1 ? "" : "s"}` : " "}
+            {total === undefined ? " " : `${total} payslip${total === 1 ? "" : "s"}${term ? " found" : ""}`}
           </span>
         </div>
         <DataTable
-          rows={slips.data ? visible : undefined}
+          rows={slips.rows}
           rowKey={s => s.id}
           loading={slips.isLoading}
           error={slips.error}
           onRetry={() => void slips.refetch()}
+          meta={slips.meta}
+          onPageChange={setPage}
           onRowClick={s => navigate(`/hr/payslips/${s.id}`)}
           columns={columns}
           empty={
-            slips.data?.length ? (
+            term ? (
               <EmptyState icon={<Users />} title="Nobody matches" />
             ) : (
               <EmptyState icon={<Users />} title="No payslips in this run" message="Nobody had a salary effective on the 1st of the month. Add salaries, then recalculate." />

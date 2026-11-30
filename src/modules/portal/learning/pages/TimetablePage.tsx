@@ -7,17 +7,17 @@ import { WeekTimetable } from "../../shared/components/WeekTimetable";
 import { studentFullName } from "../../shared/api/students";
 import { timetablePath, type StudentTimetable } from "../api/learning";
 
-/* PO-02 · Timetable: the child's weekly classes, read-only */
+/* PO-02 · Timetable: the child's weekly classes in the year picked in the side list, read-only */
 export default function TimetablePage() {
-  const { student } = usePortalStudent();
-  const tt = useApiGet<StudentTimetable>(student.current ? timetablePath(student.id) : null);
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
+  const tt = useApiGet<StudentTimetable>(year ? timetablePath(student.id) : null, undefined, { academicYearId });
   const data = tt.data;
   const empty = data && (!data.periods.length || data.days.every(d => !d.slots.length));
 
   return (
     <Page>
-      <PageHeader title="Timetable" subtitle={data ? `${data.section.name} · ${studentFullName(student)}` : student.current?.section ?? studentFullName(student)} />
-      {!student.current ? (
+      <PageHeader title="Timetable" subtitle={data ? [data.section.name, studentFullName(student), readOnly && year?.yearName].filter(Boolean).join(" · ") : year?.section ?? studentFullName(student)} />
+      {!year ? (
         <EmptyState icon={<CalendarOff />} title="Not enrolled in a section this year" message="The timetable appears once the school enrolls the student in a section." />
       ) : tt.error ? (
         <PortalError error={tt.error} onRetry={() => void tt.refetch()} notEnrolled="Not enrolled in a section this year" />

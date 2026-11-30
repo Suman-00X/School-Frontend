@@ -38,19 +38,19 @@ const headline = (r: ReportCard) => {
   return null;
 };
 
-/* PO-05 · Results and report cards: every published exam or annual result this year,
-   newest first. Columns follow what the school's result policy shows to families. */
+/* PO-05 · Results and report cards: every published exam or annual result of the year (the
+   side list's year picker), newest first. Columns follow what the school's result policy shows to families. */
 export default function ResultsPage() {
-  const { student } = usePortalStudent();
-  const cards = useApiGet<ReportCards>(student.current ? reportCardsPath(student.id) : null);
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
+  const cards = useApiGet<ReportCards>(year ? reportCardsPath(student.id) : null, undefined, { academicYearId });
   const reports = [...(cards.data?.reports ?? [])].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const [open, setOpen] = useState<string | null>(null);
   const expanded = open ?? reports[0]?.snapshotId ?? null;
 
   return (
     <Page>
-      <PageHeader title="Results" subtitle={cards.data ? `${cards.data.student.section.name} · ${studentFullName(student)}` : studentFullName(student)} />
-      {!student.current ? (
+      <PageHeader title="Results" subtitle={cards.data ? [cards.data.student.section.name, studentFullName(student), readOnly && year?.yearName].filter(Boolean).join(" · ") : studentFullName(student)} />
+      {!year ? (
         <EmptyState icon={<FileX2 />} title="Not enrolled this year" message="Results appear once the school enrolls the student and publishes them." />
       ) : cards.error ? (
         <PortalError error={cards.error} onRetry={() => void cards.refetch()} />
@@ -60,7 +60,11 @@ export default function ResultsPage() {
         </Card>
       ) : reports.length === 0 ? (
         <Card>
-          <EmptyState icon={<FileX2 />} title="No results published yet this year" message="Report cards show here as soon as the school publishes them." />
+          {readOnly ? (
+            <EmptyState icon={<FileX2 />} title={`No results published for ${year.yearName}`} message="The school published no report cards for this year." />
+          ) : (
+            <EmptyState icon={<FileX2 />} title="No results published yet this year" message="Report cards show here as soon as the school publishes them." />
+          )}
         </Card>
       ) : (
         <Card flush>

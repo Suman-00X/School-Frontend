@@ -49,8 +49,8 @@ export function ConcessionDrawer({
 }: {
   open: boolean;
   concession: Concession | null;
-  /* Active grants of the template (undefined while counting) */
-  grants: number | undefined;
+  /* Active grants of the template (its grantCount) */
+  grants: number;
   canEdit: boolean;
   onClose: () => void;
 }) {
@@ -68,7 +68,7 @@ export function ConcessionDrawer({
   }, [open, concession?.id]);
 
   const headsLabel = (c: Concession) => (c.feeHeads.length ? c.feeHeads.map(h => h.name).join(", ") : "Every fee head");
-  const grantsLink = concession && grants !== undefined && (
+  const grantsLink = concession && (
     <Link to={`${SETUP_PATHS.concessionGrants}?concessionId=${concession.id}`} onClick={onClose}>
       {grants === 0 ? "Not granted yet" : `${grants} grant${grants === 1 ? "" : "s"}`}
     </Link>
@@ -90,7 +90,7 @@ export function ConcessionDrawer({
       </Drawer>
     );
 
-  const frozen = !!concession && (grants ?? 0) > 0;
+  const frozen = !!concession && grants > 0;
   const percent = values.concessionType === "PERCENT";
   const amount = parseAmount(values.value);
 

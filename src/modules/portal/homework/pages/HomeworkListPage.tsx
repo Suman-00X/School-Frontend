@@ -19,12 +19,13 @@ const EMPTY: Record<string, { title: string; message: string }> = {
   graded: { title: "Nothing graded yet", message: "Marks and feedback show here once the teacher grades a submission." }
 };
 
-/* PO-04 · Homework: the child's homework this year by status. Rows open the homework. */
+/* PO-04 · Homework: the child's homework in the year picked in the side list, by status.
+   Rows open the homework. */
 export default function HomeworkListPage() {
-  const { student } = usePortalStudent();
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
   const navigate = useNavigate();
   const { params, setParams, setPage } = useListParams({ status: "pending" });
-  const list = useApiList<Homework>(homeworkListPath(student.id), { status: params.status, page: params.page, limit: params.limit });
+  const list = useApiList<Homework>(homeworkListPath(student.id), { status: params.status, page: params.page, limit: params.limit }, { academicYearId });
   const today = todayIso();
 
   const columns: Column<Homework>[] = [
@@ -68,7 +69,7 @@ export default function HomeworkListPage() {
 
   return (
     <Page>
-      <PageHeader title="Homework" subtitle={studentFullName(student)} />
+      <PageHeader title="Homework" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={TABS} value={params.status} onChange={id => setParams({ status: id })} />

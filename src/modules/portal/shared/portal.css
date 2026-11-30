@@ -45,6 +45,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.portal-year {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.portal-year-flag {
+  min-height: 20px;
+}
 @media (max-width: 860px) {
   .portal-side {
     position: static;

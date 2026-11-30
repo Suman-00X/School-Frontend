@@ -1,9 +1,13 @@
-/* FI-09 · Payments and receipts: every payment, newest first; a row opens its drawer (/finance/payments/:paymentId) */
+/* FI-09 · Payments and receipts: every payment, newest first; a row opens its drawer (/finance/payments/:paymentId).
+   ?invoiceId= (from an invoice's page) shows that invoice's payments. */
+import { useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Banknote } from "lucide-react";
+import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column, type Option } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
+import { useEmployees } from "@/modules/administration";
 import { StudentSelect } from "@/modules/users";
 import { useMoney } from "../../shared";
 import { Amount, PaymentStatus, StudentCell } from "../../shared/components/FinanceStatus";
@@ -19,7 +23,21 @@ const STATUS_OPTIONS = [
   { value: "FAILED", label: "Failed" }
 ];
 
-const DEFAULTS = { studentId: "", method: "", status: "", from: "", to: "" };
+const DEFAULTS = { studentId: "", invoiceId: "", receivedBy: "", method: "", status: "", from: "", to: "" };
+
+/* Who can have received a payment: the staff and teachers the person may list, themselves,
+   and whoever received the payments on screen (so the chosen one always has a label) */
+function useReceiverOptions(rows: Payment[] | undefined): Option[] {
+  const { me } = useAuth();
+  const { people } = useEmployees();
+  return useMemo(() => {
+    const names = new Map<string, string>();
+    for (const p of people) names.set(p.id, p.name);
+    if (me) names.set(me.account.id, `${me.account.firstName} ${me.account.lastName}`.trim());
+    for (const p of rows ?? []) if (p.receivedBy && p.receivedByName) names.set(p.receivedBy, p.receivedByName);
+    return [...names].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+  }, [people, me, rows]);
+}
 
 export default function PaymentsPage() {
   const { paymentId = null } = useParams();
@@ -27,9 +45,12 @@ export default function PaymentsPage() {
   const location = useLocation();
   const money = useMoney();
   const { params, setParam, setParams, setPage } = useListParams(DEFAULTS);
-  const { from, to, studentId, method, status, page, limit } = params;
-  const list = usePayments({ studentId, method, status, ...dateRange(from, to), page, limit });
+  const { from, to, studentId, invoiceId, receivedBy, method, status, page, limit } = params;
+  const list = usePayments({ studentId, invoiceId, receivedBy, method, status, ...dateRange(from, to), page, limit });
   const filtered = Object.keys(DEFAULTS).some(k => params[k as keyof typeof DEFAULTS]);
+  const receivers = useReceiverOptions(list.rows);
+  /* Only from an invoice's page: its number, once its payments are loaded */
+  const invoiceNumber = list.rows?.find(p => p.invoiceId === invoiceId)?.invoice?.invoiceNumber;
 
   /* The drawer keeps the list's filters in the URL */
   const open = (id: string | null) => navigate({ pathname: id ? OPS_PATHS.payment(id) : OPS_PATHS.payments, search: location.search });
@@ -41,6 +62,7 @@ export default function PaymentsPage() {
     { key: "invoice", header: "Invoice", render: p => <span className="mono nowrap">{p.invoice?.invoiceNumber ?? "—"}</span> },
     { key: "amount", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
     { key: "method", header: "Method", render: p => methodLabel(p.method) },
+    { key: "receivedBy", header: "Received by", render: p => p.receivedByName ?? <span className="muted">—</span> },
     { key: "status", header: "Status", render: p => <PaymentStatus status={p.status} /> },
     { key: "excessAmount", header: "Credit kept", align: "right", render: p => <Amount value={p.excessAmount} format={money} dashZero /> },
     { key: "refundedAmount", header: "Refunded", align: "right", render: p => <Amount value={p.refundedAmount} format={money} dashZero /> }
@@ -51,6 +73,16 @@ export default function PaymentsPage() {
       <PageHeader title="Payments" subtitle="Money received at the counter and online. Open one for its receipt and refunds." />
       <Card flush>
         <div className="filter-bar">
+          {invoiceId && (
+            <Select
+              label="Invoice"
+              className="select-sm"
+              value={invoiceId}
+              onChange={e => setParam("invoiceId", e.target.value)}
+              placeholder="Any invoice"
+              options={[{ value: invoiceId, label: invoiceNumber ?? "This invoice" }]}
+            />
+          )}
           <StudentSelect label="Student" className="select-sm" value={studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="Any student" />
           <Select
             label="Method"
@@ -61,6 +93,15 @@ export default function PaymentsPage() {
             options={PAYMENT_METHODS.map(m => ({ value: m, label: METHOD_LABELS[m] }))}
           />
           <Select label="Status" className="select-sm" value={status} onChange={e => setParam("status", e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
+          <Select
+            label="Received by"
+            className="select-sm"
+            value={receivedBy}
+            onChange={e => setParam("receivedBy", e.target.value)}
+            placeholder="Anyone"
+            searchable
+            options={receivers}
+          />
           <TextInput label="From" type="date" className="input-sm" value={from} max={to || undefined} onChange={e => setParam("from", e.target.value)} />
           <TextInput label="To" type="date" className="input-sm" value={to} min={from || undefined} onChange={e => setParam("to", e.target.value)} />
         </div>

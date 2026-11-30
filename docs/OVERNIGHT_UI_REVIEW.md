@@ -85,6 +85,8 @@ All the pages that were left in `FRONTEND_PAGES.md` are built and committed. Tha
 
 Grouped by kind. Each page works around its gap; nothing in the backend was changed.
 
+**Update 2026-10-21:** every gap below is now fixed in the backend, and the pages use the fixes instead of working around them. The behaviour choices made on the way are noted in `School-Backend/docs/DECISIONS.md` under D-17 to D-21, D-38, D-64, D-70, D-74 and D-76.
+
 **No names, only ids.** These fields return a user id only, so the UI shows "Staff member" or "you":
 - `takenBy` / `markedBy` (attendance)
 - `receivedBy`, "assigned by", "granted by", "updated by" (finance)

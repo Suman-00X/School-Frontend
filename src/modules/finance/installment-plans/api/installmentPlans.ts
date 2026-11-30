@@ -15,6 +15,8 @@ export type InstallmentPlan = {
   description: string | null;
   installments: Installment[];
   installmentCount: number;
+  /* Invoices have been issued under it: its installments are locked */
+  inUse: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -59,19 +61,6 @@ export function usePlanOptions(enabled = true) {
   return { allowed, plans: q.data ?? [], options, byId, isLoading: q.isLoading };
 }
 
-/* Whether invoices exist under a plan (its installments are then locked). Needs invoices.read;
-   without it the answer is unknown (null) and the server's 409 tells. */
-export function usePlanHasInvoices(planId: string | null) {
-  const { can } = useAuth();
-  const q = useQuery({
-    queryKey: ["/finance/invoices", { installmentPlanId: planId, limit: 1, probe: true }],
-    enabled: !!planId && can("finance.invoices.read"),
-    staleTime: 30_000,
-    queryFn: async () => ((await api.get<unknown[]>("/finance/invoices", { installmentPlanId: planId, limit: 1 })).meta?.total ?? 0) > 0
-  });
-  return q.data ?? null;
-}
-
 /* ---- plan assignments (which plan each student pays by this year) ---- */
 
 export type PlanAssignment = {
@@ -80,6 +69,7 @@ export type PlanAssignment = {
   academicYearId: string;
   installmentPlanId: string;
   assignedBy: string | null;
+  assignedByName: string | null;
   updatedAt: string;
   plan: { id: string; name: string };
   student: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };

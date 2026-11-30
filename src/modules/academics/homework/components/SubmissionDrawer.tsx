@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { Download, FileText } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
-import { gradeSubmission, HOMEWORK_PATH, SUBMISSION_LABELS, type Submissions } from "../api/homework";
+import { formatBytes, formatDateTime } from "@/common/utils/format";
+import { gradeSubmission, HOMEWORK_PATH, openSigned, submissionAttachmentUrl, SUBMISSION_LABELS, type StoredFile, type Submissions } from "../api/homework";
 
 type Student = Submissions["students"][number];
 
@@ -17,8 +18,8 @@ export function SubmissionBadge({ status }: { status: Student["status"] }) {
   );
 }
 
-/* AC-16 review drawer: what the student handed in, then marks (up to maxMarks) and feedback,
-   and Grade or Return for resubmission */
+/* AC-16 review drawer: what the student handed in (text and attached files, opened through a
+   short-lived link), then marks (up to maxMarks) and feedback, and Grade or Return for resubmission */
 export function SubmissionDrawer({
   homeworkId,
   maxMarks,
@@ -36,6 +37,7 @@ export function SubmissionDrawer({
   const [marks, setMarks] = useState("");
   const [feedback, setFeedback] = useState("");
   const [errors, setErrors] = useState<{ marks?: string; form?: string }>({});
+  const [opening, setOpening] = useState<string | null>(null);
   const grade = useApiMutation(gradeSubmission, { invalidate: [HOMEWORK_PATH] });
   const s = student?.submission ?? null;
 
@@ -70,6 +72,18 @@ export function SubmissionDrawer({
         else setErrors({ form: isApiError(err) ? err.message : "Something went wrong. Please try again." });
       }
     });
+  };
+
+  const openFile = async (f: StoredFile) => {
+    if (!s) return;
+    setOpening(f.id);
+    try {
+      await openSigned(() => submissionAttachmentUrl(homeworkId, s.id, f.id));
+    } catch (e) {
+      toast.error(e);
+    } finally {
+      setOpening(null);
+    }
   };
 
   const busy = grade.isPending ? grade.variables?.status : null;
@@ -115,8 +129,26 @@ export function SubmissionDrawer({
               Answer
             </div>
             {s.content ? <p style={{ whiteSpace: "pre-wrap" }}>{s.content}</p> : <p className="muted">No text: the student attached a file.</p>}
-            <p className="small muted">Files the student attached can't be opened here yet: the staff list of submissions doesn't include them.</p>
           </div>
+          {(s.attachments ?? []).length > 0 && (
+            <div>
+              <div className="section-title" style={{ marginBottom: 6 }}>
+                Attached
+              </div>
+              <div className="stack" style={{ gap: 4 }}>
+                {s.attachments.map(f => (
+                  <div key={f.id} className="row" style={{ gap: 8, justifyContent: "space-between" }}>
+                    <span className="row" style={{ gap: 8, minWidth: 0 }}>
+                      <FileText size={16} />
+                      <strong>{f.fileName}</strong>
+                      <span className="small muted nowrap">{formatBytes(f.size)}</span>
+                    </span>
+                    <Button size="sm" variant="ghost" icon={<Download />} loading={opening === f.id} onClick={() => void openFile(f)} aria-label={`Open ${f.fileName}`} title="Open" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           {canGrade ? (
             <>
               {maxMarks !== null && (

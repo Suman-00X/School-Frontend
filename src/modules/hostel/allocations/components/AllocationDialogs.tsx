@@ -1,6 +1,6 @@
 import { useEffect, type FormEvent } from "react";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, Dialog, TextInput, Textarea, useToast } from "@/common/ui";
+import { Button, Dialog, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { studentName } from "../../shared/utils/format";
 import { bedLabel, cancelAllocation, transferBed, updateAllocation, vacateBed, type Allocation } from "../api/allocations";
@@ -187,6 +187,7 @@ export function TransferDialog({ allocation, onClose, onDone }: { allocation: Al
             onBed={b => form.set("bedNumber", b)}
             errors={errors}
             exclude={{ roomId: a.roomId, bedNumber: a.bedNumber }}
+            studentId={a.studentId}
           />
           <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
         </form>
@@ -260,15 +261,22 @@ export function VacateDialog({ allocation, onClose }: { allocation: Allocation |
   );
 }
 
-/* A booking that has not started is withdrawn */
+const RESTORE_OPTIONS = [
+  { value: "restore", label: "Give back the old bed", description: "The bed they moved from runs on to this booking's end, with its locker and plans" },
+  { value: "none", label: "Leave without a bed", description: "The old bed stays ended; the student has no bed from this booking's first night" }
+] as const;
+
+/* A booking that has not started is withdrawn. One made by a transfer gives back the old bed,
+   unless the person cancelling chooses to leave the student without one. */
 export function CancelBookingDialog({ allocation, onClose }: { allocation: Allocation | null; onClose: () => void }) {
   const toast = useToast();
-  const form = useForm({ reason: "" });
+  const form = useForm<{ reason: string; restore: "restore" | "none" }>({ reason: "", restore: "restore" });
   const cancel = useApiMutation(cancelAllocation, { invalidate: ["/hostel"] });
   const a = allocation;
+  const transfer = a?.source === "TRANSFER" && !!a.previousAllocationId;
 
   useEffect(() => {
-    if (a) form.reset({ reason: "" });
+    if (a) form.reset({ reason: "", restore: "restore" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a?.id]);
 
@@ -276,7 +284,10 @@ export function CancelBookingDialog({ allocation, onClose }: { allocation: Alloc
     e.preventDefault();
     if (!a) return;
     form.setFormError(null);
-    cancel.mutate({ id: a.id, reason: form.values.reason.trim() || undefined }, { onSuccess: done(toast, onClose), onError: err => form.setServerErrors(err) });
+    cancel.mutate(
+      { id: a.id, reason: form.values.reason.trim() || undefined, ...(transfer && form.values.restore === "none" && { restorePrevious: false }) },
+      { onSuccess: done(toast, onClose), onError: err => form.setServerErrors(err) }
+    );
   };
 
   return (
@@ -299,6 +310,11 @@ export function CancelBookingDialog({ allocation, onClose }: { allocation: Alloc
           <p>
             The booking of {bedLabel(a)} from {formatDate(a.fromDate)} is withdrawn, with anything tied to it. It stays in the list as cancelled.
           </p>
+          {transfer && (
+            <Field label="The bed they moved from" hint="Giving it back is refused if someone else has booked it since">
+              <RadioGroup aria-label="The bed they moved from" options={[...RESTORE_OPTIONS]} value={form.values.restore} onChange={v => form.set("restore", v)} />
+            </Field>
+          )}
           <Textarea label="Reason" rows={2} maxLength={500} {...form.text("reason")} />
         </form>
       )}

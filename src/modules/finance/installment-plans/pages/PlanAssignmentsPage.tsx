@@ -85,7 +85,7 @@ export default function PlanAssignmentsPage() {
             { key: "student", header: "Student", render: a => <PersonCell name={nameOf(a)} sub={<span className="mono">{a.student.studentCode}</span>} /> },
             { key: "admissionNumber", header: "Admission no.", width: 130, render: a => a.student.admissionNumber },
             { key: "plan", header: "Plan", render: a => <Badge tone="primary">{a.plan.name}</Badge> },
-            { key: "assignedBy", header: "Assigned by", render: a => <UserName id={a.assignedBy} /> },
+            { key: "assignedBy", header: "Assigned by", render: a => <UserName id={a.assignedBy} name={a.assignedByName} /> },
             { key: "updatedAt", header: "Updated", width: 120, render: a => <span className="nowrap">{formatDate(a.updatedAt)}</span> },
             {
               key: "actions",

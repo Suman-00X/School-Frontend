@@ -96,6 +96,8 @@ export function useMyLibraryAccounts() {
 
 export const placeHold = (body: { bookId: string; notNeededAfter?: string; borrowerUserId?: string }) => api.post<Hold>(MY_HOLDS_PATH, body);
 export const cancelHold = (holdId: string) => api.post<Hold>(`${MY_HOLDS_PATH}/${holdId}/cancellation`, {});
+/* Same rules as the desk, and refused while the borrower is blocked (overdue items, fines) */
+export const renewLoan = (loanId: string) => api.post<Loan>(`${MY_LOANS_PATH}/${loanId}/renewal`, {});
 
 export const HOLD_STATUS_LABELS: Record<Hold["status"], string> = {
   WAITING: "Waiting",

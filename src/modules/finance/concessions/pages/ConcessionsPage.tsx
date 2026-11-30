@@ -6,7 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, Select, useConfirm, useToast } from "@/common/ui";
 import { SETUP_PATHS } from "../../shared";
-import { CATEGORY_LABELS, CATEGORY_OPTIONS, CONCESSIONS_PATH, removeConcession, useGrantCounts, valueLabel, type Concession } from "../api/concessions";
+import { CATEGORY_LABELS, CATEGORY_OPTIONS, CONCESSIONS_PATH, removeConcession, valueLabel, type Concession } from "../api/concessions";
 import { ConcessionDrawer } from "../components/ConcessionDrawer";
 
 export default function ConcessionsPage() {
@@ -15,18 +15,15 @@ export default function ConcessionsPage() {
   const confirm = useConfirm();
   const { params, setParam, setPage } = useListParams({ category: "" });
   const list = useApiList<Concession>(CONCESSIONS_PATH, params);
-  const counts = useGrantCounts((list.rows ?? []).map(c => c.id));
   const [drawer, setDrawer] = useState<{ concession: Concession | null } | null>(null);
   const canManage = can("finance.concessions.manage");
   const remove = useApiMutation(removeConcession, { invalidate: [CONCESSIONS_PATH] });
 
+  /* Only ungranted ones (the button is disabled otherwise) */
   const askRemove = async (c: Concession) => {
-    const n = counts.get(c.id) ?? 0;
     const ok = await confirm({
       title: `Remove ${c.name}?`,
-      message: n
-        ? `${c.name} is granted to ${n} student${n === 1 ? "" : "s"}. Revoke the grants first; the server refuses to remove it until then.`
-        : `${c.name} (${valueLabel(c)}) will no longer be offered for new grants.`,
+      message: `${c.name} (${valueLabel(c)}) will no longer be offered for new grants.`,
       confirmLabel: "Remove concession"
     });
     if (ok) remove.mutate(c.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
@@ -102,17 +99,14 @@ export default function ConcessionsPage() {
               header: "Grants",
               align: "right",
               width: 80,
-              render: c => {
-                const n = counts.get(c.id);
-                if (n === undefined) return <span className="muted">…</span>;
-                return n ? (
+              render: c =>
+                c.grantCount ? (
                   <Link to={`${SETUP_PATHS.concessionGrants}?concessionId=${c.id}`} onClick={e => e.stopPropagation()}>
-                    {n}
+                    {c.grantCount}
                   </Link>
                 ) : (
                   <span className="muted">0</span>
-                );
-              }
+                )
             },
             {
               key: "actions",
@@ -123,7 +117,15 @@ export default function ConcessionsPage() {
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
                     <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ concession: c })} aria-label={`Edit ${c.name}`} title="Edit" />
-                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove ${c.name}`} title="Remove" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(c)}
+                      disabled={c.grantCount > 0}
+                      aria-label={`Remove ${c.name}`}
+                      title={c.grantCount > 0 ? "Granted to students: revoke the grants before removing it" : "Remove"}
+                    />
                   </div>
                 )
             }
@@ -133,7 +135,7 @@ export default function ConcessionsPage() {
       <ConcessionDrawer
         open={!!drawer}
         concession={drawer?.concession ?? null}
-        grants={drawer?.concession ? counts.get(drawer.concession.id) : 0}
+        grants={drawer?.concession?.grantCount ?? 0}
         canEdit={canManage}
         onClose={() => setDrawer(null)}
       />

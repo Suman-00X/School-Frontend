@@ -13,13 +13,13 @@ const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 const COMPONENTS: Record<string, string> = { THEORY: "Theory", PRACTICAL: "Practical", INTERNAL: "Internal", PROJECT: "Project", ORAL: "Oral" };
 
 export default function AdmitCardsPage() {
-  const { student } = usePortalStudent();
-  const cards = useApiGet<PortalAdmitCard[]>(admitCardsPath(student.id));
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
+  const cards = useApiGet<PortalAdmitCard[]>(admitCardsPath(student.id), undefined, { academicYearId });
   const list = [...(cards.data ?? [])].sort((a, b) => (b.exam.startDate ?? "").localeCompare(a.exam.startDate ?? ""));
 
   return (
     <Page>
-      <PageHeader title="Admit cards" subtitle={studentFullName(student)} />
+      <PageHeader title="Admit cards" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
       {cards.error ? (
         <PortalError error={cards.error} onRetry={() => void cards.refetch()} />
       ) : !cards.data ? (

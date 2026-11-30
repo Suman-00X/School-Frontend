@@ -70,7 +70,7 @@ export function PaymentSettingsCard() {
                   },
                   { label: "Key secret", value: secretState(s.keySecret) },
                   { label: "Webhook secret", value: secretState(s.webhookSecret) },
-                  { label: "Saved by", value: <UserName id={s.configuredBy} /> },
+                  { label: "Saved by", value: <UserName id={s.configuredBy} name={s.configuredByName} /> },
                   { label: "Last changed", value: formatDateTime(s.updatedAt) }
                 ]}
               />

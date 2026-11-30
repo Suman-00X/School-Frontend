@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
@@ -39,6 +39,8 @@ export type Concession = {
   /* Empty: every fee head */
   feeHeadIds: string[];
   feeHeads: { id: string; name: string; code: string }[];
+  /* Active grants in every year; once granted, type, value and fee heads are frozen */
+  grantCount: number;
   createdAt: string;
   updatedAt: string;
 };
@@ -59,6 +61,7 @@ export type Grant = {
   academicYearId: string;
   reason: string | null;
   grantedBy: string;
+  grantedByName: string | null;
   createdAt: string;
   concession: Concession;
   student: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
@@ -106,16 +109,4 @@ export function useConcessionOptions(enabled = true) {
   );
   const byId = useMemo(() => new Map((q.data ?? []).map(c => [c.id, c])), [q.data]);
   return { allowed, options, byId, isLoading: q.isLoading };
-}
-
-/* How many active grants each template has (one small call per template: the list has no count) */
-export function useGrantCounts(ids: string[]) {
-  const results = useQueries({
-    queries: ids.map(id => ({
-      queryKey: [GRANTS_PATH, { concessionId: id, limit: 1, count: true }],
-      staleTime: 30_000,
-      queryFn: async () => (await api.get<unknown[]>(GRANTS_PATH, { concessionId: id, limit: 1 })).meta?.total ?? 0
-    }))
-  });
-  return new Map(ids.map((id, i) => [id, results[i]?.data]));
 }

@@ -13,7 +13,10 @@ export type ExpiringDocument = {
   isExpired: boolean;
 };
 
-/* GET /transport/vehicles rows */
+/* The route a vehicle serves (at most one) */
+export type VehicleRoute = { id: string; name: string; code: string };
+
+/* GET /transport/vehicles rows (and …/:vehicleId), with the route each one serves */
 export type Vehicle = {
   id: string;
   registrationNumber: string;
@@ -31,12 +34,12 @@ export type Vehicle = {
   status: VehicleStatus;
   notes: string | null;
   expiringDocuments: ExpiringDocument[];
+  route: VehicleRoute | null;
   createdAt: string;
   updatedAt: string;
 };
 
-/* GET /transport/vehicles/:vehicleId adds the route it serves */
-export type VehicleDetail = Vehicle & { route: { id: string; name: string; code: string } | null };
+export type VehicleDetail = Vehicle;
 
 export type VehicleInput = {
   registrationNumber: string;

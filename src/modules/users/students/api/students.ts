@@ -93,7 +93,7 @@ export const useStudent = (studentId: string | undefined) => useApiGet<Student>(
 export const useStudentParents = (studentId: string | null | undefined, enabled = true) =>
   useApiList<StudentParent>(`${STUDENTS_PATH}/${studentId}/parents`, { limit: 100 }, { enabled: !!studentId && enabled });
 
-/* GET /users/students has no search (gap): the sibling picker loads up to 500 and filters on the device */
+/* The sibling picker loads up to 500 and filters on the device (the list's ?search= serves the students page) */
 export const useAllStudents = (enabled = true) =>
   useQuery({
     queryKey: [STUDENTS_PATH, "all"],

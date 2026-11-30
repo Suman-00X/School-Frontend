@@ -3,7 +3,7 @@
    they answer for. */
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarRange, CheckCircle2, ChevronDown, ChevronRight } from "lucide-react";
+import { CalendarRange, CheckCircle2, ChevronDown, ChevronRight, Lock } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
@@ -50,10 +50,11 @@ export default function MissingRegistersPage() {
   const d = q.data;
   const canRecord = can("academics.attendance.record") && !readOnly;
 
+  /* Each row says whether its date is locked; the policy says who may still take it */
   const takeNow = (r: Row) => {
-    const locked = lock.isLocked(r.date, today);
+    const locked = r.locked;
     const blocked = locked && !lock.canOverride;
-    const title = blocked ? `Locked after ${formatDate(lock.editableUntil(r.date))}: only ${lock.policy?.overrideRoles.map(roleLabel).join(" or ")} can take it now` : undefined;
+    const title = blocked ? `Locked after ${formatDate(r.editableUntil)}: only ${lock.policy?.overrideRoles.map(roleLabel).join(" or ")} can take it now` : undefined;
     if (!canRecord) return null;
     return blocked ? (
       <span title={title}>
@@ -71,7 +72,20 @@ export default function MissingRegistersPage() {
   const columns: Column<Row>[] = [
     { key: "date", header: "Date", render: r => (r.first ? <span className="mr-date">{formatDate(r.date)}</span> : "") },
     { key: "section", header: "Section", render: r => r.section.name },
-    { key: "label", header: "Register", render: r => <span className="nowrap">{r.label}</span> },
+    {
+      key: "label",
+      header: "Register",
+      render: r => (
+        <div>
+          <span className="nowrap">{r.label}</span>
+          {r.locked && !r.free && (
+            <div className="small muted nowrap" title={`Locked after ${formatDate(r.editableUntil)}`}>
+              <Lock size={12} /> Locked
+            </div>
+          )}
+        </div>
+      )
+    },
     { key: "subject", header: "Subject", render: r => r.subject?.subjectName ?? <span className="muted">—</span> },
     {
       key: "responsible",

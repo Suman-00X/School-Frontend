@@ -34,8 +34,6 @@ export default function JournalPage() {
   });
   const filtered = Object.keys(DEFAULTS).some(k => params[k as keyof typeof DEFAULTS]);
   const canPost = can("finance.ledger.post");
-  /* Reversals on this page name the entries they reverse */
-  const reversed = new Set((list.rows ?? []).map(e => e.reversalOfId).filter(Boolean));
 
   const open = (id: string | null) => navigate({ pathname: id ? OPS_PATHS.journalEntry(id) : OPS_PATHS.journal, search: location.search });
 
@@ -49,7 +47,7 @@ export default function JournalPage() {
         <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
           <span style={{ minWidth: 0 }}>{e.narration}</span>
           {e.reversalOfId && <Badge tone="warning">Reversal</Badge>}
-          {reversed.has(e.id) && <Badge>Reversed</Badge>}
+          {e.reversedBy && <Badge>Reversed by {e.reversedBy.entryNumber}</Badge>}
         </div>
       )
     },

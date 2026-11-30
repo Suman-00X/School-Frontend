@@ -103,7 +103,8 @@ export default function HomeworkDetailPage() {
               {!!h.attachments?.length && <FileList files={h.attachments} studentId={studentId} homeworkId={h.id} title="Files from the teacher" />}
             </div>
           </Card>
-          <SubmissionPanel homework={h} studentId={studentId} />
+          {/* Homework of another year than the current one is read-only */}
+          <SubmissionPanel homework={h} studentId={studentId} earlierYear={!student.years.some(y => y.isCurrent && y.academicYearId === h.academicYearId)} />
         </>
       )}
     </Page>
@@ -152,14 +153,14 @@ function FileList({ files, studentId, homeworkId, title }: { files: StoredFile[]
   );
 }
 
-function SubmissionPanel({ homework: h, studentId }: { homework: Homework; studentId: string }) {
+function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Homework; studentId: string; earlierYear: boolean }) {
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
   const form = useForm({ content: "" });
   const [file, setFile] = useState<File | null>(null);
   const sub = h.mySubmission;
-  const canSubmit = can("portal.homework.submit");
+  const canSubmit = can("portal.homework.submit") && !earlierYear;
   const graded = h.myStatus === "GRADED";
   const pastDue = todayIso() > h.dueDate;
   const blocked = pastDue && !h.allowLateSubmission;
@@ -189,7 +190,7 @@ function SubmissionPanel({ homework: h, studentId }: { homework: Homework; stude
   return (
     <Card
       title={graded ? "Marks and feedback" : sub ? "Your submission" : "Submit your work"}
-      subtitle={sub ? `Sent ${formatDateTime(sub.submittedAt)}${sub.isLate ? " · late" : ""}` : canSubmit ? undefined : "Only the student can submit"}
+      subtitle={sub ? `Sent ${formatDateTime(sub.submittedAt)}${sub.isLate ? " · late" : ""}` : canSubmit ? undefined : earlierYear ? "An earlier year: read-only" : "Only the student can submit"}
     >
       <div className="stack">
         {graded && sub && (

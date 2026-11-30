@@ -20,13 +20,16 @@ export type StoredFile = {
   contentType: string;
   size: number;
   description: string | null;
-  /* A user id (no name embedded) */
+  /* The uploader's user id and name (null when the account is gone) */
   uploadedBy: string | null;
+  uploadedByName: string | null;
   checksum?: string;
   createdAt: string;
 };
 
 export const FILES_PATH = "/files";
+
+export const FILE_CATEGORIES: FileCategory[] = ["DOCUMENT", "PHOTO"];
 
 /* What the backend accepts per category (files CATEGORY_RULES) */
 export const FILE_RULES: Record<FileCategory, { accept: string; maxBytes: number; hint: string; label: string }> = {

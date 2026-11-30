@@ -22,7 +22,8 @@ export type Room = {
 export type RoomInput = {
   hostelId: string;
   roomNumber: string;
-  floor?: number;
+  /* null clears it */
+  floor?: number | null;
   capacity: number;
   roomType?: string;
   monthlyFee?: number;

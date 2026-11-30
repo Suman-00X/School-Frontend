@@ -1,5 +1,6 @@
 /* AC-14 · Marks entry: pick an exam and a section, then one paper's roster or every paper of the
-   section as a grid; save the whole grid at once (all or nothing) */
+   section as a grid; save the whole grid at once (all or nothing, every refused entry marked).
+   Emptying a saved entry clears it on save. */
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PenLine, Save, Undo2 } from "lucide-react";
@@ -11,8 +12,8 @@ import { formatDate } from "@/common/utils/format";
 import { useSectionOptions, sectionTitle } from "../../shared/components/SectionSelect";
 import { fetchAll, paperTitle, timeRange, useAllExams, useExamPapers } from "../../exams/api/exams";
 import { gradesOf, useGradeScales, usePolicyResolution } from "../../exams/api/grading";
-import { fetchStudentMarks, inBatches, MARKS_PATH, recordMarks, useTeachingSections, type MarkEntry } from "../api/marks";
-import { cellFromRecord, cellKey, cellProblem, EMPTY_CELL, entryOf, sameCell, type Cell } from "../utils/cells";
+import { clearMark, fetchSectionMarks, MARKS_PATH, recordMarks, useTeachingSections, type MarkEntry } from "../api/marks";
+import { cellFromRecord, cellKey, cellProblem, EMPTY_CELL, entryOf, isCleared, sameCell, type Cell } from "../utils/cells";
 import { MarksGrid, type GridPaper, type GridStudent } from "../components/MarksGrid";
 import { StudentMarksDrawer } from "../components/StudentMarksDrawer";
 import "../marks.css";
@@ -33,20 +34,15 @@ type Enrollment = {
 type View = "paper" | "all";
 const BULK_MAX = 500;
 
-/* "marks[3]: …" (422) or "marks.3.field" (400) -> 3 */
-const entryIndex = (err: unknown): number | null => {
-  if (!isApiError(err)) return null;
-  const m = /^marks\[(\d+)\]/.exec(err.message);
-  if (m) return Number(m[1]);
-  const d = err.details.find(x => /^marks\.\d+/.test(x.field));
-  return d ? Number(/^marks\.(\d+)/.exec(d.field)![1]) : null;
-};
-const entryMessage = (err: unknown) => {
-  if (isApiError(err) && err.isValidation) {
-    const d = err.details.find(x => /^marks\.\d+/.test(x.field));
-    if (d) return `${d.field.replace(/^marks\.\d+\./, "")} ${d.message}`;
+/* Every refused entry of a bulk save: "marks.3" (422, a rule) or "marks.3.field" (400) -> Map(3 -> why) */
+const entryErrors = (err: unknown): Map<number, string> => {
+  const out = new Map<number, string>();
+  if (!isApiError(err)) return out;
+  for (const d of err.details) {
+    const m = /^marks\.(\d+)(?:\.(.+))?$/.exec(d.field);
+    if (m && !out.has(Number(m[1]))) out.set(Number(m[1]), m[2] ? `${m[2]} ${d.message}` : d.message);
   }
-  return errorMessage(err).replace(/^marks\[\d+\]:\s*/, "");
+  return out;
 };
 
 export default function MarksEntryPage() {
@@ -126,23 +122,24 @@ export default function MarksEntryPage() {
     [roster.data]
   );
 
-  /* Marks already saved. GET /academics/marks takes one student at a time (no per-paper read), so
-     the grid asks for each student of the roster, a few at a time. */
+  /* Marks already saved in the section for the exam (with each entry's id, to clear it) */
   const saved = useQuery({
-    queryKey: [MARKS_PATH, "grid", { examId, sectionId, students: students.map(s => s.studentId) }],
+    queryKey: [MARKS_PATH, "grid", { examId, sectionId, papers: sectionPapers.map(p => p.id) }],
     enabled: !!examId && !!sectionId && students.length > 0,
     queryFn: async () => {
-      const ids = new Set(sectionPapers.map(p => p.id));
       const byId = new Map(sectionPapers.map(p => [p.id, p]));
-      const lists = await inBatches(students, 6, s => fetchStudentMarks(s.studentId, examId));
-      const out: Record<string, Cell> = {};
-      lists.flat().forEach(m => {
-        if (ids.has(m.examPaperId)) out[cellKey(m.studentId, m.examPaperId)] = cellFromRecord(m, byId.get(m.examPaperId)!);
-      });
-      return out;
+      const cells: Record<string, Cell> = {};
+      const ids: Record<string, string> = {};
+      for (const m of await fetchSectionMarks(sectionId, examId)) {
+        const p = byId.get(m.examPaperId);
+        if (!p) continue;
+        cells[cellKey(m.studentId, m.examPaperId)] = cellFromRecord(m, p);
+        ids[cellKey(m.studentId, m.examPaperId)] = m.id;
+      }
+      return { cells, ids };
     }
   });
-  const originals = useMemo(() => saved.data ?? {}, [saved.data]);
+  const originals = useMemo(() => saved.data?.cells ?? {}, [saved.data]);
 
   /* The grid's edits on top of what is saved */
   const [edits, setEdits] = useState<Record<string, Cell>>({});
@@ -228,15 +225,18 @@ export default function MarksEntryPage() {
       );
       return;
     }
-    const keys = dirtyKeys;
+    /* Entries to save, and saved entries emptied (cleared after the saves went through) */
+    const cleared = dirtyKeys.filter(k => isCleared(edits[k], originals[k]));
+    const keys = dirtyKeys.filter(k => !cleared.includes(k));
     /* What was sent: a cell typed into again while saving stays an edit */
-    const sent: Record<string, Cell> = Object.fromEntries(keys.map(k => [k, edits[k]!]));
+    const sent: Record<string, Cell> = Object.fromEntries(dirtyKeys.map(k => [k, edits[k]!]));
     const entries: MarkEntry[] = keys.map(k => {
       const [studentId, pid] = k.split(":") as [string, string];
       return entryOf(studentId, paperById.get(pid)!, edits[k]!);
     });
     setSaving(true);
     const savedKeys: string[] = [];
+    let failed = false;
     try {
       for (let at = 0; at < entries.length; at += BULK_MAX) {
         const chunk = entries.slice(at, at + BULK_MAX);
@@ -245,15 +245,42 @@ export default function MarksEntryPage() {
           savedKeys.push(...keys.slice(at, at + BULK_MAX));
           toast.success(res.message);
         } catch (err) {
-          const i = entryIndex(err);
-          const entry = i !== null ? chunk[i] : undefined;
-          const student = entry && students.find(s => s.studentId === entry.studentId);
-          if (entry) setServerRowErrors({ [entry.studentId]: entryMessage(err) });
+          /* Every refused entry is marked on its row (a row shows its first one) */
+          const refused = entryErrors(err);
+          const byStudent: Record<string, string> = {};
+          for (const [i, why] of refused) {
+            const entry = chunk[i];
+            if (!entry || byStudent[entry.studentId]) continue;
+            const p = paperById.get(entry.examPaperId);
+            byStudent[entry.studentId] = view === "all" && p ? `${p.subject.subjectCode}: ${why}` : why;
+          }
+          setServerRowErrors(byStudent);
           const what = savedKeys.length ? `The first ${savedKeys.length} entries were saved; the rest were not.` : "Nothing was saved.";
-          setFormError(student ? `${student.name}: ${entryMessage(err)}. ${what}` : `${errorMessage(err).replace(/\.$/, "")}. ${what}`);
+          setFormError(
+            refused.size
+              ? `${refused.size} ${refused.size === 1 ? "entry was" : "entries were"} refused (marked in red). ${what}`
+              : `${errorMessage(err).replace(/\.$/, "")}. ${what}`
+          );
+          failed = true;
           break;
         }
       }
+      /* Clear the emptied entries one by one, once every save went through */
+      let removed = 0;
+      for (const k of failed ? [] : cleared) {
+        const id = saved.data?.ids[k];
+        if (!id) continue;
+        try {
+          await clearMark(id);
+          savedKeys.push(k);
+          removed++;
+        } catch (err) {
+          const student = students.find(s => s.studentId === k.split(":")[0]);
+          setFormError(`${student ? `${student.name}: ` : ""}${errorMessage(err).replace(/\.$/, "")}. The entries before it were saved.`);
+          break;
+        }
+      }
+      if (removed) toast.success(`${removed} ${removed === 1 ? "entry" : "entries"} cleared`);
     } finally {
       /* Reload what is saved first, then drop the saved edits, so the grid never shows the old marks */
       if (savedKeys.length) {

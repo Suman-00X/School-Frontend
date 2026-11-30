@@ -10,7 +10,6 @@ import {
   installmentsLabel,
   PLANS_PATH,
   updatePlan,
-  usePlanHasInvoices,
   type InstallmentPlan,
   type PlanInput
 } from "../api/installmentPlans";
@@ -29,10 +28,9 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
   const form = useForm<Values>({ name: "", description: "" });
   const [rows, setRows] = useState<InstallmentRow[]>(starterRows);
   const [gridError, setGridError] = useState<string | null>(null);
-  /* Learnt from a 409 when invoices.read isn't held */
+  /* Learnt from a 409 when invoices were issued after the plan was loaded */
   const [lockedByServer, setLockedByServer] = useState(false);
-  const hasInvoices = usePlanHasInvoices(open && plan ? plan.id : null);
-  const locked = !!plan && (hasInvoices === true || lockedByServer);
+  const locked = !!plan && (plan.inUse || lockedByServer);
   const invalidate = [PLANS_PATH, ASSIGNMENTS_PATH, "/finance/fee-structures"];
   const create = useApiMutation(createPlan, { invalidate });
   const update = useApiMutation(updatePlan, { invalidate });

@@ -11,6 +11,8 @@ export type FeeHead = {
   /* Upper case, 2–20 letters, digits, - or _ */
   code: string;
   description: string | null;
+  /* A fee structure, concession or invoice names it: it can't be removed */
+  inUse: boolean;
   createdAt: string;
   updatedAt: string;
 };

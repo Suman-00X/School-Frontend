@@ -1,11 +1,11 @@
 import { useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
-import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, RadioGroup, Field, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES, VEHICLE_STATUSES, routeLabel, type VehicleStatus } from "../../shared/utils/format";
-import { createVehicle, updateVehicle, VEHICLES_PATH, type Vehicle, type VehicleDetail, type VehicleInput } from "../api/vehicles";
+import { createVehicle, updateVehicle, type Vehicle, type VehicleInput } from "../api/vehicles";
 import { DocumentBadges } from "./DocumentBadges";
 
 type Values = {
@@ -123,7 +123,6 @@ export function VehicleDrawer({
 }) {
   const toast = useToast();
   const form = useForm<Values>(EMPTY);
-  const detail = useApiGet<VehicleDetail>(open && vehicle ? `${VEHICLES_PATH}/${vehicle.id}` : null);
   const create = useApiMutation(createVehicle, { invalidate: ["/transport"] });
   const update = useApiMutation(updateVehicle, { invalidate: ["/transport"] });
   const { values, errors } = form;
@@ -136,7 +135,7 @@ export function VehicleDrawer({
   const before = vehicle ? toValues(vehicle) : null;
   const changes = before ? patchBody(before, values) : null;
   const unchanged = !!changes && Object.keys(changes).length === 0;
-  const route = detail.data?.route ?? null;
+  const route = vehicle?.route ?? null;
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -177,9 +176,7 @@ export function VehicleDrawer({
       <Badge tone={VEHICLE_STATUS_TONES[vehicle.status]} dot>
         {VEHICLE_STATUS_LABELS[vehicle.status]}
       </Badge>
-      {detail.isLoading ? (
-        <span className="skeleton" style={{ display: "inline-block", width: 120, height: 12 }} />
-      ) : route ? (
+      {route ? (
         <span>
           Serves <Link to={`/transport/routes/${route.id}`}>{routeLabel(route)}</Link> · {route.name}
         </span>

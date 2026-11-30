@@ -72,7 +72,8 @@ export function RoomDrawer({
     const out: Partial<Omit<RoomInput, "hostelId">> = {};
     const num = values.roomNumber.trim().replace(/\s+/g, " ").toUpperCase();
     if (num !== before.roomNumber) out.roomNumber = num;
-    if (values.floor.trim() !== before.floor && values.floor.trim() !== "") out.floor = Number(values.floor);
+    /* An emptied floor is cleared (null) */
+    if (values.floor.trim() !== before.floor) out.floor = values.floor.trim() === "" ? null : Number(values.floor);
     if (values.capacity.trim() !== before.capacity) out.capacity = Number(values.capacity);
     if (values.roomType.trim() !== before.roomType) out.roomType = values.roomType.trim();
     if (values.monthlyFee.trim() !== before.monthlyFee) out.monthlyFee = values.monthlyFee.trim() ? Number(values.monthlyFee) : 0;
@@ -90,7 +91,7 @@ export function RoomDrawer({
     if (values.floor.trim()) {
       const f = Number(values.floor);
       if (!Number.isInteger(f) || f < -5 || f > 200) e.floor = "A whole number (0 is the ground floor)";
-    } else if (before?.floor) e.floor = "The floor can be changed but not removed";
+    }
     if (values.monthlyFee.trim()) {
       const fee = Number(values.monthlyFee);
       if (!Number.isFinite(fee) || fee < 0) e.monthlyFee = "0 or more";

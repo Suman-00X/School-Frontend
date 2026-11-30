@@ -1,14 +1,19 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { api, type ListMeta, type Query } from "@/common/api";
 
+/* academicYearId: this call's X-Academic-Year-Id instead of the header switcher's (part of the key) */
+type ReadOptions = { enabled?: boolean; key?: QueryKey; academicYearId?: string };
+const keyOf = (path: string | null, query: Query, opts: ReadOptions): QueryKey =>
+  opts.key ?? (opts.academicYearId ? [path, query, { academicYearId: opts.academicYearId }] : [path, query]);
+
 /* GET a paginated list: { rows, meta, ...query } */
-export function useApiList<T>(path: string, query: Query = {}, opts: { enabled?: boolean; key?: QueryKey } = {}) {
+export function useApiList<T>(path: string, query: Query = {}, opts: ReadOptions = {}) {
   const q = useQuery({
-    queryKey: opts.key ?? [path, query],
+    queryKey: keyOf(path, query, opts),
     enabled: opts.enabled ?? true,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
-      const res = await api.get<T[]>(path, query, { signal });
+      const res = await api.get<T[]>(path, query, { signal, academicYearId: opts.academicYearId });
       return { rows: res.data, meta: res.meta as ListMeta | undefined };
     }
   });
@@ -16,11 +21,11 @@ export function useApiList<T>(path: string, query: Query = {}, opts: { enabled?:
 }
 
 /* GET one record */
-export function useApiGet<T>(path: string | null, query?: Query, opts: { enabled?: boolean; key?: QueryKey } = {}) {
+export function useApiGet<T>(path: string | null, query?: Query, opts: ReadOptions = {}) {
   return useQuery({
-    queryKey: opts.key ?? [path, query ?? {}],
+    queryKey: keyOf(path, query ?? {}, opts),
     enabled: !!path && (opts.enabled ?? true),
-    queryFn: async ({ signal }) => (await api.get<T>(path!, query, { signal })).data
+    queryFn: async ({ signal }) => (await api.get<T>(path!, query, { signal, academicYearId: opts.academicYearId })).data
   });
 }
 

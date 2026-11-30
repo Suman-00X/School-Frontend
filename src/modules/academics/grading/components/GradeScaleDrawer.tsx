@@ -127,7 +127,7 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
     if (!scale) return;
     const ok = await confirm({
       title: `Delete ${scale.name}?`,
-      message: `${scale.name} is removed. Exams and result policies that use it fall back to the school's default scale.${scale.isDefault ? " It is the default now, so pick another default afterwards." : ""}`,
+      message: `${scale.name} is removed. A scale an exam or a result policy uses can't be: pick another scale there first.${scale.isDefault ? " It is the default now, so pick another default afterwards." : ""}`,
       confirmLabel: "Delete scale"
     });
     if (ok)
@@ -136,7 +136,8 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
           toast.success(res.message);
           onClose();
         },
-        onError: err => toast.error(err)
+        /* 409: still in use; the message names the exams and policies */
+        onError: err => (isApiError(err) && err.status === 409 ? setFormError(err.message) : toast.error(err))
       });
   };
 

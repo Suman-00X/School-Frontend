@@ -40,7 +40,8 @@ const MARKS_RE = /^\d+(\.\d{1,2})?$/;
 export function cellProblem(paper: ExamPaper, cell: Cell, original: Cell | undefined, grades: string[] | null): string | null {
   const c = norm(cell);
   if (isBlank(c)) {
-    if (original && !isBlank(norm(original))) return "A saved entry can't be removed: enter it again or mark the student absent";
+    /* Emptying a saved entry clears it on save */
+    if (original && !isBlank(norm(original))) return null;
     if (c.remarks) return "Enter marks (or mark absent) to save a remark";
     return null;
   }
@@ -56,6 +57,10 @@ export function cellProblem(paper: ExamPaper, cell: Cell, original: Cell | undef
   if (paper.maxMarks !== null && n > paper.maxMarks) return `Out of ${paper.maxMarks}: ${c.marks} is too high`;
   return null;
 }
+
+/* A saved entry emptied in the grid: cleared on save */
+export const isCleared = (cell: Cell | undefined, original: Cell | undefined) =>
+  !!cell && !!original && isBlank(norm(cell)) && !isBlank(norm(original));
 
 /* The API entry for a cell (assumes cellProblem returned null and the cell isn't blank) */
 export function entryOf(studentId: string, paper: ExamPaper, cell: Cell): MarkEntry {

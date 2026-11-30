@@ -6,7 +6,7 @@ import { Button, Drawer, Select, TextInput, Textarea, useToast, type Option } fr
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { routeLabel, VEHICLE_STATUS_LABELS, type VehicleStatus } from "../../shared/utils/format";
 import { useAllVehicles } from "../../vehicles/api/vehicles";
-import { createRoute, updateRoute, useAllRoutes, type RouteDetail, type RouteInput, type TransportRoute } from "../api/routes";
+import { createRoute, updateRoute, type RouteDetail, type RouteInput, type TransportRoute } from "../api/routes";
 import { blankStop, StopsEditor, stopsBody, validateStops, type StopRow } from "./StopsEditor";
 
 type Values = { name: string; code: string; vehicleId: string; description: string };
@@ -16,21 +16,18 @@ const EMPTY: Values = { name: "", code: "", vehicleId: "", description: "" };
 /* Vehicles a route may use: not retired, not serving another route (those are shown, disabled) */
 export function useVehicleOptions(routeId: string | null) {
   const vehicles = useAllVehicles();
-  const routes = useAllRoutes();
   const options = useMemo<Option[]>(() => {
-    const servedBy = new Map((routes.rows ?? []).filter(r => r.vehicleId).map(r => [r.vehicleId!, r]));
     return (vehicles.rows ?? [])
       .filter(v => v.status !== "RETIRED")
       .map(v => {
-        const other = servedBy.get(v.id);
-        const busy = other && other.id !== routeId ? other : null;
+        const busy = v.route && v.route.id !== routeId ? v.route : null;
         const parts = [`${v.capacity} seats`, [v.make, v.model].filter(Boolean).join(" ")];
         if (v.status !== "ACTIVE") parts.push(VEHICLE_STATUS_LABELS[v.status as VehicleStatus]);
         if (busy) parts.push(`serves ${routeLabel(busy)}`);
         return { value: v.id, label: v.registrationNumber, description: parts.filter(Boolean).join(" · "), disabled: !!busy };
       });
-  }, [vehicles.rows, routes.rows, routeId]);
-  return { options, isLoading: vehicles.isLoading || routes.isLoading };
+  }, [vehicles.rows, routeId]);
+  return { options, isLoading: vehicles.isLoading };
 }
 
 /* Refusals that belong to one field */

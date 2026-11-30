@@ -12,8 +12,8 @@ import { createVendor, updateVendor, VENDORS_PATH, type Vendor, type VendorInput
 
 type Values = { name: string; contactPerson: string; phone: string; email: string; taxId: string; address: string; notes: string };
 const KEYS = ["name", "contactPerson", "phone", "email", "taxId", "address", "notes"] as const;
-/* The API can't clear these once set (an empty value fails their format) */
-const UNCLEARABLE = ["phone", "email", "taxId"];
+/* An empty value fails their format, so emptying one of these sends null (clears it) */
+const NULL_WHEN_EMPTY: readonly string[] = ["phone", "email", "taxId"];
 
 const toValues = (v: Vendor | null): Values => Object.fromEntries(KEYS.map(k => [k, (v?.[k] as string | null) ?? ""])) as Values;
 
@@ -55,7 +55,6 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
     if (!v.name) errors.name = "Enter the vendor's name";
     if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) errors.email = "Enter a valid email";
     if (v.phone && !/^[+0-9 ()-]{5,20}$/.test(v.phone)) errors.phone = "Digits, spaces, +, ( ) or -";
-    if (vendor) for (const k of UNCLEARABLE) if (!v[k as keyof Values] && vendor[k as keyof Vendor]) errors[k] = "Can't be cleared; enter a new value";
     if (Object.keys(errors).length) return form.setErrors(errors);
 
     if (!vendor) {
@@ -63,7 +62,8 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
       return create.mutate(body, { onSuccess: done, onError });
     }
     const changes: Partial<VendorInput> = {};
-    for (const k of KEYS) if (v[k] !== ((vendor[k] as string | null) ?? "")) (changes as Record<string, string>)[k] = v[k];
+    for (const k of KEYS)
+      if (v[k] !== ((vendor[k] as string | null) ?? "")) (changes as Record<string, string | null>)[k] = !v[k] && NULL_WHEN_EMPTY.includes(k) ? null : v[k];
     if (!Object.keys(changes).length) return onClose();
     update.mutate({ id: vendor.id, ...changes }, { onSuccess: done, onError });
   };

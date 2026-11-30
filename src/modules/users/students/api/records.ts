@@ -17,6 +17,8 @@ export type StoredFile = {
   contentType: string;
   size: number;
   uploadedBy: string;
+  /* null when the uploader's account is gone */
+  uploadedByName: string | null;
   description?: string;
   createdAt: string;
 };
@@ -47,8 +49,8 @@ export const FILE_RULES: Record<FileCategory, { accept: string; maxBytes: number
 };
 
 /* Every file of the student, newest first (the list can't filter by category: gap) */
-export const useStudentFiles = (studentId: string, enabled = true) =>
-  useApiGet<StoredFile[]>("/files", { ownerType: "STUDENT", ownerId: studentId, limit: 100 }, { enabled });
+export const useStudentFiles = (studentId: string, enabled = true, category?: FileCategory) =>
+  useApiGet<StoredFile[]>("/files", { ownerType: "STUDENT", ownerId: studentId, category, limit: 100 }, { enabled });
 
 export const uploadStudentFile = ({ studentId, file, category, description }: { studentId: string; file: File; category: FileCategory; description: string }) => {
   const form = new FormData();

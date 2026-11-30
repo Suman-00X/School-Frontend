@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
-import { createExam, EXAMS_PATH, updateExam, type Exam, type ExamInput, type ExamType } from "../api/exams";
+import { createExam, EXAMS_PATH, updateExam, type Exam, type ExamInput, type ExamPatch, type ExamType } from "../api/exams";
 import { useGradeScales } from "../api/grading";
 
 type Values = {
@@ -45,9 +45,11 @@ const TYPE_OPTIONS = [
     description: "The year-end exam; its result decides promotion"
   }
 ];
+/* Editing: the type can also be taken away */
+const EDIT_TYPE_OPTIONS = [...TYPE_OPTIONS, { value: "" as const, label: "No type", description: "Neither internal nor final" }];
 
-/* AC-13: create an exam in the header's year, or edit one. The API can't clear a date or
-   the grade scale once set, so those fields stay required when editing. */
+/* AC-13: create an exam in the header's year, or edit one. Emptying the type, a date or the
+   grade scale clears it. */
 export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam | null; onClose: () => void }) {
   const toast = useToast();
   const navigate = useNavigate();
@@ -63,21 +65,20 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
   }, [open, exam?.id]);
 
   const before = exam ? toValues(exam) : null;
-  const changes: Partial<ExamInput> = {};
+  /* An emptied field is cleared (null) */
+  const changes: ExamPatch = {};
   if (before) {
     if (values.examName.trim() !== before.examName) changes.examName = values.examName.trim();
-    if (values.examType && values.examType !== before.examType) changes.examType = values.examType;
-    if (values.startDate !== before.startDate && values.startDate) changes.startDate = values.startDate;
-    if (values.endDate !== before.endDate && values.endDate) changes.endDate = values.endDate;
-    if (values.gradeScaleId !== before.gradeScaleId && values.gradeScaleId) changes.gradeScaleId = values.gradeScaleId;
+    if (values.examType !== before.examType) changes.examType = values.examType || null;
+    if (values.startDate !== before.startDate) changes.startDate = values.startDate || null;
+    if (values.endDate !== before.endDate) changes.endDate = values.endDate || null;
+    if (values.gradeScaleId !== before.gradeScaleId) changes.gradeScaleId = values.gradeScaleId || null;
     if (values.description.trim() !== before.description) changes.description = values.description.trim();
   }
 
   const validate = () => {
     const e: Record<string, string> = {};
     if (!values.examName.trim()) e.examName = "Give the exam a name";
-    if (before?.startDate && !values.startDate) e.startDate = "A start date can be changed but not removed";
-    if (before?.endDate && !values.endDate) e.endDate = "An end date can be changed but not removed";
     if (values.startDate && values.endDate && values.endDate < values.startDate) e.endDate = "Must be on or after the start date";
     form.setErrors(e);
     return Object.keys(e).length === 0;
@@ -144,11 +145,11 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
       <form id="exam-form" className="stack" onSubmit={submit} noValidate>
         <TextInput label="Name" required autoFocus maxLength={100} placeholder="Half-Yearly Examination" {...form.text("examName")} />
         <Field label="Type" error={errors.examType} hint="Final exams count as the year's result when there is no annual assessment scheme">
-          <RadioGroup aria-label="Exam type" options={TYPE_OPTIONS} value={values.examType} onChange={v => form.set("examType", v)} />
+          <RadioGroup aria-label="Exam type" options={exam ? EDIT_TYPE_OPTIONS : TYPE_OPTIONS} value={values.examType} onChange={v => form.set("examType", v)} />
         </Field>
         <div className="form-grid">
-          <TextInput label="Starts" type="date" required={!!before?.startDate} {...form.text("startDate")} />
-          <TextInput label="Ends" type="date" required={!!before?.endDate} min={values.startDate || undefined} {...form.text("endDate")} />
+          <TextInput label="Starts" type="date" {...form.text("startDate")} />
+          <TextInput label="Ends" type="date" min={values.startDate || undefined} {...form.text("endDate")} />
         </div>
         <Select
           label="Grade scale"
@@ -160,9 +161,8 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
             description: s.isDefault ? "School default" : (s.description ?? undefined)
           }))}
           placeholder={scalesLoading ? "Loading scales…" : "The result policy's scale"}
-          required={!!before?.gradeScaleId}
           error={errors.gradeScaleId}
-          hint={before?.gradeScaleId ? "The scale can be changed but not removed" : "Leave empty to use the scale of the result policy that applies"}
+          hint="Leave empty to use the scale of the result policy that applies"
         />
         <Textarea label="Description" rows={2} maxLength={1000} {...form.text("description")} />
       </form>

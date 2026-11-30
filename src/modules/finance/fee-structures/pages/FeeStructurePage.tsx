@@ -18,7 +18,6 @@ import {
   STRUCTURES_PATH,
   updateStructure,
   useStructure,
-  useStructureHasInvoices,
   type FeeStructure,
   type StructureInput
 } from "../api/feeStructures";
@@ -88,9 +87,8 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
   const plans = usePlanOptions(canEdit);
   const rules = useRuleOptions();
   const classes = useClassOptions(!structure && canEdit);
-  const hasInvoices = useStructureHasInvoices(structure?.id ?? null);
   const [frozenByServer, setFrozenByServer] = useState(false);
-  const frozen = !!structure && (hasInvoices === true || frozenByServer);
+  const frozen = !!structure && (structure.inUse || frozenByServer);
 
   const initial = useMemo(
     () => ({
@@ -297,7 +295,14 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
                 </ButtonLink>
               )}
               {canEdit && (
-                <Button icon={<Trash2 />} variant="ghost" onClick={() => void askRemove()} loading={remove.isPending}>
+                <Button
+                  icon={<Trash2 />}
+                  variant="ghost"
+                  onClick={() => void askRemove()}
+                  loading={remove.isPending}
+                  disabled={structure.inUse}
+                  title={structure.inUse ? "Invoices have been issued from it: cancel them before removing it" : undefined}
+                >
                   Remove
                 </Button>
               )}

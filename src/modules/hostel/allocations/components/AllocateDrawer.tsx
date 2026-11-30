@@ -109,6 +109,7 @@ export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boole
           }}
           onBed={b => form.set("bedNumber", b)}
           errors={errors}
+          studentId={values.studentId}
         />
         <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
       </form>

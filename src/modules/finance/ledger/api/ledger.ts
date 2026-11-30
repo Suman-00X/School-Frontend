@@ -41,6 +41,8 @@ export type LedgerAccount = {
   feeHead: { id: string; name: string; code: string } | null;
   isSystem: boolean;
   normalBalance: "DEBIT" | "CREDIT";
+  /* It has journal lines: it can't be removed (name and description stay editable) */
+  inUse: boolean;
 };
 
 export const accountLabel = (a: Pick<LedgerAccount, "code" | "name">) => `${a.code} ${a.name}`;
@@ -164,6 +166,8 @@ export type JournalEntry = {
   event: string;
   total: number;
   reversalOfId: string | null;
+  /* The entry that reversed this one */
+  reversedBy: { id: string; entryNumber: string } | null;
   postedBy: string | null;
   lines: JournalLine[];
   poster: ActorBrief | null;

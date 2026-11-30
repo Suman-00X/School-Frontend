@@ -28,7 +28,7 @@ export type CopyChanges = {
 /* Copy writes change the book's counts and the catalogue too */
 const invalidate = [COPIES_PATH, "/library/books", "/library/catalogue", "/library/holds"];
 
-/* Returns the new copies (an array; FRONTEND_PAGES.md says { book, copies }, the code returns the list) */
+/* Returns the new copies, with their accession numbers (an array) */
 export const useAddCopies = () =>
   useApiMutation(({ bookId, ...body }: AddCopiesInput) => api.post<Copy[]>(`/library/books/${bookId}/copies`, body), { invalidate });
 

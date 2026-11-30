@@ -226,7 +226,18 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
       </div>
       <div className="stack">
         <LateFeePanel invoice={inv} />
-        <Card flush title="Payments">
+        <Card
+          flush
+          title="Payments"
+          actions={
+            canReceipt &&
+            inv.payments.length > 0 && (
+              <Link className="small" to={`${OPS_PATHS.payments}?invoiceId=${inv.id}`}>
+                In the payments list
+              </Link>
+            )
+          }
+        >
           <DataTable
             rows={inv.payments}
             rowKey={p => p.id}
@@ -240,6 +251,7 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
                     <div className="mono nowrap">{p.receiptNumber ?? "—"}</div>
                     <div className="small muted nowrap">
                       {formatDate(p.paidAt ?? p.createdAt)} · {methodLabel(p.method)}
+                      {p.receivedByName && ` · ${p.receivedByName}`}
                     </div>
                   </div>
                 )
@@ -336,7 +348,7 @@ function LateFeePanel({ invoice: inv }: { invoice: InvoiceDetail }) {
             { label: "Waived", value: money(w.amount) },
             { label: "Reason", value: w.reason },
             { label: "Waived on", value: formatDateTime(w.waivedAt) },
-            { label: "By", value: <UserName id={w.waivedBy} /> }
+            { label: "By", value: <UserName id={w.waivedBy} name={w.waivedByName} /> }
           ]}
         />
       ) : inv.lateFee > 0 ? (

@@ -66,7 +66,9 @@ export const updatePeriod = ({ id, ...body }: Partial<PeriodInput> & { id: strin
 export const deletePeriod = (id: string) => api.delete<Period>(`${PERIODS_PATH}/${id}`);
 
 export const createSlot = (body: SlotInput) => api.post<unknown>(SLOTS_PATH, body);
-export const updateSlot = ({ id, ...body }: Partial<Omit<SlotInput, "sectionId">> & { id: string }) => api.patch<unknown>(`${SLOTS_PATH}/${id}`, body);
+/* PATCH: null clears the room */
+export type SlotPatch = Partial<Omit<SlotInput, "sectionId" | "room">> & { room?: string | null };
+export const updateSlot = ({ id, ...body }: SlotPatch & { id: string }) => api.patch<unknown>(`${SLOTS_PATH}/${id}`, body);
 export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${id}`);
 
 /* Every write here can change any grid: refresh them all */

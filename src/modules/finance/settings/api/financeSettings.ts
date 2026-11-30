@@ -6,6 +6,7 @@ export type FinanceSettings = {
   /* Accountants' refunds up to this amount need no administrator. 0: every refund needs one */
   refundApprovalLimit: number;
   updatedBy: string | null;
+  updatedByName: string | null;
   updatedAt: string | null;
 };
 

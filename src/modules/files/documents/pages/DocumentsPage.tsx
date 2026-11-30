@@ -6,7 +6,7 @@ import { Badge, Button, Card, DataTable, EmptyState, Page, Select, Tabs, useConf
 import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { deleteFile, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_TYPES, useStaffRecords, type OwnerType, type StoredFile } from "../api/documents";
+import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_TYPES, useStaffRecords, type OwnerType, type StoredFile } from "../api/documents";
 import { FileDrawer } from "../components/FileDrawer";
 import { FileTypeIcon, useDownload, useFileNames } from "../components/fileParts";
 import { UploadDrawer } from "../components/UploadDrawer";
@@ -18,9 +18,15 @@ export default function DocumentsPage() {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const { params, setParams, setPage } = useListParams({ ownerType: "STUDENT", ownerId: "" });
+  const { params, setParams, setPage } = useListParams({ ownerType: "STUDENT", ownerId: "", category: "" });
   const ownerType = (OWNER_TYPES as readonly string[]).includes(params.ownerType) ? (params.ownerType as OwnerType) : "STUDENT";
-  const list = useApiList<StoredFile>(FILES_PATH, { ownerType, ownerId: ownerType === "GENERAL" ? undefined : params.ownerId || undefined, page: params.page, limit: params.limit });
+  const list = useApiList<StoredFile>(FILES_PATH, {
+    ownerType,
+    ownerId: ownerType === "GENERAL" ? undefined : params.ownerId || undefined,
+    category: params.category || undefined,
+    page: params.page,
+    limit: params.limit
+  });
   const names = useFileNames();
   const staff = useStaffRecords();
   const download = useDownload();
@@ -85,7 +91,7 @@ export default function DocumentsPage() {
       render: f => (
         <span className="nowrap" title={formatDateTime(f.createdAt)}>
           {formatDate(f.createdAt)}
-          {names.uploader(f.uploadedBy) && <span className="muted"> · {names.uploader(f.uploadedBy)}</span>}
+          {names.uploader(f) && <span className="muted"> · {names.uploader(f)}</span>}
         </span>
       )
     },
@@ -148,6 +154,14 @@ export default function DocumentsPage() {
         </div>
         <div className="filter-bar">
           <div className="filter-wide">{ownerFilter}</div>
+          <Select
+            label="Kind"
+            className="select-sm"
+            value={params.category}
+            options={FILE_CATEGORIES.map(c => ({ value: c, label: FILE_RULES[c].label }))}
+            placeholder="All kinds"
+            onChange={e => setParams({ category: e.target.value })}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -160,7 +174,9 @@ export default function DocumentsPage() {
           onRowClick={f => setOpenId(f.id)}
           columns={columns}
           empty={
-            params.ownerId ? (
+            params.category ? (
+              <EmptyState icon={<FileText />} title="No files of this kind here yet" actions={uploadButton} />
+            ) : params.ownerId ? (
               <EmptyState icon={<FileText />} title="No documents for this person yet" actions={uploadButton} />
             ) : (
               <EmptyState icon={<FileText />} title="No documents yet." actions={uploadButton} />

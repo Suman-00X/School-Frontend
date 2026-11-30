@@ -19,6 +19,7 @@ export type Submission = {
 
 export type Homework = {
   id: string;
+  academicYearId: string;
   title: string;
   description: string | null;
   subject: { id: string; subjectName: string; subjectCode?: string } | null;

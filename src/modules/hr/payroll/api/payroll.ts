@@ -47,6 +47,8 @@ export type SalaryRevision = {
   notes: string | null;
   createdAt: string;
   user: { id: string; firstName: string; lastName: string; role: string } | null;
+  /* The revision in force today (by the school's date): the employee's current salary */
+  isCurrent: boolean;
 };
 
 export type SalaryInput = {
@@ -132,7 +134,8 @@ export function useAllComponents() {
   });
 }
 
-/* Every revision (no "current salary" endpoint: grouped per employee on the device) */
+/* Every revision, grouped per employee by the salaries page; each says whether it is current
+   (?current=true would list only the current ones) */
 export function useAllSalaries(enabled = true) {
   return useQuery({
     queryKey: [SALARIES_PATH, "all"],
@@ -141,7 +144,7 @@ export function useAllSalaries(enabled = true) {
   });
 }
 
-/* Every payslip of a run (the list has no search, so the run page searches on the device) */
+/* Every payslip of a run (the payslip page steps through them) */
 export function useRunPayslips(runId: string | undefined) {
   return useQuery({
     queryKey: [RUNS_PATH, runId, "payslips", "all"],

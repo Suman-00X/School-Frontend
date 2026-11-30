@@ -21,6 +21,8 @@ export type ResourceAssignment = {
   resource: { id: string; hostelId: string; roomId: string | null; name: string; resourceType: ResourceType; customType: string | null; capacity: number; monthlyFee: number | null };
   student: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
   allocation: { id: string; roomId: string; bedNumber: number; fromDate: string; toDate: string | null; status: string } | null;
+  /* The room of the bed it is tied to, else the resource's room; null for a standalone hostel-wide one */
+  room: { id: string; roomNumber: string; floor: number | null } | null;
   createdAt: string;
 };
 

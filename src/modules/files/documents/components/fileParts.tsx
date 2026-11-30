@@ -1,10 +1,8 @@
-import { useMemo } from "react";
 import { FileImage, FileSpreadsheet, FileText, File as FileIconGeneric } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useToast } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { studentName, useStudentOptions } from "@/modules/users";
-import { useEmployees } from "@/modules/administration";
 import { downloadUrl, kindOf, useStaffRecords, type StoredFile } from "../api/documents";
 
 export function FileTypeIcon({ contentType }: { contentType: string }) {
@@ -13,14 +11,12 @@ export function FileTypeIcon({ contentType }: { contentType: string }) {
   return <Icon size={16} className="muted" aria-label={kind} />;
 }
 
-/* Names for owners and uploaders. Rows carry only ids (gap): students and staff come from the
-   lists the person may read, uploaders from the employee lists ("You" for the viewer). */
+/* Names for owners and uploaders. Rows carry only the owner's id: students and staff come from
+   the lists the person may read. Uploaders come with their name ("You" for the viewer). */
 export function useFileNames() {
   const { me } = useAuth();
   const students = useStudentOptions();
   const staff = useStaffRecords();
-  const { people } = useEmployees();
-  const uploaders = useMemo(() => new Map(people.map(p => [p.id, p.name])), [people]);
   return {
     owner: (f: Pick<StoredFile, "ownerType" | "ownerId">): string | null => {
       if (f.ownerType === "GENERAL") return "Whole school";
@@ -33,7 +29,8 @@ export function useFileNames() {
     },
     ownerLink: (f: Pick<StoredFile, "ownerType" | "ownerId">): string | null =>
       f.ownerType === "STUDENT" && students.allowed ? `/users/students/${f.ownerId}?tab=documents` : f.ownerType === "STAFF" && staff.allowed ? `/users/staff/${f.ownerId}` : null,
-    uploader: (userId: string | null): string | null => (!userId ? null : userId === me?.account.id ? "You" : (uploaders.get(userId) ?? null))
+    uploader: (f: Pick<StoredFile, "uploadedBy" | "uploadedByName">): string | null =>
+      !f.uploadedBy ? null : f.uploadedBy === me?.account.id ? "You" : f.uploadedByName
   };
 }
 

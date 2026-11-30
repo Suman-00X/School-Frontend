@@ -30,6 +30,9 @@ export type SelectProps = {
   onBlur?: FocusEventHandler<HTMLButtonElement>;
   /* Default: a search box when there are more than SEARCH_FROM options */
   searchable?: boolean;
+  /* Search on the server: called with what is typed (and "" on opening); the options are then
+     the server's matches, shown as they are (implies searchable) */
+  onSearch?: (query: string) => void;
   /* The search can also pick what was typed when no option matches it (implies searchable) */
   creatable?: boolean;
   label?: ReactNode;
@@ -71,17 +74,18 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const searchRef = useRef<HTMLInputElement>(null);
   const typed = useRef({ text: "", at: 0 });
 
-  const { creatable } = props;
-  const searchable = creatable || (props.searchable ?? options.length > SEARCH_FROM);
+  const { creatable, onSearch } = props;
+  const searchable = creatable || !!onSearch || (props.searchable ?? options.length > SEARCH_FROM);
   const selected = options.find(o => o.value === value);
   const rows: Row[] = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matching: Row[] = q ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : [...options];
+    /* Server search (onSearch): the options already are the matches */
+    const matching: Row[] = q && !onSearch ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : [...options];
     if (creatable && q && !options.some(o => o.label.toLowerCase() === q)) matching.push({ value: query.trim(), label: `Use “${query.trim()}”` });
     /* A typed value from before stays visible (and ticked) at the top */
     else if (creatable && !q && value && !options.some(o => o.value === value)) matching.unshift({ value, label: value });
     return placeholder !== undefined && !required && !q ? [{ value: "", label: placeholder, clear: true }, ...matching] : matching;
-  }, [options, query, placeholder, required, creatable, value]);
+  }, [options, query, placeholder, required, creatable, value, onSearch]);
 
   const setRefs = useCallback(
     (el: HTMLButtonElement | null) => {
@@ -108,6 +112,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const show = () => {
     if (disabled) return;
     setQuery("");
+    onSearch?.("");
     setActive(Math.max(0, rows.findIndex(r => r.value === value)));
     position();
     setOpen(true);
@@ -265,6 +270,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
               onChange={e => {
                 setQuery(e.target.value);
+                onSearch?.(e.target.value);
                 setActive(0);
               }}
             />

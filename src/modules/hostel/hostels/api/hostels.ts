@@ -27,7 +27,8 @@ export type HostelInput = {
   residentGender: ResidentGender;
   wardenUserId?: string | null;
   address?: string;
-  contactPhone?: string;
+  /* null clears it */
+  contactPhone?: string | null;
   description?: string;
 };
 

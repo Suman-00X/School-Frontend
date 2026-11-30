@@ -75,7 +75,7 @@ export type AttendanceAlert = {
   percentage: number;
   basis: "DAYS" | "PERIODS";
   attendedDays: number;
-  countableDays: number;
+  countedDays: number;
   /* Full days (or periods) in a row that bring the attendance back to the threshold */
   toRecover: { unit: "DAYS" | "PERIODS"; count: number } | null;
 };

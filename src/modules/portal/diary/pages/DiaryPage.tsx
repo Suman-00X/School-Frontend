@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, CheckCheck, PenLine } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Badge, Button, Card, Page, PageHeader, SkeletonBlock, Textarea, useToast } from "@/common/ui";
@@ -17,10 +16,10 @@ const RECENT_DAYS = 30;
 
 /* PO-15 · Diary: the child's school diary for a day: what was done in class, homework,
    reminders and notes from the teachers. A parent signs each day (with a note to the class
-   teacher if they like); a day changed after signing asks to be signed again. */
+   teacher if they like); a day changed after signing asks to be signed again. An earlier year
+   (the side list's year picker) is read-only. */
 export default function DiaryPage() {
-  const { student } = usePortalStudent();
-  const { selected: year } = useAcademicYear();
+  const { student, year, academicYearId, readOnly } = usePortalStudent();
   const [search, setSearch] = useSearchParams();
   const today = todayIso();
   const minDate = year?.startDate;
@@ -29,12 +28,12 @@ export default function DiaryPage() {
   const date = clamp(search.get("date") || today);
   const pick = (d: string) => setSearch(d === today ? {} : { date: d }, { replace: true });
 
-  const day = useFamilyDiaryDay(student.id, date);
-  const recent = useFamilyDiaryDays(student.id, shiftDate(maxDate, -(RECENT_DAYS - 1)), maxDate);
+  const day = useFamilyDiaryDay(student.id, date, academicYearId);
+  const recent = useFamilyDiaryDays(student.id, shiftDate(maxDate, -(RECENT_DAYS - 1)), maxDate, academicYearId);
 
   return (
     <Page>
-      <PageHeader title="Diary" subtitle={studentFullName(student)} />
+      <PageHeader title="Diary" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
       {day.error ? (
         <PortalError error={day.error} onRetry={() => void day.refetch()} />
       ) : (
@@ -56,7 +55,7 @@ export default function DiaryPage() {
               )}
             </Card>
             <div className="stack">
-              <SignatureCard studentId={student.id} date={date} day={day.data} />
+              <SignatureCard studentId={student.id} date={date} day={day.data} readOnly={readOnly} />
               <Card title="Recent days" subtitle={`The last ${RECENT_DAYS} days with something written`}>
                 {!recent.data ? (
                   <SkeletonBlock lines={4} />
@@ -95,9 +94,8 @@ export default function DiaryPage() {
 }
 
 /* The parent signs the day (the student only sees whether it was signed) */
-function SignatureCard({ studentId, date, day }: { studentId: string; date: string; day: FamilyDiaryDay | undefined }) {
+function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; date: string; day: FamilyDiaryDay | undefined; readOnly: boolean }) {
   const { can } = useAuth();
-  const { readOnly } = useAcademicYear();
   const toast = useToast();
   const [note, setNote] = useState("");
   const sign = useApiMutation(signDiary, { invalidate: [diaryPath(studentId)] });
