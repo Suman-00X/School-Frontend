@@ -90,7 +90,11 @@ export default function StudentsListPage() {
               <SectionPickers visible={bySection} classId={params.classId} sectionId={params.sectionId} onChange={setParams} />
             </>
           )}
-          <div style={{ marginLeft: canBrowse ? "auto" : undefined, visibility: bySection ? "hidden" : undefined }} aria-hidden={bySection || undefined}>
+          <div
+            className={bySection ? "filter-reserved" : undefined}
+            style={{ marginLeft: canBrowse ? "auto" : undefined, visibility: bySection ? "hidden" : undefined }}
+            aria-hidden={bySection || undefined}
+          >
             <SearchInput
               placeholder={can("users.students.readContact") ? "Name, admission, roll number or email" : "Name, admission or roll number"}
               value={search}

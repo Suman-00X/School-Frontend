@@ -23,7 +23,11 @@ export function SectionPickers({
   const sections = useSections(classId || null, undefined, visible && !!classId);
 
   return (
-    <div className="row" style={{ gap: 10, alignItems: "flex-end", visibility: visible ? undefined : "hidden" }} aria-hidden={!visible || undefined}>
+    <div
+      className={`row${visible ? "" : " filter-reserved"}`}
+      style={{ gap: 10, alignItems: "flex-end", visibility: visible ? undefined : "hidden" }}
+      aria-hidden={!visible || undefined}
+    >
       <Select
         label="Class"
         className="select-sm"

@@ -796,6 +796,13 @@ a.row-link:hover {
   color: var(--text-3);
   font-weight: 500;
 }
+/* A filter kept in place but hidden (so switching views never moves the table) takes no room
+   on a phone, where the bar wraps and the reserved space would be a blank screenful */
+@media (max-width: 640px) {
+  .filter-bar .filter-reserved {
+    display: none;
+  }
+}
 .chip {
   display: inline-flex;
   align-items: center;
