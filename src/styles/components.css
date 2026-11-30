@@ -1715,3 +1715,100 @@ button.step {
 .filter-bar .filter-wide {
   min-width: 220px;
 }
+
+/* ---------- Touch screens (UX-015) ----------
+   A finger needs bigger targets than a mouse: 44 px for buttons, fields and list items, 36 px
+   for small buttons, 24 px boxes; nothing under WCAG's 24 px. Fields use 16 px text on phones
+   and touch screens, which also stops iOS Safari from zooming the page when one is focused. */
+@media (pointer: coarse) {
+  .btn {
+    height: 44px;
+  }
+  .btn-icon {
+    width: 44px;
+  }
+  .btn-sm {
+    height: 36px;
+  }
+  .btn-sm.btn-icon {
+    width: 36px;
+  }
+  .btn-link {
+    min-height: 24px;
+  }
+  .card-footer .btn-link {
+    min-height: 44px;
+  }
+  .table-shell > .bulk-bar .btn-sm {
+    height: 32px;
+  }
+  .input,
+  .select,
+  .select-trigger {
+    height: 44px;
+  }
+  .input-sm,
+  .select-sm,
+  .select-trigger.select-sm {
+    height: 40px;
+  }
+  .select-search input {
+    height: 40px;
+  }
+  .select-option,
+  .menu-item,
+  .sidenav-item,
+  .rail-more-item {
+    min-height: 44px;
+  }
+  .tab {
+    min-height: 44px;
+  }
+  .check input,
+  .radio-option input,
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 24px;
+    height: 24px;
+  }
+  /* A record's name in a row (on a phone, the card's title) */
+  .row-link {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  /* Links inside a row (a student's name, an invoice number) and breadcrumbs */
+  .breadcrumbs a,
+  .table td a:not(.btn):not(.row-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+  /* The row's box: the whole cell around it is the target */
+  .table .cell-check {
+    width: 48px;
+  }
+  .table .cell-check input {
+    margin: 0;
+  }
+  .avatar-button {
+    padding: 6px;
+  }
+  .quick-link {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .input,
+  .select,
+  .select-trigger,
+  .textarea,
+  .select-search input,
+  .tag-input input,
+  .input-sm,
+  .select-sm,
+  .select-trigger.select-sm {
+    /* Over compact module styles (registers, toolbars) too: below 16 px iOS zooms the page */
+    font-size: 16px !important;
+  }
+}

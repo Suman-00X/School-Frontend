@@ -165,3 +165,30 @@
     display: none;
   }
 }
+
+/* Touch screens: register buttons a finger can hit (40 px high, was 30), and on a phone a row
+   that still fits five of them beside the name without a sideways scroll */
+@media (pointer: coarse) {
+  .ge-choice {
+    height: 40px;
+    min-width: 36px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .ge-empty {
+    line-height: 40px;
+  }
+}
+@media (pointer: coarse) and (max-width: 720px) {
+  .ge-choice {
+    padding: 0 6px;
+  }
+  .ge-table td,
+  .ge-table th {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .ge-table .ge-rowhead {
+    min-width: 96px;
+  }
+}

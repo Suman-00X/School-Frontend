@@ -213,3 +213,11 @@
     position: static;
   }
 }
+
+/* Touch screens: a 44 px bell */
+@media (pointer: coarse) {
+  .bell-button {
+    width: 44px;
+    height: 44px;
+  }
+}
