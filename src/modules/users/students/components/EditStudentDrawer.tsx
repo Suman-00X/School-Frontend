@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, useToast } from "@/common/ui";
 import { patchFrom } from "@/modules/users/shared";
@@ -15,6 +16,7 @@ import { StudentProfileFields } from "./StudentProfileFields";
 /* Profile fields only; name, email and phone are on the account (AD-06). Mount it while open. */
 export function EditStudentDrawer({ student, onClose }: { student: Student; onClose: () => void }) {
   const toast = useToast();
+  const { can } = useAuth();
   const original = studentProfileFrom(student);
   const form = useForm(original);
   const save = useApiMutation(updateStudent, { invalidate: ["/users/students"] });
@@ -61,7 +63,7 @@ export function EditStudentDrawer({ student, onClose }: { student: Student; onCl
       }
     >
       <form id="edit-student" className="stack" onSubmit={submit} noValidate>
-        <StudentProfileFields form={form} disabled={save.isPending} admissionNumber={student.admissionNumber} />
+        <StudentProfileFields form={form} disabled={save.isPending} admissionNumber={student.admissionNumber} sensitive={can("users.students.readSensitive")} />
       </form>
     </Drawer>
   );

@@ -37,8 +37,13 @@ export default function StudentsListPage() {
     { key: "studentCode", header: "Student code", width: 150, render: s => <span className="mono">{s.studentCode}</span> },
     { key: "admissionNumber", header: "Admission no.", width: 130 },
     { key: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
-    { key: "email", header: "Email", render: s => s.user.email },
-    { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> },
+    /* Contact columns only for those who may read them (users.students.readContact) */
+    ...(can("users.students.readContact")
+      ? ([
+          { key: "email", header: "Email", render: s => s.user.email },
+          { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> }
+        ] satisfies Column<Student>[])
+      : []),
     { key: "admissionDate", header: "Admitted", width: 120, render: s => (s.admissionDate ? formatDate(s.admissionDate) : <span className="muted">—</span>) }
   ];
 
@@ -89,7 +94,7 @@ export default function StudentsListPage() {
           )}
           <div style={{ marginLeft: canBrowse ? "auto" : undefined, visibility: bySection ? "hidden" : undefined }} aria-hidden={bySection || undefined}>
             <SearchInput
-              placeholder="Name, admission, roll number or email"
+              placeholder={can("users.students.readContact") ? "Name, admission, roll number or email" : "Name, admission or roll number"}
               value={search}
               onChange={e => setSearch(e.target.value)}
               aria-label="Search students"

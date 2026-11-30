@@ -40,8 +40,7 @@ export default function ParentsListPage() {
     { key: "parentCode", header: "Parent code", width: 140, render: p => <span className="mono">{p.parentCode}</span> },
     { key: "name", header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
     { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
-    { key: "email", header: "Email", render: p => p.user.email },
-    { key: "occupation", header: "Occupation", render: p => p.occupation || <span className="muted">—</span> }
+    { key: "email", header: "Email", render: p => p.user.email }
   ];
 
   return (

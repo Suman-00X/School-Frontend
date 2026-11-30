@@ -23,6 +23,8 @@ export type StoredFile = {
   /* The uploader's user id and name (null when the account is gone) */
   uploadedBy: string | null;
   uploadedByName: string | null;
+  /* The student's ("Name · ADM26-0001") or staff member's name; null for general files */
+  ownerName?: string | null;
   checksum?: string;
   createdAt: string;
 };
@@ -40,6 +42,13 @@ export const FILE_RULES: Record<FileCategory, { accept: string; maxBytes: number
     hint: "PDF, Word, Excel, PowerPoint, text, CSV or an image, up to 10 MB"
   },
   PHOTO: { label: "Photo", accept: "image/jpeg,image/png,image/webp", maxBytes: 5 * 1024 * 1024, hint: "JPEG, PNG or WebP, up to 5 MB" }
+};
+
+/* What each tab needs, beyond files.documents.read (which reaches the page and the general files) */
+export const OWNER_PERMISSIONS: Record<OwnerType, string> = {
+  STUDENT: "files.documents.readStudent",
+  STAFF: "files.documents.readStaff",
+  GENERAL: "files.documents.read"
 };
 
 export const OWNER_LABELS: Record<OwnerType, { tab: string; one: string }> = {
@@ -60,7 +69,7 @@ export const uploadFile = (input: { ownerType: OwnerType; ownerId: string; categ
 
 export const deleteFile = (id: string) => api.delete<null>(`${FILES_PATH}/${id}`);
 
-/* A signed link valid for 15 minutes; needs no token. Never cache it. */
+/* A signed link valid for 5 minutes; needs no token. Never cache it. */
 export const downloadUrl = (id: string) => api.get<{ url: string; fileName: string; contentType: string; expiresAt: string }>(`${FILES_PATH}/${id}/download-url`);
 
 type StaffRow = { id: string; userId: string; employeeCode: string; designation: string | null; user: { id: string; firstName: string; lastName: string; email: string; role: string } };

@@ -30,7 +30,7 @@ export default function StudentProfilePage() {
   const tabs: TabItem[] = [
     { id: "overview", label: "Overview" },
     { id: "parents", label: "Parents", hidden: !can("users.students.readParents") },
-    { id: "documents", label: "Documents", hidden: !can("files.documents.read") },
+    { id: "documents", label: "Documents", hidden: !can("files.documents.readStudent") },
     { id: "fees", label: "Fees", hidden: !can("finance.invoices.read") },
     { id: "attendance", label: "Attendance", hidden: !can("academics.attendance.read") },
     { id: "results", label: "Results", hidden: !can("academics.reportCards.read") },
@@ -78,7 +78,7 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
   const { studentId = "" } = useParams();
   const [editing, setEditing] = useState(false);
   /* Photo: the newest PHOTO file (the list is newest first). It fills the avatar's fixed circle. */
-  const files = useStudentFiles(s?.id ?? "", !!s && can("files.documents.read"));
+  const files = useStudentFiles(s?.id ?? "", !!s && can("files.documents.readStudent"));
   const photo = files.data?.find(f => f.category === "PHOTO");
   const photoLink = useFileLink(photo?.id);
   const name = s ? fullName(s.user) : "";
@@ -100,7 +100,9 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
           )
         }
         contact={
-          s && (
+          /* The email and phone come only with users.students.readContact */
+          s &&
+          s.user.email && (
             <>
               <span className="row" style={{ gap: 4 }}>
                 <Mail size={14} /> {s.user.email}

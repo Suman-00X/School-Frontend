@@ -66,13 +66,15 @@ export const deleteFile = (fileId: string) => api.delete<null>(`/files/${fileId}
 
 export const getDownloadLink = async (fileId: string) => (await api.get<DownloadLink>(`/files/${fileId}/download-url`)).data;
 
-/* A signed link for showing an image; refreshed well before its 15 minutes run out */
+/* A signed link for showing an image. It lives 5 minutes; an image already shown needs no new
+   one, so it is asked for again only when the photo is shown afresh after 4 minutes (each link
+   is recorded in the audit trail, so it is not refreshed on a timer) */
 export const useFileLink = (fileId: string | null | undefined) =>
   useQuery({
     queryKey: ["/files", fileId, "download-url"],
     enabled: !!fileId,
-    staleTime: 10 * 60_000,
-    refetchInterval: 12 * 60_000,
+    staleTime: 4 * 60_000,
+    gcTime: 4 * 60_000,
     queryFn: () => getDownloadLink(fileId!)
   });
 

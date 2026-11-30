@@ -11,15 +11,16 @@ export function FileTypeIcon({ contentType }: { contentType: string }) {
   return <Icon size={16} className="muted" aria-label={kind} />;
 }
 
-/* Names for owners and uploaders. Rows carry only the owner's id: students and staff come from
-   the lists the person may read. Uploaders come with their name ("You" for the viewer). */
+/* Names for owners and uploaders. Rows carry the owner's name (ownerName); the lists the person may
+   read fill in older rows. Uploaders come with their name ("You" for the viewer). */
 export function useFileNames() {
   const { me } = useAuth();
   const students = useStudentOptions();
   const staff = useStaffRecords();
   return {
-    owner: (f: Pick<StoredFile, "ownerType" | "ownerId">): string | null => {
+    owner: (f: Pick<StoredFile, "ownerType" | "ownerId" | "ownerName">): string | null => {
       if (f.ownerType === "GENERAL") return "Whole school";
+      if (f.ownerName) return f.ownerName;
       if (f.ownerType === "STUDENT") {
         const s = students.byId.get(f.ownerId);
         return s ? `${studentName(s)} · ${s.admissionNumber}` : null;
@@ -35,7 +36,7 @@ export function useFileNames() {
 }
 
 /* Open the signed link in a new tab. The tab opens before the request so pop-up blockers let it
-   through; the link expires after 15 minutes, so it is fetched on every click. */
+   through; the link expires after 5 minutes, so it is fetched on every click. */
 export function useDownload() {
   const toast = useToast();
   return async (f: StoredFile) => {

@@ -149,8 +149,8 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           const r = routeAdmissionError(err, {
             studentEmail: person.values.email,
             cards,
-            knownStudentEmails: new Set(cached<Student>(STUDENTS_PATH).map(s => s.user.email.toLowerCase())),
-            knownParentEmails: new Set(cached<Parent>("/users/parents").map(p => p.user.email.toLowerCase()))
+            knownStudentEmails: new Set(cached<Student>(STUDENTS_PATH).flatMap(s => (s.user.email ? [s.user.email.toLowerCase()] : []))),
+            knownParentEmails: new Set(cached<Parent>("/users/parents").flatMap(p => (p.user.email ? [p.user.email.toLowerCase()] : [])))
           });
           person.setErrors(r.person);
           profile.setErrors(r.profile);

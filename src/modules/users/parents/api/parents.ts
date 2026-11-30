@@ -5,14 +5,16 @@ import { fetchAllPages, type PersonValues, type UserSummary } from "@/modules/us
 
 export const PARENTS_PATH = "/users/parents";
 
+/* Occupation, income and notes come only on a single record and only with
+   users.parents.readSensitive (absent otherwise, and never in the list) */
 export type Parent = {
   id: string;
   userId: string;
   parentCode: string;
-  occupation: string | null;
+  occupation?: string | null;
   /* numeric column: comes back as a string ("1200000.00") */
-  annualIncome: string | null;
-  description: string | null;
+  annualIncome?: string | null;
+  description?: string | null;
   createdAt: string;
   user: UserSummary;
 };

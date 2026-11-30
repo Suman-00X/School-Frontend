@@ -83,7 +83,7 @@ export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
   return api.upload<StoredFile>(`${homeworkPath(id)}/attachments`, form);
 };
 export const removeAttachment = ({ id, fileId }: { id: string; fileId: string }) => api.delete<null>(`${homeworkPath(id)}/attachments/${fileId}`);
-/* A signed link valid for 15 minutes; needs no token */
+/* A signed link valid for 5 minutes; needs no token */
 export const attachmentUrl = (id: string, fileId: string) => api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${fileId}/download-url`);
 /* The same for a file a student attached to their submission */
 export const submissionAttachmentUrl = (id: string, submissionId: string, fileId: string) =>

@@ -80,14 +80,19 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
           { label: "Phone", value: p ? p.user.phone : wait("50%") }
         ]}
       />
-      <div className="section-title">Profile</div>
-      <DescriptionList
-        items={[
-          { label: "Occupation", value: p ? p.occupation : wait("50%") },
-          { label: "Annual income", value: p ? (p.annualIncome !== null ? formatMoney(p.annualIncome, currency) : null) : wait("40%") },
-          { label: "Notes", value: p ? p.description : wait("80%"), wide: true }
-        ]}
-      />
+      {/* Occupation, income and notes: the office and management only (users.parents.readSensitive) */}
+      {can("users.parents.readSensitive") && (
+        <>
+          <div className="section-title">Profile</div>
+          <DescriptionList
+            items={[
+              { label: "Occupation", value: p ? p.occupation : wait("50%") },
+              { label: "Annual income", value: p ? (p.annualIncome != null ? formatMoney(p.annualIncome, currency) : null) : wait("40%") },
+              { label: "Notes", value: p ? p.description : wait("80%"), wide: true }
+            ]}
+          />
+        </>
+      )}
       {canAccount && !account.error && (
         <>
           <div className="section-title">Account</div>

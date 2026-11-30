@@ -6,20 +6,23 @@ import { Badge, Button, Card, DataTable, EmptyState, Page, Select, Tabs, useConf
 import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_TYPES, useStaffRecords, type OwnerType, type StoredFile } from "../api/documents";
+import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_PERMISSIONS, OWNER_TYPES, useStaffRecords, type OwnerType, type StoredFile } from "../api/documents";
 import { FileDrawer } from "../components/FileDrawer";
 import { FileTypeIcon, useDownload, useFileNames } from "../components/fileParts";
 import { UploadDrawer } from "../components/UploadDrawer";
 import "../components/files.css";
 
 /* FL-01 · Documents: files filed on student and staff records and the school's own documents.
-   Downloads go through a signed link valid for 15 minutes. */
+   Downloads go through a signed link valid for 5 minutes. Each tab needs its own permission
+   (student documents: the office; staff documents: administrators and HR); the server lists
+   nothing of a kind the person may not read. */
 export default function DocumentsPage() {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const { params, setParams, setPage } = useListParams({ ownerType: "STUDENT", ownerId: "", category: "" });
-  const ownerType = (OWNER_TYPES as readonly string[]).includes(params.ownerType) ? (params.ownerType as OwnerType) : "STUDENT";
+  const tabs = OWNER_TYPES.filter(t => can(OWNER_PERMISSIONS[t]));
+  const { params, setParams, setPage } = useListParams({ ownerType: tabs[0] ?? "GENERAL", ownerId: "", category: "" } as { ownerType: string; ownerId: string; category: string });
+  const ownerType = (tabs as readonly string[]).includes(params.ownerType) ? (params.ownerType as OwnerType) : (tabs[0] ?? "GENERAL");
   const list = useApiList<StoredFile>(FILES_PATH, {
     ownerType,
     ownerId: ownerType === "GENERAL" ? undefined : params.ownerId || undefined,
@@ -150,7 +153,7 @@ export default function DocumentsPage() {
       <PageIntro actions={uploadButton}>Certificates, ID copies, photos and circulars, filed on student and staff records or for the whole school.</PageIntro>
       <Card flush>
         <div className="list-tabs">
-          <Tabs tabs={OWNER_TYPES.map(t => ({ id: t, label: OWNER_LABELS[t].tab }))} value={ownerType} onChange={id => setParams({ ownerType: id, ownerId: "" })} />
+          <Tabs tabs={tabs.map(t => ({ id: t, label: OWNER_LABELS[t].tab }))} value={ownerType} onChange={id => setParams({ ownerType: id, ownerId: "" })} />
         </div>
         <div className="filter-bar">
           <div className="filter-wide">{ownerFilter}</div>

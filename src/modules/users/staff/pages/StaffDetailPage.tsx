@@ -45,7 +45,7 @@ export default function StaffDetailPage() {
 
   const tabs: TabItem[] = [
     { id: "profile", label: "Profile" },
-    { id: "documents", label: "Documents", hidden: !can("files.documents.read") },
+    { id: "documents", label: "Documents", hidden: !can("files.documents.readStaff") },
     { id: "access", label: "Access", hidden: !can("administration.access.read") }
   ];
   const [tab, setTab] = useTabParam(tabs);

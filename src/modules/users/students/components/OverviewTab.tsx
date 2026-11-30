@@ -14,6 +14,9 @@ export function OverviewTab({ student: s }: { student: Student }) {
   const cards = useReportCards(s.id, can("academics.reportCards.read"));
   const a = account.data;
   const placement = cards.data?.student;
+  /* Category, religion, blood group, national ids and notes: the office and management only
+     (users.students.readSensitive); the server leaves them out for everyone else */
+  const sensitive = can("users.students.readSensitive");
 
   return (
     <div className="grid-2">
@@ -22,14 +25,18 @@ export function OverviewTab({ student: s }: { student: Student }) {
           items={[
             { label: "Admission number", value: s.admissionNumber },
             { label: "Admission date", value: formatDate(s.admissionDate) },
-            { label: "Blood group", value: s.bloodGroup },
-            { label: "Category", value: s.category },
-            { label: "Religion", value: s.religion },
-            { label: "Mother tongue", value: s.motherTongue },
-            { label: "PEN (UDISE+)", value: s.pen && <span className="mono">{s.pen}</span> },
-            { label: "APAAR id", value: s.apaarId && <span className="mono">{s.apaarId}</span> },
-            { label: "APAAR consent", value: s.apaarConsentOn ? formatDate(s.apaarConsentOn) : null },
-            { label: "Notes", value: s.description, wide: true }
+            ...(sensitive
+              ? [
+                  { label: "Blood group", value: s.bloodGroup },
+                  { label: "Category", value: s.category },
+                  { label: "Religion", value: s.religion },
+                  { label: "Mother tongue", value: s.motherTongue },
+                  { label: "PEN (UDISE+)", value: s.pen && <span className="mono">{s.pen}</span> },
+                  { label: "APAAR id", value: s.apaarId && <span className="mono">{s.apaarId}</span> },
+                  { label: "APAAR consent", value: s.apaarConsentOn ? formatDate(s.apaarConsentOn) : null },
+                  { label: "Notes", value: s.description, wide: true }
+                ]
+              : [])
           ]}
         />
       </Card>

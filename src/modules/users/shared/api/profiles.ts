@@ -1,12 +1,13 @@
 import { api, type Query } from "@/common/api";
 
-/* The account summary embedded in every profile (student, parent, teacher, staff) */
+/* The account summary embedded in every profile (student, parent, teacher, staff). A student's
+   email and phone are left out for those who may not read them (users.students.readContact). */
 export type UserSummary = {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
-  phone: string | null;
+  email?: string;
+  phone?: string | null;
   role: string;
 };
 

@@ -7,21 +7,24 @@ import type { Enrollment } from "./placement";
 
 export const STUDENTS_PATH = "/users/students";
 
+/* The directory fields come to everyone who may read students. The sensitive ones (blood group to
+   notes) come only on a single record and only with users.students.readSensitive; the account's
+   email and phone only with users.students.readContact (the keys are absent otherwise). */
 export type Student = {
   id: string;
   userId: string;
   studentCode: string;
   admissionNumber: string;
   admissionDate: string | null;
-  bloodGroup: string | null;
-  category: string | null;
-  religion: string | null;
+  bloodGroup?: string | null;
+  category?: string | null;
+  religion?: string | null;
   /* National ids (NEP 2020): UDISE+ PEN (11 digits), APAAR id (12 digits), the parents' consent date */
-  pen: string | null;
-  apaarId: string | null;
-  apaarConsentOn: string | null;
-  motherTongue: string | null;
-  description: string | null;
+  pen?: string | null;
+  apaarId?: string | null;
+  apaarConsentOn?: string | null;
+  motherTongue?: string | null;
+  description?: string | null;
   createdAt: string;
   user: UserSummary;
 };
@@ -37,9 +40,9 @@ export type ParentLink = {
   isPrimaryContact: boolean;
 };
 
-/* GET /users/students/:id/parents rows */
+/* GET /users/students/:id/parents rows (the parent's occupation and income are on the parent's own record) */
 export type StudentParent = ParentLink & {
-  parent: { id: string; parentCode: string; occupation: string | null; user: UserSummary };
+  parent: { id: string; parentCode: string; user: UserSummary };
 };
 
 /* Profile form values ("" = not set). The admission number is not one: the server generates
