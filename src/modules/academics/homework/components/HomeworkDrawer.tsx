@@ -1,5 +1,6 @@
 import { useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
@@ -50,6 +51,9 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     .filter(s => !teaching.scoped || mine?.isClassTeacher || mine?.subjectIds.includes(s.subjectId))
     .map(s => ({ value: s.subjectId, label: s.subject.subjectName }));
   const minDue = homework ? homework.assignedOn : todayIso();
+  /* Due within the academic year (AUD-059) */
+  const { selected: year } = useAcademicYear();
+  const maxDue = year && (!homework || homework.academicYearId === year.id) ? year.endDate : undefined;
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -58,6 +62,7 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     if (!values.title.trim()) e.title = "Give it a title";
     if (!values.dueDate) e.dueDate = "Pick the due date";
     else if (values.dueDate < minDue) e.dueDate = homework ? `Can't be before ${formatDate(minDue)}, the day it was set` : "Can't be in the past";
+    else if (maxDue && values.dueDate > maxDue) e.dueDate = `Can't be after ${formatDate(maxDue)}, when ${year?.yearName} ends`;
     if (values.maxMarks) {
       const n = Number(values.maxMarks);
       if (!(n > 0 && n <= 1000)) e.maxMarks = "More than 0, at most 1000";
@@ -160,7 +165,7 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
         <TextInput label="Title" required maxLength={200} {...form.text("title")} placeholder="Fractions – exercise 4.2" />
         <Textarea label="Instructions" rows={5} maxLength={5000} {...form.text("description")} placeholder="Optional: what to do, pages, how to hand it in" />
         <div className="form-grid">
-          <TextInput label="Due date" required type="date" min={minDue} {...form.text("dueDate")} />
+          <TextInput label="Due date" required type="date" min={minDue} max={maxDue} {...form.text("dueDate")} />
           <TextInput
             label="Out of (marks)"
             type="number"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Card, Page, PageHeader } from "@/common/ui";
+import { AdmissionAgeCard } from "../components/AdmissionAgeCard";
 import { RollNumberRuleCard } from "../components/RollNumberRuleCard";
 import { RollNumbersDialog } from "../components/RollNumbersDialog";
 import "../components/classes.css";
@@ -26,6 +27,7 @@ export default function RollNumbersPage() {
             <li>Changing the rule renumbers nobody: renumber a section or a class on Classes & sections, or the whole year here.</li>
           </ul>
         </Card>
+        <AdmissionAgeCard />
       </div>
       {rollAll && <RollNumbersDialog target={{ all: true }} label={`all of ${yearName}`} onClose={() => setRollAll(false)} />}
     </Page>

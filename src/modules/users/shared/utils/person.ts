@@ -1,5 +1,6 @@
 import type { Account } from "@/common/api";
 import { compact } from "@/common/hooks";
+import { todayIso } from "@/common/utils/format";
 
 export const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
 export const EMPLOYMENT_TYPES = ["FULL_TIME", "PART_TIME"] as const;
@@ -99,5 +100,8 @@ export function validatePerson(v: PersonValues): Record<string, string> {
   if (!v.email.trim()) e.email = "is required";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "must be a valid email";
   if (v.phone && !/^[+0-9 ()-]{5,20}$/.test(v.phone)) e.phone = "must be a valid phone number";
+  /* The API refuses the same (AUD-059); a student's age is also checked against the class on admission */
+  if (v.dob && v.dob > todayIso()) e.dob = "can't be in the future";
+  else if (v.dob && v.dob < "1900-01-01") e.dob = "must be 1900-01-01 or later";
   return e;
 }

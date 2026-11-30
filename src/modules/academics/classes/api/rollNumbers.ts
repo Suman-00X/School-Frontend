@@ -12,12 +12,15 @@ export const ROLL_NUMBER_ORDERS: { value: RollNumberOrder; label: string; hint: 
 
 export const orderLabel = (o: RollNumberOrder | undefined) => ROLL_NUMBER_ORDERS.find(r => r.value === o)?.label ?? "";
 
-export type RollNumberPolicy = { rollNumberOrder: RollNumberOrder; updatedAt: string | null };
+/* ageToleranceYears: the admission age rule (AUD-059): a class takes students of its usual age
+   (Class 1: 6 when the year starts) give or take this many years; null: no age rule */
+export type RollNumberPolicy = { rollNumberOrder: RollNumberOrder; ageToleranceYears: number | null; updatedAt: string | null };
 
 export const ROLL_POLICY_PATH = "/academics/enrollments/policy";
 export const ENROLLMENTS_PATH = "/academics/enrollments";
 
-export const updateRollPolicy = (body: { rollNumberOrder: RollNumberOrder }) => api.patch<RollNumberPolicy>(ROLL_POLICY_PATH, body);
+export const updateRollPolicy = (body: { rollNumberOrder?: RollNumberOrder; ageToleranceYears?: number | null }) =>
+  api.patch<RollNumberPolicy>(ROLL_POLICY_PATH, body);
 
 /* Exactly one: a section, every section of a class, or every section of the year */
 export type RollTarget = { sectionId: string } | { classId: string } | { all: true };

@@ -1,8 +1,10 @@
 import { useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
+import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import { formatDate } from "@/common/utils/format";
 import { createExam, EXAMS_PATH, updateExam, type Exam, type ExamInput, type ExamPatch, type ExamType } from "../api/exams";
 import { useGradeScales } from "../api/grading";
 
@@ -58,6 +60,9 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
   const create = useApiMutation(createExam, { invalidate: [EXAMS_PATH] });
   const update = useApiMutation(updateExam, { invalidate: [EXAMS_PATH] });
   const { values, errors } = form;
+  /* The exam's academic year: its dates stay inside it */
+  const { selected, years } = useAcademicYear();
+  const inYear = exam ? (years.find(y => y.id === exam.academicYearId) ?? null) : selected;
 
   useEffect(() => {
     if (open) form.reset(exam ? toValues(exam) : EMPTY);
@@ -80,6 +85,13 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
     const e: Record<string, string> = {};
     if (!values.examName.trim()) e.examName = "Give the exam a name";
     if (values.startDate && values.endDate && values.endDate < values.startDate) e.endDate = "Must be on or after the start date";
+    /* Inside the academic year (the API refuses the same, AUD-059) */
+    if (inYear) {
+      const outside = (d: string) => !!d && (d < inYear.startDate || d > inYear.endDate);
+      const within = `Must be within ${inYear.yearName} (${formatDate(inYear.startDate)} to ${formatDate(inYear.endDate)})`;
+      if (outside(values.startDate)) e.startDate = within;
+      if (outside(values.endDate)) e.endDate = within;
+    }
     form.setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -148,8 +160,8 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
           <RadioGroup aria-label="Exam type" options={exam ? EDIT_TYPE_OPTIONS : TYPE_OPTIONS} value={values.examType} onChange={v => form.set("examType", v)} />
         </Field>
         <div className="form-grid">
-          <TextInput label="Starts" type="date" {...form.text("startDate")} />
-          <TextInput label="Ends" type="date" min={values.startDate || undefined} {...form.text("endDate")} />
+          <TextInput label="Starts" type="date" min={inYear?.startDate} max={inYear?.endDate} {...form.text("startDate")} />
+          <TextInput label="Ends" type="date" min={values.startDate || inYear?.startDate} max={inYear?.endDate} {...form.text("endDate")} />
         </div>
         <Select
           label="Grade scale"

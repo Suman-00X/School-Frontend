@@ -1,5 +1,5 @@
 import { Select, TextInput, Textarea } from "@/common/ui";
-import { enumOptions } from "@/common/utils/format";
+import { enumOptions, todayIso } from "@/common/utils/format";
 import { BLOOD_GROUPS, EMPLOYMENT_TYPES, GENDERS, TEACHER_QUALIFICATIONS, type EmploymentValues, type PersonValues } from "../utils/person";
 
 type Bind<T> = {
@@ -25,7 +25,7 @@ export function PersonFields({ form, disabled, emailHint }: { form: Bind<PersonV
       <TextInput label="Email" type="email" required autoComplete="off" hint={emailHint} {...f("email")} />
       <TextInput label="Phone" type="tel" placeholder="+91 98765 43210" {...f("phone")} />
       <Select label="Gender" placeholder="Not set" options={enumOptions(GENDERS)} {...f("gender")} />
-      <TextInput label="Date of birth" type="date" {...f("dob")} />
+      <TextInput label="Date of birth" type="date" min="1900-01-01" max={todayIso()} {...f("dob")} />
       <Textarea label="Address" maxLength={500} rows={2} fieldClassName="span-2" {...f("address")} />
     </div>
   );
