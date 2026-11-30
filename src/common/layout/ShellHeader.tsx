@@ -53,9 +53,10 @@ export function DrillHeader({
       <Link to={back} className="drill-back" aria-label={backLabel} title={backLabel}>
         <ArrowLeft />
       </Link>
-      <div className="drill-title" title={typeof title === "string" ? title : undefined}>
+      {/* The page's heading: a record page has no other h1 */}
+      <h1 className="drill-title" title={typeof title === "string" ? title : undefined}>
         {title}
-      </div>
+      </h1>
       {tabs && (
         <nav className="header-tabs" role="tablist">
           {tabs

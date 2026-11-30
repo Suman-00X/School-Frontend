@@ -38,7 +38,7 @@ export default function HomePage() {
 
   return (
     <Page>
-      <PageHeader title={firstName ? `${greeting()}, ${firstName}` : greeting()} subtitle={longDate(overview.data?.today ?? todayIso())} />
+      <PageHeader title={firstName ? `${greeting()}, ${firstName}` : greeting()} documentTitle="Home" subtitle={longDate(overview.data?.today ?? todayIso())} />
       <div className="stack">
         {/* Absent teachers' periods still to plan today (ADMIN, PRINCIPAL); gone once all are planned */}
         <SubstitutionHighlight />

@@ -8,12 +8,15 @@ export function PageHeader({
   title,
   subtitle,
   actions,
-  breadcrumbs
+  breadcrumbs,
+  documentTitle
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   breadcrumbs?: Crumb[];
+  /* The browser tab's name for the page when the heading isn't one (a greeting) */
+  documentTitle?: string;
 }) {
   return (
     <header className="page-header">
@@ -28,7 +31,7 @@ export function PageHeader({
             ))}
           </nav>
         )}
-        <h1>{title}</h1>
+        <h1 data-page-title={documentTitle}>{title}</h1>
         {subtitle && <p className="page-subtitle">{subtitle}</p>}
       </div>
       {actions && <div className="page-actions">{actions}</div>}

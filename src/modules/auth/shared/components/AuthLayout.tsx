@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { BRAND_ICON } from "@/app/navigation";
 
 /* The centred card used by sign-in and the password-link pages (no session, so no school logo) */
@@ -16,6 +16,10 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   const Brand = BRAND_ICON;
+  /* The browser tab says which page this is (signed-in pages are titled by the shell) */
+  useEffect(() => {
+    document.title = typeof title === "string" ? `${title} · School portal` : "School portal";
+  }, [title]);
   return (
     <div className="auth-page">
       <main className="auth-card">
