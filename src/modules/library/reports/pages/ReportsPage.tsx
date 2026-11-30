@@ -101,7 +101,8 @@ function Report({ id, about }: { id: ReportId; about: string }) {
     to: todayIso(),
     since: addDaysIso(-90),
     role: "",
-    limit: "20"
+    /* "Top N": sent as the API's limit, but not named limit in the URL (that is the page size) */
+    top: "20"
   };
   const { params, setParam } = useListParams(defaults);
   const [exporting, setExporting] = useState<"csv" | "xlsx" | null>(null);
@@ -117,8 +118,8 @@ function Report({ id, about }: { id: ReportId; about: string }) {
     else if (params.from && params.to < params.from) errors.to = "must be on or after the start";
   }
   if (id === "most-borrowed") {
-    if (!isWhole(params.limit) || Number(params.limit) < 1 || Number(params.limit) > 100) errors.limit = "1 to 100";
-    query.limit = params.limit;
+    if (!isWhole(params.top) || Number(params.top) < 1 || Number(params.top) > 100) errors.top = "1 to 100";
+    query.limit = params.top;
   }
   if (id === "inactive-borrowers") {
     query.since = params.since;
@@ -152,13 +153,13 @@ function Report({ id, about }: { id: ReportId; about: string }) {
   if (id === "most-borrowed")
     bar.push(
       <Select
-        key="limit"
+        key="top"
         label="Show"
         className="select-sm"
-        value={params.limit}
-        onChange={e => setParam("limit", e.target.value)}
+        value={params.top}
+        onChange={e => setParam("top", e.target.value)}
         options={["10", "20", "50", "100"].map(n => ({ value: n, label: `Top ${n}` }))}
-        error={fieldError("limit")}
+        error={errors.top ?? serverField.limit}
       />
     );
   if (id === "inactive-borrowers")

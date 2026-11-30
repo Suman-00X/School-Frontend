@@ -3,8 +3,11 @@ import { useSearchParams } from "react-router-dom";
 
 /* List state (page, limit, filters) kept in the page URL so refresh and shared links keep it.
    const { params, setParam, setParams, setPage } = useListParams({ role: "", status: "" });
-   Any filter change goes back to page 1. */
-export function useListParams<F extends Record<string, string>>(filterDefaults: F, opts: { limit?: number } = {}) {
+   Any filter change goes back to page 1.
+   `page` and `limit` are the hook's own numbers (pagination), so no filter may use those names:
+   a string filter called `limit` would be replaced by the page size (a "Top N" filter is `top`). */
+type Reserved = { page?: never; limit?: never };
+export function useListParams<F extends Record<string, string> & Reserved>(filterDefaults: F, opts: { limit?: number } = {}) {
   const [search, setSearch] = useSearchParams();
   const defaultsKey = JSON.stringify(filterDefaults);
 
