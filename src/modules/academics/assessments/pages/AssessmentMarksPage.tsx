@@ -1,9 +1,10 @@
 /* One teacher assessment: its details and every student's marks. ABSENT counts 0%; EXEMPT and
    MEDICAL leave the item out for that student; an empty row counts 0% once anyone has marks.
    Homework items take their marks from grading the submissions: only a status is set here. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { NotebookPen, Pencil, Save, Trash2 } from "lucide-react";
+import { isVersionConflict } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
@@ -55,10 +56,24 @@ export default function AssessmentMarksPage() {
   const item = data?.assessment;
   const homework = !!item?.homeworkId;
   const originals = useMemo(() => Object.fromEntries((data?.students ?? []).map(s => [s.studentId, rowOf(s, homework)])), [data, homework]);
+  /* New data (a save, or someone else's changes after a conflict) replaces the rows not edited
+     here; rows edited here keep what was typed */
+  const loaded = useRef(originals);
   useEffect(() => {
-    setRows(originals);
-    setErrors({});
+    setRows(rs =>
+      Object.fromEntries(
+        Object.entries(originals).map(([id, fresh]) => {
+          const was = loaded.current[id];
+          const mine = rs[id];
+          return [id, mine && was && !sameRow(mine, was) ? mine : fresh];
+        })
+      )
+    );
+    /* Another item: its rows start without the last one's errors */
+    if (Object.keys(originals).some(id => !(id in loaded.current))) setErrors({});
+    loaded.current = originals;
   }, [originals]);
+  const versions = useMemo(() => new Map((data?.students ?? []).map(s => [s.studentId, s.version ?? null])), [data]);
 
   const locked = !!item?.bucket?.locked;
   const canEdit = can("academics.assessments.manage") && !readOnly && !locked;
@@ -109,7 +124,30 @@ export default function AssessmentMarksPage() {
     setErrors(errs);
     if (Object.keys(errs).length) return toast.error("Fix the highlighted marks first");
     if (!entries.length) return;
-    save.mutate({ id: item.id, marks: entries }, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    /* Each entry carries the version it was edited from (AUD-054) */
+    const sent = entries.map(e => ({ ...e, version: versions.get(e.studentId) ?? null }));
+    save.mutate(
+      { id: item.id, marks: sent },
+      {
+        onSuccess: res => {
+          toast.success(res.message);
+          setErrors({});
+        },
+        onError: err => {
+          if (isVersionConflict(err)) {
+            /* Their marks are reloaded under the typed ones (kept): the rows they changed say so */
+            const byRow: Record<string, string> = {};
+            for (const d of err.details) {
+              const m = /^marks\.(\d+)$/.exec(d.field);
+              const entry = m ? sent[Number(m[1])] : undefined;
+              if (entry) byRow[entry.studentId] = d.message;
+            }
+            setErrors(byRow);
+            toast.error(`${err.message.replace(/ Reload to see.*$/, "")} Your entries are kept: check the marked rows, then save again to keep yours.`);
+          } else toast.error(err);
+        }
+      }
+    );
   };
 
   const askRemove = async () => {

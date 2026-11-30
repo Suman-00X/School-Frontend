@@ -87,10 +87,13 @@ export type ItemMarks = {
     marksObtained: number | null;
     remarks: string | null;
     percentage: number | null;
+    /* The entry's version (null: no entry): sent back as MarksEntry.version */
+    version?: string | null;
   }[];
 };
 
-export type MarksEntry = { studentId: string; status?: EntryStatus; marksObtained?: number; remarks?: string; clear?: boolean };
+/* version: the entry's version as loaded (null: none); 409 VERSION_CONFLICT when someone saved it since */
+export type MarksEntry = { studentId: string; status?: EntryStatus; marksObtained?: number; remarks?: string; clear?: boolean; version?: string | null };
 
 export const ASSESSMENTS_PATH = "/academics/assessments";
 export const assessmentPath = (id: string) => `${ASSESSMENTS_PATH}/${id}`;
