@@ -22,26 +22,49 @@ export type Enrollment = {
   admissionType: AdmissionType;
   status: EnrollmentStatus;
   description: string | null;
+  /* Placed in a full section by an administrator: why */
+  capacityOverrideReason?: string | null;
   student: { id: string; studentCode: string; admissionNumber: string | null; user: { firstName: string; lastName: string } };
   section: { id: string; sectionName: string };
   createdAt: string;
   updatedAt: string;
 };
 
-export type EnrollInput = { studentId: string; sectionId: string; rollNumber?: string; admissionType?: AdmissionType; description?: string };
-export type EnrollmentChanges = Partial<{ sectionId: string; rollNumber: string; status: EnrollmentStatus; admissionType: AdmissionType; description: string }>;
+/* capacityOverrideReason: placing a student in a full section (an administrator; see useCapacityOverride) */
+export type EnrollInput = { studentId: string; sectionId: string; rollNumber?: string; admissionType?: AdmissionType; description?: string; capacityOverrideReason?: string };
+export type EnrollmentChanges = Partial<{
+  sectionId: string;
+  rollNumber: string;
+  status: EnrollmentStatus;
+  admissionType: AdmissionType;
+  description: string;
+  capacityOverrideReason: string;
+}>;
 
 export const enroll = (body: EnrollInput) => api.post<Enrollment>(ENROLLMENTS_PATH, body);
 export const updateEnrollment = ({ id, ...body }: EnrollmentChanges & { id: string }) => api.patch<Enrollment>(`${ENROLLMENTS_PATH}/${id}`, body);
 
 /* One student into a section of another year; their old enrollment is closed (LEFT) */
-export type PromoteInput = { studentId: string; fromAcademicYearId: string; toAcademicYearId: string; toSectionId: string; admissionType?: AdmissionType };
+export type PromoteInput = {
+  studentId: string;
+  fromAcademicYearId: string;
+  toAcademicYearId: string;
+  toSectionId: string;
+  admissionType?: AdmissionType;
+  capacityOverrideReason?: string;
+};
 export const promote = (body: PromoteInput) => api.post<Enrollment>(`${ENROLLMENTS_PATH}/promotions`, body, { academicYearId: null });
 
 /* A whole section: everyone PROMOTE to toSectionId unless an override says otherwise */
 export type PromotionAction = "PROMOTE" | "REPEAT" | "LEAVE";
 export type PromotionOverride = { studentId: string; action: PromotionAction; toSectionId?: string };
-export type BulkPromoteInput = { fromSectionId: string; toAcademicYearId: string; toSectionId: string; overrides: PromotionOverride[] };
+export type BulkPromoteInput = {
+  fromSectionId: string;
+  toAcademicYearId: string;
+  toSectionId: string;
+  overrides: PromotionOverride[];
+  capacityOverrideReason?: string;
+};
 export type BulkPromotionResult = {
   promoted: number;
   repeated: number;

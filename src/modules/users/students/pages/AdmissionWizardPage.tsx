@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { AcademicYear } from "@/common/api";
 import { CalendarRange, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, PageLoader, Stepper, useToast, useUnsavedGuard } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
@@ -85,6 +86,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   const [result, setResult] = useState<AdmissionResult | null>(null);
   const [consents, setConsents] = useState(emptyAdmissionConsents);
   const admit = useApiMutation(admitStudent, { invalidate: ["/users", "/academics/enrollments"] });
+  const capacity = useCapacityOverride();
   /* Leaving the page or closing the tab would drop what was typed: ask first (not once admitted) */
   const [blank] = useState(() => JSON.stringify([person.values, profile.values, enrollment]));
   useUnsavedGuard(!result && (cards.length > 0 || JSON.stringify([person.values, profile.values, enrollment]) !== blank));
@@ -133,12 +135,22 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
         setMessage("Please correct the highlighted fields.");
         return;
       }
+    send();
+  };
+
+  /* capacityOverrideReason: an administrator admits into a full section (asked on a 409) */
+  const send = (capacityOverrideReason?: string) =>
     admit.mutate(
       {
         user: personPayload(person.values),
         profile: Object.fromEntries(Object.entries(profile.values).filter(([, v]) => v.trim() !== "")),
         parents: cardsPayload(cards),
-        enrollment: { academicYearId: enrollment.academicYearId, sectionId: enrollment.sectionId, admissionType: enrollment.admissionType },
+        enrollment: {
+          academicYearId: enrollment.academicYearId,
+          sectionId: enrollment.sectionId,
+          admissionType: enrollment.admissionType,
+          ...(capacityOverrideReason && { capacityOverrideReason })
+        },
         ...(admissionConsentsPayload(consents).length ? { consents: admissionConsentsPayload(consents) } : {})
       },
       {
@@ -146,7 +158,9 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           toast.success(res.message);
           setResult(res.data);
         },
-        onError: err => {
+        onError: async err => {
+          const reason = await capacity.ask(err);
+          if (reason) return send(reason);
           /* Emails already loaded here (pickers) help tell whose email a 409 is about */
           const cached = <T,>(key: string) => queryClient.getQueryData<{ rows: T[] }>([key, "all"])?.rows ?? [];
           const r = routeAdmissionError(err, {
@@ -164,13 +178,13 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
         }
       }
     );
-  };
 
   if (result) return <AdmissionSuccess result={result} onAnother={onAnother} />;
 
   return (
     <div className="stack">
       <Stepper steps={STEPS} current={step} onStepClick={go} />
+      {capacity.dialog}
 
       {step === 0 && (
         <>

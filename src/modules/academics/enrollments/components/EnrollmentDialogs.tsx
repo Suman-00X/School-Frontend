@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { StudentSelect } from "@/modules/users";
@@ -33,6 +34,7 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const add = useApiMutation(enroll, { invalidate: [ENROLLMENTS_PATH] });
+  const capacity = useCapacityOverride();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -42,28 +44,34 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
     setErrors(errs);
     setFormError(null);
     if (Object.keys(errs).length) return;
-    add.mutate(
-      {
-        studentId,
-        sectionId,
-        admissionType,
-        ...(rollNumber.trim() ? { rollNumber: rollNumber.trim() } : {}),
-        ...(description.trim() ? { description: description.trim() } : {})
-      },
-      {
-        onSuccess: res => {
-          toast.success(res.message);
-          onClose();
+    const send = (capacityOverrideReason?: string) =>
+      add.mutate(
+        {
+          studentId,
+          sectionId,
+          admissionType,
+          ...(rollNumber.trim() ? { rollNumber: rollNumber.trim() } : {}),
+          ...(description.trim() ? { description: description.trim() } : {}),
+          ...(capacityOverrideReason && { capacityOverrideReason })
         },
-        onError: err => {
-          /* The server names the clash: "Roll number 6A-012 is already used in Class 6-A, by …" */
-          if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))) setErrors({ rollNumber: err.message });
-          else if (isApiError(err) && err.status === 409) setErrors({ studentId: err.message });
-          else if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
-          setFormError(errorMessage(err));
+        {
+          onSuccess: res => {
+            toast.success(res.message);
+            onClose();
+          },
+          onError: async err => {
+            /* A full section: an administrator may place the student anyway, with a reason */
+            const reason = await capacity.ask(err);
+            if (reason) return send(reason);
+            /* The server names the clash: "Roll number 6A-012 is already used in Class 6-A, by …" */
+            if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))) setErrors({ rollNumber: err.message });
+            else if (isApiError(err) && err.status === 409 && !err.fieldErrors().capacityOverrideReason) setErrors({ studentId: err.message });
+            else if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
+            setFormError(errorMessage(err));
+          }
         }
-      }
-    );
+      );
+    send();
   };
 
   return (
@@ -109,6 +117,7 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
         </Field>
         <Textarea label="Note" rows={2} maxLength={1000} value={description} onChange={e => setDescription(e.target.value)} />
       </form>
+      {capacity.dialog}
     </Dialog>
   );
 }
@@ -125,6 +134,7 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
   const [formError, setFormError] = useState<string | null>(null);
   const sections = useYearSections(toYear);
   const run = useApiMutation(promote, { invalidate: [ENROLLMENTS_PATH] });
+  const capacity = useCapacityOverride();
   const name = studentLabel(enrollment);
 
   const submit = (e: FormEvent) => {
@@ -135,19 +145,31 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
     setErrors(errs);
     setFormError(null);
     if (Object.keys(errs).length || !year) return;
-    run.mutate(
-      { studentId: enrollment.studentId, fromAcademicYearId: year.id, toAcademicYearId: toYear, toSectionId: toSection, admissionType },
-      {
-        onSuccess: res => {
-          toast.success(res.message);
-          onClose();
+    const from = year.id;
+    const send = (capacityOverrideReason?: string) =>
+      run.mutate(
+        {
+          studentId: enrollment.studentId,
+          fromAcademicYearId: from,
+          toAcademicYearId: toYear,
+          toSectionId: toSection,
+          admissionType,
+          ...(capacityOverrideReason && { capacityOverrideReason })
         },
-        onError: err => {
-          if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
-          setFormError(errorMessage(err));
+        {
+          onSuccess: res => {
+            toast.success(res.message);
+            onClose();
+          },
+          onError: async err => {
+            const reason = await capacity.ask(err);
+            if (reason) return send(reason);
+            if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
+            setFormError(errorMessage(err));
+          }
         }
-      }
-    );
+      );
+    send();
   };
 
   return (
@@ -203,6 +225,7 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
           <RadioGroup aria-label="Admission type" options={ADMISSION_TYPES} value={admissionType} onChange={setAdmissionType} />
         </Field>
       </form>
+      {capacity.dialog}
     </Dialog>
   );
 }

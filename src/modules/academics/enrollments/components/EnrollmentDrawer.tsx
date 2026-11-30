@@ -3,6 +3,7 @@ import { ArrowUpRight, LogOut } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, StatusBadge, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { SectionSelect, sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
@@ -17,6 +18,7 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
   const { selected: year, readOnly } = useAcademicYear();
   const { byId } = useSectionOptions();
   const save = useApiMutation(updateEnrollment, { invalidate: [ENROLLMENTS_PATH] });
+  const capacity = useCapacityOverride();
   const [sectionId, setSectionId] = useState(enrollment.sectionId);
   const [rollNumber, setRollNumber] = useState(enrollment.rollNumber ?? "");
   const [admissionType, setAdmissionType] = useState<AdmissionType>(enrollment.admissionType);
@@ -54,16 +56,19 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
       setErrors({ rollNumber: "A roll number can be changed, not removed" });
       return;
     }
-    save.mutate(
-      { id: enrollment.id, ...changes },
-      {
-        onSuccess: res => {
-          toast.success(res.message);
-          onClose();
-        },
-        onError
-      }
-    );
+    const send = (capacityOverrideReason?: string) =>
+      save.mutate(
+        { id: enrollment.id, ...changes, ...(capacityOverrideReason && { capacityOverrideReason }) },
+        {
+          onSuccess: res => {
+            toast.success(res.message);
+            onClose();
+          },
+          /* The new section is full: an administrator may move the student anyway, with a reason */
+          onError: err => void capacity.ask(err).then(reason => (reason ? send(reason) : onError(err)))
+        }
+      );
+    send();
   };
 
   const markLeft = async () => {
@@ -171,6 +176,7 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
         </Field>
         <Textarea label="Note" rows={2} maxLength={1000} value={description} error={errors.description} onChange={e => setDescription(e.target.value)} />
       </form>
+      {capacity.dialog}
     </Drawer>
   );
 }
