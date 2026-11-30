@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import { PublicOnly, RequireAuth } from "@/common/auth";
+import { RootRouteError, RouteError } from "@/common/errors";
 import { AppShell } from "@/common/layout/AppShell";
 import { NotFound, Page } from "@/common/ui";
 import { linkRoutes as authLinkRoutes, publicRoutes as authPublicRoutes, routes as authRoutes } from "@/modules/auth";
@@ -19,47 +20,59 @@ import { routes as reportsRoutes } from "@/modules/reports";
 import { routes as filesRoutes } from "@/modules/files";
 import { routes as helpdeskRoutes } from "@/modules/helpdesk";
 
+/* Errors thrown while rendering: under the shell only the content area shows <RouteError> (the
+   rail and header stay); anything above it (sign-in pages, the shell itself) gets <RootRouteError> */
 export const router = createBrowserRouter([
   {
-    element: (
-      <PublicOnly>
-        <Outlet />
-      </PublicOnly>
-    ),
-    children: authPublicRoutes
-  },
-  ...authLinkRoutes,
-  {
-    element: <RequireAuth />,
+    errorElement: <RootRouteError />,
     children: [
       {
-        element: <AppShell />,
+        element: (
+          <PublicOnly>
+            <Outlet />
+          </PublicOnly>
+        ),
+        children: authPublicRoutes
+      },
+      ...authLinkRoutes,
+      {
+        element: <RequireAuth />,
         children: [
-          ...homeRoutes,
-          ...authRoutes,
-          /* Admin › User Management: the user lists and imports share one side list */
-          { element: <UserManagementLayout />, children: [...userListRoutes, ...importListRoutes] },
-          ...userRoutes,
-          ...academicsRoutes,
-          ...portalRoutes,
-          ...financeRoutes,
-          ...communicationRoutes,
-          ...libraryRoutes,
-          ...transportRoutes,
-          ...hostelRoutes,
-          ...hrRoutes,
-          ...inventoryRoutes,
-          ...reportsRoutes,
-          ...filesRoutes,
-          ...helpdeskRoutes,
-          ...administrationRoutes,
           {
-            path: "*",
-            element: (
-              <Page>
-                <NotFound message="This page does not exist." />
-              </Page>
-            )
+            element: <AppShell />,
+            children: [
+              {
+                errorElement: <RouteError />,
+                children: [
+                  ...homeRoutes,
+                  ...authRoutes,
+                  /* Admin › User Management: the user lists and imports share one side list */
+                  { element: <UserManagementLayout />, children: [...userListRoutes, ...importListRoutes] },
+                  ...userRoutes,
+                  ...academicsRoutes,
+                  ...portalRoutes,
+                  ...financeRoutes,
+                  ...communicationRoutes,
+                  ...libraryRoutes,
+                  ...transportRoutes,
+                  ...hostelRoutes,
+                  ...hrRoutes,
+                  ...inventoryRoutes,
+                  ...reportsRoutes,
+                  ...filesRoutes,
+                  ...helpdeskRoutes,
+                  ...administrationRoutes,
+                  {
+                    path: "*",
+                    element: (
+                      <Page>
+                        <NotFound message="This page does not exist." />
+                      </Page>
+                    )
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
