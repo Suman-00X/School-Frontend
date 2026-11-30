@@ -19,5 +19,6 @@ export const routes: RouteObject[] = [
   { path: "/me/teaching/timetable", element: <RequirePermission permission="portal.learning.teaching"><TeachingTimetablePage /></RequirePermission> }
 ];
 
-/* Home: the low-attendance warning for families */
+/* Home: the low-attendance warning for families, the family and teacher cards */
 export { AttendanceWarning } from "./components/AttendanceWarning";
+export { FamilyHome } from "./components/FamilyHome";

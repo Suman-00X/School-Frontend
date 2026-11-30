@@ -31,5 +31,5 @@ export const routes: RouteObject[] = [
   ...hrRoutes
 ];
 
-/* Home: the low-attendance warning for families (D-85) */
-export { AttendanceWarning } from "./learning";
+/* Home: the low-attendance warning for families (D-85), the family cards (AUD-102) */
+export { AttendanceWarning, FamilyHome } from "./learning";

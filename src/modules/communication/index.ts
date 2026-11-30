@@ -8,4 +8,4 @@ import { routes as activityRoutes } from "./activity";
 export const routes: RouteObject[] = [...announcementRoutes, ...notificationRoutes, ...activityRoutes];
 
 /* For the app shell: the bell with the unread count */
-export { NotificationBell, useUnreadCount } from "./notifications";
+export { LatestNotices, NotificationBell, useUnreadCount } from "./notifications";

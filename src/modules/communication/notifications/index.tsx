@@ -9,4 +9,5 @@ export const routes: RouteObject[] = [
 ];
 
 export { NotificationBell } from "./components/NotificationBell";
+export { LatestNotices } from "./components/LatestNotices";
 export { useUnreadCount } from "./api/notifications";

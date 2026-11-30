@@ -1,13 +1,15 @@
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
-import { LowAttendanceHighlight, MyDutiesCard, SubstitutionHighlight } from "@/modules/academics";
-import { AttendanceWarning } from "@/modules/portal";
+import { LowAttendanceHighlight, MyDutiesCard, SubstitutionHighlight, TeacherToday } from "@/modules/academics";
+import { LatestNotices } from "@/modules/communication";
+import { AttendanceWarning, FamilyHome } from "@/modules/portal";
 import { Page, PageHeader } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { OVERVIEW_PATH, type Overview } from "../api/overview";
 import { GetStartedCard } from "../components/GetStartedCard";
 import { OverviewKpis } from "../components/OverviewKpis";
 import { QuickLinks } from "../components/QuickLinks";
+import { WorkFigures } from "../components/WorkFigures";
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -28,7 +30,10 @@ const SETUP_PERMISSIONS = [
 const longDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-/* SH-05 (first cut: overview KPIs, setup checklist, quick links; module widgets come later) */
+/* SH-05 · Home, by what the person does (UX-010): families get a card per child (attendance
+   today, fees with Pay, homework, diary), teachers their day (classes, registers to take,
+   homework to review, leave to decide), module owners today's figures; school leaders the
+   overview KPIs and the setup checklist; everyone the latest notices and their quick links. */
 export default function HomePage() {
   const { me, session, can, canAny } = useAuth();
   const showOverview = can("reports.dashboards.overview");
@@ -45,16 +50,16 @@ export default function HomePage() {
         {/* Attendance for the year below the school's threshold: teachers' students, a family's children */}
         <LowAttendanceHighlight />
         <AttendanceWarning />
+        <FamilyHome />
+        <TeacherToday />
         {showOverview && <OverviewKpis />}
+        <WorkFigures />
         <MyDutiesCard />
-        {canAny(...SETUP_PERMISSIONS) ? (
-          <div className="grid-2" style={{ alignItems: "start" }}>
-            <GetStartedCard />
-            <QuickLinks />
-          </div>
-        ) : (
+        {canAny(...SETUP_PERMISSIONS) && <GetStartedCard />}
+        <div className="home-pair">
+          <LatestNotices />
           <QuickLinks />
-        )}
+        </div>
       </div>
     </Page>
   );

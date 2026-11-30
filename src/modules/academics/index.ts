@@ -40,7 +40,7 @@ export { useEventsBetween, useWorkingDays, eventTone, eventTypeLabel, EVENT_TYPE
 /* Substitution planning (AC-12): the home page's highlight and its overlay, and a teacher's duties */
 export { SubstitutionHighlight, SubstitutionOverlay, MyDutiesCard } from "./substitutions";
 /* Low attendance (D-85): the teacher's home highlight */
-export { LowAttendanceHighlight } from "./attendance";
+export { LowAttendanceHighlight, TeacherToday } from "./attendance";
 
 /* Behaviour log books (AC-18): the student profile's tab and the portal's page (PO-12) */
 export {
