@@ -1,13 +1,29 @@
 import { useApiGet } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
 
-/* GET /finance/settings (FI-06 owns the page; refunds only read the approval limit) */
-export type FinanceSettings = { refundApprovalLimit: number; updatedBy: string | null; updatedAt: string | null };
+/* GET /finance/settings (FI-06 owns the page; refunds read the approval limit, the counter the dates a payment may carry) */
+export type FinanceSettings = {
+  refundApprovalLimit: number;
+  paymentBackdateDays: number;
+  today: string;
+  earliestPaymentDate: string;
+  updatedBy: string | null;
+  updatedAt: string | null;
+};
+
+const useSettings = () => {
+  const { can } = useAuth();
+  return useApiGet<FinanceSettings>("/finance/settings", undefined, { enabled: can("finance.settings.read") });
+};
 
 export function useRefundApprovalLimit() {
-  const { can } = useAuth();
-  const q = useApiGet<FinanceSettings>("/finance/settings", undefined, { enabled: can("finance.settings.read") });
-  return q.data?.refundApprovalLimit;
+  return useSettings().data?.refundApprovalLimit;
+}
+
+/* The dates a counter payment may carry, at the school: { today, earliest, days } (undefined while loading) */
+export function usePaymentDateWindow() {
+  const s = useSettings().data;
+  return s ? { today: s.today, earliest: s.earliestPaymentDate, days: s.paymentBackdateDays } : undefined;
 }
 
 /* What happens when this person asks for a refund: an administrator's runs at once; an

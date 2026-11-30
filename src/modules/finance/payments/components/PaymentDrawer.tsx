@@ -89,6 +89,7 @@ export function PaymentDrawer({ paymentId, onClose }: { paymentId: string | null
               { label: "Kept as credit", value: p.excessAmount ? money(p.excessAmount) : null, hidden: !p.excessAmount },
               { label: "Refunded", value: p.refundedAmount ? money(p.refundedAmount) : null, hidden: !p.refundedAmount },
               { label: "Notes", value: p.notes, wide: true, hidden: !p.notes },
+              { label: "Why dated earlier", value: p.backdateReason, wide: true, hidden: !p.backdateReason },
               { label: "Voided", value: p.voidedAt ? formatDateTime(p.voidedAt) : null, hidden: !p.voidedAt },
               { label: "Voided by", value: <UserName id={p.voidedBy ?? null} name={p.voidedByName ?? null} />, hidden: !p.voidedAt },
               { label: "Why voided", value: p.voidReason, wide: true, hidden: !p.voidReason },

@@ -16,6 +16,7 @@ import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { isOpen, useStatement, type Invoice } from "../../invoices/api/invoices";
 import { ApplyCreditDialog } from "../../credits/components/ApplyCreditDialog";
 import { downloadReceipt, duplicateOf, recordPayment, type OfflinePaymentInput, type Payment } from "../api/payments";
+import { usePaymentDateWindow } from "../api/financeSettings";
 import "../../shared/operations.css";
 
 const REFERENCE_HINTS: Record<OfflineMethod, string> = {
@@ -268,7 +269,16 @@ function OpenInvoices({
 
 function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p: Payment, message: string) => void }) {
   const money = useMoney();
-  const form = useForm({ amount: invoice ? String(invoice.balance) : "", method: "CASH" as OfflineMethod, reference: "", paidAt: todayIso(), notes: "" });
+  const { me } = useAuth();
+  const dates = usePaymentDateWindow();
+  const form = useForm({
+    amount: invoice ? String(invoice.balance) : "",
+    method: "CASH" as OfflineMethod,
+    reference: "",
+    paidAt: dates?.today ?? todayIso(),
+    backdateReason: "",
+    notes: ""
+  });
   const record = useApiMutation(recordPayment, { invalidate: ["/finance/"] });
   const keyFor = useIdempotencyKey();
   const confirm = useConfirm();
@@ -296,10 +306,23 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
       }
     );
 
+  /* The dates the payment may carry, at the school: never in the future or before the invoice
+     was issued; at most the back-dating window back, except for an administrator with a reason */
+  const isAdmin = me?.role === "ADMIN";
+  const latest = dates?.today ?? todayIso();
+  const windowStart = dates && invoice && dates.earliest > invoice.issueDate ? dates.earliest : invoice?.issueDate;
+  const earliest = isAdmin ? invoice?.issueDate : windowStart;
+  const needsReason = isAdmin && !!dates && !!form.values.paidAt && form.values.paidAt < dates.earliest;
+
   const submit = () => {
     if (!invoice) return;
     const amount = parseAmount(form.values.amount);
     const errors: Record<string, string> = {};
+    const paidAt = form.values.paidAt;
+    if (paidAt && paidAt > latest) errors.paidAt = "Not in the future";
+    else if (paidAt && earliest && paidAt < earliest)
+      errors.paidAt = paidAt < invoice.issueDate ? `Not before the invoice was issued (${formatDate(invoice.issueDate)})` : `At most ${dates?.days ?? 0} day(s) back; an administrator can record an older date`;
+    if (needsReason && !form.values.backdateReason.trim()) errors.backdateReason = "Say why the payment is dated this far back";
     if (amount === null || amount <= 0) errors.amount = "Enter the amount received";
     else if (hasTooManyDecimals(form.values.amount)) errors.amount = "At most 2 decimals";
     else if (amount > invoice.balance) errors.amount = `At most the balance, ${money(invoice.balance)}`;
@@ -314,6 +337,7 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
       method,
       reference: method === "CASH" ? undefined : form.values.reference.trim(),
       paidAt: form.values.paidAt || undefined,
+      backdateReason: needsReason ? form.values.backdateReason.trim() : undefined,
       notes: form.values.notes.trim() || undefined
     });
   };
@@ -359,7 +383,25 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
           maxLength={100}
           onChange={e => form.set("reference", e.target.value)}
         />
-        <TextInput type="date" label="Paid on" disabled={disabled} max={todayIso()} {...form.text("paidAt")} />
+        <TextInput
+          type="date"
+          label="Paid on"
+          disabled={disabled}
+          min={earliest}
+          max={latest}
+          hint={dates && (dates.days ? `Today, or up to ${dates.days} day(s) back` : "Today")}
+          {...form.text("paidAt")}
+        />
+        {needsReason && (
+          <Textarea
+            label="Why this older date"
+            required
+            rows={2}
+            maxLength={500}
+            hint={`Before ${formatDate(dates!.earliest)}: kept with the payment and in the activity log`}
+            {...form.text("backdateReason")}
+          />
+        )}
         <Textarea label="Notes" disabled={disabled} rows={2} maxLength={500} {...form.text("notes")} />
         <div className="row-between" style={{ flexWrap: "nowrap", gap: 12 }}>
           <div className="footer-status" role={form.formError ? "alert" : undefined} title={form.formError ?? undefined}>

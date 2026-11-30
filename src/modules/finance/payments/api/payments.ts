@@ -32,6 +32,8 @@ export type Payment = {
   voidedByName?: string | null;
   voidedAt?: string | null;
   voidReason?: string | null;
+  /* Why an administrator dated it before the back-dating window */
+  backdateReason?: string | null;
   createdAt: string;
   invoice: {
     id: string;
@@ -70,6 +72,8 @@ export type OfflinePaymentInput = {
   method: OfflineMethod;
   reference?: string;
   paidAt?: string;
+  /* An administrator's reason for a date before the school's back-dating window */
+  backdateReason?: string;
   notes?: string;
   /* Record it although it looks like a payment already recorded (the API answered 409) */
   confirmDuplicate?: boolean;

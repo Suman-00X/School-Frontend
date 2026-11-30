@@ -3,8 +3,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Card, ErrorState, FormActions, PageHeader, SkeletonBlock, useToast, useUnsavedGuard } from "@/common/ui";
-import { relativeTime } from "@/common/utils/format";
+import { Button, Card, ErrorState, FormActions, PageHeader, SkeletonBlock, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
+import { formatDate, relativeTime } from "@/common/utils/format";
 import { PaymentSettingsCard } from "../../payment-settings";
 import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName, useMoney } from "../../shared";
 import { FINANCE_SETTINGS_PATH, updateFinanceSettings, useFinanceSettings, type FinanceSettings } from "../api/financeSettings";
@@ -14,9 +14,13 @@ export default function FinanceSettingsPage() {
   const { can } = useAuth();
   return (
     <div className="stack">
-      <PageHeader title="Settings" subtitle="Who approves refunds, and how families pay online. Invoice, receipt and refund numbers are set by the system." />
+      <PageHeader
+        title="Settings"
+        subtitle="Who approves refunds, how far back a payment may be dated, and how families pay online. Invoice, receipt and refund numbers are set by the system."
+      />
       <div className="finance-settings">
         {can("finance.settings.read") && <RefundApprovalCard />}
+        {can("finance.settings.read") && <PaymentDatesCard />}
         {can("finance.paymentSettings.read") && <PaymentSettingsCard />}
       </div>
     </div>
@@ -104,6 +108,80 @@ function LimitForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: 
       <p className="small muted">{HELP} It applies per payment, or per student's credit.</p>
       <FormActions error={formError}>
         <Button onClick={() => setText(String(settings.refundApprovalLimit))} disabled={!dirty || update.isPending}>
+          Discard
+        </Button>
+        <Button type="submit" variant="primary" loading={update.isPending} disabled={!dirty}>
+          Save
+        </Button>
+      </FormActions>
+    </form>
+  );
+}
+
+const DATES_HELP =
+  "Counter payments are dated today unless the cashier picks an earlier day within this many days. Never in the future, never before the invoice was issued. An administrator can record an older date with a reason.";
+
+function PaymentDatesCard() {
+  const { can } = useAuth();
+  const settings = useFinanceSettings();
+  return (
+    <Card title="Counter payment dates" subtitle={settings.data ? `Today at the school: ${formatDate(settings.data.today)}` : " "}>
+      {settings.error ? (
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+      ) : !settings.data ? (
+        <SkeletonBlock lines={3} />
+      ) : (
+        /* Keyed by the saved value: a save (here or elsewhere) starts the form from it again */
+        <BackdateForm key={settings.data.paymentBackdateDays} settings={settings.data} canEdit={can("finance.settings.manage")} />
+      )}
+    </Card>
+  );
+}
+
+function BackdateForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: boolean }) {
+  const toast = useToast();
+  const [text, setText] = useState(String(settings.paymentBackdateDays));
+  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const update = useApiMutation(updateFinanceSettings, { invalidate: [FINANCE_SETTINGS_PATH] });
+
+  const value = /^\d+$/.test(text.trim()) ? Number(text.trim()) : null;
+  const dirty = value !== settings.paymentBackdateDays;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (value === null || value > 365) return setError("A whole number of days, 0 to 365");
+    setError(null);
+    update.mutate({ paymentBackdateDays: value }, { onSuccess: res => toast.success(res.message), onError: err => setFormError(errorMessage(err)) });
+  };
+
+  if (!canEdit)
+    return (
+      <div className="stack-sm">
+        <div style={{ fontSize: 20, fontWeight: 600 }}>{settings.paymentBackdateDays ? `Up to ${settings.paymentBackdateDays} day(s) back` : "Today only"}</div>
+        <p className="small muted">{DATES_HELP} Only an administrator can change it.</p>
+      </div>
+    );
+
+  return (
+    <form className="stack" onSubmit={submit} noValidate>
+      <div className="form-grid">
+        <TextInput
+          label="Back-dating allowed (days)"
+          inputMode="numeric"
+          value={text}
+          onChange={e => {
+            setText(e.target.value.replace(/[^\d]/g, ""));
+            setError(null);
+          }}
+          error={error ?? undefined}
+          hint={dirty ? "0: payments are dated today" : `The earliest date a cashier can pick today: ${formatDate(settings.earliestPaymentDate)}`}
+        />
+      </div>
+      <p className="small muted">{DATES_HELP}</p>
+      <FormActions error={formError}>
+        <Button onClick={() => setText(String(settings.paymentBackdateDays))} disabled={!dirty || update.isPending}>
           Discard
         </Button>
         <Button type="submit" variant="primary" loading={update.isPending} disabled={!dirty}>
