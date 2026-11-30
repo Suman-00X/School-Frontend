@@ -243,7 +243,8 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
               Fields are written <code>{"{{student.name}}"}</code>; show a part only when a field has a value with{" "}
               <code>{"{{#if student.pen}}…{{else}}…{{/if}}"}</code>; repeat a part for each item of a list with{" "}
               <code>{"{{#each report.subjects}}{{name}}{{/each}}"}</code>. Images and fonts must be embedded (data: URLs) or use{" "}
-              <code>{"{{school.logo}}"}</code>; nothing is loaded from the internet and scripts don't run.
+              <code>{"{{school.logo}}"}</code>; nothing is loaded from the internet and scripts don't run. Layout and text only: scripts, links,
+              forms, meta tags and images or styles from the internet are refused when you preview or save.
             </p>
           </div>
           <div className="cert-editor-preview">
