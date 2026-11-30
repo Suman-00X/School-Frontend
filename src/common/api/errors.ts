@@ -76,7 +76,8 @@ export const MESSAGES = {
 export function errorMessage(e: unknown): string {
   if (isApiError(e)) {
     if (e.status === 403) return e.message || "You don't have access to this.";
-    if (e.status >= 500) return MESSAGES.generic;
+    /* A short reference support can find in the server's logs (request ids start with it) */
+    if (e.status >= 500) return MESSAGES.generic + (e.requestId ? ` (Reference ${e.requestId.slice(0, 8)})` : "");
     return e.message;
   }
   if (isTimeoutError(e)) return e.message;

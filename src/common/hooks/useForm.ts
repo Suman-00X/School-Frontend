@@ -1,5 +1,5 @@
 import { useCallback, useState, type ChangeEvent } from "react";
-import { isApiError } from "@/common/api";
+import { errorMessage, isApiError } from "@/common/api";
 
 type Values = Record<string, unknown>;
 
@@ -44,7 +44,9 @@ export function useForm<T extends Values>(initial: T) {
       setFormError(unplaced.length ? unplaced.join("; ") : "Please correct the highlighted fields.");
       return;
     }
-    setFormError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
+    /* The same wording as toasts: the API's message for 4xx, never server text for 5xx, and the
+       cause for offline, unreachable and timed-out saves */
+    setFormError(errorMessage(err));
   }, []);
 
   const reset = useCallback((next?: T) => {
