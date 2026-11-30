@@ -1,0 +1,12 @@
+# Sent with every response (included in each location: nginx drops inherited add_header
+# lines in any block that has its own). The bundle has no inline script and no eval, so
+# script-src 'self' works without nonces; React's style attributes need 'unsafe-inline' for
+# styles. Razorpay Checkout (portal fee payments) loads checkout.js and opens its own frames.
+# Extra origins come from the container's environment (S3 bucket for images, a separate API
+# origin): CSP_IMG_EXTRA, CSP_CONNECT_EXTRA.
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.razorpay.com ${CSP_IMG_EXTRA}; font-src 'self' data:; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com ${CSP_CONNECT_EXTRA}; frame-src https://api.razorpay.com https://checkout.razorpay.com blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; frame-ancestors 'none'" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\")" always;
+add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;

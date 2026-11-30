@@ -1,0 +1,46 @@
+# The web app: static files with an SPA fallback, long-lived caching for content-hashed
+# assets, no caching for index.html, security headers on everything. TLS and HSTS belong to
+# the proxy or load balancer in front (School-Backend ops/caddy/Caddyfile, ops/nginx/school.conf).
+# With API_UPSTREAM set (e.g. http://api:3000), /api and /files/signed are proxied there too,
+# for a deployment where this container is the only thing behind the load balancer.
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    charset utf-8;
+
+    gzip on;
+    gzip_types application/javascript text/css application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Load-balancer and container health checks
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Content-hashed files never change: cache for a year
+    location /assets/ {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # Which build is deployed (the smoke test reads it)
+    location = /version.json {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    include /etc/nginx/conf.d/api-proxy.inc;
+
+    # Everything else: the file if it exists, otherwise the app (deep links, page reloads,
+    # /set-password?token=… from emails). Always revalidated, so a release is picked up at once.
+    location / {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

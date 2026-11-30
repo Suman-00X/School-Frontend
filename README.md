@@ -22,6 +22,25 @@ npm run dev                 # http://localhost:5173 (proxies /api to :3000)
 
 Unit tests of the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads) run with Node's own runner, no extra packages: `node --import ./test/unit/register.mjs --test "test/unit/*.test.ts"`.
 
+## Production
+
+The repository builds one image (`Dockerfile`): the Vite build served by unprivileged nginx on port 8080. It is not built on the development machine (no Docker there); CI builds it and checks it over HTTP (`.github/workflows/ci.yml`, job "Web image").
+
+```sh
+docker build --build-arg APP_VERSION=$(git rev-parse --short HEAD) -t school-frontend .
+docker run -p 8080:8080 school-frontend                                   # behind a proxy that routes /api
+docker run -p 8080:8080 -e API_UPSTREAM=http://api:3000 school-frontend   # or let it proxy /api itself
+```
+
+- **One origin.** The app calls `/api/v1` on its own origin (`VITE_API_BASE`, a build argument). Put the web app and the API behind one domain: the reverse proxy routes `/api/*` and `/files/signed/*` to the API and everything else here (School-Backend `ops/caddy/Caddyfile`, used by its `docker-compose.prod.yml`, or `ops/nginx/school.conf`). Without such a proxy, set `API_UPSTREAM` and this container forwards those paths itself (the host name must resolve when the container starts). TLS and HSTS belong to that proxy or load balancer.
+- **SPA fallback.** Any path that is not a file returns `index.html` (deep links, page reloads, `/set-password?token=…` from emails). Missing `/assets/*` files are a real 404.
+- **Caching.** `/assets/*` (content-hashed names) `public, max-age=31536000, immutable`; `index.html`, other paths and `/version.json` `no-cache`, so a release is picked up on the next navigation.
+- **Security headers on every response:** a Content-Security-Policy (`script-src 'self' https://checkout.razorpay.com`, Razorpay's frames and API, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`; styles allow `'unsafe-inline'` for React style attributes; the bundle has no inline script or `eval`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off camera, microphone, geolocation and USB and allows payments only for Razorpay, and `Cross-Origin-Opener-Policy: same-origin-allow-popups` (payment pop-ups). The policy is in `nginx/security-headers.inc.template`. A headless-browser pass over admin and parent pages with this policy (2026-11-30) showed no violations; the Razorpay checkout itself was not exercised (the test gateway is a mock).
+- **Extra origins** (runtime environment): `CSP_IMG_EXTRA` for images from elsewhere, typically the S3 bucket when the backend stores files there (`https://<bucket>.s3.ap-south-1.amazonaws.com`); `CSP_CONNECT_EXTRA` if the API is on another origin.
+- **Certificate previews** render school-authored HTML in a sandboxed `srcdoc` frame, which inherits this policy: inline styles work, remote images and scripts in a format do not load.
+- **Version stamp.** `APP_VERSION` (the commit) is written to `/version.json` and to `<meta name="app-version">`; `node scripts/smoke-test.js <url> --version <sha>` in School-Backend checks it after a deploy.
+- `GET /healthz` answers `ok` for load-balancer and container health checks.
+
 ## Layout
 
 Same shape as the backend: modules → submodules → folders per file type, with an `index` at each level.

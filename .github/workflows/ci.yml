@@ -1,7 +1,7 @@
 name: CI
 
 # Required checks for master (branch protection, see School-Backend docs/OPERATIONS.md ›
-# Release process): "Typecheck, lint and build", "Dependency audit".
+# Release process): "Typecheck, lint and build", "Dependency audit", "Web image".
 
 on:
   push:
@@ -43,6 +43,48 @@ jobs:
       # No test runner yet; this starts running tests as soon as package.json has a test script
       - name: Tests
         run: npm test --if-present
+
+  # The production image (Dockerfile, nginx/): built, started, and its headers, caching,
+  # SPA fallback, version stamp and optional /api proxy checked over HTTP
+  image:
+    name: Web image
+    runs-on: ubuntu-24.04
+    needs: build
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: school-frontend:ci
+          build-args: APP_VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Serve and check
+        run: |
+          set -eu
+          docker run -d --name web -p 8080:8080 school-frontend:ci
+          docker run -d --name web-proxy -p 8081:8080 -e API_UPSTREAM=http://127.0.0.1:9 school-frontend:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && curl -fsS http://127.0.0.1:8081/healthz && break; sleep 1; done
+          h=$(curl -fsS -D - -o /dev/null http://127.0.0.1:8080/)
+          echo "$h"
+          echo "$h" | grep -qi "^content-security-policy:.*frame-ancestors 'none'"
+          echo "$h" | grep -qi "^content-security-policy:.*script-src 'self' https://checkout.razorpay.com"
+          echo "$h" | grep -qi "^x-content-type-options: nosniff"
+          echo "$h" | grep -qi "^referrer-policy: strict-origin-when-cross-origin"
+          echo "$h" | grep -qi "^permissions-policy:"
+          echo "$h" | grep -qi "^cache-control: no-cache"
+          asset=$(curl -fsS http://127.0.0.1:8080/ | grep -o '/assets/[^"]*\.js' | head -1)
+          curl -fsS -D - -o /dev/null "http://127.0.0.1:8080$asset" | grep -qi "^cache-control: public, max-age=31536000, immutable"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/academics/classes)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/assets/missing.js)" = 404
+          curl -fsS http://127.0.0.1:8080/version.json | grep -q '"${{ github.sha }}"'
+          # Without API_UPSTREAM /api is the app's fallback; with it, the request goes upstream (502 here)
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/health)" = 502
+          docker exec web id -un | grep -qv root
 
   # Blocking: the production dependencies have no high advisory today (2026-11-30)
   dependency-audit:
