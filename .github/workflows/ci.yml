@@ -1,7 +1,8 @@
 name: CI
 
-# Required checks for master (branch protection, see School-Backend docs/OPERATIONS.md ›
-# Release process): "Typecheck, lint and build", "Dependency audit", "Web image".
+# Required checks for master (branch protection, see School-Backend docs/RELEASE.md; set by
+# School-Backend scripts/setup-github-protection.sh): "Typecheck, lint and build",
+# "Dependency audit", "Web image". Node: the version in .nvmrc.
 
 on:
   push:
@@ -26,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - name: Typecheck
@@ -86,7 +87,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/api/v1/health)" = 502
           docker exec web id -un | grep -qv root
 
-  # Blocking: the production dependencies have no high advisory today (2026-11-30)
+  # Blocking: any high or critical advisory in any dependency fails, unless audit-allowlist.json
+  # holds a reviewed, unexpired exception for it (scripts/audit-check.js)
   dependency-audit:
     name: Dependency audit
     runs-on: ubuntu-24.04
@@ -95,5 +97,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
-      - run: npm audit --omit=dev --audit-level=high
+          node-version-file: .nvmrc
+      - run: node scripts/audit-check.js --level high
