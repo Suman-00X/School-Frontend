@@ -15,9 +15,16 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                handled: boolean;
+                needsReview?: boolean;
+              };
+            };
           };
         };
       };
@@ -8145,7 +8152,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PortalFeeStatement"];
+            };
           };
         };
       };
@@ -8166,7 +8177,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PortalInvoiceDetail"];
+            };
           };
         };
       };
@@ -8193,7 +8208,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentOrder"];
+            };
           };
         };
       };
@@ -8217,9 +8236,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"];
+            };
           };
         };
       };
@@ -11089,7 +11112,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"];
+            };
           };
         };
       };
@@ -11115,7 +11142,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentOrder"];
+            };
           };
         };
       };
@@ -11168,10 +11199,14 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** Issued in the request (201), or queued as a run (202, the run) */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceGenerationResult"] | components["schemas"]["InvoiceGenerationRun"];
+            };
           };
         };
       };
@@ -11194,7 +11229,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceGenerationRun"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11214,7 +11254,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceGenerationRun"];
+            };
           };
         };
       };
@@ -11246,7 +11290,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Invoice"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11277,7 +11326,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceChargeResult"];
+            };
           };
         };
       };
@@ -11303,10 +11356,14 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** Carried forward (201), or a dry run (200) */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceCarryForwardResult"];
+            };
           };
         };
       };
@@ -11326,7 +11383,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceDetail"];
+            };
           };
         };
       };
@@ -11350,9 +11411,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CancelledInvoice"];
+            };
           };
         };
       };
@@ -11376,9 +11441,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceDetail"];
+            };
           };
         };
       };
@@ -11396,7 +11465,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceDetail"];
+            };
           };
         };
       };
@@ -11420,9 +11493,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"];
+            };
           };
         };
       };
@@ -11452,7 +11529,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11472,7 +11554,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"];
+            };
           };
         };
       };
@@ -11521,7 +11607,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"];
+            };
           };
         };
       };
@@ -11545,9 +11635,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payment"];
+            };
           };
         };
       };
@@ -11575,7 +11669,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11595,7 +11694,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"];
+            };
           };
         };
       };
@@ -11633,9 +11736,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"];
+            };
           };
         };
       };
@@ -11659,9 +11766,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"];
+            };
           };
         };
       };
@@ -11683,7 +11794,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeStatement"];
+            };
           };
         };
       };
@@ -11732,7 +11847,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentRefund"];
+            };
           };
         };
       };
@@ -18861,12 +18980,330 @@ export interface components {
       /** What happened to the profile: "kept", "staff profile created" or "teacher profile created" */
       profile: string;
     };
+    CancelledInvoice: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceNumber: string;
+      studentId: string;
+      academicYearId: string;
+      kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+      feeStructureId: string | null;
+      installmentPlanId: string | null;
+      planInstallmentId: string | null;
+      carriedForwardToInvoiceId: string | null;
+      issueDate: string;
+      dueDate: string;
+      subtotal: number;
+      discount: number;
+      lateFee: number;
+      total: number;
+      amountPaid: number;
+      balance: number;
+      status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      notes: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      lateFeeWaivedAt: string | null;
+      lateFeeWaivedBy: string | null;
+      lateFeeWaivedAmount: number;
+      lateFeeWaiverReason: string | null;
+      reopenedInvoices?: string[];
+    };
     ClassLevel: {
       level: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
       className: string;
       classOrder: number;
       created: boolean;
       classId: string | null;
+    };
+    FeeStatement: {
+      studentId: string;
+      academicYearId: string;
+      currency: string;
+      installmentPlan: {
+        id: string;
+        name: string;
+        installmentCount: number;
+      } | null;
+      concessions: components["schemas"]["FeeStatementConcession"][];
+      totals: {
+        gross: number;
+        concessions: number;
+        lateFees: number;
+        lateFeesWaived: number;
+        billed: number;
+        paid: number;
+        refunded: number;
+        balance: number;
+        carriedForward: number;
+        overdue: number;
+      };
+      credit: {
+        balance: number;
+      };
+      invoices: components["schemas"]["Invoice"][];
+      payments: components["schemas"]["PaymentRecord"][];
+      refunds: components["schemas"]["PaymentRefundRecord"][];
+      creditEntries: components["schemas"]["StudentCreditEntry"][];
+      pastPayments: components["schemas"]["PastFeePayment"][];
+    };
+    FeeStatementConcession: {
+      grantId: string;
+      concessionId: string;
+      name: string;
+      category: "SIBLING" | "STAFF_WARD" | "MERIT" | "SCHOLARSHIP" | "FINANCIAL_AID" | "OTHER";
+      concessionType: "PERCENT" | "FIXED";
+      value: number;
+      reason: string | null;
+      amount: number;
+    };
+    FinanceActorBrief: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+    FinanceStudentBrief: {
+      id: string;
+      studentCode: string;
+      admissionNumber: string;
+      user: {
+        firstName: string;
+        lastName: string;
+      };
+    };
+    Invoice: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceNumber: string;
+      studentId: string;
+      academicYearId: string;
+      kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+      feeStructureId: string | null;
+      installmentPlanId: string | null;
+      planInstallmentId: string | null;
+      carriedForwardToInvoiceId: string | null;
+      issueDate: string;
+      dueDate: string;
+      subtotal: number;
+      discount: number;
+      lateFee: number;
+      total: number;
+      amountPaid: number;
+      balance: number;
+      status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      notes: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      lateFeeWaivedAt: string | null;
+      lateFeeWaivedBy: string | null;
+      lateFeeWaivedAmount: number;
+      lateFeeWaiverReason: string | null;
+      lines: components["schemas"]["InvoiceLine"][];
+      installment: {
+        id: string;
+        name: string;
+        sequence: number;
+        dueDate: string;
+        sharePercent: number;
+      } | null;
+      plan: {
+        id: string;
+        name: string;
+      } | null;
+      structure: {
+        id: string;
+        name: string;
+      } | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+      isOverdue: boolean;
+      concessions: components["schemas"]["InvoiceConcession"][];
+      lateFeeWaiver: ({
+        amount: number;
+        reason: string | null;
+        waivedAt: string;
+        waivedBy: string | null;
+        /** On a single invoice only */
+        waivedByName?: string | null;
+      }) | null;
+    };
+    InvoiceCarryForwardResult: {
+      fromAcademicYearId: string;
+      toAcademicYearId: string;
+      students: number;
+      invoices: number;
+      total: number;
+      dryRun: boolean;
+      carried: {
+        studentId: string;
+        studentName: string;
+        admissionNumber: string | null;
+        invoices: {
+          id: string;
+          invoiceNumber: string;
+          dueDate: string;
+          balance: number;
+        }[];
+        amount: number;
+        arrearsInvoice?: {
+          id: string;
+          invoiceNumber: string;
+          dueDate: string;
+        };
+      }[];
+    };
+    InvoiceChargeResult: {
+      created: number;
+      academicYearId: string;
+      invoices: {
+        id: string;
+        invoiceNumber: string;
+        studentId: string;
+        dueDate: string;
+        total: number;
+      }[];
+    };
+    InvoiceConcession: {
+      concessionId: string;
+      name: string;
+      amount: number;
+    };
+    InvoiceDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceNumber: string;
+      studentId: string;
+      academicYearId: string;
+      kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+      feeStructureId: string | null;
+      installmentPlanId: string | null;
+      planInstallmentId: string | null;
+      carriedForwardToInvoiceId: string | null;
+      issueDate: string;
+      dueDate: string;
+      subtotal: number;
+      discount: number;
+      lateFee: number;
+      total: number;
+      amountPaid: number;
+      balance: number;
+      status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      notes: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      lateFeeWaivedAt: string | null;
+      lateFeeWaivedBy: string | null;
+      lateFeeWaivedAmount: number;
+      lateFeeWaiverReason: string | null;
+      lines: components["schemas"]["InvoiceLine"][];
+      installment: {
+        id: string;
+        name: string;
+        sequence: number;
+        dueDate: string;
+        sharePercent: number;
+      } | null;
+      plan: {
+        id: string;
+        name: string;
+      } | null;
+      structure: {
+        id: string;
+        name: string;
+      } | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+      isOverdue: boolean;
+      concessions: components["schemas"]["InvoiceConcession"][];
+      lateFeeWaiver: ({
+        amount: number;
+        reason: string | null;
+        waivedAt: string;
+        waivedBy: string | null;
+        /** On a single invoice only */
+        waivedByName?: string | null;
+      }) | null;
+      payments: components["schemas"]["PaymentRecord"][];
+      creditApplications: components["schemas"]["StudentCreditEntry"][];
+    };
+    InvoiceGenerationResult: {
+      runId: string;
+      created: number;
+      skipped: number;
+      throughDate: string;
+      byPlan: {
+        installmentPlanId: string;
+        name: string;
+        invoices: number;
+      }[];
+      invoices: {
+        id: string;
+        invoiceNumber: string;
+        studentId: string;
+        installmentPlanId: string;
+        installment: string;
+        dueDate: string;
+        total: number;
+      }[];
+    };
+    InvoiceGenerationRun: {
+      id: string;
+      status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+      feeStructureId: string;
+      academicYearId: string;
+      request: {
+        sectionId?: string | null;
+        studentIds?: string[] | null;
+        throughDate?: string;
+        issueDate?: string;
+        notes?: string;
+      };
+      throughDate: string;
+      issueDate: string;
+      studentsTotal: number;
+      studentsDone: number;
+      progress: number;
+      created: number;
+      skipped: number;
+      byPlan: {
+        installmentPlanId: string;
+        name: string;
+        invoices: number;
+      }[] | null;
+      error: string | null;
+      createdBy: string | null;
+      createdAt: string;
+      startedAt: string | null;
+      finishedAt: string | null;
+    };
+    InvoiceLine: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceId: string;
+      feeHeadId: string;
+      description: string;
+      lineType: "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
+      carriedFromInvoiceId: string | null;
+      amount: number;
+      discount: number;
+      netAmount: number;
+      feeHead: {
+        id: string;
+        name: string;
+        code: string;
+      };
+      concessions: components["schemas"]["InvoiceConcession"][];
     };
     ListMeta: {
       page: number;
@@ -18901,6 +19338,280 @@ export interface components {
       /** An amount as text, e.g. "1200000.00" */
       annualIncome?: string | null;
       description?: string | null;
+    };
+    PastFeePayment: {
+      id: string;
+      paidOn: string;
+      amount: number;
+      receiptNumber: string | null;
+      method: string | null;
+      description: string | null;
+    };
+    Payment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceId: string;
+      studentId: string;
+      amount: number;
+      excessAmount: number;
+      refundedAmount: number;
+      balanceAfter: number | null;
+      method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER" | "ONLINE";
+      status: "PENDING" | "SUCCEEDED" | "FAILED" | "VOIDED" | "EXPIRED";
+      receiptNumber: string | null;
+      paidAt: string | null;
+      reference: string | null;
+      gatewayProvider: string | null;
+      gatewayOrderId: string | null;
+      gatewayPaymentId: string | null;
+      receivedBy: string | null;
+      notes: string | null;
+      reviewReason: string | null;
+      backdateReason: string | null;
+      voidedBy: string | null;
+      voidedAt: string | null;
+      voidReason: string | null;
+      receivedByName: string | null;
+      voidedByName: string | null;
+      invoice: {
+        id: string;
+        invoiceNumber: string;
+        subtotal: number;
+        discount: number;
+        lateFee: number;
+        total: number;
+        amountPaid: number;
+        balance: number;
+        status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      };
+      student: components["schemas"]["FinanceStudentBrief"];
+    };
+    PaymentOrder: {
+      paymentId: string;
+      provider: string;
+      orderId: string;
+      keyId: string;
+      amount: number;
+      amountMinor: number;
+      currency: string;
+      invoiceNumber: string;
+      invoiceBalance: number;
+    };
+    PaymentRecord: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceId: string;
+      studentId: string;
+      amount: number;
+      excessAmount: number;
+      refundedAmount: number;
+      balanceAfter: number | null;
+      method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER" | "ONLINE";
+      status: "PENDING" | "SUCCEEDED" | "FAILED" | "VOIDED" | "EXPIRED";
+      receiptNumber: string | null;
+      paidAt: string | null;
+      reference: string | null;
+      gatewayProvider: string | null;
+      gatewayOrderId: string | null;
+      gatewayPaymentId: string | null;
+      receivedBy: string | null;
+      notes: string | null;
+      reviewReason: string | null;
+      backdateReason: string | null;
+      voidedBy: string | null;
+      voidedAt: string | null;
+      voidReason: string | null;
+      /** Absent on statements */
+      receivedByName?: string | null;
+      /** Absent on statements */
+      voidedByName?: string | null;
+    };
+    PaymentRefund: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      paymentId: string | null;
+      invoiceId: string | null;
+      studentId: string;
+      refundNumber: string | null;
+      amount: number;
+      fromInvoice: number;
+      fromCredit: number;
+      unallocated: number;
+      method: "ORIGINAL" | "CASH" | "CHEQUE" | "UPI" | "BANK_TRANSFER";
+      status: "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED" | "REJECTED" | "SUBMITTING";
+      source: "STAFF" | "GATEWAY";
+      reason: string | null;
+      reference: string | null;
+      gatewayProvider: string | null;
+      gatewayRefundId: string | null;
+      gatewayError: string | null;
+      requestedBy: string | null;
+      approvedBy: string | null;
+      approvedAt: string | null;
+      autoApproved: boolean;
+      rejectedBy: string | null;
+      rejectedAt: string | null;
+      rejectionReason: string | null;
+      processedAt: string | null;
+      failedAt: string | null;
+      payment: ({
+        id: string;
+        receiptNumber: string | null;
+        method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER" | "ONLINE";
+        amount: number;
+        refundedAmount: number;
+        paidAt: string | null;
+        reference: string | null;
+      }) | null;
+      invoice: ({
+        id: string;
+        invoiceNumber: string;
+        total: number;
+        amountPaid: number;
+        balance: number;
+        status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      }) | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+      requester: components["schemas"]["FinanceActorBrief"] | null;
+      approver: components["schemas"]["FinanceActorBrief"] | null;
+      rejecter: components["schemas"]["FinanceActorBrief"] | null;
+    };
+    PaymentRefundRecord: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      paymentId: string | null;
+      invoiceId: string | null;
+      studentId: string;
+      refundNumber: string | null;
+      amount: number;
+      fromInvoice: number;
+      fromCredit: number;
+      unallocated: number;
+      method: "ORIGINAL" | "CASH" | "CHEQUE" | "UPI" | "BANK_TRANSFER";
+      status: "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED" | "REJECTED" | "SUBMITTING";
+      source: "STAFF" | "GATEWAY";
+      reason: string | null;
+      reference: string | null;
+      gatewayProvider: string | null;
+      gatewayRefundId: string | null;
+      gatewayError: string | null;
+      requestedBy: string | null;
+      approvedBy: string | null;
+      approvedAt: string | null;
+      autoApproved: boolean;
+      rejectedBy: string | null;
+      rejectedAt: string | null;
+      rejectionReason: string | null;
+      processedAt: string | null;
+      failedAt: string | null;
+    };
+    PortalFeeStatement: {
+      studentId: string;
+      academicYearId: string;
+      currency: string;
+      installmentPlan: {
+        id: string;
+        name: string;
+        installmentCount: number;
+      } | null;
+      concessions: components["schemas"]["FeeStatementConcession"][];
+      totals: {
+        gross: number;
+        concessions: number;
+        lateFees: number;
+        lateFeesWaived: number;
+        billed: number;
+        paid: number;
+        refunded: number;
+        balance: number;
+        carriedForward: number;
+        overdue: number;
+      };
+      credit: {
+        balance: number;
+      };
+      invoices: components["schemas"]["Invoice"][];
+      payments: components["schemas"]["PaymentRecord"][];
+      refunds: components["schemas"]["PaymentRefundRecord"][];
+      creditEntries: components["schemas"]["StudentCreditEntry"][];
+      pastPayments: components["schemas"]["PastFeePayment"][];
+      /** The school takes payments online (else at the fee counter) */
+      onlinePayments: boolean;
+    };
+    PortalInvoiceDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      invoiceNumber: string;
+      studentId: string;
+      academicYearId: string;
+      kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+      feeStructureId: string | null;
+      installmentPlanId: string | null;
+      planInstallmentId: string | null;
+      carriedForwardToInvoiceId: string | null;
+      issueDate: string;
+      dueDate: string;
+      subtotal: number;
+      discount: number;
+      lateFee: number;
+      total: number;
+      amountPaid: number;
+      balance: number;
+      status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      notes: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      lateFeeWaivedAt: string | null;
+      lateFeeWaivedBy: string | null;
+      lateFeeWaivedAmount: number;
+      lateFeeWaiverReason: string | null;
+      lines: components["schemas"]["InvoiceLine"][];
+      installment: {
+        id: string;
+        name: string;
+        sequence: number;
+        dueDate: string;
+        sharePercent: number;
+      } | null;
+      plan: {
+        id: string;
+        name: string;
+      } | null;
+      structure: {
+        id: string;
+        name: string;
+      } | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+      isOverdue: boolean;
+      concessions: components["schemas"]["InvoiceConcession"][];
+      lateFeeWaiver: ({
+        amount: number;
+        reason: string | null;
+        waivedAt: string;
+        waivedBy: string | null;
+        /** On a single invoice only */
+        waivedByName?: string | null;
+      }) | null;
+      payments: components["schemas"]["PaymentRecord"][];
+      creditApplications: components["schemas"]["StudentCreditEntry"][];
+      currency: string;
+      /** The school takes payments online (else at the fee counter) */
+      onlinePayments: boolean;
     };
     SchoolClass: {
       id: string;
@@ -19016,6 +19727,27 @@ export interface components {
         status: string;
         description: string | null;
       };
+    };
+    StudentCreditEntry: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      entryType: "OVERPAYMENT" | "APPLIED" | "REFUNDED" | "REFUND_REVERSED";
+      amount: number;
+      paymentId: string | null;
+      invoiceId: string | null;
+      method: string | null;
+      reference: string | null;
+      notes: string | null;
+      createdBy: string | null;
+      /** On statements only */
+      invoice?: {
+        id: string;
+        invoiceNumber: string;
+      } | null;
     };
     StudentParent: {
       id: string;

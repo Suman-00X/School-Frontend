@@ -1,15 +1,12 @@
+import type { Schemas } from "@/common/api/contract";
+
 /* Shapes embedded across the finance operations endpoints (invoices, payments, refunds, ledger) */
 
 /* The student embedded in invoices, payments and refunds */
-export type StudentBrief = {
-  id: string;
-  studentCode: string;
-  admissionNumber: string;
-  user: { firstName: string; lastName: string };
-};
+export type StudentBrief = Schemas["FinanceStudentBrief"];
 
 /* A staff member embedded as requester, approver, poster */
-export type ActorBrief = { id: string; firstName: string; lastName: string; role: string };
+export type ActorBrief = Schemas["FinanceActorBrief"];
 
 export const studentLabel = (s: StudentBrief | null | undefined) => (s ? `${s.user.firstName} ${s.user.lastName}`.trim() : "");
 

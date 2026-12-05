@@ -51,7 +51,8 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   const runStatus = run.data?.status;
   /* Issued in the request, or by the background run once it completed */
   const done = run.data?.status === "COMPLETED" ? run.data : null;
-  const result: GenerationResult | null =
+  /* A finished run's summary has no invoice list */
+  const result: Omit<GenerationResult, "invoices"> | null =
     issued ?? (done && { runId: done.id, created: done.created, skipped: done.skipped, throughDate: done.throughDate, byPlan: done.byPlan ?? [] });
   const following = runId !== null && !result;
 

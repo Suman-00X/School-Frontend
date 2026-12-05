@@ -44,7 +44,7 @@ export default function RefundsPage() {
   const view = (["waiting", "all", "credit", "review"].includes(params.view) ? params.view : "waiting") as View;
   const query: RefundFilters = {
     ...VIEW_QUERY[view],
-    ...(view !== "waiting" && params.status ? { status: params.status } : {}),
+    ...(view !== "waiting" && params.status ? { status: params.status as RefundFilters["status"] } : {}),
     studentId: params.studentId || undefined,
     ...dateRange(params.from, params.to),
     page: params.page,

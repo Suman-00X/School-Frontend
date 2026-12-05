@@ -13,7 +13,7 @@ import { useMoney } from "../../shared";
 import { Amount, PaymentStatus, StudentCell } from "../../shared/components/FinanceStatus";
 import { METHOD_LABELS, PAYMENT_METHODS, methodLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { usePayments, type Payment } from "../api/payments";
+import { usePayments, type Payment, type PaymentFilters } from "../api/payments";
 import { PaymentDrawer } from "../components/PaymentDrawer";
 import { dateRange } from "../utils/dateRange";
 
@@ -57,8 +57,8 @@ export default function PaymentsPage() {
     studentId,
     invoiceId,
     receivedBy,
-    method,
-    ...(status === REVIEW ? { needsReview: "true" } : { status }),
+    method: method as PaymentFilters["method"],
+    ...(status === REVIEW ? { needsReview: "true" } : { status: status as PaymentFilters["status"] }),
     ...dateRange(from, to),
     sort,
     page,

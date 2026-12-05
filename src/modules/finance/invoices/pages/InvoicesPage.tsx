@@ -12,7 +12,7 @@ import { useMoney } from "../../shared";
 import { PageIntro } from "../../shared/components/PageIntro";
 import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, StudentCell } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { useInvoices, type Invoice } from "../api/invoices";
+import { useInvoices, type Invoice, type InvoiceFilters } from "../api/invoices";
 import { useStructureOptions } from "../api/pickers";
 import { usePlanOptions } from "../../installment-plans";
 import { CarryForwardDialog } from "../components/CarryForwardDialog";
@@ -39,7 +39,8 @@ export default function InvoicesPage() {
   const { readOnly, selected: year } = useAcademicYear();
   const money = useMoney();
   const { params, setParam, setParams, setPage } = useListParams({ status: "", kind: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "", sort: "" });
-  const list = useInvoices(params);
+  /* The filters' options are the API's values (an empty one is left out) */
+  const list = useInvoices(params as InvoiceFilters);
   const structures = useStructureOptions();
   const plans = usePlanOptions();
   const [search, setSearch] = useSearchParams();
