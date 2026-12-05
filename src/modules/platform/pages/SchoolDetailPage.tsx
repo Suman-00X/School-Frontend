@@ -30,7 +30,7 @@ import {
 } from "../api/schools";
 import { AuditTrail } from "../components/AuditTrail";
 import { InvitationPanel } from "../components/InvitationPanel";
-import { CodeCard, DeletionCard, ExportsCard, LifecycleBanner, SuspensionCard } from "../components/LifecycleCards";
+import { CodeCard, DeletionCard, ExportsCard, LifecycleBanner, SuspensionCard } from "../components/lifecycle";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
 
 /* PL-04. One school: its profile, administrators, modules, access (suspend/resume), exports,
