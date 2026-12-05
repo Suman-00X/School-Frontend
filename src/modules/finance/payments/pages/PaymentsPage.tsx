@@ -78,13 +78,25 @@ export default function PaymentsPage() {
     { key: "student", sortKey: "student", header: "Student", render: p => <StudentCell student={p.student} /> },
     { key: "invoice", header: "Invoice", render: p => <span className="mono nowrap">{p.invoice?.invoiceNumber ?? "—"}</span> },
     { key: "amount", sortKey: "amount", sortFirst: "desc", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
-    { key: "method", sortKey: "method", header: "Method", render: p => methodLabel(p.method) },
-    { key: "receivedBy", header: "Received by", render: p => p.receivedByName ?? <span className="muted">—</span> },
+    /* Who received it sits under the method, and the status chips may wrap, so all eleven
+       figures fit a laptop screen without scrolling sideways to Refunded */
+    {
+      key: "method",
+      sortKey: "method",
+      header: "Method",
+      label: "Method · received by",
+      render: p => (
+        <div>
+          <div className="nowrap">{methodLabel(p.method)}</div>
+          {p.receivedByName && <div className="small muted">by {p.receivedByName}</div>}
+        </div>
+      )
+    },
     {
       key: "status",
       header: "Status",
       render: p => (
-        <span className="chips" style={{ flexWrap: "nowrap" }}>
+        <span className="chips">
           <PaymentStatus status={p.status} />
           {p.reviewReason && p.status !== "SUCCEEDED" && <Badge tone="danger">Needs review</Badge>}
         </span>
