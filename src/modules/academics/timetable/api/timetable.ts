@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* The bell schedule of an academic year (GET /academics/periods, header's year) */
@@ -17,15 +18,9 @@ export type Period = {
   updatedAt: string;
 };
 
-export type PeriodInput = {
-  periodNumber: number;
-  name: string;
-  /* "08:30" */
-  startTime: string;
-  endTime: string;
-  isBreak?: boolean;
-};
-
+/* Times as "08:30" */
+export type PeriodInput = ApiBody<"/academics/periods", "post">;
+export type PeriodChanges = ApiBody<"/academics/periods/{periodId}", "patch">;
 /* One lesson of a weekly grid */
 export type GridSlot = {
   id: string;
@@ -48,17 +43,9 @@ export type TimetableGridData = { periods: GridPeriod[]; days: GridDay[] };
 export type SectionTimetable = TimetableGridData & { section: { id: string; name: string }; academicYearId: string };
 export type TeacherTimetable = TimetableGridData & { teacherId: string; academicYearId: string; weeklyLessons: number };
 
-/* ISO weekday: 1 = Monday … 7 = Sunday */
-export type SlotInput = {
-  sectionId: string;
-  weekday: number;
-  periodId: string;
-  subjectId: string;
-  /* Default: the teacher assigned to the subject in the section */
-  teacherId?: string;
-  room?: string;
-};
-
+/* weekday: ISO, 1 = Monday … 7 = Sunday. teacherId: default the teacher assigned to the
+   subject in the section */
+export type SlotInput = ApiBody<"/academics/timetable/slots", "post">;
 export const PERIODS_PATH = "/academics/periods";
 export const SLOTS_PATH = "/academics/timetable/slots";
 export const sectionGridPath = (sectionId: string) => `/academics/timetable/sections/${sectionId}`;
@@ -66,13 +53,13 @@ export const teacherGridPath = (teacherId: string) => `/academics/timetable/teac
 export const MY_TIMETABLE_PATH = "/me/teaching/timetable";
 
 export const createPeriod = (body: PeriodInput) => api.post<Period>(PERIODS_PATH, body);
-export const updatePeriod = ({ id, version, ...body }: Partial<PeriodInput> & { id: string; version?: string }) =>
+export const updatePeriod = ({ id, version, ...body }: PeriodChanges & { id: string; version?: string }) =>
   api.patch<Period>(`${PERIODS_PATH}/${id}`, body, { version });
 export const deletePeriod = (id: string) => api.delete<Period>(`${PERIODS_PATH}/${id}`);
 
 export const createSlot = (body: SlotInput) => api.post<unknown>(SLOTS_PATH, body);
 /* PATCH: null clears the room */
-export type SlotPatch = Partial<Omit<SlotInput, "sectionId" | "room">> & { room?: string | null };
+export type SlotPatch = ApiBody<"/academics/timetable/slots/{slotId}", "patch">;
 export const updateSlot = ({ id, version, ...body }: SlotPatch & { id: string; version?: string }) =>
   api.patch<unknown>(`${SLOTS_PATH}/${id}`, body, { version });
 export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${id}`);

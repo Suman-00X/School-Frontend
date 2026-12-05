@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Substitution planning (/academics/substitutions, D-79): an absent teacher's lessons on a date,
    each covered by a substitute, an activity, or left as leisure. ADMIN plans; PRINCIPAL reads. */
@@ -85,16 +86,7 @@ export type Candidate = {
 };
 export type Candidates = { date: string; timetableSlotId: string; lesson: CoverItem; teachers: Candidate[]; subjects: SubjectRef[] };
 
-export type AssignInput = {
-  date: string;
-  timetableSlotId: string;
-  kind: SubstitutionKind;
-  substituteTeacherId?: string;
-  subjectId?: string;
-  activity?: string;
-  note?: string;
-};
-
+export type AssignInput = ApiBody<"/academics/substitutions", "put">;
 export const SUBSTITUTIONS_PATH = "/academics/substitutions";
 export const SUMMARY_PATH = `${SUBSTITUTIONS_PATH}/summary`;
 export const CANDIDATES_PATH = `${SUBSTITUTIONS_PATH}/candidates`;
