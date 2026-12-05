@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint && node scripts/check-boundaries.js && node scripts/check-duplicates.js",
+    "lint": "oxlint --deny-warnings && node scripts/check-boundaries.js && node scripts/check-duplicates.js",
     "preview": "vite preview",
     "test": "vitest run",
     "api:types": "node scripts/api-types.js",
