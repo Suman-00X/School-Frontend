@@ -1,5 +1,6 @@
 import { api, type Query } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Privacy (AUD-016, AUD-034, AUD-122): the school's settings and retention schedule, the privacy
    notice, parents' consents, erasure, and everyone's own privacy page in the portal */
@@ -36,14 +37,8 @@ export type PrivacySettings = {
   updatedAt: string | null;
 };
 
-export type PrivacySettingsChanges = {
-  retention?: Record<string, number | null>;
-  governmentExportRequiresConsent?: boolean;
-  requireAdmissionConsent?: boolean;
-  studentLoginNeedsConsent?: boolean;
-  grievanceOfficer?: Partial<Omit<GrievanceContact, "responseDays">> & { responseDays?: number };
-};
-
+/* retention: days per data class, null back to the default */
+export type PrivacySettingsChanges = ApiBody<"/privacy/settings", "patch">;
 export const SETTINGS_PATH = "/privacy/settings";
 export const usePrivacySettings = (enabled = true) => useApiGet<PrivacySettings>(SETTINGS_PATH, undefined, { enabled });
 export const updatePrivacySettings = (changes: PrivacySettingsChanges) => api.patch<PrivacySettings>(SETTINGS_PATH, changes);
@@ -60,7 +55,8 @@ export type PurgeRun = {
   createdAt: string;
 };
 export const PURGE_RUNS_PATH = "/privacy/retention/runs";
-export const runPurge = (dataClasses?: string[]) => api.post<PurgeRun[]>(PURGE_RUNS_PATH, dataClasses ? { dataClasses } : {});
+export type RetentionDataClass = NonNullable<ApiBody<"/privacy/retention/runs", "post">["dataClasses"]>[number];
+export const runPurge = (dataClasses?: RetentionDataClass[]) => api.post<PurgeRun[]>(PURGE_RUNS_PATH, dataClasses ? { dataClasses } : {});
 
 /* ---- notices ---- */
 
@@ -81,8 +77,8 @@ export type PrivacyNotice = {
 export const NOTICES_PATH = "/privacy/notices";
 export const useNotices = () => useApiGet<{ current: string | null; notices: PrivacyNotice[] }>(NOTICES_PATH);
 export const useNoticeTemplate = (enabled: boolean) => useApiGet<PrivacyNotice>(`${NOTICES_PATH}/template`, undefined, { enabled });
-export const createNoticeDraft = (body: { fromTemplate?: boolean; title?: string; body?: string }) => api.post<PrivacyNotice>(NOTICES_PATH, body);
-export const updateNoticeDraft = ({ id, ...changes }: { id: string; title?: string; body?: string }) =>
+export const createNoticeDraft = (body: ApiBody<"/privacy/notices", "post">) => api.post<PrivacyNotice>(NOTICES_PATH, body);
+export const updateNoticeDraft = ({ id, ...changes }: ApiBody<"/privacy/notices/{noticeId}", "patch"> & { id: string }) =>
   api.patch<PrivacyNotice>(`${NOTICES_PATH}/${id}`, changes);
 export const deleteNoticeDraft = (id: string) => api.delete<PrivacyNotice>(`${NOTICES_PATH}/${id}`);
 export const publishNotice = (id: string) => api.post<PrivacyNotice>(`${NOTICES_PATH}/${id}/publication`);
@@ -149,11 +145,8 @@ export type ConsentRecord = {
 export const CONSENTS_PATH = "/privacy/consents";
 export const useStudentConsents = (studentId: string, enabled = true) =>
   useApiGet<{ studentId: string; purposes: ConsentState[]; history: ConsentRecord[] }>(CONSENTS_PATH, { studentId }, { enabled });
-export const recordConsents = (body: {
-  studentId: string;
-  channel?: "ADMISSION_FORM" | "PAPER_FORM" | "OFFICE";
-  consents: { purpose: ConsentPurpose; status: "GIVEN" | "REFUSED" | "WITHDRAWN"; givenByParentId?: string }[];
-}) => api.post(CONSENTS_PATH, body);
+export type ConsentsInput = ApiBody<"/privacy/consents", "post">;
+export const recordConsents = (body: ConsentsInput) => api.post(CONSENTS_PATH, body);
 
 export type ConsentOverviewRow = {
   id: string;
@@ -165,7 +158,7 @@ export type ConsentOverviewRow = {
 };
 
 /* On the admission form: a parent by position in the form's parents */
-export type AdmissionConsent = { purpose: ConsentPurpose; status: "GIVEN" | "REFUSED"; givenByParentIndex?: number };
+export type AdmissionConsent = NonNullable<ApiBody<"/users/students", "post">["consents"]>[number];
 
 /* ---- erasure ---- */
 
@@ -209,14 +202,8 @@ export type Erasure = {
 export const ERASURES_PATH = "/privacy/erasures";
 export const useErasurePreview = (subjectType: ErasureSubjectType, subjectId: string, enabled: boolean) =>
   useApiGet<ErasurePreview>(`${ERASURES_PATH}/preview`, { subjectType, subjectId }, { enabled });
-export const eraseSubject = (body: {
-  subjectType: ErasureSubjectType;
-  subjectId: string;
-  reason: string;
-  reference?: string;
-  includeParents?: boolean;
-  confirm: "ERASE";
-}) => api.post<Erasure>(ERASURES_PATH, body);
+export type ErasureInput = ApiBody<"/privacy/erasures", "post">;
+export const eraseSubject = (body: ErasureInput) => api.post<Erasure>(ERASURES_PATH, body);
 
 export type StatutoryRecord = {
   id: string;
@@ -241,11 +228,11 @@ export type MyPrivacy = {
 };
 export const MY_PRIVACY_PATH = "/me/privacy";
 export const useMyPrivacy = (enabled = true) => useApiGet<MyPrivacy>(MY_PRIVACY_PATH, undefined, { enabled });
-export const acknowledgeNotice = (noticeId: string) => api.post<MyPrivacy>(`${MY_PRIVACY_PATH}/acknowledgements`, { noticeId });
+export const acknowledgeNotice = (noticeId: ApiBody<"/me/privacy/acknowledgements", "post">["noticeId"]) => api.post<MyPrivacy>(`${MY_PRIVACY_PATH}/acknowledgements`, { noticeId });
 
 export const childConsentsPath = (studentId: string) => `/me/students/${studentId}/consents`;
 export const useChildConsents = (studentId: string) => useApiGet<ConsentState[]>(childConsentsPath(studentId));
-export const changeChildConsent = ({ studentId, purpose, given }: { studentId: string; purpose: ConsentPurpose; given: boolean }) =>
+export const changeChildConsent = ({ studentId, purpose, given }: ApiBody<"/me/students/{studentId}/consents/{purpose}", "put"> & { studentId: string; purpose: ConsentPurpose }) =>
   api.put<ConsentState[]>(`${childConsentsPath(studentId)}/${purpose}`, { given });
 
 /* The data the school holds: JSON to read here, or a file (JSON or a readable HTML page) */
@@ -262,5 +249,5 @@ export const REQUEST_TYPES = [
   { value: "GRIEVANCE", label: "A complaint", description: "About how personal data was handled" }
 ] as const;
 export type PrivacyRequestType = (typeof REQUEST_TYPES)[number]["value"];
-export const raisePrivacyRequest = (body: { type: PrivacyRequestType; studentId?: string; details: string }) =>
+export const raisePrivacyRequest = (body: ApiBody<"/me/privacy/requests", "post">) =>
   api.post<{ ticketId: string; ticketNumber: string; dueOn: string | null }>("/me/privacy/requests", body);

@@ -4,7 +4,7 @@ import { Eraser } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Button, Checkbox, Dialog, Field, Select, SkeletonBlock, TextInput, useToast } from "@/common/ui";
-import { ERASURE_REASONS, eraseSubject, useErasurePreview, type ErasureSubjectType } from "../api/privacy";
+import { ERASURE_REASONS, eraseSubject, useErasurePreview, type ErasureInput, type ErasureSubjectType } from "../api/privacy";
 
 /* AUD-016: erase a person's data (ADMIN). Not the same as disabling sign-in (the account) or
    leaving the school (the enrolment): what goes, what the law makes the school keep, and what
@@ -62,7 +62,7 @@ function EraseDialog({
     if (typed !== "ERASE") return setError("Type ERASE to confirm.");
     setError(null);
     erase.mutate(
-      { subjectType, subjectId, reason, ...(reference.trim() && { reference: reference.trim() }), includeParents, confirm: "ERASE" },
+      { subjectType, subjectId, reason: reason as ErasureInput["reason"], ...(reference.trim() && { reference: reference.trim() }), includeParents, confirm: "ERASE" },
       {
         onSuccess: res => {
           toast.success(res.message);
