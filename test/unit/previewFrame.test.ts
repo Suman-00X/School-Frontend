@@ -1,5 +1,5 @@
 /* AUD-045: the certificate / report card preview frame loads nothing and runs nothing */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { DOCUMENT_CSP, PREVIEW_SANDBOX, withDocumentCsp } from "@/modules/academics/certificates/utils/previewFrame";
 

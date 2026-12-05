@@ -1,5 +1,5 @@
 /* AUD-054: someone else saved the record first (409 VERSION_CONFLICT) */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { ApiError, errorMessage, isVersionConflict, MESSAGES } from "@/common/api/errors";
 

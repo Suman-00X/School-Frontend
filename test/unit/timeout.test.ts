@@ -1,5 +1,5 @@
 /* AUD-027 (API-016): a call that gets no answer fails after its time limit */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { RequestTimeoutError } from "@/common/api/errors";
 import { deadline, LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "@/common/api/timeout";

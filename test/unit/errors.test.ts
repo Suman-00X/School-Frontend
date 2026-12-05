@@ -1,5 +1,5 @@
 /* AUD-106, AUD-027: what people are told when a call fails */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { ApiError, errorMessage, RequestTimeoutError } from "@/common/api/errors";
 

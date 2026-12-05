@@ -1,5 +1,5 @@
 /* AUD-105: field messages name their field */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { fieldErrorText, fieldMessageId } from "@/common/ui/fieldText";
 

@@ -40,9 +40,9 @@ jobs:
         run: |
           echo "### Bundle" >> "$GITHUB_STEP_SUMMARY"
           ls -l dist/assets | awk 'NR>1 {printf "- %s: %.1f kB\n", $9, $5/1024}' >> "$GITHUB_STEP_SUMMARY"
-      # No test runner yet; this starts running tests as soon as package.json has a test script
+      # Vitest: unit tests (Node) and journey tests (jsdom, the API answered by MSW)
       - name: Tests
-        run: npm test --if-present
+        run: npm test
 
   # The production image (Dockerfile, nginx/): built, started, and its headers, caching,
   # SPA fallback, version stamp and optional /api proxy checked over HTTP

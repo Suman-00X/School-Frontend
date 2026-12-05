@@ -20,7 +20,10 @@ npm run dev                 # http://localhost:5173 (proxies /api to :3000)
 
 `npm run build` type-checks and builds. Set `VITE_API_PROXY` to point the dev proxy at another backend.
 
-Unit tests of the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads) run with Node's own runner, no extra packages: `node --import ./test/unit/register.mjs --test "test/unit/*.test.ts"`.
+`npm test` runs the tests with Vitest (CI runs it on every pull request); `npx vitest` keeps them running while you work, and `npx vitest run --project journeys` runs one group:
+
+- `test/unit/`: the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads, table model, contrast), in Node.
+- `test/journeys/`: the critical journeys rendered as real screens in jsdom, with the API answered by [MSW](https://mswjs.io) (unhandled calls fail the test): the API client, session refresh and route guards; the query-cache keys (a list and a single read of one path no longer share a key); the fee counter with the duplicate-payment warning; taking an attendance register and the unsaved-changes guard; marks entry; the parent portal's fees and leave; and sign-in. `test/setup/render.tsx` renders a screen signed in as a given role with given permissions; `test/setup/server.ts` has the envelope helpers (`ok`, `list`, `fail`).
 
 ## Production
 

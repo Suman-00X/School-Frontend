@@ -1,5 +1,5 @@
 /* AUD-081: a page whose code is gone after a release */
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { isChunkLoadError, reloadForNewVersion } from "@/common/errors/chunks";
 
