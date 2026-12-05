@@ -4,13 +4,13 @@ import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Dialog, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, Textarea, useToast, type Column } from "@/common/ui";
-import { enumLabel, formatDate } from "@/common/utils/format";
+import { enumLabel, formatDate, plural } from "@/common/utils/format";
 import { LEAVE_STATUS_TONES, MY_BALANCES_PATH, MY_LEAVE_PATH, cancelLeave, type LeaveRequest, type MyLeaveBalances } from "../api/hr";
 import { ApplyLeaveDrawer } from "../components/ApplyLeaveDrawer";
 import "../../shared/portal.css";
 
 const STATUS_OPTIONS = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"].map(s => ({ value: s, label: enumLabel(s) }));
-const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+const days = (n: number) => plural(n, "day");
 
 /* PO-11 · My leave: balances per type for a year, the requests made, applying and cancelling */
 export default function MyLeavePage() {

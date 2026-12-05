@@ -1,10 +1,11 @@
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, Drawer, Field, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 
 import { LEAVE_TYPES_PATH, MY_BALANCES_PATH, MY_LEAVE_PATH, applyLeave, type LeaveBalance, type LeaveType } from "../api/hr";
 
-const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+const days = (n: number) => plural(n, "day");
 
 /* PO-11 · Apply for leave: type, dates, half day (one-day leave only) and a reason. Shows the
    type's remaining days, and warns when the type needs no approval. */

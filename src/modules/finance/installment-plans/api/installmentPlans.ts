@@ -4,6 +4,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
+import { plural } from "@/common/utils/format";
 
 /* One due date of a plan; shares add up to 100, the last absorbs rounding */
 export type Installment = { id: string; sequence: number; name: string; dueDate: string; sharePercent: number };
@@ -35,7 +36,7 @@ export const updatePlan = ({ id, ...body }: PlanChanges & { id: string }) => api
 export const removePlan = (id: string) => api.delete<unknown>(`${PLANS_PATH}/${id}`);
 
 /* "4 installments" */
-export const installmentsLabel = (n: number) => `${n} installment${n === 1 ? "" : "s"}`;
+export const installmentsLabel = (n: number) => plural(n, "installment");
 
 /* Every plan of the header's year, for pickers */
 export function usePlanOptions(enabled = true) {

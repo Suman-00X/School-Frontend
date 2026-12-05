@@ -8,6 +8,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Card, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, Tabs, useTabParam, type TabItem } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionOptions } from "../../shared/components/SectionSelect";
@@ -17,7 +18,7 @@ import { LessonDialog, type LessonTarget } from "../components/LessonDialog";
 import { TimetableGrid } from "../components/TimetableGrid";
 import { GenerateTimetableLink } from "../../scheduling";
 
-const lessons = (n: number) => `${n} lesson${n === 1 ? "" : "s"} a week`;
+const lessons = (n: number) => `${plural(n, "lesson")} a week`;
 
 export default function TimetablePage() {
   const { can } = useAuth();
