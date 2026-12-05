@@ -50,7 +50,7 @@ export default function DashboardPage() {
         ) : (
           <>
             <StatTiles>
-              <StatTile loading={loading} label="Open now" value={o?.total.toLocaleString()} hint={o && (o.unassigned ? `${o.unassigned} not assigned` : "All assigned")} hintTone={o?.unassigned ? "warn" : undefined} />
+              <StatTile loading={loading} label="Open now" value={o?.total.toLocaleString()} hint={o && (o.unassigned ? `${o.unassigned} not assigned` : o.total ? "All assigned" : "Nothing waiting")} hintTone={o?.unassigned ? "warn" : undefined} />
               <StatTile loading={loading} label="Raised in range" value={d?.volume.raised.toLocaleString()} hint={d && `${d.volume.anonymous} anonymous`} />
               <StatTile loading={loading} label="Resolved in range" value={d?.volume.resolved.toLocaleString()} hint={d && `${d.volume.closed} closed · ${d.volume.withdrawn} withdrawn`} />
               <StatTile
