@@ -2,15 +2,15 @@
    exceptions (repeat, leave, another section). One request at the end, all or nothing. */
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiList, useApiMutation } from "@/common/hooks";
-import { Alert, Badge, Button, ButtonLink, Card, DataTable, EmptyState, FormActions, Kpi, Page, PageHeader, Select, Stepper, useConfirm, useToast } from "@/common/ui";
-import { formatDate, formatDateTime, todayIso } from "@/common/utils/format";
-import { SectionSelect, sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
-import { ENROLLMENTS_PAGE, SETUP_PATHS } from "../../shared/utils/paths";
+import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, Stepper, useConfirm, useToast } from "@/common/ui";
+import { formatDate, todayIso } from "@/common/utils/format";
+import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { ENROLLMENTS_PAGE } from "../../shared/utils/paths";
 import {
   ENROLLMENTS_PATH,
   PROMOTIONS_PATH,
@@ -26,17 +26,15 @@ import {
   type PromotionOverride
 } from "../api/enrollments";
 import { useTargetYears } from "../components/EnrollmentDialogs";
+import { DEFAULT_CHOICE, type Choice } from "../components/promotion/choices";
+import { PromotionResult } from "../components/promotion/PromotionResult";
+import { RecentPromotions } from "../components/promotion/RecentPromotions";
+import { ReviewStep } from "../components/promotion/ReviewStep";
+import { SectionsStep } from "../components/promotion/SectionsStep";
+import { StudentsStep } from "../components/promotion/StudentsStep";
 import "../../shared/components/setup.css";
 
 const STEPS = ["Sections", "Students", "Review"];
-
-const ACTIONS: { value: PromotionAction; label: string }[] = [
-  { value: "PROMOTE", label: "Promote" },
-  { value: "REPEAT", label: "Repeat" },
-  { value: "LEAVE", label: "Leaves" }
-];
-
-type Choice = { action: PromotionAction; toSectionId: string };
 
 export default function PromotionWizardPage() {
   const toast = useToast();
@@ -69,7 +67,7 @@ export default function PromotionWizardPage() {
   const source = sourceSections.byId.get(fromSection);
   const target = targetSections.byId.get(toSection);
   const toYearName = targets.options.find(o => o.value === toYear)?.label ?? "the next year";
-  const choiceOf = (e: Enrollment): Choice => choices[e.studentId] ?? { action: "PROMOTE", toSectionId: "" };
+  const choiceOf = (e: Enrollment): Choice => choices[e.studentId] ?? DEFAULT_CHOICE;
   const counts = students.reduce(
     (c, e) => {
       c[choiceOf(e).action]++;
@@ -88,7 +86,7 @@ export default function PromotionWizardPage() {
       </Page>
     );
 
-  const set = (studentId: string, patch: Partial<Choice>) => setChoices(c => ({ ...c, [studentId]: { ...(c[studentId] ?? { action: "PROMOTE", toSectionId: "" }), ...patch } }));
+  const set = (studentId: string, patch: Partial<Choice>) => setChoices(c => ({ ...c, [studentId]: { ...(c[studentId] ?? DEFAULT_CHOICE), ...patch } }));
 
   const next = () => {
     setMessage(null);
@@ -164,66 +162,38 @@ export default function PromotionWizardPage() {
 
   const crumbs = [{ label: "Enrollments", to: ENROLLMENTS_PAGE }, { label: "Promote a section" }];
 
-  if (result) {
-    const names = new Map(students.map(e => [e.studentId, studentLabel(e)]));
+  if (result)
     return (
-      <Page>
-        <PageHeader title="Promotion done" breadcrumbs={crumbs} />
-        <div className="kpis">
-          <Kpi label="Promoted" value={result.promoted} />
-          <Kpi label="Repeating" value={result.repeated} />
-          <Kpi label={result.deferred ? "Leaving at year end" : "Left"} value={result.left} />
-          <Kpi label="Skipped" value={result.skipped.length} hint={result.skipped.length ? "See below" : undefined} />
-        </div>
-        {result.deferred && (
-          <Alert tone="info">
-            The students stay in {source ? sectionTitle(source) : "their section"} for the rest of {year?.yearName} (attendance, marks, fees) and move when {toYearName} becomes the
-            current year.
-          </Alert>
-        )}
-        <Card flush title="Skipped" subtitle={result.skipped.length ? "Nothing changed for these students" : undefined}>
-          <DataTable
-            rows={result.skipped}
-            rowKey={s => s.studentId}
-            empty={<EmptyState icon={<CheckCircle2 />} title="Nobody was skipped" />}
-            columns={[
-              { key: "name", header: "Student", render: s => names.get(s.studentId) ?? s.studentId },
-              { key: "reason", header: "Why", render: s => s.reason }
-            ]}
-          />
-        </Card>
-        <FormActions>
-          <ButtonLink to={`${ENROLLMENTS_PAGE}?section=${fromSection}`}>Back to the roster</ButtonLink>
-          {result.promotionBatchId && (
-            <Button
-              loading={undo.isPending}
-              onClick={() =>
-                void undoBatch(result.promotionBatchId!, source ? sectionTitle(source) : "this section").then(done => {
-                  if (done) {
-                    setResult(null);
-                    setStep(0);
-                  }
-                })
-              }
-            >
-              Undo this promotion
-            </Button>
-          )}
-          <Button
-            variant="primary"
-            onClick={() => {
+      <PromotionResult
+        result={result}
+        students={students}
+        sourceName={source ? sectionTitle(source) : null}
+        yearName={year?.yearName}
+        toYearName={toYearName}
+        crumbs={crumbs}
+        rosterLink={`${ENROLLMENTS_PAGE}?section=${fromSection}`}
+        undoing={undo.isPending}
+        onUndo={() =>
+          void undoBatch(result.promotionBatchId!, source ? sectionTitle(source) : "this section").then(done => {
+            if (done) {
               setResult(null);
               setStep(0);
-              setFromSection("");
-              setChoices({});
-            }}
-          >
-            Promote another section
-          </Button>
-        </FormActions>
-      </Page>
+            }
+          })
+        }
+        onAnother={() => {
+          setResult(null);
+          setStep(0);
+          setFromSection("");
+          setChoices({});
+        }}
+      />
     );
-  }
+
+  const sectionName = (id: string) => {
+    const s = sourceSections.byId.get(id);
+    return s ? sectionTitle(s) : null;
+  };
 
   return (
     <Page>
@@ -231,164 +201,57 @@ export default function PromotionWizardPage() {
       <Stepper steps={STEPS} current={step} onStepClick={setStep} />
       {capacity.dialog}
       {step === 0 && (promotions.rows?.length ?? 0) > 0 && (
-        <Card flush title="Recent promotions" subtitle={`Out of ${year?.yearName ?? "this year"}: each can be undone as a whole`}>
-          <DataTable
-            rows={promotions.rows ?? []}
-            rowKey={b => b.id}
-            columns={[
-              {
-                key: "section",
-                header: "Section",
-                render: b => (b.fromSectionId ? (sourceSections.byId.get(b.fromSectionId) ? sectionTitle(sourceSections.byId.get(b.fromSectionId)!) : "A section") : "One student")
-              },
-              { key: "when", header: "When", render: b => formatDateTime(b.createdAt) },
-              { key: "counts", header: "Moved", render: b => `${b.counts.promoted} promoted, ${b.counts.repeated} repeating, ${b.counts.left} leaving` },
-              {
-                key: "state",
-                header: "",
-                render: b =>
-                  b.undoneAt ? (
-                    <Badge>Undone</Badge>
-                  ) : (
-                    <Button size="sm" loading={undo.isPending && undo.variables === b.id} onClick={() => void undoBatch(b.id, b.fromSectionId && sourceSections.byId.get(b.fromSectionId) ? sectionTitle(sourceSections.byId.get(b.fromSectionId)!) : "one student")}>
-                      Undo
-                    </Button>
-                  )
-              }
-            ]}
-          />
-        </Card>
+        <RecentPromotions
+          rows={promotions.rows ?? []}
+          yearName={year?.yearName ?? "this year"}
+          sectionName={sectionName}
+          undoingId={undo.isPending ? (undo.variables ?? null) : null}
+          onUndo={(batchId, what) => void undoBatch(batchId, what)}
+        />
       )}
       {step === 0 && (
-        <Card title="Sections">
-          {!targets.options.length ? (
-            <EmptyState
-              title="There is no year to promote into"
-              message="Create next year and its sections first."
-              actions={<ButtonLink to={SETUP_PATHS.academicYears}>Academic years</ButtonLink>}
-            />
-          ) : (
-            <div className="form-grid">
-              <SectionSelect
-                label={`From (${year?.yearName ?? "this year"})`}
-                value={fromSection}
-                required
-                hint={roster.data ? `${students.length} active student${students.length === 1 ? "" : "s"}` : "Every active student is listed next"}
-                onChange={e => {
-                  setFromSection(e.target.value);
-                  setChoices({});
-                }}
-              />
-              <div />
-              <Select
-                label="Into year"
-                required
-                options={targets.options}
-                value={toYear}
-                placeholder="Pick the year"
-                hint="Students are enrolled in this year"
-                onChange={e => {
-                  setToYear(e.target.value);
-                  setToSection("");
-                  setChoices({});
-                }}
-              />
-              <Select
-                label="Into section"
-                required
-                searchable
-                options={targetSections.options}
-                value={toSection}
-                disabled={!toYear}
-                placeholder={!toYear ? "Pick the year first" : targetSections.isLoading ? "Loading sections…" : targetSections.options.length ? "Pick the section" : "That year has no sections yet"}
-                hint="Where everyone goes unless you say otherwise"
-                onChange={e => setToSection(e.target.value)}
-              />
-            </div>
-          )}
-        </Card>
+        <SectionsStep
+          yearName={year?.yearName ?? "this year"}
+          yearOptions={targets.options}
+          fromSection={fromSection}
+          toYear={toYear}
+          toSection={toSection}
+          fromHint={roster.data ? `${students.length} active student${students.length === 1 ? "" : "s"}` : "Every active student is listed next"}
+          sectionOptions={targetSections.options}
+          sectionsLoading={targetSections.isLoading}
+          onFromSection={id => {
+            setFromSection(id);
+            setChoices({});
+          }}
+          onToYear={id => {
+            setToYear(id);
+            setToSection("");
+            setChoices({});
+          }}
+          onToSection={setToSection}
+        />
       )}
       {step === 1 && (
-        <Card flush title={`${source ? sectionTitle(source) : "Students"} → ${target ? sectionTitle(target) : toYearName}`} subtitle="Everyone is promoted unless you change it. Repeating needs a section of the new year.">
-          <DataTable
-            rows={students}
-            rowKey={e => e.studentId}
-            loading={roster.isLoading}
-            columns={[
-              { key: "roll", header: "Roll", width: 90, render: e => <span className="mono">{e.rollNumber ?? "—"}</span> },
-              { key: "name", header: "Student", render: e => <span style={{ fontWeight: 550 }}>{studentLabel(e)}</span> },
-              {
-                key: "action",
-                header: "Action",
-                render: e => (
-                  <div className="segmented" role="radiogroup" aria-label={`Action for ${studentLabel(e)}`}>
-                    {ACTIONS.map(a => (
-                      <button
-                        key={a.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={choiceOf(e).action === a.value}
-                        className={`segmented-item${choiceOf(e).action === a.value ? " is-on" : ""}${a.value === "LEAVE" ? " is-leave" : ""}`}
-                        onClick={() => set(e.studentId, { action: a.value })}
-                      >
-                        {a.label}
-                      </button>
-                    ))}
-                  </div>
-                )
-              },
-              {
-                key: "section",
-                header: "Into section",
-                render: e => {
-                  const c = choiceOf(e);
-                  if (c.action === "LEAVE") return <span className="muted">No new enrollment</span>;
-                  return (
-                    <Select
-                      aria-label={`Section for ${studentLabel(e)}`}
-                      className="select-sm"
-                      searchable
-                      options={targetSections.options}
-                      value={c.toSectionId}
-                      placeholder={c.action === "REPEAT" ? "Pick a section" : target ? `${sectionTitle(target)} (default)` : "Default"}
-                      required={c.action === "REPEAT"}
-                      onChange={ev => set(e.studentId, { toSectionId: ev.target.value })}
-                    />
-                  );
-                }
-              }
-            ]}
-          />
-        </Card>
+        <StudentsStep
+          title={`${source ? sectionTitle(source) : "Students"} → ${target ? sectionTitle(target) : toYearName}`}
+          students={students}
+          loading={roster.isLoading}
+          sectionOptions={targetSections.options}
+          defaultSection={target ? sectionTitle(target) : null}
+          choiceOf={choiceOf}
+          onChange={set}
+        />
       )}
       {step === 2 && (
-        <div className="stack">
-          <div className="kpis">
-            <Kpi label="Promoted" value={counts.PROMOTE} hint={target ? `Into ${sectionTitle(target)} unless another section was picked` : undefined} />
-            <Kpi label="Repeating" value={counts.REPEAT} />
-            <Kpi label="Leaving" value={counts.LEAVE} hint="Their transport seat and hostel bed end" />
-          </div>
-          <Card title="What happens">
-            <ul className="small enrollments-notes">
-              <li>
-                Each student gets a place in {toYearName}; their {year?.yearName ?? ""} enrollment in {source ? sectionTitle(source) : "the section"} closes.
-              </li>
-              <li>The new section is numbered by the school's roll-number rule; a section that already has students keeps their numbers.</li>
-              <li>Students already enrolled in {toYearName} are skipped and listed afterwards.</li>
-            </ul>
-            {counts.REPEAT + counts.LEAVE > 0 && (
-              <div className="row" style={{ marginTop: 10, gap: 6 }}>
-                {students
-                  .filter(e => choiceOf(e).action !== "PROMOTE")
-                  .map(e => (
-                    <Badge key={e.studentId} tone={choiceOf(e).action === "LEAVE" ? "warning" : "info"}>
-                      {studentLabel(e)}: {choiceOf(e).action === "LEAVE" ? "leaves" : "repeats"}
-                    </Badge>
-                  ))}
-              </div>
-            )}
-          </Card>
-        </div>
+        <ReviewStep
+          counts={counts}
+          students={students}
+          choiceOf={choiceOf}
+          targetName={target ? sectionTitle(target) : null}
+          sourceName={source ? sectionTitle(source) : "the section"}
+          yearName={year?.yearName ?? ""}
+          toYearName={toYearName}
+        />
       )}
       <FormActions error={message}>
         {step > 0 ? (
