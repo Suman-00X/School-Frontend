@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 
 /* GET /academics/behaviour-remarks (header's year) and the portal's /me/students/:id/behaviour-remarks */
 export type RemarkKind = "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
@@ -91,18 +92,8 @@ export type BehaviourCategory = {
   inUse: number;
 };
 
-export type RemarkInput = {
-  studentId: string;
-  occurredOn: string;
-  kind: RemarkKind;
-  severity?: RemarkSeverity | null;
-  categoryId: string;
-  points?: number;
-  staffOnly?: boolean;
-  remark: string;
-  actionTaken?: string;
-};
-
+export type RemarkInput = ApiBody<"/academics/behaviour-remarks", "post">;
+export type RemarkChanges = ApiBody<"/academics/behaviour-remarks/{remarkId}", "patch">;
 export type MonthPoint = { month: string; counts: Record<RemarkKind, number>; total: number; earned: number; lost: number; net: number };
 
 export type BehaviourTrends = {
@@ -210,19 +201,22 @@ export const useBehaviourCategories = (includeInactive = false) =>
 export const useAssignees = (enabled = true) => useApiGet<RemarkPerson[]>(enabled ? `${FOLLOW_UPS_PATH}/assignees` : null);
 
 export const createRemark = (body: RemarkInput) => api.post<BehaviourRemark>(BEHAVIOUR_PATH, body);
-export const updateRemark = ({ id, ...body }: Partial<Omit<RemarkInput, "studentId">> & { id: string }) => api.patch<BehaviourRemark>(remarkPath(id), body);
+export const updateRemark = ({ id, ...body }: RemarkChanges & { id: string }) => api.patch<BehaviourRemark>(remarkPath(id), body);
 export const deleteRemark = (id: string) => api.delete<null>(remarkPath(id));
 
-export const addNote = ({ remarkId, body }: { remarkId: string; body: string }) => api.post<StaffNote>(`${remarkPath(remarkId)}/notes`, { body });
+export const addNote = ({ remarkId, body }: ApiBody<"/academics/behaviour-remarks/{remarkId}/notes", "post"> & { remarkId: string }) => api.post<StaffNote>(`${remarkPath(remarkId)}/notes`, { body });
 export const removeNote = ({ remarkId, noteId }: { remarkId: string; noteId: string }) => api.delete<null>(`${remarkPath(remarkId)}/notes/${noteId}`);
 
-export type FollowUpInput = { actionType: string; note?: string; assignedTo?: string; dueDate?: string | null; sharedWithFamily?: boolean };
+export type FollowUpInput = ApiBody<"/academics/behaviour-remarks/{remarkId}/follow-ups", "post">;
+export type FollowUpChanges = ApiBody<"/academics/behaviour-follow-ups/{followUpId}", "patch">;
 export const addFollowUp = ({ remarkId, ...body }: FollowUpInput & { remarkId: string }) => api.post<FollowUp>(`${remarkPath(remarkId)}/follow-ups`, body);
-export const updateFollowUp = ({ id, ...body }: Partial<FollowUpInput> & { id: string; status?: FollowUpStatus; outcome?: string }) =>
+export const updateFollowUp = ({ id, ...body }: FollowUpChanges & { id: string }) =>
   api.patch<FollowUp>(`${FOLLOW_UPS_PATH}/${id}`, body);
 
-export type CategoryInput = { label: string; description?: string; polarity: CategoryPolarity; defaultPoints: number };
+/* The page always says the polarity and default points */
+export type CategoryInput = ApiBody<"/academics/behaviour-categories", "post"> & { polarity: CategoryPolarity; defaultPoints: number };
+export type CategoryChanges = ApiBody<"/academics/behaviour-categories/{categoryId}", "patch">;
 export const createCategory = (body: CategoryInput) => api.post<BehaviourCategory>(CATEGORIES_PATH, body);
-export const updateCategory = ({ id, ...body }: Partial<CategoryInput> & { id: string; active?: boolean }) => api.patch<BehaviourCategory>(`${CATEGORIES_PATH}/${id}`, body);
-export const reorderCategories = (categoryIds: string[]) => api.put<BehaviourCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });
+export const updateCategory = ({ id, ...body }: CategoryChanges & { id: string }) => api.patch<BehaviourCategory>(`${CATEGORIES_PATH}/${id}`, body);
+export const reorderCategories = (categoryIds: ApiBody<"/academics/behaviour-categories/order", "put">["categoryIds"]) => api.put<BehaviourCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });
 export const deleteCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
