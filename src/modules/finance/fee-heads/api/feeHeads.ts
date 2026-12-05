@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 
 /* What a fee is for: Tuition, Transport, Exam… (school-wide) */
 export type FeeHead = {
@@ -17,12 +18,13 @@ export type FeeHead = {
   updatedAt: string;
 };
 
-export type FeeHeadInput = { name: string; code: string; description?: string };
+export type FeeHeadInput = ApiBody<"/finance/fee-heads", "post">;
+export type FeeHeadChanges = ApiBody<"/finance/fee-heads/{feeHeadId}", "patch">;
 
 export const FEE_HEADS_PATH = "/finance/fee-heads";
 
 export const createFeeHead = (body: FeeHeadInput) => api.post<FeeHead>(FEE_HEADS_PATH, body);
-export const updateFeeHead = ({ id, ...body }: Partial<FeeHeadInput> & { id: string }) => api.patch<FeeHead>(`${FEE_HEADS_PATH}/${id}`, body);
+export const updateFeeHead = ({ id, ...body }: FeeHeadChanges & { id: string }) => api.patch<FeeHead>(`${FEE_HEADS_PATH}/${id}`, body);
 export const removeFeeHead = (id: string) => api.delete<unknown>(`${FEE_HEADS_PATH}/${id}`);
 
 /* Every fee head, for pickers (a school has a handful) */

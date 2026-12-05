@@ -1,5 +1,6 @@
 import { api, LONG_REQUEST_TIMEOUT_MS, type Query } from "@/common/api";
 import { useApiList } from "@/common/hooks";
+import type { ApiBody, ApiQuery } from "@/common/api/contract";
 
 export const SETTLEMENTS_PATH = "/finance/settlements";
 
@@ -19,7 +20,10 @@ export type Settlement = {
   journalEntry: { id: string; entryNumber: string; entryDate: string } | null;
 };
 
-export const useSettlements = (q: { from?: string; to?: string; page?: number; limit?: number }) => useApiList<Settlement>(SETTLEMENTS_PATH, q as Query);
+export type SettlementFilters = ApiQuery<"/finance/settlements">;
+type ImportInput = ApiBody<"/finance/settlements/imports", "post">;
+
+export const useSettlements = (q: SettlementFilters) => useApiList<Settlement>(SETTLEMENTS_PATH, q as Query);
 
 export type ImportResult = {
   from: string;
@@ -32,4 +36,4 @@ export type ImportResult = {
 };
 
 /* Both optional: the last 7 days */
-export const importSettlements = (body: { from?: string; to?: string }) => api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const importSettlements = (body: ImportInput) => api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });

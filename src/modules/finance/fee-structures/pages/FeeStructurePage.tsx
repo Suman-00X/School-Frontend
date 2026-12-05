@@ -38,6 +38,7 @@ import {
   updateStructure,
   useStructure,
   type FeeStructure,
+  type StructureChanges,
   type StructureInput,
   type StructureKind
 } from "../api/feeStructures";
@@ -161,7 +162,7 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
   const v = form.values;
   const itemsChanged = JSON.stringify(itemsInput(items)) !== JSON.stringify(itemsInput(initial.items));
   const plansChanged = [...offered].sort().join() !== [...initial.offered].sort().join();
-  const patch: Partial<StructureInput> = {};
+  const patch: StructureChanges = {};
   if (structure) {
     if (v.name.trim() !== structure.name) patch.name = v.name.trim();
     if (v.description.trim() !== (structure.description ?? "")) patch.description = v.description.trim();

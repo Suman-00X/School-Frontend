@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 
 /* One due date of a plan; shares add up to 100, the last absorbs rounding */
 export type Installment = { id: string; sequence: number; name: string; dueDate: string; sharePercent: number };
@@ -21,15 +22,16 @@ export type InstallmentPlan = {
   updatedAt: string;
 };
 
-export type InstallmentInput = { name: string; dueDate: string; sharePercent: number };
-export type PlanInput = { name: string; description?: string; installments: InstallmentInput[] };
+export type PlanInput = ApiBody<"/finance/installment-plans", "post">;
+export type InstallmentInput = PlanInput["installments"][number];
+export type PlanChanges = ApiBody<"/finance/installment-plans/{installmentPlanId}", "patch">;
 
 export const PLANS_PATH = "/finance/installment-plans";
 export const ASSIGNMENTS_PATH = "/finance/plan-assignments";
 export const MAX_INSTALLMENTS = 24;
 
 export const createPlan = (body: PlanInput) => api.post<InstallmentPlan>(PLANS_PATH, body);
-export const updatePlan = ({ id, ...body }: Partial<PlanInput> & { id: string }) => api.patch<InstallmentPlan>(`${PLANS_PATH}/${id}`, body);
+export const updatePlan = ({ id, ...body }: PlanChanges & { id: string }) => api.patch<InstallmentPlan>(`${PLANS_PATH}/${id}`, body);
 export const removePlan = (id: string) => api.delete<unknown>(`${PLANS_PATH}/${id}`);
 
 /* "4 installments" */
@@ -88,8 +90,9 @@ export type AssignResult = {
 };
 
 /* installmentPlanId null: back to each fee structure's default plan */
-export const assignPlan = (body: { studentId: string; installmentPlanId: string | null }) => api.post<AssignResult>(ASSIGNMENTS_PATH, body);
+export const assignPlan = (body: ApiBody<"/finance/plan-assignments", "post">) => api.post<AssignResult>(ASSIGNMENTS_PATH, body);
 
-/* Exactly one scope */
+/* Exactly one scope (the API checks it; the type says it too) */
 export type BulkScope = { sectionId: string } | { classId: string } | { studentIds: string[] };
-export const assignPlanBulk = (body: { installmentPlanId: string | null } & BulkScope) => api.post<AssignResult>(`${ASSIGNMENTS_PATH}/bulk`, body);
+type BulkAssignInput = ApiBody<"/finance/plan-assignments/bulk", "post"> & BulkScope;
+export const assignPlanBulk = (body: BulkAssignInput) => api.post<AssignResult>(`${ASSIGNMENTS_PATH}/bulk`, body);

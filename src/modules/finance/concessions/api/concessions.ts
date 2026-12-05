@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
 
 export const CATEGORIES = ["SIBLING", "STAFF_WARD", "MERIT", "SCHOLARSHIP", "FINANCIAL_AID", "OTHER"] as const;
@@ -45,15 +46,9 @@ export type Concession = {
   updatedAt: string;
 };
 
-export type ConcessionInput = {
-  name: string;
-  category: Category;
-  concessionType: ConcessionType;
-  value: number;
-  feeHeadIds: string[];
-  description?: string;
-};
-
+export type ConcessionInput = ApiBody<"/finance/concessions", "post">;
+export type ConcessionChanges = ApiBody<"/finance/concessions/{concessionId}", "patch">;
+export type GrantInput = ApiBody<"/finance/concession-grants", "post">;
 export type Grant = {
   id: string;
   studentId: string;
@@ -73,12 +68,12 @@ export const CONCESSIONS_PATH = "/finance/concessions";
 export const GRANTS_PATH = "/finance/concession-grants";
 
 export const createConcession = (body: ConcessionInput) => api.post<Concession>(CONCESSIONS_PATH, body);
-export const updateConcession = ({ id, version, ...body }: Partial<ConcessionInput> & { id: string; version?: string }) =>
+export const updateConcession = ({ id, version, ...body }: ConcessionChanges & { id: string; version?: string }) =>
   api.patch<Concession>(`${CONCESSIONS_PATH}/${id}`, body, { version });
 export const removeConcession = (id: string) => api.delete<unknown>(`${CONCESSIONS_PATH}/${id}`);
 
 /* academicYearId: default the current year */
-export const grantConcession = (body: { studentId: string; concessionId: string; academicYearId?: string; reason?: string }) => api.post<GrantResult>(GRANTS_PATH, body);
+export const grantConcession = (body: GrantInput) => api.post<GrantResult>(GRANTS_PATH, body);
 export const revokeGrant = (id: string) => api.delete<GrantResult>(`${GRANTS_PATH}/${id}`);
 
 /* "10%" or "5,000.00 / year" */

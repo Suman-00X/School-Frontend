@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
 
 /* FIXED: the slab's amount is the fee. PER_DAY: the amount is added for each day of the slab */
@@ -25,22 +26,15 @@ export type LateFeeRule = {
   updatedAt: string;
 };
 
-export type RuleInput = {
-  name: string;
-  description?: string;
-  graceDays: number;
-  /* PATCH: null removes the cap */
-  maxAmount?: number | null;
-  isDefault: boolean;
-  /* Omit toDay on the last slab for "and beyond" */
-  slabs: { fromDay: number; toDay?: number; chargeType: ChargeType; amount: number }[];
-};
-
+/* Omit toDay on the last slab for "and beyond" */
+export type RuleInput = ApiBody<"/finance/late-fee-rules", "post">;
+/* maxAmount null removes the cap */
+export type RuleChanges = ApiBody<"/finance/late-fee-rules/{lateFeeRuleId}", "patch">;
 export const RULES_PATH = "/finance/late-fee-rules";
 export const MAX_SLABS = 20;
 
 export const createRule = (body: RuleInput) => api.post<LateFeeRule>(RULES_PATH, body);
-export const updateRule = ({ id, ...body }: Partial<RuleInput> & { id: string }) => api.patch<LateFeeRule>(`${RULES_PATH}/${id}`, body);
+export const updateRule = ({ id, ...body }: RuleChanges & { id: string }) => api.patch<LateFeeRule>(`${RULES_PATH}/${id}`, body);
 export const removeRule = (id: string) => api.delete<unknown>(`${RULES_PATH}/${id}`);
 
 /* "1–7 d: 50 · 8–30 d: 200 · 31+ d: 10/day" */

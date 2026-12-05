@@ -4,7 +4,7 @@ import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { hasTooManyDecimals, MoneyInput, parseAmount, useMoney } from "../../shared";
-import { createRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule, type RuleInput } from "../api/lateFeeRules";
+import { createRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule, type RuleChanges, type RuleInput } from "../api/lateFeeRules";
 import { newSlab, SlabGrid, slabErrors, slabsFrom, slabsInput, type SlabRow } from "./SlabGrid";
 
 type Values = { name: string; description: string; graceDays: string; maxAmount: string; isDefault: boolean };
@@ -66,7 +66,8 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
   const grace = Number(values.graceDays || 0);
   const cap = parseAmount(values.maxAmount);
   const input = slabsInput(slabs);
-  const body: Partial<RuleInput> = {};
+  /* The create body never carries a null cap (only a change clears it) */
+  const body: RuleChanges = {};
   if (!rule) {
     Object.assign(body, { name: values.name.trim(), graceDays: grace, isDefault: values.isDefault, slabs: input });
     if (values.description.trim()) body.description = values.description.trim();

@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* The school's own Razorpay keys (BYOK, D-20). The secrets are write-only: reads show them
    masked ("****f9Qa"), and they are replaced as a set. */
@@ -21,7 +22,7 @@ export type PaymentSettings = {
   updatedAt?: string;
 };
 
-export type KeysInput = { keyId: string; keySecret: string; webhookSecret: string };
+export type KeysInput = ApiBody<"/finance/payment-settings", "put">;
 
 export const PAYMENT_SETTINGS_PATH = "/finance/payment-settings";
 

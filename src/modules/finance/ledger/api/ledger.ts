@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, type ListMeta, type Query } from "@/common/api";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { Option } from "@/common/ui";
+import type { ApiBody, ApiQuery } from "@/common/api/contract";
 import type { ActorBrief, StudentBrief } from "../../shared/api/records";
 
 export const LEDGER_PATH = "/finance/ledger";
@@ -81,10 +82,12 @@ export function useAccountOptions({ manualOnly = false }: { manualOnly?: boolean
 
 export const useAccount = (accountId: string | null) => useApiGet<LedgerAccount>(accountId ? `${LEDGER_PATH}/accounts/${accountId}` : null);
 
-export type AccountInput = { code: string; name: string; accountType: AccountType; isContra?: boolean; description?: string };
+export type AccountInput = ApiBody<"/finance/ledger/accounts", "post">;
+/* Only the name and description change */
+export type AccountChanges = ApiBody<"/finance/ledger/accounts/{accountId}", "patch">;
 
 export const createAccount = (body: AccountInput) => api.post<LedgerAccount>(`${LEDGER_PATH}/accounts`, body);
-export const updateAccount = ({ id, ...body }: { id: string; name?: string; description?: string }) => api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${id}`, body);
+export const updateAccount = ({ id, ...body }: AccountChanges & { id: string }) => api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${id}`, body);
 export const removeAccount = (id: string) => api.delete<null>(`${LEDGER_PATH}/accounts/${id}`);
 
 export const useLedgerMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) => useApiMutation(fn, { invalidate: [LEDGER_PATH] });
@@ -117,7 +120,9 @@ export type LedgerMeta = ListMeta & {
   closingBalance: number;
 };
 
-export function useAccountLedger(accountId: string, query: { from?: string; to?: string; studentId?: string; page?: number; limit?: number }) {
+export type AccountLedgerFilters = ApiQuery<"/finance/ledger/accounts/{accountId}/ledger">;
+
+export function useAccountLedger(accountId: string, query: AccountLedgerFilters) {
   const path = `${LEDGER_PATH}/accounts/${accountId}/ledger`;
   return useQuery({
     queryKey: [path, query],
@@ -174,17 +179,18 @@ export type JournalEntry = {
   createdAt: string;
 };
 
-export type JournalFilters = { from?: string; to?: string; sourceType?: string; sourceId?: string; accountId?: string; studentId?: string; page?: number; limit?: number };
+export type JournalFilters = ApiQuery<"/finance/ledger/journal-entries">;
 
 export const useJournal = (filters: JournalFilters, opts: { enabled?: boolean } = {}) => useApiList<JournalEntry>(`${LEDGER_PATH}/journal-entries`, filters as Query, opts);
 
 export const useJournalEntry = (entryId: string | null) => useApiGet<JournalEntry>(entryId ? `${LEDGER_PATH}/journal-entries/${entryId}` : null);
 
-export type ManualEntryInput = { date?: string; narration: string; lines: { accountId: string; debit?: number; credit?: number; memo?: string }[] };
+export type ManualEntryInput = ApiBody<"/finance/ledger/journal-entries", "post">;
+type ReversalInput = ApiBody<"/finance/ledger/journal-entries/{entryId}/reversal", "post">;
 
 export const postEntry = (body: ManualEntryInput) => api.post<JournalEntry>(`${LEDGER_PATH}/journal-entries`, body);
 
-export const reverseEntry = ({ entryId, reason, date }: { entryId: string; reason: string; date?: string }) =>
+export const reverseEntry = ({ entryId, reason, date }: ReversalInput & { entryId: string }) =>
   api.post<JournalEntry>(`${LEDGER_PATH}/journal-entries/${entryId}/reversal`, { reason, date });
 
 /* ---- reports ---- */

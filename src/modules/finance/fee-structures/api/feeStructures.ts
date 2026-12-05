@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 import type { InstallmentPlan } from "../../installment-plans";
 
 export type StructureItem = { id: string; feeHeadId: string; amount: number; feeHead: { id: string; name: string; code: string } };
@@ -37,25 +38,13 @@ export type FeeStructure = {
   updatedAt: string;
 };
 
-export type StructureInput = {
-  name: string;
-  classId?: string;
-  description?: string;
-  kind?: StructureKind;
-  feeHeadId?: string;
-  items?: { feeHeadId: string; amount: number }[];
-  installmentPlanIds: string[];
-  defaultInstallmentPlanId: string;
-  chargesLateFee: boolean;
-  /* PATCH: null goes back to the school default */
-  lateFeeRuleId?: string | null;
-};
-
+export type StructureInput = ApiBody<"/finance/fee-structures", "post">;
+/* No classId or kind on update; lateFeeRuleId null goes back to the school default */
+export type StructureChanges = ApiBody<"/finance/fee-structures/{feeStructureId}", "patch">;
 export const STRUCTURES_PATH = "/finance/fee-structures";
 
 export const createStructure = (body: StructureInput) => api.post<FeeStructure>(STRUCTURES_PATH, body);
-/* No classId on update */
-export const updateStructure = ({ id, version, ...body }: Partial<Omit<StructureInput, "classId">> & { id: string; version?: string }) =>
+export const updateStructure = ({ id, version, ...body }: StructureChanges & { id: string; version?: string }) =>
   api.patch<FeeStructure>(`${STRUCTURES_PATH}/${id}`, body, { version });
 export const removeStructure = (id: string) => api.delete<unknown>(`${STRUCTURES_PATH}/${id}`);
 
