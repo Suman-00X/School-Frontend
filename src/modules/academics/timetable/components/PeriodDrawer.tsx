@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Switch, TextInput, useConfirm, useToast } from "@/common/ui";
@@ -41,14 +41,16 @@ export function PeriodDrawer({
   const remove = useApiMutation(deletePeriod, { invalidate: TIMETABLE_INVALIDATE });
   const { values, errors } = form;
 
-  /* A new period follows the last one: next number, starting when it ends */
-  useEffect(() => {
-    if (!open) return;
+  /* Filled when the drawer opens or shows another period. A new period follows the last one:
+     next number, starting when it ends */
+  const fill = useEffectEvent(() => {
     if (period) return form.reset(toValues(period));
     const last = [...periods].sort((a, b) => a.endTime.localeCompare(b.endTime)).at(-1);
     const next = Math.max(0, ...periods.map(p => p.periodNumber)) + 1;
     form.reset({ periodNumber: String(next), name: defaultName(String(next)), startTime: last ? hhmm(last.endTime) : "", endTime: "", isBreak: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (open) fill();
   }, [open, period?.id]);
 
   const validate = () => {

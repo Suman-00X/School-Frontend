@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { changedFields, useApiMutation, useForm } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
@@ -57,13 +57,15 @@ export function SubjectDrawer({
   const update = useApiMutation(updateSubject, { invalidate });
   const { values } = form;
 
-  useEffect(() => {
+  /* Filled when the drawer opens or shows another subject (adjusted while rendering) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; id?: string } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.id !== subject?.id) {
+    setSeenOpen({ open, id: subject?.id });
     if (open) {
       form.reset(subject ? toValues(subject) : EMPTY);
       setCodeTouched(!!subject);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, subject?.id]);
+  }
 
   const changes = subject ? changedFields(toBody(toValues(subject)), toBody(values)) : null;
 

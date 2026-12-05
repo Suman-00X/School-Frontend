@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Ban, MoreHorizontal, Plus, RotateCcw, Tags, Trash2 } from "lucide-react";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Dialog, EmptyState, Field, Menu, MenuItem, RadioGroup, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
@@ -159,14 +159,16 @@ function CategoryDialog({ open, category, onClose }: { open: boolean; category: 
   const create = useApiMutation(createCategory, { invalidate: [CATEGORIES_PATH] });
   const update = useApiMutation(updateCategory, { invalidate: [CATEGORIES_PATH] });
 
+  /* Filled when the dialog opens or shows another category */
+  const fill = useEffectEvent(() => {
+    form.reset(
+      category
+        ? { label: category.label, description: category.description ?? "", polarity: category.polarity, defaultPoints: String(category.defaultPoints) }
+        : { label: "", description: "", polarity: "NEUTRAL", defaultPoints: "1" }
+    );
+  });
   useEffect(() => {
-    if (open)
-      form.reset(
-        category
-          ? { label: category.label, description: category.description ?? "", polarity: category.polarity, defaultPoints: String(category.defaultPoints) }
-          : { label: "", description: "", polarity: "NEUTRAL", defaultPoints: "1" }
-      );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, category?.id]);
 
   const submit = (e: FormEvent) => {

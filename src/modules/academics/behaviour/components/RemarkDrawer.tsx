@@ -88,12 +88,15 @@ export function RemarkDrawer({
   const today = todayIso();
   const maxDate = selected && selected.endDate < today ? selected.endDate : today;
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(current ? toValues(current) : { ...EMPTY, studentId: studentId ?? "", occurredOn: maxDate });
-    setPointsTouched(!!current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, current?.id, current?.updatedAt]);
+  /* Filled when the drawer opens, shows another remark or the remark was saved (adjusted while rendering) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; id?: string; updatedAt?: string } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.id !== current?.id || seenOpen.updatedAt !== current?.updatedAt) {
+    setSeenOpen({ open, id: current?.id, updatedAt: current?.updatedAt });
+    if (open) {
+      form.reset(current ? toValues(current) : { ...EMPTY, studentId: studentId ?? "", occurredOn: maxDate });
+      setPointsTouched(!!current);
+    }
+  }
 
   const kind = values.kind || null;
   const negative = !!kind && NEGATIVE_KINDS.includes(kind);
@@ -109,10 +112,10 @@ export function RemarkDrawer({
 
   /* The category's default points, earned or lost by kind */
   const defaultPoints = kind && category ? pointsSign(kind) * category.defaultPoints : 0;
+  const setField = form.set;
   useEffect(() => {
-    if (!pointsTouched && kind) form.set("points", String(defaultPoints));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultPoints, kind, pointsTouched]);
+    if (!pointsTouched && kind) setField("points", String(defaultPoints));
+  }, [defaultPoints, kind, pointsTouched, setField]);
 
   const setKind = (next: RemarkKind) => {
     form.set("kind", next);

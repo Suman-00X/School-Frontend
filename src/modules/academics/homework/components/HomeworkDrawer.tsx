@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -40,9 +40,12 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
   const update = useApiMutation(updateHomework, { invalidate: [HOMEWORK_PATH, "/academics/assessments"] });
   const buckets = useBuckets(open);
 
+  /* Filled when the drawer opens or shows other homework */
+  const fill = useEffectEvent(() => {
+    form.reset(homework ? toValues(homework) : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "" });
+  });
   useEffect(() => {
-    if (open) form.reset(homework ? toValues(homework) : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, homework?.id]);
 
   const sectionOptions = teaching.scoped ? sections.options.filter(o => teaching.teaches(o.value)) : sections.options;

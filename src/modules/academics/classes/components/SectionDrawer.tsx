@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode } from "react";
 import { ListOrdered } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -68,9 +68,12 @@ export function SectionDrawer({
   const update = useApiMutation(updateSection, { invalidate: [SECTIONS_PATH] });
   const { values } = form;
 
+  /* Filled when the drawer opens or shows another section */
+  const fill = useEffectEvent(() => {
+    form.reset(toValues(section));
+  });
   useEffect(() => {
-    if (open) form.reset(toValues(section));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, section.id]);
 
   const title = `${section.class.className} – ${section.sectionName}`;

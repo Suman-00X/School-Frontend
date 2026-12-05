@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
@@ -91,9 +91,12 @@ export function AcademicYearDrawer({
   const update = useAcademicYearMutation(updateAcademicYear, { everything: v => !!v.isCurrent });
   const { values, errors } = form;
 
+  /* Filled when the drawer opens or shows another year */
+  const fill = useEffectEvent(() => {
+    form.reset(year ? toValues(year) : { ...EMPTY, ...draft });
+  });
   useEffect(() => {
-    if (open) form.reset(year ? toValues(year) : { ...EMPTY, ...draft });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, year?.id]);
 
   const editable = canEdit && !year?.archivedAt;

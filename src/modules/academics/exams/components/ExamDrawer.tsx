@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
@@ -64,9 +64,12 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
   const { selected, years } = useAcademicYear();
   const inYear = exam ? (years.find(y => y.id === exam.academicYearId) ?? null) : selected;
 
+  /* Filled when the drawer opens or shows another exam */
+  const fill = useEffectEvent(() => {
+    form.reset(exam ? toValues(exam) : EMPTY);
+  });
   useEffect(() => {
-    if (open) form.reset(exam ? toValues(exam) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, exam?.id]);
 
   const before = exam ? toValues(exam) : null;

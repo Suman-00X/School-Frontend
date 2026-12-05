@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -135,12 +135,15 @@ export function PaperDrawer({
   });
   const { values, errors } = form;
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(paper ? toValues(paper) : { ...EMPTY, sectionId: defaultSectionId ?? "" });
-    setCopyTo(new Set());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, paper?.id]);
+  /* Filled when the drawer opens or shows another paper (adjusted while rendering) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; id?: string } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.id !== paper?.id) {
+    setSeenOpen({ open, id: paper?.id });
+    if (open) {
+      form.reset(paper ? toValues(paper) : { ...EMPTY, sectionId: defaultSectionId ?? "" });
+      setCopyTo(new Set());
+    }
+  }
 
   const subjects = useQuery({
     queryKey: ["/academics/section-subjects", { sectionId: values.sectionId, limit: 100 }],

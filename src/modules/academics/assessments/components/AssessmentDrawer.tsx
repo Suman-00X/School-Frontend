@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
@@ -73,22 +73,24 @@ export function AssessmentDrawer({
   const update = useApiMutation(updateAssessment, { invalidate: [ASSESSMENTS_PATH] });
   const homework = !!assessment?.homeworkId;
 
+  /* Filled when the drawer opens or shows another assessment */
+  const fill = useEffectEvent(() =>
+    form.reset(
+      assessment
+        ? toValues(assessment)
+        : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "", bucketId: defaults?.bucketId ?? "" }
+    )
+  );
   useEffect(() => {
-    if (open)
-      form.reset(
-        assessment
-          ? toValues(assessment)
-          : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "", bucketId: defaults?.bucketId ?? "" }
-      );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, assessment?.id]);
 
-  /* One bucket: pick it for them */
-  useEffect(() => {
+  /* One bucket: pick it for them (checked when the drawer opens and when the buckets load) */
+  const pickOnlyBucket = useEffectEvent(() => {
     const open_ = buckets.options.filter(o => !o.disabled);
     if (open && !assessment && !values.bucketId && open_.length === 1) form.set("bucketId", open_[0].value);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, buckets.options.length]);
+  });
+  useEffect(() => pickOnlyBucket(), [open, buckets.options.length]);
 
   const sectionOptions = teaching.scoped ? sections.options.filter(o => teaching.teaches(o.value)) : sections.options;
   const mine = teaching.of(values.sectionId);

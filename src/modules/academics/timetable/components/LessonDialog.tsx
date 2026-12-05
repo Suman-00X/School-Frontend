@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Select, TextInput, useConfirm, useToast } from "@/common/ui";
@@ -61,8 +61,8 @@ export function LessonDialog({
 
   const assignedTo = (subjectId: string) => assignments.data?.find(a => a.subjectId === subjectId) ?? null;
 
-  useEffect(() => {
-    if (!target) return;
+  /* Filled for the lesson clicked, and again when the subject assignments load */
+  const fill = useEffectEvent((target: LessonTarget) => {
     const s = target.slot;
     /* The assigned teacher shows as the default (empty), any other as an exception */
     const assigned = s?.subject ? assignedTo(s.subject.id)?.teacherId : undefined;
@@ -73,7 +73,9 @@ export function LessonDialog({
       weekday: String(target.day.weekday),
       periodId: target.period.id
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (target) fill(target);
   }, [target, assignments.data]);
 
   if (!target) return null;

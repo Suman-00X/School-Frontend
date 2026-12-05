@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
@@ -40,9 +40,12 @@ export function ClassDrawer({
   const sectionCount = sections.meta?.total ?? 0;
   const locked = !!klass.level && sectionCount > 0;
 
+  /* Filled from the class when the drawer opens or shows another class */
+  const fill = useEffectEvent(() =>
+    form.reset({ level: klass.level ?? "", description: klass.description ?? "", studentLogin: klass.studentLogin ?? true })
+  );
   useEffect(() => {
-    if (open) form.reset({ level: klass.level ?? "", description: klass.description ?? "", studentLogin: klass.studentLogin ?? true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, klass.id]);
 
   const legacy = !klass.level;
