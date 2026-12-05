@@ -190,7 +190,7 @@ export default function FeesPage() {
                     key: "status",
                     header: "Status",
                     render: r => (
-                      <Badge tone={REFUND_STATUS_TONES[r.status] ?? "neutral"} dot>
+                      <Badge tone={REFUND_STATUS_TONES[r.status as keyof typeof REFUND_STATUS_TONES] ?? "neutral"} dot>
                         {REFUND_STATUS_LABELS[r.status] ?? r.status}
                       </Badge>
                     )

@@ -1,126 +1,29 @@
 import { api } from "@/common/api";
+import type { ApiBody, ApiData, Schemas } from "@/common/api/contract";
 import { studentPath } from "../../shared/api/students";
 
-export type InvoiceStatus = "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
-export type InvoiceLine = {
-  id: string;
-  description: string;
-  amount: number;
-  discount: number;
-  netAmount: number;
-  feeHead?: { id: string; name: string; code: string } | null;
-  lineType?: "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
-};
+export type InvoiceStatus = Invoice["status"];
+export type InvoiceLine = Schemas["InvoiceLine"];
+export type Invoice = Schemas["Invoice"];
+/* A successful payment on the statement or an invoice */
+export type Payment = Schemas["PaymentRecord"];
+/* Families see refunds once approved (PENDING, PROCESSED, FAILED) */
+export type Refund = Schemas["PaymentRefundRecord"];
+export type CreditEntry = Schemas["StudentCreditEntry"];
 
-export type Invoice = {
-  id: string;
-  invoiceNumber: string;
-  issueDate: string;
-  dueDate: string;
-  subtotal: number;
-  discount: number;
-  lateFee: number;
-  total: number;
-  amountPaid: number;
-  balance: number;
-  status: InvoiceStatus;
-  /* STRUCTURE (a fee installment), AD_HOC (charges), OPENING_BALANCE / ARREARS (previous dues) */
-  kind?: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
-  isOverdue: boolean;
-  notes: string | null;
-  cancelReason: string | null;
-  lateFeeWaiver: { amount: number; reason: string; waivedAt: string } | null;
-  installment?: { id: string; name: string; dueDate: string } | null;
-  plan?: { id: string; name: string } | null;
-  structure?: { id: string; name: string } | null;
-  lines: InvoiceLine[];
-  concessions?: { concessionId: string; name: string; amount: number }[];
-};
+/* GET /me/students/:studentId/fees: the year's statement, with whether the school takes payments online */
+export type Statement = Schemas["PortalFeeStatement"];
 
-export type Payment = {
-  id: string;
-  invoiceId: string;
-  receiptNumber: string | null;
-  paidAt: string;
-  amount: number;
-  method: string;
-  status: string;
-  excessAmount: number;
-  refundedAmount: number;
-  reference: string | null;
-};
-
-export type Refund = { id: string; refundNumber: string | null; amount: number; status: "PENDING" | "PROCESSED" | "FAILED"; processedAt: string | null; createdAt?: string };
-
-export type CreditEntry = { id: string; entryType: "OVERPAYMENT" | "APPLIED" | "REFUNDED" | "REFUND_REVERSED"; amount: number; createdAt: string; invoice?: { id: string; invoiceNumber: string } | null; notes?: string | null };
-
-export type Statement = {
-  studentId: string;
-  academicYearId: string;
-  /* The school's currency (families can't read the school settings) */
-  currency: string;
-  installmentPlan: { id: string; name: string; installmentCount: number } | null;
-  concessions: {
-    grantId: string;
-    name: string;
-    category: string | null;
-    concessionType: string;
-    value: number;
-    amount: number;
-    reason: string | null;
-  }[];
-  totals: {
-    gross: number;
-    concessions: number;
-    lateFees: number;
-    lateFeesWaived: number;
-    billed: number;
-    paid: number;
-    refunded: number;
-    balance: number;
-    carriedForward?: number;
-    overdue: number;
-  };
-  credit: { balance: number };
-  invoices: Invoice[];
-  payments: Payment[];
-  refunds: Refund[];
-  creditEntries: CreditEntry[];
-  /* Paid before the school moved in, for reference (AUD-031) */
-  pastPayments?: {
-    id: string;
-    paidOn: string;
-    amount: number;
-    receiptNumber: string | null;
-    method: string | null;
-    description: string | null;
-  }[];
-  /* The school takes payments online (its gateway keys are saved); false: pay at the fee counter */
-  onlinePayments?: boolean;
-};
-
-export type InvoiceDetail = Invoice & {
-  currency: string;
-  payments: Payment[];
-  creditApplications: { id: string; amount: number; createdAt: string }[];
-  onlinePayments?: boolean;
-};
+/* GET /me/students/:studentId/invoices/:invoiceId */
+export type InvoiceDetail = Schemas["PortalInvoiceDetail"];
 
 /* Shown where Pay would be when the school takes no online payments */
 export const PAY_AT_COUNTER = "Pay at the school's fee counter";
 
-export type PaymentOrder = {
-  paymentId: string;
-  provider: string;
-  orderId: string;
-  keyId: string;
-  amount: number;
-  amountMinor: number;
-  currency: string;
-  invoiceNumber: string;
-  invoiceBalance: number;
-};
+/* What the gateway's checkout needs */
+export type PaymentOrder = Schemas["PaymentOrder"];
 
 export const feesPath = (studentId: string) => `${studentPath(studentId)}/fees`;
 export const invoicePath = (studentId: string, invoiceId: string) => `${studentPath(studentId)}/invoices/${invoiceId}`;
@@ -130,11 +33,14 @@ export const invoicePagePath = (studentId: string, invoiceId: string) => `${fees
 /* idempotencyKey: one per Pay (a repeat of the same request gets the same order and receipt back) */
 const keyed = (idempotencyKey?: string) => (idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
 
-export const startPayment = ({ studentId, invoiceId, amount, idempotencyKey }: { studentId: string; invoiceId: string; amount?: number; idempotencyKey?: string }) =>
+/* amount left out: the whole balance */
+export type StartPaymentInput = ApiBody<"/me/students/{studentId}/invoices/{invoiceId}/payment-orders", "post"> & { studentId: string; invoiceId: string; idempotencyKey?: string };
+
+export const startPayment = ({ studentId, invoiceId, amount, idempotencyKey }: StartPaymentInput) =>
   api.post<PaymentOrder>(`${invoicePath(studentId, invoiceId)}/payment-orders`, amount === undefined ? {} : { amount }, keyed(idempotencyKey));
 
-export const confirmPayment = ({ idempotencyKey, ...body }: { orderId: string; paymentId: string; signature: string; idempotencyKey?: string }) =>
-  api.post<Payment>("/me/payments/confirmations", body, keyed(idempotencyKey));
+export const confirmPayment = ({ idempotencyKey, ...body }: ApiBody<"/me/payments/confirmations", "post"> & { idempotencyKey?: string }) =>
+  api.post<ApiData<"/me/payments/confirmations", "post">>("/me/payments/confirmations", body, keyed(idempotencyKey));
 
 export const downloadReceipt = (paymentId: string) => api.download(`/me/payments/${paymentId}/receipt`, undefined, "receipt.pdf");
 export const downloadRefundReceipt = (refundId: string) => api.download(`/me/refunds/${refundId}/receipt`, undefined, "refund-receipt.pdf");
