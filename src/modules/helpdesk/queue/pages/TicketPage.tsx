@@ -99,13 +99,20 @@ export default function TicketPage() {
 
   const active = ACTIVE.includes(t.status);
   const raiserName = t.isAnonymous ? "Anonymous raiser" : personName(t.raiser) || "Raiser";
-  const iHandle = !!myId && t.handlers.some(h => h.id === myId);
+  const assignable = t.assignable ?? t.handlers.map(h => ({ ...h, handler: true }));
+  /* "Assign to me" for a handler, and for a helpdesk manager or admin (any employee may be chosen) */
+  const iCanTake = !!myId && assignable.some(h => h.id === myId);
   const refresh = () => qc.invalidateQueries({ predicate: x => typeof x.queryKey[0] === "string" && x.queryKey[0].startsWith(QUEUE_PATH) });
   const done = (res: { message: string }) => toast.success(res.message);
 
-  const handlerOptions = t.handlers.map(h => ({ value: h.id, label: personName(h), description: roleLabel(h.role) }));
-  /* An assignee who no longer handles the category still shows as chosen */
-  if (t.assignee && !t.handlers.some(h => h.id === t.assigneeId)) handlerOptions.unshift({ value: t.assignee.id, label: personName(t.assignee), description: "No longer a handler" });
+  const handlerOptions = assignable.map(h => ({
+    value: h.id,
+    label: personName(h),
+    description: h.handler ? roleLabel(h.role) : `${roleLabel(h.role)} · not a handler of this category`
+  }));
+  /* An assignee who no longer handles the category (and can't be chosen now) still shows as chosen */
+  if (t.assignee && !assignable.some(h => h.id === t.assigneeId)) handlerOptions.unshift({ value: t.assignee.id, label: personName(t.assignee), description: "No longer a handler" });
+  const outsiders = assignable.some(h => !h.handler);
 
   return (
     <Page>
@@ -185,10 +192,21 @@ export default function TicketPage() {
                 options={handlerOptions}
                 value={t.assigneeId ?? ""}
                 disabled={!active || assign.isPending}
-                hint={!active ? "Only open tickets can be assigned" : t.handlers.length ? "A handler of this category" : "This category has no handlers yet"}
+                searchable={handlerOptions.length > 8}
+                hint={
+                  !active
+                    ? "Only open tickets can be assigned"
+                    : outsiders
+                      ? t.handlers.length
+                        ? "A handler of this category, or any employee"
+                        : "This category has no handlers yet; you can assign any employee"
+                      : t.handlers.length
+                        ? "A handler of this category"
+                        : "This category has no handlers yet"
+                }
                 onChange={e => assign.mutate({ id: t.id, assigneeId: e.target.value || null }, { onSuccess: done, onError: err => toast.error(err) })}
               />
-              {active && iHandle && t.assigneeId !== myId && (
+              {active && iCanTake && t.assigneeId !== myId && (
                 <Button size="sm" icon={<UserCheck />} loading={assign.isPending} onClick={() => assign.mutate({ id: t.id, assigneeId: myId! }, { onSuccess: done, onError: err => toast.error(err) })}>
                   Assign to me
                 </Button>

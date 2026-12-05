@@ -52,7 +52,9 @@ export type StaffTicket = {
   isFinished: boolean;
 };
 
-export type StaffTicketDetail = StaffTicket & Thread & { handlers: Person[] };
+/* handlers: the category's; assignable: who the caller may assign (a helpdesk manager or admin:
+   any employee, handler false for those outside the category) */
+export type StaffTicketDetail = StaffTicket & Thread & { handlers: Person[]; assignable?: (Person & { handler: boolean })[] };
 
 export type QueueMeta = {
   page: number;
