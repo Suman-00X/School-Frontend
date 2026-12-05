@@ -1,4 +1,3 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { PortalLayout } from "./shared";
@@ -22,7 +21,11 @@ export const routes: RouteObject[] = [
   ...sharedRoutes,
   {
     path: "/me/students/:studentId",
-    element: createElement(RequirePermission, { permission: "portal.learning.students", children: createElement(PortalLayout) }),
+    element: (
+      <RequirePermission permission="portal.learning.students">
+        <PortalLayout />
+      </RequirePermission>
+    ),
     children: [...learningChildren, ...homeworkChildren, ...diaryChildren, ...behaviourChildren, ...certificateChildren, ...leaveChildren, ...helpdeskChildren, ...feesChildren, ...transportHostelChildren, ...privacyChildren]
   },
   ...homeworkRoutes,

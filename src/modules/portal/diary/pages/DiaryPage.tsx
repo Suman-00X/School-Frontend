@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, CheckCheck, PenLine } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -102,7 +102,12 @@ function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; 
   const canSign = can("portal.diary.sign") && !readOnly;
   const signature = day?.signature ?? null;
 
-  useEffect(() => setNote(signature?.parentNote ?? ""), [date, signature?.id, signature?.parentNote]);
+  /* Another day or a new signature shows its note (while rendering, so the first frame already does) */
+  const [noteOf, setNoteOf] = useState<{ date: string; id?: string; parentNote?: string | null } | null>(null);
+  if (!noteOf || noteOf.date !== date || noteOf.id !== signature?.id || noteOf.parentNote !== signature?.parentNote) {
+    setNoteOf({ date, id: signature?.id, parentNote: signature?.parentNote });
+    setNote(signature?.parentNote ?? "");
+  }
 
   if (!day) return <Card title="Signature"><SkeletonBlock lines={3} /></Card>;
   const nothing = !day.entries.length && !day.homework.length;

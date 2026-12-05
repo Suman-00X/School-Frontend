@@ -16,7 +16,8 @@ const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 export default function MyLeavePage() {
   const { can } = useAuth();
   const toast = useToast();
-  const thisYear = new Date().getFullYear();
+  /* The year when the page opened */
+  const [thisYear] = useState(() => new Date().getFullYear());
   const { params, setParams, setPage } = useListParams({ year: String(thisYear), status: "" });
   const balances = useApiGet<MyLeaveBalances>(can("hr.leaveBalances.readOwn") ? MY_BALANCES_PATH : null, { year: params.year });
   const list = useApiList<LeaveRequest>(MY_LEAVE_PATH, { status: params.status, page: params.page, limit: params.limit }, { enabled: can("hr.leaveRequests.readOwn") });
