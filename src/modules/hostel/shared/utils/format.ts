@@ -54,10 +54,3 @@ export const studentName = (s: { user: { firstName: string; lastName: string } }
 
 export const floorLabel = (floor: number | null | undefined) =>
   floor === null || floor === undefined ? "No floor" : floor === 0 ? "Ground floor" : floor < 0 ? `Basement ${-floor}` : `Floor ${floor}`;
-
-/* Day before / after a YYYY-MM-DD */
-export const addDays = (iso: string, days: number) => {
-  const d = new Date(iso + "T00:00:00");
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};

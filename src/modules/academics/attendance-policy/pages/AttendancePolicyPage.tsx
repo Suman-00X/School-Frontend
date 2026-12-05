@@ -6,6 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Card, Checkbox, ErrorState, Field, FormActions, Page, PageHeader, RadioGroup, Skeleton, TextInput, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatDate, relativeTime, todayIso } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 import {
   ATTENDANCE_POLICY_PATH,
   MODES,
@@ -17,12 +18,6 @@ import {
   type AttendancePolicyChanges
 } from "../api/attendancePolicy";
 import "../../shared/components/setup.css";
-
-const tomorrowOf = (today: string) => {
-  const d = new Date(today + "T00:00:00");
-  d.setDate(d.getDate() + 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 const sentenceOf = (m: AttendanceMode) => MODES.find(x => x.value === m)?.sentence ?? "";
 
@@ -58,7 +53,7 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
   const toast = useToast();
   const confirm = useConfirm();
   const save = useApiMutation(updateAttendancePolicy, { invalidate: [ATTENDANCE_POLICY_PATH, "/academics/attendance"] });
-  const tomorrow = tomorrowOf(todayIso());
+  const tomorrow = addDays(todayIso(), 1);
   const [from, setFrom] = useState(tomorrow);
   const [picked, setPicked] = useState<AttendanceMode | "">("");
   const [error, setError] = useState<string | null>(null);

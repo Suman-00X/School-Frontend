@@ -1,15 +1,7 @@
 import { formatDate, plural } from "@/common/utils/format";
+import { addMonths } from "@/common/utils/dates";
 
 /* HR display helpers: months ("2026-09"), day counts, attendance statuses */
-
-/* "2026-09-01" -> "2026-09" */
-export const monthOf = (date: string) => date.slice(0, 7);
-
-export const addMonths = (month: string, n: number) => {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(y, m - 1 + n, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-};
 
 /* Months from `from` to `to` (inclusive), newest first */
 export const monthRange = (from: string, to: string) => {
@@ -20,13 +12,6 @@ export const monthRange = (from: string, to: string) => {
 
 /* 1 -> "1 day", 2.5 -> "2.5 days" */
 export const dayCount = (days: number | null | undefined) => plural(Number(days ?? 0), "day");
-
-/* "2026-10-19" plus n days */
-export const addDays = (date: string, n: number) => {
-  const d = new Date(date + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 export const firstOfMonth = (date: string) => `${date.slice(0, 7)}-01`;
 

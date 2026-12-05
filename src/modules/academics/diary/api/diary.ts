@@ -2,6 +2,7 @@ import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
+import { addDays } from "@/common/utils/dates";
 
 /* /academics/diary (header's year): a section's daily diary, and the portal's
    /me/students/:id/diary. Dates are "YYYY-MM-DD". */
@@ -87,13 +88,7 @@ export const createEntry = (body: EntryInput) => api.post<DiaryEntry>(`${DIARY_P
 export const updateEntry = ({ id, ...body }: EntryPatch) => api.patch<DiaryEntry>(`${DIARY_PATH}/entries/${id}`, body);
 export const deleteEntry = (id: string) => api.delete<null>(`${DIARY_PATH}/entries/${id}`);
 
-/* Date arithmetic on "YYYY-MM-DD" (UTC, so no time-zone drift) */
-export const shiftDate = (date: string, days: number) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 /* Monday of the date's week */
-export const weekStart = (date: string) => shiftDate(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+export const weekStart = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 export const dayLabel = (date: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" });

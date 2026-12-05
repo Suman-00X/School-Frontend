@@ -4,6 +4,7 @@ import { todayIso as deviceToday } from "@/common/utils/format";
 import type { Tone } from "./Badge";
 import { Button } from "./Button";
 import { monthLabel } from "../utils/format";
+import { addMonths, monthOf } from "../utils/dates";
 import "./MonthCalendar.css";
 
 /* A month grid (always six weeks, so it never changes height) with event chips and shaded
@@ -56,15 +57,6 @@ const parseMonth = (m: string) => {
   const [y, mo] = m.split("-").map(Number);
   return new Date(y, (mo || 1) - 1, 1);
 };
-
-export const monthOf = (date: string) => date.slice(0, 7);
-
-/* "2026-10" + 1 → "2026-11" */
-export function addMonths(month: string, n: number) {
-  const d = parseMonth(month);
-  d.setMonth(d.getMonth() + n);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-}
 
 /* The six-week grid's first and last day, for fetching what it shows */
 export function monthGridRange(month: string, weekStartsOn: 0 | 1 = 0) {

@@ -1,5 +1,6 @@
 import type { AcademicYear } from "@/common/api";
 import { formatDate } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 
 /* Mirrors the backend (academic-years/utils/yearName.util.js): the name comes from the dates,
    a year lasts at most 13 months, spans at most two calendar years and overlaps no other year.
@@ -10,14 +11,7 @@ export const MAX_YEAR_MONTHS = 13;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const isDate = (value: string) => DATE.test(value);
 
-const parse = (d: string) => new Date(`${d}T00:00:00Z`);
 const format = (d: Date) => d.toISOString().slice(0, 10);
-
-export const addDays = (d: string, days: number) => {
-  const date = parse(d);
-  date.setUTCDate(date.getUTCDate() + days);
-  return format(date);
-};
 
 /* The same day `months` later, clamped to the month's end */
 export const addMonths = (d: string, months: number) => {

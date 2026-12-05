@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { BookOpen, ChevronLeft, ChevronRight, Laptop, Lock } from "lucide-react";
 import { Badge, Button, EmptyState, TextInput } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { DIARY_KIND_OF, dayLabel, shiftDate, type DiaryEntry, type DiaryHomework } from "../api/diary";
+import { addDays } from "@/common/utils/dates";
+import { DIARY_KIND_OF, dayLabel, type DiaryEntry, type DiaryHomework } from "../api/diary";
 import "./diary.css";
 
 const personName = (p: DiaryEntry["writer"]) => (p ? `${p.firstName} ${p.lastName}`.trim() : "A teacher");
@@ -130,9 +131,9 @@ export function DateNav({ value, onChange, min, max }: { value: string; onChange
   const clamp = (d: string) => (min && d < min ? min : max && d > max ? max : d);
   return (
     <div className="dy-datenav">
-      <Button size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Previous day" disabled={!!min && value <= min} onClick={() => onChange(clamp(shiftDate(value, -1)))} />
+      <Button size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Previous day" disabled={!!min && value <= min} onClick={() => onChange(clamp(addDays(value, -1)))} />
       <TextInput aria-label="Day" type="date" className="input-sm" value={value} min={min} max={max} onChange={e => e.target.value && onChange(clamp(e.target.value))} />
-      <Button size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Next day" disabled={!!max && value >= max} onClick={() => onChange(clamp(shiftDate(value, 1)))} />
+      <Button size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Next day" disabled={!!max && value >= max} onClick={() => onChange(clamp(addDays(value, 1)))} />
       <Button size="sm" disabled={value === clamp(today)} onClick={() => onChange(clamp(today))}>
         Today
       </Button>

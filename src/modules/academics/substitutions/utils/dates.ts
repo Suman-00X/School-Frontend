@@ -1,13 +1,8 @@
-export const shiftDate = (iso: string, days: number) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-
+import { addDays } from "@/common/utils/dates";
 /* "Today", "Tomorrow", else "Thursday, 22 October" */
 export const dayName = (iso: string, today: string) => {
   if (iso === today) return "Today";
-  if (iso === shiftDate(today, 1)) return "Tomorrow";
+  if (iso === addDays(today, 1)) return "Tomorrow";
   return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 };
 

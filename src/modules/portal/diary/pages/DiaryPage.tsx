@@ -5,7 +5,8 @@ import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Badge, Button, Card, Page, PageHeader, SkeletonBlock, Textarea, useToast } from "@/common/ui";
 import { formatDateTime, todayIso } from "@/common/utils/format";
-import { DateNav, DiaryLines, NoLines, diaryDayLabel, shiftDate } from "@/modules/academics";
+import { addDays } from "@/common/utils/dates";
+import { DateNav, DiaryLines, NoLines, diaryDayLabel } from "@/modules/academics";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
@@ -29,7 +30,7 @@ export default function DiaryPage() {
   const pick = (d: string) => setSearch(d === today ? {} : { date: d }, { replace: true });
 
   const day = useFamilyDiaryDay(student.id, date, academicYearId);
-  const recent = useFamilyDiaryDays(student.id, shiftDate(maxDate, -(RECENT_DAYS - 1)), maxDate, academicYearId);
+  const recent = useFamilyDiaryDays(student.id, addDays(maxDate, -(RECENT_DAYS - 1)), maxDate, academicYearId);
 
   return (
     <Page>

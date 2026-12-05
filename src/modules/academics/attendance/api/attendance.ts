@@ -3,6 +3,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 import type { GridChoice } from "@/common/ui";
+import { addDays } from "@/common/utils/dates";
 
 /* Types generated from the API's OpenAPI document (npm run api:types) */
 
@@ -98,12 +99,8 @@ export const parseRegisterKey = (key: string): { kind: RegisterKind; periodNumbe
   return m ? { kind: "PERIOD", periodNumber: Number(m[1]) } : null;
 };
 
-/* YYYY-MM-DD arithmetic in the school's calendar (no time zone shifts) */
-export const addDays = (date: string, days: number) => {
-  const d = new Date(date + "T00:00:00");
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+/* Temporary re-export for pages not yet switched to "@/common/utils/dates" (remove with the last importer) */
+export { addDays } from "@/common/utils/dates";
 
 export const weekdayName = (date: string) => new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
 

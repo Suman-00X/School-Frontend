@@ -5,8 +5,9 @@ import { isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Select, Textarea, useToast } from "@/common/ui";
 import { monthLabel, todayIso } from "@/common/utils/format";
+import { addMonths, monthOf } from "@/common/utils/dates";
 import { fetchAllPages } from "@/modules/users/shared";
-import { addMonths, monthOf, monthRange } from "../../shared/utils/format";
+import { monthRange } from "../../shared/utils/format";
 import { RUNS_PATH, runPayroll, type PayrollRun } from "../api/payroll";
 
 /* Create a DRAFT run for a month (one per month; future months can't be run) */

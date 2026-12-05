@@ -5,6 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Alert, Badge, Button, Dialog, EmptyState, ErrorState, SkeletonBlock, useToast, type Tone } from "@/common/ui";
 import { hhmm } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 import {
   SUBSTITUTIONS_INVALIDATE,
   SUBSTITUTIONS_PATH,
@@ -15,7 +16,7 @@ import {
   type DayPlan,
   type Duty
 } from "../api/substitutions";
-import { dayName, longDate, shiftDate } from "../utils/dates";
+import { dayName, longDate } from "../utils/dates";
 import { CoverEditor } from "./CoverEditor";
 import "./substitutions.css";
 
@@ -170,7 +171,7 @@ export function SubstitutionOverlay({ open, onClose, initialDate }: { open: bool
 
   const shown = data?.date ?? date;
   const today = data?.today;
-  const step = (days: number) => shown && setDate(shiftDate(shown, days));
+  const step = (days: number) => shown && setDate(addDays(shown, days));
   const c = data?.counts;
 
   return (

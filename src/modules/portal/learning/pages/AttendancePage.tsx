@@ -15,11 +15,11 @@ import {
   Select,
   Skeleton,
   TextInput,
-  monthOf,
   monthRange,
   type CalendarItem
 } from "@/common/ui";
 import { formatDate, pct, todayIso } from "@/common/utils/format";
+import { monthOf } from "@/common/utils/dates";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";

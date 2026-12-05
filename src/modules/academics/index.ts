@@ -31,4 +31,4 @@ export { CertificatePreview, openPdf, TYPE_ORDER as CERTIFICATE_TYPE_ORDER, TYPE
 /* Student leave (AC-09c): the portal's page (PO-14) applies and lists it */
 export { LEAVE_REASONS, ON_LEAVE_PATH, STUDENT_LEAVES_PATH, leaveDates, leaveDays, reasonLabel, type StudentLeave, type StudentLeaveSession } from "./student-leaves";
 /* Daily diary (AC-20): the portal's page (PO-15) reuses the day view */
-export { DiaryLines, DateNav, NoLines, dayLabel as diaryDayLabel, shiftDate, type DiaryEntry, type DiaryHomework, type DiarySignature } from "./diary";
+export { DiaryLines, DateNav, NoLines, dayLabel as diaryDayLabel, type DiaryEntry, type DiaryHomework, type DiarySignature } from "./diary";

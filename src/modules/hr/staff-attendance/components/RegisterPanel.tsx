@@ -5,9 +5,9 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, FormActions, GridEditor, SearchInput, SkeletonBlock, StatTile, StatTiles, Switch, TextInput, useConfirm, useToast, type GridChoice, type GridRow, useUnsavedGuard } from "@/common/ui";
 import { formatDate, hhmm, todayIso } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 import { matchesSearch } from "@/modules/users/shared";
 import {
-  addDays,
   ATTENDANCE_LABELS,
   ATTENDANCE_SHORT,
   ATTENDANCE_STATUSES,

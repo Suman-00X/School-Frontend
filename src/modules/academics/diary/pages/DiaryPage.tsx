@@ -9,11 +9,11 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Page, PageIntro, Select, SkeletonBlock, Tabs, type Column } from "@/common/ui";
 import { formatDateTime, todayIso } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
 import {
   dayLabel,
-  shiftDate,
   useDiarySignatures,
   useSectionDiaryDay,
   useSectionDiaryDays,
@@ -68,7 +68,7 @@ export default function DiaryPage() {
 
   const monday = weekStart(date);
   const day = useSectionDiaryDay(sectionId, date);
-  const week = useSectionDiaryDays(sectionId, monday, shiftDate(monday, 6));
+  const week = useSectionDiaryDays(sectionId, monday, addDays(monday, 6));
   const signatures = useDiarySignatures(sectionId, date);
 
   const section = sections.byId.get(sectionId);
@@ -165,7 +165,7 @@ function WeekStrip({
   return (
     <div className="dy-week">
       {WEEKDAYS.map((name, i) => {
-        const date = shiftDate(monday, i);
+        const date = addDays(monday, i);
         const info = byDate.get(date);
         const outside = (!!minDate && date < minDate) || (!!maxDate && date > maxDate);
         return (

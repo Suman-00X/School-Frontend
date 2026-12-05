@@ -14,12 +14,11 @@ import {
   Page,
   PageHeader,
   Tabs,
-  addMonths,
   monthGridRange,
-  monthOf,
   monthRange
 } from "@/common/ui";
 import { formatDate, monthLabel, todayIso } from "@/common/utils/format";
+import { addMonths, monthOf } from "@/common/utils/dates";
 import { CALENDAR_PATH, EVENT_LABELS, EVENT_TONES, EVENT_TYPES, type CalendarEvent, type EventType } from "../api/learning";
 import "../../shared/portal.css";
 

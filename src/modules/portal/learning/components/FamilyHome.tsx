@@ -4,6 +4,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList } from "@/common/hooks";
 import { Badge, ButtonLink, Card, Skeleton, SkeletonBlock } from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
+import { addDays } from "@/common/utils/dates";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { studentFullName, studentLine, studentPath, useMyStudents, type PortalStudent } from "../../shared/api/students";
 import { feesPath, isPayable, type Statement } from "../../fees/api/fees";
@@ -181,17 +182,10 @@ function HomeworkLine({ studentId, to }: { studentId: string; to: string }) {
   );
 }
 
-/* YYYY-MM-DD `n` days before `iso` (local calendar) */
-const daysBefore = (iso: string, n: number) => {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() - n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
 /* Diary days of the last week with entries that a parent hasn't signed (or that changed since) */
 function DiaryLine({ studentId, to, canSign }: { studentId: string; to: string; canSign: boolean }) {
   const today = todayIso();
-  const days = useApiGet<FamilyDiarySummary[]>(`${diaryPath(studentId)}/days`, { from: daysBefore(today, 6), to: today });
+  const days = useApiGet<FamilyDiarySummary[]>(`${diaryPath(studentId)}/days`, { from: addDays(today, -6), to: today });
   const open = (days.data ?? []).filter(d => d.entries > 0 && (!d.signedAt || d.changedSinceSigned));
   const latest = (days.data ?? []).filter(d => d.entries > 0).sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
