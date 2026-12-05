@@ -22,7 +22,7 @@ npm run dev                 # http://localhost:5173 (proxies /api to :3000)
 
 `npm test` runs the tests with Vitest (CI runs it on every pull request); `npx vitest` keeps them running while you work, and `npx vitest run --project journeys` runs one group:
 
-- `test/unit/`: the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads, table model, contrast), in Node.
+- `test/unit/`: the plain TypeScript modules (error messages, request time limits, field messages, chunk reloads, table model, contrast, generated API types up to date), in Node.
 - `test/journeys/`: the critical journeys rendered as real screens in jsdom, with the API answered by [MSW](https://mswjs.io) (unhandled calls fail the test): the API client, session refresh and route guards; the query-cache keys (a list and a single read of one path no longer share a key); the fee counter with the duplicate-payment warning; taking an attendance register and the unsaved-changes guard; marks entry; the parent portal's fees and leave; and sign-in. `test/setup/render.tsx` renders a screen signed in as a given role with given permissions; `test/setup/server.ts` has the envelope helpers (`ok`, `list`, `fail`).
 
 ## Production
@@ -52,7 +52,8 @@ Same shape as the backend: modules → submodules → folders per file type, wit
 src/
   app/                 App providers, router, sidebar (navigation.ts)
   common/              Framework only, no business logic
-    api/               Client: base URL, bearer token, refresh rotation, academic-year header, ApiError
+    api/               Client: base URL, bearer token, refresh rotation, academic-year header, ApiError;
+                       generated/ (OpenAPI copy + types, npm run api:types), contract.ts (type helpers)
     auth/              Session, me + access, can(), route guards
     academic-year/     Header year switcher (X-Academic-Year-Id)
     hooks/             useApiList / useApiGet / useApiMutation, useListParams (filters in the URL), useForm
@@ -75,6 +76,7 @@ Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `Rea
 ## Conventions
 
 - **Permissions decide what is shown.** Use `useAuth().can("users.accounts.update")` or `<Can permission=…>` for buttons, and `RequirePermission` on routes. Check permission keys, never role names. The backend still checks every call.
+- **API types** come from the backend's OpenAPI document, never written by hand where the API describes them: `npm run api:types` copies `../School-Backend/docs/openapi.json` (run `npm run docs:openapi` there first; `--from <path>` for another location) into `src/common/api/generated/` and regenerates `schema.ts`; commit both. A module's api file gives them friendly names with the helpers in `src/common/api/contract.ts` (`Schemas["Student"]`, `ApiData<"/users/students">`, `ApiBody<"/users/students", "post">`, `ApiQuery<…>`). A route whose answer the backend does not describe yet has `unknown` data: keep a hand-written type for it. CI and `npm test` fail when the generated types are stale.
 - **API calls** go through `api` from `@/common/api`. Read with `useApiList` / `useApiGet`. Write with `useApiMutation(fn, { invalidate: ["/users"] })`. Query keys start with the API path, so invalidating `"/users"` refreshes every users query.
 - **Messages:** show the API's `message` in toasts after writes (`toast.success(res.message)`) and errors as they come (`toast.error(err)`). Map `VALIDATION_ERROR` details onto fields with `form.setServerErrors(err, fieldMap)`.
 - **Lists:** pagination, filters and the sort live in the URL (`useListParams`, `sort: ""` among the defaults). Use `DataTable` with `meta` and `onPageChange`; a column with `sortKey` sorts on the server (`sort` + `onSortChange`, `?sort=field:asc|desc`). Open records with `rowHref` (a page) or `onRowClick` (a drawer): the primary column (`primary`, default the first) becomes the row's link or button, so keyboards and screen readers reach it. Below 641 px rows are cards: mark the name column `primary` and a buttons column `action` when the defaults (first column; `actions` or a last column without a header) don't fit.
