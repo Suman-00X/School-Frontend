@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { PiggyBank, Undo2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
+import { useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState } from "@/common/ui";
 import { enumLabel, formatDateTime } from "@/common/utils/format";
-import { useMoney } from "../../shared";
 import { isOpen, type Statement } from "../../invoices/api/invoices";
 import { CREDIT_ENTRY_LABELS, useStudentCredit } from "../api/credits";
 import { ApplyCreditDialog } from "./ApplyCreditDialog";

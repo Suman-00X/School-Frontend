@@ -23,5 +23,3 @@ export const hasTooManyDecimals = (text: string) => /\.\d{3,}$/.test(text.replac
 export const sumAmounts = (values: (number | null | undefined)[]) =>
   values.reduce<number>((total, v) => total + Math.round((v ?? 0) * 100), 0) / 100;
 
-/* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
-export { useMoney } from "@/common/hooks";

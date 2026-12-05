@@ -1,9 +1,9 @@
 import { HandCoins } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiMutation, useForm, useIdempotencyKey } from "@/common/hooks";
+import { useApiMutation, useForm, useIdempotencyKey, useMoney } from "@/common/hooks";
 import { Button, Card, Field, TextInput, Textarea, useConfirm } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
+import { MoneyInput, hasTooManyDecimals, parseAmount } from "../../shared";
 import { METHOD_LABELS, OFFLINE_METHODS, needsReference, type OfflineMethod } from "../../shared/api/records";
 import type { Invoice } from "../../invoices/api/invoices";
 import { duplicateOf, recordPayment, type OfflinePaymentInput, type Payment } from "../api/payments";

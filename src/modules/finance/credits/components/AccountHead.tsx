@@ -1,8 +1,8 @@
 import { HandCoins, SquarePlus, UserRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useMoney } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, Kpi, Select, Skeleton } from "@/common/ui";
-import { useMoney } from "../../shared";
 import type { StudentBrief } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import type { Statement } from "../../invoices/api/invoices";

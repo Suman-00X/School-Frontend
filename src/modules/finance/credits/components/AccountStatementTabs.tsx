@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, DataTable, EmptyState } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useMoney } from "../../shared";
+import { useMoney } from "@/common/hooks";
 import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, PaymentStatus, RefundStatus } from "../../shared/components/FinanceStatus";
 import { methodLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";

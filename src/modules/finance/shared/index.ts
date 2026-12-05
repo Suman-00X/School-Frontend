@@ -1,5 +1,5 @@
 /* Shared by the finance submodules */
-export { useMoney, formatAmount, parseAmount, hasTooManyDecimals, sumAmounts } from "./utils/money";
+export { formatAmount, parseAmount, hasTooManyDecimals, sumAmounts } from "./utils/money";
 export { MoneyInput } from "./components/MoneyInput";
 export { UserName } from "./components/UserName";
 export { useClassOptions } from "./hooks/useClassOptions";

@@ -1,8 +1,8 @@
 import { FilePlus2, Receipt, Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
+import { useMoney } from "@/common/hooks";
 import { Badge, Button, ButtonLink } from "@/common/ui";
-import { useMoney } from "../../shared";
 import type { FeeStructure, StructureKind } from "../api/feeStructures";
 import { KIND_LABELS } from "../utils/structureForm";
 import { itemsTotal, type ItemRow } from "./ItemsGrid";

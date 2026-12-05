@@ -2,9 +2,8 @@
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { Page } from "@/common/ui";
+import { Page, PageIntro } from "@/common/ui";
 import { studentName, useStudentRecord } from "@/modules/users";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { isOpen, useStatement } from "../../invoices/api/invoices";
 import type { Payment } from "../api/payments";
 import { CounterCollectCard } from "../components/CounterCollectCard";

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { CheckCircle2, Printer } from "lucide-react";
 import { useAuth } from "@/common/auth";
+import { useMoney } from "@/common/hooks";
 import { Button, Card, EmptyState, useToast } from "@/common/ui";
-import { useMoney } from "../../shared";
 import { METHOD_LABELS } from "../../shared/api/records";
 import { downloadReceipt, type Payment } from "../api/payments";
 

@@ -1,7 +1,7 @@
 import { CheckCircle2 } from "lucide-react";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useMoney } from "../../shared";
+import { useMoney } from "@/common/hooks";
 import { InvoiceStatus } from "../../shared/components/FinanceStatus";
 import type { Invoice } from "../../invoices/api/invoices";
 
