@@ -41,8 +41,11 @@ export function ReasonDialog({
   }, [open, reset]);
 
   const submit = async () => {
-    if (!form.values.reason.trim()) {
-      form.setErrors({ reason: "Write a reason" });
+    const errors: Record<string, string> = {};
+    if (!form.values.reason.trim()) errors.reason = "Write a reason";
+    if (withDate && form.values.date && form.values.date > todayIso()) errors.date = "Not after today";
+    if (Object.keys(errors).length) {
+      form.setErrors(errors);
       return;
     }
     try {
@@ -69,6 +72,7 @@ export function ReasonDialog({
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

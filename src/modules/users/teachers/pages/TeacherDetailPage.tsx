@@ -335,6 +335,7 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

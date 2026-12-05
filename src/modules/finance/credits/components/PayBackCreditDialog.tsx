@@ -69,6 +69,7 @@ export function PayBackCreditDialog({ studentId, studentName, credit, open, onCl
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

@@ -116,7 +116,7 @@ export function FaqDrawer({ open, faq, onClose }: { open: boolean; faq: ManagedF
         </>
       }
     >
-      <form className="stack" onSubmit={submit}>
+      <form noValidate className="stack" onSubmit={submit}>
         <TextInput label="Question" required maxLength={200} placeholder="For example: How do I pay fees online?" {...form.text("question")} />
         <Textarea label="Answer" required rows={8} maxLength={5000} hint="Plain text. Leave a blank line between paragraphs" {...form.text("answer")} />
         <Select label="Category" options={categoryOptions} required hint="Shown when someone raises a ticket in it" {...form.text("categoryId")} />

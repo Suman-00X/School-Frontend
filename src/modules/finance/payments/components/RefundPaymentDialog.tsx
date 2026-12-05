@@ -82,6 +82,7 @@ export function RefundPaymentDialog({ payment, open, onClose }: { payment: Payme
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

@@ -144,6 +144,7 @@ function StudentsCard({ school }: { school: SchoolDetail }) {
     >
       {editing ? (
         <form
+          noValidate
           className="stack-sm"
           onSubmit={e => {
             e.preventDefault();

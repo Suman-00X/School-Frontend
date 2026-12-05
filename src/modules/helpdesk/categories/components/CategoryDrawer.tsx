@@ -138,7 +138,7 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
         </>
       }
     >
-      <form className="stack" onSubmit={submit}>
+      <form noValidate className="stack" onSubmit={submit}>
         <TextInput label="Name" required maxLength={80} placeholder="For example: Transport" {...form.text("name")} />
         <Textarea label="Description" rows={2} maxLength={300} hint="Shown to raisers when they pick a category" {...form.text("description")} />
         <Field label="Who may raise tickets" required error={form.errors.raiserGroups}>

@@ -403,6 +403,7 @@ function EditAccountDrawer({ account, open, onClose }: { account: Account; open:
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

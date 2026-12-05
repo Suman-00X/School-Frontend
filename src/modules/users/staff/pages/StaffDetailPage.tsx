@@ -218,6 +218,7 @@ function EditStaffDrawer({ staff, open, onClose }: { staff: StaffMember; open: b
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();

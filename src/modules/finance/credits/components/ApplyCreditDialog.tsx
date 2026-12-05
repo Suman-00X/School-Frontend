@@ -86,6 +86,7 @@ export function ApplyCreditDialog({
       }
     >
       <form
+        noValidate
         className="stack"
         onSubmit={e => {
           e.preventDefault();
