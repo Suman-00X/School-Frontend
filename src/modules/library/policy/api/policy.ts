@@ -1,10 +1,11 @@
 import { api } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 import type { LibraryPolicy } from "../../shared/api/types";
 
 export const POLICY_PATH = "/library/policy";
 
-export type PolicyChanges = Partial<Omit<LibraryPolicy, "id" | "createdAt" | "updatedAt" | "setupNeeded">>;
+export type PolicyChanges = ApiBody<"/library/policy", "patch">;
 
 /* The first read creates the policy and the default circulation rules */
 export const usePolicy = () => useApiGet<LibraryPolicy>(POLICY_PATH);

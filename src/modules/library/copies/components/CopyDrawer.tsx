@@ -75,7 +75,7 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
     if (Object.keys(errs).length) return;
     const before = toValues(copy);
     const changes: CopyChanges = {};
-    if (values.status !== before.status) changes.status = values.status as CopyStatus;
+    if (values.status !== before.status) changes.status = values.status as CopyChanges["status"];
     if (values.barcode.trim() !== before.barcode) changes.barcode = values.barcode.trim() || null;
     if (values.itemType !== before.itemType) changes.itemType = (values.itemType || null) as ItemType | null;
     if (values.price.trim() !== before.price) changes.price = values.price.trim() ? Number(values.price) : null;

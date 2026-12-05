@@ -35,7 +35,7 @@ const toValues = (r: CirculationRule): Values => ({
 });
 
 const toInput = (v: Values): RuleInput => ({
-  borrowerRole: v.borrowerRole || null,
+  borrowerRole: (v.borrowerRole || null) as RuleInput["borrowerRole"],
   classId: v.borrowerRole === "STUDENT" && v.classId ? v.classId : null,
   itemType: (v.itemType || null) as LoanableItemType | null,
   loanDays: Number(v.loanDays),

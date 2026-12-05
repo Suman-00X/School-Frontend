@@ -1,30 +1,13 @@
 import { api } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
-import type { Copy, CopyStatus, ItemType } from "../../shared/api/types";
+import type { ApiBody } from "@/common/api/contract";
+import type { Copy } from "../../shared/api/types";
 import { codeQuery } from "../../shared/utils/labels";
 
 export const COPIES_PATH = "/library/copies";
 
-export type AddCopiesInput = {
-  bookId: string;
-  count: number;
-  price?: number;
-  acquiredOn?: string;
-  source?: string;
-  itemType?: ItemType;
-  conditionNotes?: string;
-};
-
-export type CopyChanges = {
-  status?: CopyStatus;
-  barcode?: string | null;
-  itemType?: ItemType | null;
-  price?: number | null;
-  acquiredOn?: string | null;
-  source?: string;
-  conditionNotes?: string;
-};
-
+export type AddCopiesInput = ApiBody<"/library/books/{bookId}/copies", "post"> & { bookId: string };
+export type CopyChanges = ApiBody<"/library/copies/{copyId}", "patch">;
 /* Copy writes change the book's counts and the catalogue too */
 const invalidate = [COPIES_PATH, "/library/books", "/library/catalogue", "/library/holds"];
 
