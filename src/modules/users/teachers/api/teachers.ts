@@ -10,6 +10,8 @@ export type Teacher = {
   employeeCode: string;
   qualification: string | null;
   experienceYears: number | null;
+  department: string | null;
+  designation: string | null;
   joiningDate: string | null;
   employmentType: "FULL_TIME" | "PART_TIME" | null;
   bloodGroup: string | null;

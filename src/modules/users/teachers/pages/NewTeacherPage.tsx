@@ -22,7 +22,7 @@ import {
 import { createTeacher } from "../api/teachers";
 import { experienceError } from "../utils/teacher";
 
-const PROFILE_KEYS = [...EMPLOYMENT_KEYS, "experienceYears"];
+const PROFILE_KEYS = [...EMPLOYMENT_KEYS, "experienceYears", "department", "designation"];
 const FIELD_MAP = { ...nestedFieldMap("user", PERSON_KEYS), ...nestedFieldMap("profile", PROFILE_KEYS) };
 
 /* PE-05 · New teacher, in the User Management list area: account and profile in one call, in two
@@ -30,7 +30,7 @@ const FIELD_MAP = { ...nestedFieldMap("user", PERSON_KEYS), ...nestedFieldMap("p
 export default function NewTeacherPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const form = useForm({ ...emptyPerson(), ...emptyEmployment(), experienceYears: "" });
+  const form = useForm({ ...emptyPerson(), ...emptyEmployment(), experienceYears: "", department: "", designation: "" });
   const create = useApiMutation(createTeacher, { invalidate: ["/users"] });
   /* Failed saves: FormTabs opens the first tab with errors */
   const [attempt, setAttempt] = useState(0);
@@ -52,7 +52,9 @@ export default function NewTeacherPage() {
         user: personPayload(pick(v, PERSON_KEYS) as PersonValues),
         profile: {
           ...employmentPayload(pick(v, EMPLOYMENT_KEYS) as EmploymentValues),
-          ...(v.experienceYears.trim() && { experienceYears: Number(v.experienceYears) })
+          ...(v.experienceYears.trim() && { experienceYears: Number(v.experienceYears) }),
+          ...(v.department.trim() && { department: v.department.trim() }),
+          ...(v.designation.trim() && { designation: v.designation.trim() })
         }
       });
       toast.success(`${res.message}. Employee code ${res.data.employeeCode}`);
@@ -94,6 +96,8 @@ export default function NewTeacherPage() {
                   <EmploymentFields form={form} teacher />
                   <div className="form-grid">
                     <TextInput label="Experience (years)" type="number" min={0} max={60} step={1} {...form.text("experienceYears")} />
+                    <TextInput label="Department" maxLength={100} placeholder="e.g. Science" {...form.text("department")} />
+                    <TextInput label="Designation" maxLength={100} placeholder="e.g. PGT Physics" {...form.text("designation")} />
                   </div>
                 </div>
               )

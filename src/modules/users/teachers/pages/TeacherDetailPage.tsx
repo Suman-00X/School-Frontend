@@ -122,6 +122,8 @@ export default function TeacherDetailPage() {
                   { label: "Employee code", value: <span className="mono">{t.employeeCode}</span> },
                   { label: "Email", value: t.user.email },
                   { label: "Phone", value: t.user.phone },
+                  { label: "Department", value: t.department },
+                  { label: "Designation", value: t.designation },
                   { label: "Qualification", value: t.qualification },
                   { label: "Experience", value: t.experienceYears !== null ? `${t.experienceYears} year${t.experienceYears === 1 ? "" : "s"}` : null },
                   { label: "Joined", value: formatDate(t.joiningDate) },
@@ -281,7 +283,12 @@ function TimetablePanel({ teacherId }: { teacherId: string }) {
 /* Profile fields only; name and contact are edited on the account (AD-06) */
 function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open: boolean; onClose: () => void }) {
   const toast = useToast();
-  const original = { ...employmentFrom(teacher), experienceYears: teacher.experienceYears?.toString() ?? "" };
+  const original = {
+    ...employmentFrom(teacher),
+    experienceYears: teacher.experienceYears?.toString() ?? "",
+    department: teacher.department ?? "",
+    designation: teacher.designation ?? ""
+  };
   const form = useForm(original);
   const save = useApiMutation((body: Record<string, string | number>) => updateTeacher(teacher.id, body, teacher.updatedAt), { invalidate: ["/users"] });
 
@@ -291,7 +298,7 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
   };
 
   const submit = async () => {
-    const { body, errors } = patchFrom(original, form.values, EMPLOYMENT_TEXT_KEYS);
+    const { body, errors } = patchFrom(original, form.values, [...EMPLOYMENT_TEXT_KEYS, "department", "designation"]);
     const exp = experienceError(form.values.experienceYears);
     if (exp) errors.experienceYears = exp;
     if (Object.keys(errors).length) {
@@ -307,7 +314,7 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
       toast.success(res.message);
       onClose();
     } catch (e) {
-      form.setServerErrors(e, Object.fromEntries([...EMPLOYMENT_KEYS, "experienceYears"].map(k => [k, k])));
+      form.setServerErrors(e, Object.fromEntries([...EMPLOYMENT_KEYS, "experienceYears", "department", "designation"].map(k => [k, k])));
     }
   };
 
@@ -337,6 +344,8 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
         <EmploymentFields form={form} teacher />
         <div className="form-grid">
           <TextInput label="Experience (years)" type="number" min={0} max={60} step={1} {...form.text("experienceYears")} />
+          <TextInput label="Department" maxLength={100} placeholder="e.g. Science" {...form.text("department")} />
+          <TextInput label="Designation" maxLength={100} placeholder="e.g. PGT Physics" {...form.text("designation")} />
         </div>
       </form>
     </Drawer>
