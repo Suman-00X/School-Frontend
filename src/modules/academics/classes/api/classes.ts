@@ -1,35 +1,23 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
-/* The fixed levels a class can be (GET /academics/classes/levels gives them in order) */
-export type ClassLevel = "NURSERY" | "LKG" | "UKG" | `GRADE_${number}`;
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
 /* A class: one level of the school (school-wide, shared across years). Its name and order come
-   from the level (Nursery 1, LKG 2, UKG 3, Class n = n + 3) and are never typed. */
-export type SchoolClass = {
-  id: string;
-  /* null for a class created before levels existed whose name matched none: it needs one */
-  level: ClassLevel | null;
-  className: string;
-  classOrder: number;
-  description: string | null;
-  /* AUD-013: students of the class have their own sign-in (default true; a student's own setting wins) */
-  studentLogin?: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+   from the level (Nursery 1, LKG 2, UKG 3, Class n = n + 3) and are never typed. `level` is null
+   for a class created before levels existed whose name matched none: it needs one. */
+export type SchoolClass = Schemas["SchoolClass"];
 
-/* GET /academics/classes/levels rows: every level, with the class created for it */
-export type LevelRow = {
-  level: ClassLevel;
-  className: string;
-  classOrder: number;
-  created: boolean;
-  /* null when not created (or, for a teacher, not one of theirs) */
-  classId: string | null;
-};
+/* The fixed levels a class can be (GET /academics/classes/levels gives them in order) */
+export type ClassLevel = NonNullable<SchoolClass["level"]>;
 
-export type ClassInput = { level: ClassLevel; description?: string; studentLogin?: boolean };
+/* GET /academics/classes/levels rows: every level, with the class created for it (classId null
+   when not created or, for a teacher, not one of theirs) */
+export type LevelRow = Schemas["ClassLevel"];
+
+/* The app always sends the level (older clients may send className instead) */
+export type ClassInput = ApiBody<"/academics/classes", "post"> & { level: ClassLevel };
 
 export const CLASSES_PATH = "/academics/classes";
 export const CLASS_LEVELS_PATH = `${CLASSES_PATH}/levels`;

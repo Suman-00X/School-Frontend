@@ -30,6 +30,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The API types are generated from the committed copy of the backend's OpenAPI document
+      # (src/common/api/generated/openapi.json; npm run api:types copies and regenerates)
+      - name: API types match the OpenAPI document
+        run: npm run api:types -- --check
       - name: Typecheck
         run: npx tsc -b
       # Errors fail the job; the existing warnings are reported (fix them, then add --deny-warnings)
