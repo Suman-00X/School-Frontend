@@ -27,6 +27,6 @@ export * from "./Placeholder";
 export * from "./Select";
 export * from "./MonthCalendar";
 export * from "./GridEditor";
-export * from "./Charts";
+export * from "./charts";
 export * from "./MultiSelect";
 export * from "./TagInput";
