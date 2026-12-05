@@ -10,7 +10,8 @@ import type { SchoolClass } from "../api/classes";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import { deleteSection, SECTIONS_PATH, updateSection, useTeacherOptions, type Section, type SectionInput } from "../api/sections";
 import { RollNumbersDialog } from "./RollNumbersDialog";
-import { sectionLinks, SectionStudentsTab, SectionSubjectsTab, SectionTeachersTab, SectionTimetableTab } from "./SectionTabs";
+import { SectionStudentsTab, SectionSubjectsTab, SectionTeachersTab, SectionTimetableTab } from "./SectionTabs";
+import { sectionLinks } from "../utils/sectionLinks";
 
 type Values = {
   classId: string;

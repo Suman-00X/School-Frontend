@@ -6,7 +6,9 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, StatusBadge, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
-import { SectionSelect, sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { SectionSelect } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { ADMISSION_TYPES, admissionLabel, ENROLLMENTS_PATH, studentLabel, updateEnrollment, type AdmissionType, type Enrollment, type EnrollmentChanges } from "../api/enrollments";
 
 /* AC-12 roster row: view the enrollment, edit it (move section within the year, roll number,

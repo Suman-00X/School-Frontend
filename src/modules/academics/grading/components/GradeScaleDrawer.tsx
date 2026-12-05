@@ -13,7 +13,8 @@ import {
   type GradeScale,
   type GradeScaleInput
 } from "../api/gradeScales";
-import { BandsEditor, bandRow, CoverageBar, rowsOf, toBands, type BandRow } from "./BandsEditor";
+import { BandsEditor, CoverageBar } from "./BandsEditor";
+import { bandRow, rowsOf, toBands, type BandRow } from "../utils/bandRows";
 
 type Values = { name: string; description: string; isDefault: boolean; rows: BandRow[]; templateKey: string };
 

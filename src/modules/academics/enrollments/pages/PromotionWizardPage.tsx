@@ -9,7 +9,8 @@ import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, Stepper, useConfirm, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { ENROLLMENTS_PAGE } from "../../shared/utils/paths";
 import {
   ENROLLMENTS_PATH,
@@ -25,7 +26,7 @@ import {
   type PromotionAction,
   type PromotionOverride
 } from "../api/enrollments";
-import { useTargetYears } from "../components/EnrollmentDialogs";
+import { useTargetYears } from "../hooks/useTargetYears";
 import { DEFAULT_CHOICE, type Choice } from "../components/promotion/choices";
 import { PromotionResult } from "../components/promotion/PromotionResult";
 import { RecentPromotions } from "../components/promotion/RecentPromotions";

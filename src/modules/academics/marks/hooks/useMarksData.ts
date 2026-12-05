@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAll } from "@/common/api";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { useAllExams, useExamPapers } from "../../exams/api/exams";
 import { gradesOf, useGradeScales, usePolicyResolution } from "../../exams/api/grading";
 import { fetchSectionMarks, MARKS_PATH, useTeachingSections } from "../api/marks";

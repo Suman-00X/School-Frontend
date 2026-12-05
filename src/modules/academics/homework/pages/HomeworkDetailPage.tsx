@@ -28,7 +28,8 @@ import {
   type TabItem
 } from "@/common/ui";
 import { formatBytes, formatDate, formatDateTime, todayIso } from "@/common/utils/format";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import {
   ATTACHMENT_RULE,
   attachmentUrl,

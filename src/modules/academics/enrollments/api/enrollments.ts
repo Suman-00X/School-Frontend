@@ -5,7 +5,7 @@ import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Option } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { fetchAll } from "../../shared/api/fetchAll";
-import { sectionTitle } from "../../shared/components/SectionSelect";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import type { Section } from "../../classes/api/sections";
 import { ENROLLMENTS_PATH } from "../../classes/api/rollNumbers";
 

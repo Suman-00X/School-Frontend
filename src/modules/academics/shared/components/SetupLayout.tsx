@@ -1,5 +1,4 @@
-import { createElement } from "react";
-import { Outlet, type RouteObject } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { SideNavLayout } from "@/common/layout/SideNav";
 import { Page } from "@/common/ui";
@@ -54,6 +53,3 @@ export function SetupLayout() {
     </Page>
   );
 }
-
-/* Puts setup pages inside the Setup side list (for the module's routes, which are plain .ts) */
-export const setupArea = (children: RouteObject[]): RouteObject => ({ element: createElement(SetupLayout), children });

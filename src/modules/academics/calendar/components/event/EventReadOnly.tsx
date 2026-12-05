@@ -3,10 +3,11 @@ import { Trash2 } from "lucide-react";
 import { Badge, Button, DescriptionList, Drawer, Field, SkeletonBlock } from "@/common/ui";
 import { hhmm } from "@/common/utils/format";
 import { useExamPapers } from "../../../exams/api/exams";
-import { useSectionOptions } from "../../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
 import { categoryLabel, eventTone, eventTypeLabel, STAFF_MEETINGS, type CalendarEvent, type EventCategory } from "../../api/calendar";
 import { eventDates, RULES } from "../../utils/eventForm";
-import { ExamTimetableView, groupPapers } from "../ExamTimetableEditor";
+import { ExamTimetableView } from "../ExamTimetableEditor";
+import { groupPapers } from "../../utils/timetableGroups";
 
 /* One event for those who can't change the calendar: its details, and an exam's timetable */
 export function EventReadOnly({

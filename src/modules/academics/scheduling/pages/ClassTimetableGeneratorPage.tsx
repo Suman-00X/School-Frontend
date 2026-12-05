@@ -10,7 +10,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Card, Field, FormActions, MultiSelect, Page, PageHeader, RadioGroup, Stepper, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { CLASS_INPUTS_PATH, generateClassTimetable, SCHEDULING_PATH, useRuns, type ClassInputs, type ClassMode, type ClassRequest, type ClassRun } from "../api/scheduling";
 import { EMPTY_RULES, requestFrom, ruleCount, rulesFrom, validateRules, type ClassRules } from "../components/ClassRules";
 import { ClassRulesForm } from "../components/ClassRulesForm";

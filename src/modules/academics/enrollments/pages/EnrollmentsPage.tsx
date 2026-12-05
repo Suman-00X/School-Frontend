@@ -9,7 +9,9 @@ import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeade
 import { RollNumberRuleCard } from "../../classes/components/RollNumberRuleCard";
 import { RollNumbersDialog } from "../../classes/components/RollNumbersDialog";
 import type { RollTarget } from "../../classes/api/rollNumbers";
-import { SectionSelect, sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { SectionSelect } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { PROMOTION_PAGE } from "../../shared/utils/paths";
 import { admissionLabel, studentLabel, useRoster, type Enrollment } from "../api/enrollments";
 import { EnrollDialog, PromoteDialog } from "../components/EnrollmentDialogs";

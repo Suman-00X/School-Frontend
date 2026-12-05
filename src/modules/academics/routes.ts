@@ -11,7 +11,7 @@ import { routes as subjectCodeRoutes } from "./subject-codes/routes";
 import { routes as gradingRoutes } from "./grading/routes";
 import { routes as nepPolicyRoutes } from "./nep-policy/routes";
 import { routes as enrollmentRoutes } from "./enrollments/routes";
-import { setupArea } from "./shared/components/SetupLayout";
+import { setupArea } from "./shared/utils/setupArea";
 import { routes as timetableRoutes } from "./timetable/routes";
 import { routes as attendanceRoutes } from "./attendance/routes";
 import { routes as homeworkRoutes } from "./homework/routes";

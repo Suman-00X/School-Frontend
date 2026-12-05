@@ -12,7 +12,7 @@ import { formatDate, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { registerKey, useLockRules, type MissingRegister, type MissingRegisters } from "../api/attendance";
 import { registerLink } from "../api/paths";
 

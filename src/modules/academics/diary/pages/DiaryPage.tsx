@@ -11,7 +11,8 @@ import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Page, PageIntro
 import { formatDateTime, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import {
   dayLabel,
   useDiarySignatures,

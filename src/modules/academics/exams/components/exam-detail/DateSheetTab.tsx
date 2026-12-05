@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { CalendarDays } from "lucide-react";
 import { Card, EmptyState, ErrorState, SkeletonBlock } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useSectionOptions, sectionTitle } from "../../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../../shared/utils/sectionTitle";
 import { componentLabel, timeRange, useExamPapers, type Exam, type ExamPaper } from "../../api/exams";
 
 /* Days down the side, sections across: which paper each section sits on which day */

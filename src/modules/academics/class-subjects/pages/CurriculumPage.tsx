@@ -6,7 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useListParams } from "@/common/hooks";
 import { Button, Page, PageHeader, Tabs, useTabParam } from "@/common/ui";
-import { useClassSectionPick } from "../../shared/components/ClassSectionPicker";
+import { useClassSectionPick } from "../../shared/hooks/useClassSectionPick";
 import { AssignTeacherDialog } from "../../teacher-assignments/components/AssignTeacherDialog";
 import { ByTeacher, type AssignDialogState } from "../../teacher-assignments/components/ByTeacher";
 import { SectionCurriculum } from "../components/SectionCurriculum";

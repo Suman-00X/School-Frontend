@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 
 /* The section from the URL, else the person's first section */
 export function useSectionParam() {

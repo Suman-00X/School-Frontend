@@ -9,7 +9,7 @@ import { Badge, Button, Drawer, Field, SkeletonBlock, Textarea, useConfirm, useT
 import { formatDate } from "@/common/utils/format";
 import { byClassOrder, CLASSES_PATH, type SchoolClass } from "../../classes/api/classes";
 import { EXAMS_PATH, examPath, useAllExams, useExamPapers } from "../../exams/api/exams";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import {
   closedReason,
   createEvent,
@@ -27,7 +27,8 @@ import { blank, createBody, eventChanges, eventDates, eventFieldErrors, eventSha
 import { EventDetailsFields } from "./event/EventDetailsFields";
 import { EventKindFields } from "./event/EventKindFields";
 import { EventReadOnly } from "./event/EventReadOnly";
-import { ExamTimetableEditor, groupPapers, validateTimetable, type Slot, type TimetableGroup } from "./ExamTimetableEditor";
+import { ExamTimetableEditor } from "./ExamTimetableEditor";
+import { groupPapers, validateTimetable, type Slot, type TimetableGroup } from "../utils/timetableGroups";
 
 /* AC-05 drawer: a new event (event = null, optionally on a clicked day) or one event to view,
    edit or delete. Pick the type, then what kind it is (or which exam), then its details.

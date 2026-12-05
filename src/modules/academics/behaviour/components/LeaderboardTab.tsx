@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react";
 import { useApiGet, useListParams } from "@/common/hooks";
 import { Card, DataTable, EmptyState, PageIntro, Select, type Column } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { LEADERBOARD_PATH, formatPoints, type LeaderboardRow } from "../api/behaviour";
 
 type Board = { scope: "SECTION" | "CLASS"; sectionIds: string[]; students: LeaderboardRow[] };

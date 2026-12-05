@@ -1,6 +1,8 @@
 /* The academics module's public API for other modules (its pages: ./routes.ts) */
 /* For other modules: pick and name a section of the header's year, list teachers */
-export { SectionSelect, useSectionOptions, sectionTitle } from "./shared/components/SectionSelect";
+export { SectionSelect } from "./shared/components/SectionSelect";
+export { useSectionOptions } from "./shared/hooks/useSectionOptions";
+export { sectionTitle } from "./shared/utils/sectionTitle";
 export { useTeacherOptions, type Section } from "./classes/api/sections";
 
 /* The weekly timetable grid (read-only without onCellClick), e.g. for PO-10 "my timetable" */

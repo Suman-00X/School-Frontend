@@ -11,7 +11,7 @@ import { Card, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, 
 import { plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { SETUP_PATHS } from "../../shared/utils/paths";
 import { MY_TIMETABLE_PATH, sectionGridPath, teacherGridPath, type SectionTimetable, type TeacherTimetable } from "../api/timetable";
 import { LessonDialog, type LessonTarget } from "../components/LessonDialog";

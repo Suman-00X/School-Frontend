@@ -12,7 +12,8 @@ import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, Select, Ta
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { BEHAVIOUR_PATH, KIND_OF, REMARK_KINDS, SEVERITIES, SEVERITY_OF, formatPoints, useBehaviourCategories, type BehaviourRemark } from "../api/behaviour";
 import { CategoriesTab } from "../components/CategoriesTab";
 import { FollowUpsTab } from "../components/FollowUpsTab";

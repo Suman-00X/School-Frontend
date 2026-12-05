@@ -24,7 +24,8 @@ import {
   type MarksEntry
 } from "../api/assessments";
 import { AssessmentDrawer } from "../components/AssessmentDrawer";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import "../../marks/marks.css";
 
 type Row = { status: EntryStatus | ""; marks: string; remarks: string };

@@ -4,7 +4,8 @@ import { api, errorMessage } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { hhmm } from "@/common/utils/format";
-import { useSectionOptions, sectionTitle } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import {
   COMPONENT_LABELS,
   createPaper,

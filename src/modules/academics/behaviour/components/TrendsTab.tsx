@@ -6,7 +6,7 @@ import { Card, DataTable, EmptyState, ErrorState, PageIntro, Select, SkeletonBlo
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { TRENDS_PATH, formatPoints, monthShort, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
 import { CategoryBars, MonthlyKindsChart, MonthlyPointsChart, SeverityBars } from "./BehaviourCharts";
 

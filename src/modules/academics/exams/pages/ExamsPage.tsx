@@ -10,7 +10,8 @@ import { EXAMS_PATH, EXAM_TYPE_LABELS, useAllExams, type Exam } from "../api/exa
 import { useGradeScales } from "../api/grading";
 import { BulkExamsDialog } from "../components/BulkExamsDialog";
 import { ExamDrawer } from "../components/ExamDrawer";
-import { ResultsBadge, useRemoveExam } from "../components/ExamBits";
+import { ResultsBadge } from "../components/ExamBits";
+import { useRemoveExam } from "../hooks/useRemoveExam";
 import { examDates } from "../utils/dates";
 
 export default function ExamsPage() {

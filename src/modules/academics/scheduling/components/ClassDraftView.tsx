@@ -7,7 +7,8 @@ import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, Kpi, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
 import { formatDateTime, plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { TIMETABLE_INVALIDATE, type GridSlot, type TimetableGridData } from "../../timetable/api/timetable";
 import { TimetableGrid } from "../../timetable/components/TimetableGrid";
 import {

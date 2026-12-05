@@ -18,14 +18,6 @@ import "./sectionTabs.css";
 
 const dash = <span className="muted">—</span>;
 
-/* Where the full pages open on this section */
-export const sectionLinks = (sectionId: string) => ({
-  subjects: `/academics/curriculum?section=${sectionId}`,
-  teachers: `/academics/curriculum?section=${sectionId}`,
-  roster: `/academics/enrollments?section=${sectionId}`,
-  timetable: `/academics/timetable?tab=section&sectionId=${sectionId}`
-});
-
 /* A one-line summary above each table. Fixed height, so the number arriving moves nothing. */
 function Summary({ children }: { children?: ReactNode }) {
   return <div className="small muted section-tab-summary">{children}</div>;

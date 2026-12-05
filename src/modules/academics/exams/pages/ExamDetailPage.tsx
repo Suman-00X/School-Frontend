@@ -7,7 +7,7 @@ import { DrillHeader } from "@/common/layout/ShellHeader";
 import { ErrorState, Page, SkeletonBlock, useTabParam, type TabItem } from "@/common/ui";
 import { EXAMS_PATH, useExam } from "../api/exams";
 import { ExamDrawer } from "../components/ExamDrawer";
-import { useRemoveExam } from "../components/ExamBits";
+import { useRemoveExam } from "../hooks/useRemoveExam";
 import { DateSheetTab } from "../components/exam-detail/DateSheetTab";
 import { ExamHeaderCard } from "../components/exam-detail/ExamHeaderCard";
 import { PapersTab } from "../components/exam-detail/PapersTab";

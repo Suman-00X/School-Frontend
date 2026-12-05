@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { useSectionSubjects } from "../../timetable/api/timetable";
 import {
   ASSESSMENTS_PATH,

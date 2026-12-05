@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { hhmm } from "@/common/utils/format";
 import { type GridDay, type GridPeriod, type GridSlot, type TimetableGridData } from "../api/timetable";
+import { cellKey } from "../utils/cellKey";
 import "./timetable.css";
 
 /* ISO weekday (1 = Monday) and "HH:MM" on this device */
@@ -8,8 +9,6 @@ const nowParts = () => {
   const d = new Date();
   return { weekday: d.getDay() === 0 ? 7 : d.getDay(), time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` };
 };
-
-export const cellKey = (weekday: number, periodId: string) => `${weekday}|${periodId}`;
 
 /* A weekly timetable: periods (bell order) down, school days across. Breaks are thin grey rows.
    Every cell has the same height whether it holds a lesson, nothing, or an error.

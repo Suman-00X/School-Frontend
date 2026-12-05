@@ -10,18 +10,7 @@ import { StudentSelect } from "@/modules/users";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import { SETUP_PATHS } from "../../shared/utils/paths";
 import { ADMISSION_TYPES, enroll, ENROLLMENTS_PATH, promote, studentLabel, useYearSections, type AdmissionType, type Enrollment } from "../api/enrollments";
-
-/* Years a student can be promoted into: any other year that isn't archived, later ones first */
-export function useTargetYears() {
-  const { years, selected } = useAcademicYear();
-  const options = years
-    .filter(y => y.id !== selected?.id && !y.archivedAt)
-    .sort((a, b) => b.startDate.localeCompare(a.startDate))
-    .map(y => ({ value: y.id, label: y.yearName, description: y.isCurrent ? "Current year" : y.startDate > (selected?.startDate ?? "") ? "Next" : "Earlier" }));
-  /* The year right after the selected one, if there is one */
-  const next = years.filter(y => !y.archivedAt && y.startDate > (selected?.endDate ?? "")).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
-  return { options, defaultId: next?.id ?? "" };
-}
+import { useTargetYears } from "../hooks/useTargetYears";
 
 /* Enroll an existing student (one with no enrollment this year) in a section */
 export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId: string; onClose: () => void }) {

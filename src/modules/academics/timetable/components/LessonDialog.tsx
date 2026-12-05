@@ -17,7 +17,7 @@ import {
   type SlotInput,
   type SlotPatch
 } from "../api/timetable";
-import { cellKey } from "./TimetableGrid";
+import { cellKey } from "../utils/cellKey";
 
 type Values = { subjectId: string; teacherId: string; room: string; weekday: string; periodId: string };
 

@@ -5,34 +5,19 @@ import { useQuery } from "@tanstack/react-query";
 import { MoreHorizontal, Plus, Repeat, Trash2, UserRound } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Kpi, Menu, MenuItem, Select, Skeleton, useConfirm, useToast } from "@/common/ui";
+import { useApiList } from "@/common/hooks";
+import { Button, Card, DataTable, EmptyState, Kpi, Menu, MenuItem, Select, Skeleton } from "@/common/ui";
 import { useTeacherOptions } from "../../classes/api/sections";
-import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { fetchAll } from "../../shared/api/fetchAll";
-import { removeAssignment, TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment, type TeacherTimetableSummary } from "../api/teacherAssignments";
+import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment, type TeacherTimetableSummary } from "../api/teacherAssignments";
 import type { AssignTeacherDialog } from "./AssignTeacherDialog";
+import { useRemoveAssignment } from "../hooks/useRemoveAssignment";
 import "../../shared/components/setup.css";
 
 /* What the assign dialog is opened with */
 export type AssignDialogState = Omit<Parameters<typeof AssignTeacherDialog>[0], "onClose">;
-
-export function useRemoveAssignment() {
-  const toast = useToast();
-  const confirm = useConfirm();
-  const { byId } = useSectionOptions();
-  const remove = useApiMutation(removeAssignment, { invalidate: [TEACHER_ASSIGNMENTS_PATH] });
-  return async (a: TeacherAssignment) => {
-    const s = byId.get(a.sectionId);
-    const where = s ? sectionTitle(s) : `section ${a.section.sectionName}`;
-    const ok = await confirm({
-      title: `Remove ${teacherName(a.teacher)} from ${a.subject.subjectName}?`,
-      message: `${teacherName(a.teacher)} stops teaching ${a.subject.subjectName} in ${where}. The subject shows as unassigned until someone else is assigned.`,
-      confirmLabel: "Remove"
-    });
-    if (ok) remove.mutate(a.id, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
-  };
-}
 
 export function AssignmentMenu({ a, canAssign, canRemove, onChange, onRemove }: { a: TeacherAssignment; canAssign: boolean; canRemove: boolean; onChange: () => void; onRemove: () => void }) {
   if (!canAssign && !canRemove) return null;

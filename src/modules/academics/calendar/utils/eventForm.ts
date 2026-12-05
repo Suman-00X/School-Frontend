@@ -11,7 +11,7 @@ import {
   type EventCategory,
   type EventType
 } from "../api/calendar";
-import { timetableBody, type Slot, type TimetableGroup } from "../components/ExamTimetableEditor";
+import { timetableBody, type Slot, type TimetableGroup } from "./timetableGroups";
 
 export type EventValues = {
   eventType: EventType | "";

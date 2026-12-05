@@ -6,7 +6,7 @@ import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Select, TextInput } from "@/common/ui";
 import { formatDate, formatDateTime, todayIso } from "@/common/utils/format";
 import { useMyTeaching } from "../../../shared/api/teaching";
-import { useSectionOptions } from "../../../shared/components/SectionSelect";
+import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
 import { FREE_PERIODS_PATH, useLockRules, type FreePeriod } from "../../api/attendance";
 import { RemoveFreeDialog } from "../FreePeriodDialogs";
 
