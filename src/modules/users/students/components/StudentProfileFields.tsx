@@ -1,5 +1,5 @@
-import { TextInput, Textarea } from "@/common/ui";
-import type { StudentProfileValues } from "../api/students";
+import { Field, RadioGroup, TextInput, Textarea } from "@/common/ui";
+import { STUDENT_LOGIN_OPTIONS, type StudentLoginMode, type StudentProfileValues } from "../api/students";
 
 type Bind = {
   values: StudentProfileValues;
@@ -46,6 +46,16 @@ export function StudentProfileFields({
           <Textarea label="Notes" rows={2} maxLength={1000} fieldClassName="span-2" {...f("description")} />
         </>
       )}
+      {/* AUD-013: young children often have no sign-in of their own; the parents' consent can still turn it off */}
+      <Field label="Own sign-in" className="span-2" error={form.errors.studentLogin} hint="A parent's refused consent turns it off whatever is chosen here">
+        <RadioGroup<StudentLoginMode>
+          aria-label="Own sign-in"
+          options={STUDENT_LOGIN_OPTIONS}
+          value={(form.values.studentLogin || "CLASS") as StudentLoginMode}
+          disabled={disabled}
+          onChange={v => form.set("studentLogin", v)}
+        />
+      </Field>
     </div>
   );
 }

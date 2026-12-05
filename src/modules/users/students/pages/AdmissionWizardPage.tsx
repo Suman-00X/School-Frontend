@@ -101,7 +101,8 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   /* Next runs the step's own checks before moving on */
   const validateStep = (s: number): boolean => {
     if (s === 0) {
-      const pe = validatePerson(person.values);
+      /* AUD-013: a student needs no email (they may sign in with a slip, a mobile code or not at all) */
+      const pe = validatePerson(person.values, "none");
       const pr = validateStudentProfile(profile.values);
       person.setErrors(pe);
       profile.setErrors(pr);
@@ -189,7 +190,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
       {step === 0 && (
         <>
           <Card title="Student details">
-            <PersonFields form={person} emailHint="The student signs in with this email" />
+            <PersonFields form={person} contact="none" emailHint="Optional: without one, the student signs in with a slip or not at all" />
           </Card>
           <Card title="Admission">
             <StudentProfileFields form={profile} />

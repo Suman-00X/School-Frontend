@@ -1,7 +1,7 @@
 import { CheckCircle2, UserPlus, UserRound } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { useStudentParents, type AdmissionResult } from "../../api/students";
 
 /* After POST /users/students: the generated admission number, student code and roll number, then invite the student and the parents just linked */
@@ -37,6 +37,8 @@ export function AdmissionSuccess({ result, onAnother }: { result: AdmissionResul
               disabled={links.isLoading}
               label={invitations > 1 ? `Send ${invitations} invitations` : "Send invitation"}
             />
+            {/* AUD-013: for those without email (invitations skip them) */}
+            <SlipsButton userIds={userIds} disabled={links.isLoading} label={invitations > 1 ? "Print sign-in slips" : "Print sign-in slip"} />
             <Button icon={<UserPlus />} onClick={onAnother}>
               Admit another
             </Button>

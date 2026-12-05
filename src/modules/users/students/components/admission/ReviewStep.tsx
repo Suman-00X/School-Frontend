@@ -38,7 +38,7 @@ export function ReviewStep({
           columns={3}
           items={[
             { label: "Name", value: fullName(person, true) },
-            { label: "Email", value: person.email },
+            { label: "Email", value: person.email || <span className="muted">None</span> },
             { label: "Phone", value: person.phone },
             { label: "Gender", value: enumLabel(person.gender) },
             { label: "Date of birth", value: formatDate(person.dob) },
@@ -67,7 +67,7 @@ export function ReviewStep({
                 <span>{enumLabel(c.relation)}</span>
                 <Badge tone={c.mode === "new" ? "info" : "neutral"}>{c.mode === "new" ? "New account" : "Existing"}</Badge>
                 {c.isPrimaryContact && <Badge tone="primary">Primary contact</Badge>}
-                <span className="muted small">{c.mode === "new" ? c.person.email : c.parent?.user.email}</span>
+                <span className="muted small">{c.mode === "new" ? c.person.email || c.person.phone : (c.parent?.user.email ?? c.parent?.user.phone)}</span>
               </div>
             ))}
           </div>

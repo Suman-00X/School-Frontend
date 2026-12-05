@@ -20,7 +20,8 @@ export default function NewParentPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const personErrors = validatePerson(person.values);
+    /* AUD-013: an email or a mobile number */
+    const personErrors = validatePerson(person.values, "emailOrPhone");
     const profileErrors = validateParentProfile(profile.values);
     person.setErrors(personErrors);
     profile.setErrors(profileErrors);
@@ -34,6 +35,11 @@ export default function NewParentPage() {
           navigate(`/users/parents?parent=${res.data.id}`);
         },
         onError: err => {
+          /* Another parent has this mobile number (PARENT_PHONE_TAKEN): one number, one parent account */
+          if (isApiError(err) && err.status === 409 && err.details.some(d => d.field === "phone")) {
+            person.setErrors({ phone: err.message });
+            return;
+          }
           if (isApiError(err) && err.status === 409 && /email/i.test(err.message)) {
             person.setErrors({ email: err.message });
             return;
@@ -49,8 +55,8 @@ export default function NewParentPage() {
     <Page>
       <PageHeader title="New parent" breadcrumbs={[{ label: "Parents", to: "/users/parents" }, { label: "New parent" }]} />
       <form className="stack" onSubmit={submit} noValidate style={{ maxWidth: 820 }}>
-        <Card title="Personal details" subtitle="Creates the parent's account. Send an invitation afterwards so they can set a password.">
-          <PersonFields form={person} disabled={create.isPending} emailHint="Used to sign in and for invitations" />
+        <Card title="Personal details" subtitle="Creates the parent's account. With an email, send an invitation afterwards; with only a mobile number, they sign in with a code by SMS (or print a slip).">
+          <PersonFields form={person} disabled={create.isPending} contact="emailOrPhone" />
         </Card>
         <Card title="Profile">
           <ParentProfileFields form={profile} currency={currency} disabled={create.isPending} />

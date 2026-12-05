@@ -16,7 +16,7 @@ import { SectionDrawer } from "./SectionDrawer";
 const dash = <span className="muted">—</span>;
 
 /* The selected class's sections in the header's academic year */
-export function SectionsPanel({ klass, classes, onSetLevel }: { klass: SchoolClass; classes: SchoolClass[]; onSetLevel?: () => void }) {
+export function SectionsPanel({ klass, classes, onEdit }: { klass: SchoolClass; classes: SchoolClass[]; onEdit?: () => void }) {
   const { can } = useAuth();
   const { selected, readOnly } = useAcademicYear();
   const teachers = useTeacherOptions();
@@ -29,6 +29,7 @@ export function SectionsPanel({ klass, classes, onSetLevel }: { klass: SchoolCla
   const subtitle = [
     !klass.level && "Level not set",
     `Sections in ${yearName}${readOnly ? " (archived, read-only)" : ""}`,
+    klass.studentLogin === false && "No own sign-in for students",
     klass.description
   ]
     .filter(Boolean)
@@ -47,10 +48,10 @@ export function SectionsPanel({ klass, classes, onSetLevel }: { klass: SchoolCla
       subtitle={subtitle}
       actions={
         <>
-          {/* Only a class from before levels needs this: a class's name comes from its level, so there is nothing else to edit */}
-          {onSetLevel && !klass.level && (
-            <Button size="sm" icon={<Pencil />} onClick={onSetLevel}>
-              Set level
+          {/* A class from before levels needs its level; any class: description and students' sign-in (AUD-013) */}
+          {onEdit && (
+            <Button size="sm" icon={<Pencil />} onClick={onEdit}>
+              {klass.level ? "Edit" : "Set level"}
             </Button>
           )}
           {canAssign && (

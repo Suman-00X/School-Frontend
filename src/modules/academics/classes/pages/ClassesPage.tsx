@@ -103,7 +103,7 @@ export default function ClassesPage() {
           key={selected.id}
           klass={selected}
           classes={classes}
-          onSetLevel={canUpdate ? () => setEditing(selected) : undefined}
+          onEdit={canUpdate ? () => setEditing(selected) : undefined}
         />
       </div>
     );

@@ -241,7 +241,7 @@ function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; h
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (created) return doLink(created);
-    const personErrors = validatePerson(person.values);
+    const personErrors = validatePerson(person.values, "emailOrPhone");
     const profileErrors = validateParentProfile(profile.values);
     person.setErrors(personErrors);
     profile.setErrors(profileErrors);
@@ -256,6 +256,9 @@ function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; h
           doLink(res.data);
         },
         onError: err => {
+          /* Another parent has this mobile number (PARENT_PHONE_TAKEN) */
+          if (isApiError(err) && err.status === 409 && err.details.some(d => d.field === "phone"))
+            return person.setErrors({ phone: `${err.message.replace(/\.$/, "")}: use "Link existing parent".` });
           if (isApiError(err) && err.status === 409 && /email/i.test(err.message))
             return person.setErrors({ email: `${err.message}. Use "Link existing parent" if it's this parent.` });
           person.setServerErrors(err, nestedFieldMap("user", PERSON_KEYS));
@@ -286,7 +289,7 @@ function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; h
     >
       <form id="add-parent" className="stack" onSubmit={submit} noValidate>
         <div className="section-title">Personal details</div>
-        <PersonFields form={person} disabled={busy || !!created} />
+        <PersonFields form={person} disabled={busy || !!created} contact="emailOrPhone" />
         <div className="section-title">Profile</div>
         <ParentProfileFields form={profile} currency={currency} disabled={busy || !!created} />
         <div className="section-title">Link</div>

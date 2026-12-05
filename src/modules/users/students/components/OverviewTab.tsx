@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, Skeleton, StatusBadge } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime } from "@/common/utils/format";
-import type { Student } from "../api/students";
+import { studentLoginLabel, type Student } from "../api/students";
 import { useReportCards } from "../api/records";
 
 export function OverviewTab({ student: s }: { student: Student }) {
@@ -26,6 +26,7 @@ export function OverviewTab({ student: s }: { student: Student }) {
           items={[
             { label: "Admission number", value: s.admissionNumber },
             { label: "Admission date", value: formatDate(s.admissionDate) },
+            { label: "Own sign-in", value: studentLoginLabel(s.studentLogin) },
             ...(sensitive
               ? [
                   { label: "Blood group", value: s.bloodGroup },

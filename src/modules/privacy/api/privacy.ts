@@ -30,6 +30,8 @@ export type PrivacySettings = {
   retention: RetentionClass[];
   governmentExportRequiresConsent: boolean;
   requireAdmissionConsent: boolean;
+  /* AUD-013: a student signs in only once a parent gave the consent STUDENT_LOGIN */
+  studentLoginNeedsConsent?: boolean;
   grievanceOfficer?: GrievanceContact;
   updatedAt: string | null;
 };
@@ -38,6 +40,7 @@ export type PrivacySettingsChanges = {
   retention?: Record<string, number | null>;
   governmentExportRequiresConsent?: boolean;
   requireAdmissionConsent?: boolean;
+  studentLoginNeedsConsent?: boolean;
   grievanceOfficer?: Partial<Omit<GrievanceContact, "responseDays">> & { responseDays?: number };
 };
 
@@ -94,7 +97,9 @@ export const CONSENT_PURPOSES = [
   "MESSAGES_WHATSAPP",
   "MESSAGES_EMAIL",
   "GOV_UDISE",
-  "GOV_APAAR"
+  "GOV_APAAR",
+  /* AUD-013: refused or withdrawn turns the child's own sign-in off (required with studentLoginNeedsConsent) */
+  "STUDENT_LOGIN"
 ] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 export type ConsentStatus = "GIVEN" | "REFUSED" | "WITHDRAWN" | "NOT_RECORDED";
@@ -108,7 +113,8 @@ export const PURPOSE_LABELS: Record<ConsentPurpose, { label: string; short: stri
   MESSAGES_WHATSAPP: { label: "Messages by WhatsApp", short: "WhatsApp" },
   MESSAGES_EMAIL: { label: "Messages by email", short: "Email" },
   GOV_UDISE: { label: "Sharing with UDISE+ (government school data)", short: "UDISE+" },
-  GOV_APAAR: { label: "APAAR id (One Nation One Student ID)", short: "APAAR" }
+  GOV_APAAR: { label: "APAAR id (One Nation One Student ID)", short: "APAAR" },
+  STUDENT_LOGIN: { label: "The child's own sign-in to the student portal", short: "Own sign-in" }
 };
 
 export const CONSENT_STATUS: Record<ConsentStatus, { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {

@@ -13,6 +13,8 @@ export type SchoolClass = {
   className: string;
   classOrder: number;
   description: string | null;
+  /* AUD-013: students of the class have their own sign-in (default true; a student's own setting wins) */
+  studentLogin?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -27,7 +29,7 @@ export type LevelRow = {
   classId: string | null;
 };
 
-export type ClassInput = { level: ClassLevel; description?: string };
+export type ClassInput = { level: ClassLevel; description?: string; studentLogin?: boolean };
 
 export const CLASSES_PATH = "/academics/classes";
 export const CLASS_LEVELS_PATH = `${CLASSES_PATH}/levels`;

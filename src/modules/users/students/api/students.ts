@@ -24,6 +24,8 @@ export type Student = {
   apaarConsentOn?: string | null;
   motherTongue?: string | null;
   description?: string | null;
+  /* Own sign-in (AUD-013): CLASS follows the class's switch; ALLOWED or NONE decide for this student */
+  studentLogin?: StudentLoginMode;
   createdAt: string;
   /* The record's version: sent back when editing it (If-Match) */
   updatedAt: string;
@@ -31,6 +33,14 @@ export type Student = {
 };
 
 export type ParentRelation = "FATHER" | "MOTHER" | "GUARDIAN";
+
+export type StudentLoginMode = "CLASS" | "ALLOWED" | "NONE";
+export const STUDENT_LOGIN_OPTIONS: { value: StudentLoginMode; label: string; description: string }[] = [
+  { value: "CLASS", label: "Follow the class", description: "As the class is set (Academics › Classes)" },
+  { value: "ALLOWED", label: "Allowed", description: "The student has their own sign-in" },
+  { value: "NONE", label: "No own sign-in", description: "Parents follow the child through their account" }
+];
+export const studentLoginLabel = (mode: StudentLoginMode | undefined) => STUDENT_LOGIN_OPTIONS.find(o => o.value === (mode ?? "CLASS"))!.label;
 
 /* A student ↔ parent link */
 export type ParentLink = {
@@ -58,6 +68,8 @@ export type StudentProfileValues = {
   apaarId: string;
   apaarConsentOn: string;
   description: string;
+  /* "CLASS" | "ALLOWED" | "NONE" (never empty) */
+  studentLogin: string;
 };
 
 export const STUDENT_PROFILE_KEYS = [
@@ -69,7 +81,8 @@ export const STUDENT_PROFILE_KEYS = [
   "pen",
   "apaarId",
   "apaarConsentOn",
-  "description"
+  "description",
+  "studentLogin"
 ];
 /* Fields that may be emptied on edit (the admission date can't be cleared once set) */
 export const STUDENT_PROFILE_TEXT_KEYS = ["bloodGroup", "category", "religion", "motherTongue", "pen", "apaarId", "apaarConsentOn", "description"];
@@ -124,7 +137,8 @@ export const emptyStudentProfile = (): StudentProfileValues => ({
   pen: "",
   apaarId: "",
   apaarConsentOn: "",
-  description: ""
+  description: "",
+  studentLogin: "CLASS"
 });
 
 export const studentProfileFrom = (s: Partial<Student>): StudentProfileValues => ({
@@ -136,7 +150,8 @@ export const studentProfileFrom = (s: Partial<Student>): StudentProfileValues =>
   pen: s.pen ?? "",
   apaarId: s.apaarId ?? "",
   apaarConsentOn: s.apaarConsentOn ?? "",
-  description: s.description ?? ""
+  description: s.description ?? "",
+  studentLogin: s.studentLogin ?? "CLASS"
 });
 
 export function validateStudentProfile(v: StudentProfileValues): Record<string, string> {

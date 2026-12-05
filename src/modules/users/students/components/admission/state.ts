@@ -45,12 +45,18 @@ export const cardName = (c: ParentCard) =>
       : "Existing parent"
     : `${c.person.firstName} ${c.person.lastName}`.trim() || "New parent";
 
-/* Step 2 checks; returns the cards with their errors set */
+/* Digits of a mobile number as written (+91, 0, spaces): two spellings of one number compare equal */
+const mobileKey = (phone: string) => phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
+/* Step 2 checks; returns the cards with their errors set. A parent needs an email or a mobile
+   number (AUD-013); one mobile number is one parent account, so it can't be on two new parents. */
 export function validateCards(cards: ParentCard[], studentEmail: string): { cards: ParentCard[]; ok: boolean } {
   const emails = new Map<string, number>();
   const bump = (e: string) => e && emails.set(e, (emails.get(e) ?? 0) + 1);
   bump(studentEmail.trim().toLowerCase());
   for (const c of cards) if (c.mode === "new") bump(c.person.email.trim().toLowerCase());
+  const phones = new Map<string, number>();
+  for (const c of cards) if (c.mode === "new" && c.person.phone.trim()) phones.set(mobileKey(c.person.phone), (phones.get(mobileKey(c.person.phone)) ?? 0) + 1);
   const seen = new Set<string>();
 
   let ok = true;
@@ -63,9 +69,11 @@ export function validateCards(cards: ParentCard[], studentEmail: string): { card
       else if (seen.has(c.parent.id)) error = "This parent is on the form twice.";
       else seen.add(c.parent.id);
     } else {
-      Object.assign(errors, validatePerson(c.person), validateParentProfile(c.profile));
+      Object.assign(errors, validatePerson(c.person, "emailOrPhone"), validateParentProfile(c.profile));
       const email = c.person.email.trim().toLowerCase();
-      if (!errors.email && (emails.get(email) ?? 0) > 1) errors.email = "is used twice on this form";
+      if (email && !errors.email && (emails.get(email) ?? 0) > 1) errors.email = "is used twice on this form";
+      if (c.person.phone.trim() && !errors.phone && (phones.get(mobileKey(c.person.phone)) ?? 0) > 1)
+        errors.phone = "is on two new parents: one mobile number is one parent account";
     }
     if (error || Object.keys(errors).length) ok = false;
     return { ...c, errors, error };
@@ -137,6 +145,17 @@ export function routeAdmissionError(
   }
 
   const msg = err.message;
+  /* AUD-013: another parent already has a new parent's mobile number: link that parent instead */
+  if (err.status === 409 && (err.details.some(d => d.reason === "PARENT_PHONE_TAKEN") || /mobile number of/i.test(msg))) {
+    const hits = ctx.cards
+      .map((c, i) => ({ i, c }))
+      .filter(({ c }) => c.mode === "new" && c.person.phone.trim() && mobileKey(msg).includes(mobileKey(c.person.phone)));
+    const targets = hits.length ? hits : ctx.cards.map((c, i) => ({ i, c })).filter(({ c }) => c.mode === "new" && c.person.phone.trim());
+    for (const { i } of targets) card(i).errors.phone = "belongs to another parent: pick them as an existing parent instead";
+    r.message = msg;
+    at(1);
+    return r;
+  }
   if (err.status === 409 && /email/i.test(msg)) {
     const student = ctx.studentEmail.trim().toLowerCase();
     const newCards = ctx.cards.map((c, i) => ({ i, email: c.person.email.trim().toLowerCase(), mode: c.mode })).filter(c => c.mode === "new");

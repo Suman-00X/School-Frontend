@@ -120,8 +120,9 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
             </div>
           </div>
           <Alert tone="info" title="How parents are matched">
-            A parent email that already belongs to a parent links that parent (for siblings). An email that belongs to an
-            account that is not a parent fails that row.
+            A parent email or mobile number that already belongs to a parent links that parent (for siblings). An email that
+            belongs to an account that is not a parent fails that row. Emails are optional: a student needs none, and a parent
+            needs an email or a mobile number.
           </Alert>
         </div>
       </Card>

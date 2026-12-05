@@ -119,6 +119,16 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
             onChange={value => save.mutate({ governmentExportRequiresConsent: value }, done)}
           />
           <p className="muted small">A refused or withdrawn APAAR consent always keeps the student out of the APAAR file.</p>
+          <Switch
+            label="A student's own sign-in needs a parent's consent"
+            checked={s.studentLoginNeedsConsent ?? false}
+            disabled={!editable || save.isPending}
+            onChange={value => save.mutate({ studentLoginNeedsConsent: value }, done)}
+          />
+          <p className="muted small">
+            Off: a refused or withdrawn consent still turns the child's own sign-in off. On: it stays off until a parent gives the consent.
+            Parents always follow the child through their own account.
+          </p>
         </div>
       </Card>
 

@@ -4,16 +4,17 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
 import { DeleteRecordButton } from "@/common/components/delete-record";
-import { Button, Drawer, Field, Textarea, useToast } from "@/common/ui";
+import { Button, Drawer, Field, Switch, Textarea, useToast } from "@/common/ui";
 import { CLASSES_PATH, deleteClass, updateClass, type ClassInput, type ClassLevel, type LevelRow, type SchoolClass } from "../api/classes";
 import { SECTIONS_PATH } from "../api/sections";
 import { LevelPicker } from "./LevelPicker";
 
-type Values = { level: ClassLevel | ""; description: string };
+type Values = { level: ClassLevel | ""; description: string; studentLogin: boolean };
 
-/* Set the level of a class from before levels (level null), from its "Set level" button. It still
-   handles a class with a level (level locked once it has sections) though nothing opens it for one.
-   New classes come from "Add classes". Mount it when opened. */
+/* Set the level of a class from before levels (level null), from its "Set level" button, or edit a
+   class from its "Edit" button: the level (locked once it has sections), the description and
+   whether its students have their own sign-in (AUD-013). New classes come from "Add classes".
+   Mount it when opened. */
 export function ClassDrawer({
   open,
   klass,
@@ -30,7 +31,7 @@ export function ClassDrawer({
   const toast = useToast();
   const { can } = useAuth();
   const { selected: year } = useAcademicYear();
-  const form = useForm<Values>({ level: "", description: "" });
+  const form = useForm<Values>({ level: "", description: "", studentLogin: true });
   const update = useApiMutation(updateClass, { invalidate: [CLASSES_PATH] });
   const { values, errors } = form;
 
@@ -40,7 +41,7 @@ export function ClassDrawer({
   const locked = !!klass.level && sectionCount > 0;
 
   useEffect(() => {
-    if (open) form.reset({ level: klass.level ?? "", description: klass.description ?? "" });
+    if (open) form.reset({ level: klass.level ?? "", description: klass.description ?? "", studentLogin: klass.studentLogin ?? true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, klass.id]);
 
@@ -73,6 +74,7 @@ export function ClassDrawer({
     const patch: Partial<ClassInput> = {};
     if (values.level !== klass.level) patch.level = values.level;
     if (description !== (klass.description ?? "")) patch.description = description;
+    if (values.studentLogin !== (klass.studentLogin ?? true)) patch.studentLogin = values.studentLogin;
     if (!Object.keys(patch).length) return onClose();
     update.mutate({ id: klass.id, version: klass.updatedAt, ...patch }, { onSuccess, onError });
   };
@@ -122,6 +124,9 @@ export function ClassDrawer({
           />
         </Field>
         <Textarea label="Description" hint="Optional" rows={2} maxLength={1000} {...form.text("description")} />
+        <Field label="Sign-in" hint="Off for young children: their parents follow them through their own account. A student's own setting wins.">
+          <Switch label="Students have their own sign-in" checked={values.studentLogin} onChange={v => form.set("studentLogin", v)} />
+        </Field>
       </form>
     </Drawer>
   );

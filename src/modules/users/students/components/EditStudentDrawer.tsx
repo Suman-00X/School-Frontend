@@ -19,7 +19,7 @@ export function EditStudentDrawer({ student, onClose }: { student: Student; onCl
   const { can } = useAuth();
   const original = studentProfileFrom(student);
   const form = useForm(original);
-  const save = useApiMutation(updateStudent, { invalidate: ["/users/students"] });
+  const save = useApiMutation(updateStudent, { invalidate: ["/users/students", "/auth/sign-in-methods"] });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

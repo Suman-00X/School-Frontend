@@ -177,7 +177,7 @@ function ParentCardView({
           />
         ) : (
           <>
-            <PersonFields form={personBind} emailHint="The parent signs in with this email" />
+            <PersonFields form={personBind} contact="emailOrPhone" />
             <ParentProfileFields form={profileBind} currency={currency} />
           </>
         )}
