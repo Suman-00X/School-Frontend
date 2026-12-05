@@ -50,7 +50,7 @@ Same shape as the backend: modules → submodules → folders per file type, wit
 
 ```
 src/
-  app/                 App providers, router, navigation (navigation.ts), the app shell (shell/: rail, header tabs, menus)
+  app/                 App providers, router, navigation (navigation/: one file per area), the app shell (shell/: rail, header tabs, menus)
   common/              Framework only, no business logic
     api/               Client: base URL, bearer token, refresh rotation, academic-year header, ApiError;
                        generated/ (OpenAPI copy + types, npm run api:types), contract.ts (type helpers)
@@ -89,7 +89,7 @@ Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `Rea
 
 ## Navigation
 
-- **Left rail:** one icon per module (`MODULES` in `src/app/navigation.ts`).
+- **Left rail:** one icon per module (`MODULES` in `src/app/navigation/`, one file per area).
 - **Header:** the active module's submodules as tabs. The header is always the same height.
 - **Drill-in header:** a page about one record (student, account, import, role) or an area with its own sections renders `<DrillHeader back title tabs value onChange />` (`@/common/layout/ShellHeader`). It replaces the module tabs with a back arrow, a title and the page's own tabs. Do not render a second row of tabs inside such a page.
 - **Many sections:** an area with more sections than fit in the header uses `<SideNavLayout groups>` (`@/common/layout/SideNav`), a grouped list on the left of the content.
