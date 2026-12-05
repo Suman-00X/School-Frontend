@@ -1,10 +1,10 @@
 import { History, Plus, X } from "lucide-react";
 import { Button, Checkbox, Field, MultiSelect, RadioGroup, Select, TextInput, type Option } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import type { Exam } from "../../../exams/api/exams";
 import type { ExamAlign, ExamRun, ExamSpread } from "../../api/scheduling";
 import type { ExamRules } from "../../hooks/useExamRules";
-import { plural, sittingRow, valuesFor } from "../../utils/examTimetable";
+import { sittingRow, valuesFor } from "../../utils/examTimetable";
 import { AgentBadge, RunStatusBadge } from "../RunBits";
 
 const ALIGN_OPTIONS: { value: ExamAlign; label: string; description: string }[] = [

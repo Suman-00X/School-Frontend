@@ -21,8 +21,6 @@ export type ExamRuleValues = {
 let seq = 0;
 export const sittingRow = (s: { name: string; startTime: string; endTime: string }): SittingRow => ({ key: `s${++seq}`, ...s });
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-export const hhmm = (t: string | null | undefined) => (t ? t.slice(0, 5) : "");
 export const isScheduled = (p: ExamPaper) => !!(p.examDate && p.startTime && p.endTime);
 
 export const valuesFor = (exam: Exam, request?: ExamRequest): ExamRuleValues => ({

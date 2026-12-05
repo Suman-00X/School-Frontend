@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { Badge, Kpi } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, hhmm } from "@/common/utils/format";
 import { componentLabel, type ExamPaper } from "../../../exams/api/exams";
 import type { ExamRun } from "../../api/scheduling";
-import { hhmm } from "../../utils/examTimetable";
 import { seconds } from "../../utils/links";
 import { AgentBadge, IssueList, Reasons, RunStatusBadge } from "../RunBits";
 

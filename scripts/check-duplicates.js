@@ -19,12 +19,6 @@ const HOMES = {
   useMoney: "common/hooks/useMoney.ts"
 };
 
-/* Temporary: files another change was editing when the copies were removed. Empty it as they
-   switch to the shared helper. */
-const ALLOWED = {
-  "modules/academics/scheduling/utils/examTimetable.ts": ["plural", "hhmm"]
-};
-
 const DEFINITION = new RegExp(`^(?:export\\s+)?(?:async\\s+)?(?:const|let|function)\\s+(${Object.keys(HOMES).join("|")})\\b`);
 
 const files = [];
@@ -43,7 +37,7 @@ for (const file of files) {
     .split("\n")
     .forEach((line, i) => {
       const name = DEFINITION.exec(line)?.[1];
-      if (!name || HOMES[name] === rel || ALLOWED[rel]?.includes(name)) return;
+      if (!name || HOMES[name] === rel) return;
       problems.push(`${rel}:${i + 1} defines ${name}: import it from src/${HOMES[name]}`);
     });
 }
