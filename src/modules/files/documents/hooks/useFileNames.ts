@@ -1,0 +1,32 @@
+import { useAuth } from "@/common/auth";
+import { fullName } from "@/common/utils/format";
+import { useRecordsById } from "@/common/hooks";
+import { studentName, type StudentRef } from "@/modules/users";
+import { useStaffById, type StoredFile } from "../api/documents";
+
+/* Names for owners and uploaders. Rows carry the owner's name (ownerName); for older rows the
+   students and staff of the files on screen are fetched by id (when the person may read them).
+   Uploaders come with their name ("You" for the viewer). */
+export function useFileNames(files: Pick<StoredFile, "ownerType" | "ownerId">[] = []) {
+  const { me, can } = useAuth();
+  const canStudents = can("users.students.read");
+  const studentIds = files.filter(f => f.ownerType === "STUDENT").map(f => f.ownerId);
+  const students = { allowed: canStudents, byId: useRecordsById<StudentRef>("/users/students", studentIds, { enabled: canStudents, idOf: r => r.id }) };
+  const staff = useStaffById(files.filter(f => f.ownerType === "STAFF").map(f => f.ownerId));
+  return {
+    owner: (f: Pick<StoredFile, "ownerType" | "ownerId" | "ownerName">): string | null => {
+      if (f.ownerType === "GENERAL") return "Whole school";
+      if (f.ownerName) return f.ownerName;
+      if (f.ownerType === "STUDENT") {
+        const s = students.byId.get(f.ownerId);
+        return s ? `${studentName(s)} · ${s.admissionNumber}` : null;
+      }
+      const s = staff.byId.get(f.ownerId);
+      return s ? fullName(s.user) : null;
+    },
+    ownerLink: (f: Pick<StoredFile, "ownerType" | "ownerId">): string | null =>
+      f.ownerType === "STUDENT" && students.allowed ? `/users/students/${f.ownerId}?tab=documents` : f.ownerType === "STAFF" && staff.allowed ? `/users/staff/${f.ownerId}` : null,
+    uploader: (f: Pick<StoredFile, "uploadedBy" | "uploadedByName">): string | null =>
+      !f.uploadedBy ? null : f.uploadedBy === me?.account.id ? "You" : f.uploadedByName
+  };
+}

@@ -6,7 +6,8 @@ import { useApiGet } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, ErrorState, SkeletonBlock } from "@/common/ui";
 import { formatBytes, formatDateTime } from "@/common/utils/format";
 import { FILE_RULES, FILES_PATH, kindOf, OWNER_LABELS, type StoredFile } from "../api/documents";
-import { useDownload, useFileNames } from "./fileParts";
+import { useDownload } from "../hooks/useDownload";
+import { useFileNames } from "../hooks/useFileNames";
 
 /* One file's details (GET /files/:fileId adds the checksum), with Download and Delete */
 export function FileDrawer({ id, onClose, onDelete }: { id: string; onClose: () => void; onDelete: (f: StoredFile) => void }) {

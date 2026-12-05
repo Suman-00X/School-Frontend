@@ -7,7 +7,9 @@ import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_PERMISSIONS, OWNER_TYPES, useStaffSearch, type OwnerType, type StoredFile } from "../api/documents";
 import { FileDrawer } from "../components/FileDrawer";
-import { FileTypeIcon, useDownload, useFileNames } from "../components/fileParts";
+import { FileTypeIcon } from "../components/fileParts";
+import { useDownload } from "../hooks/useDownload";
+import { useFileNames } from "../hooks/useFileNames";
 import { UploadDrawer } from "../components/UploadDrawer";
 import "../components/files.css";
 
