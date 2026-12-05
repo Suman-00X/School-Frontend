@@ -4,14 +4,23 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { errorMessage, isApiError, sessionStore } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useForm } from "@/common/hooks";
-import { Avatar, Badge, Button, Dialog, PasswordInput, roleLabel, TextInput } from "@/common/ui";
+import { Avatar, Badge, Button, Dialog, PasswordInput, roleLabel, Tabs, TextInput } from "@/common/ui";
 import { AuthLayout } from "../../shared/components/AuthLayout";
 import { AuthStatus, type Problem } from "../../shared/components/AuthStatus";
 import { formatWait, retryAfterSeconds, useCooldown } from "../../shared/hooks/useCooldown";
-import { isChooseSchool, login, type SchoolChoice } from "../api/sessions";
+import { identifierOf, isChooseSchool, login, type SchoolChoice } from "../api/sessions";
+import { MobileSignIn } from "../components/MobileSignIn";
 
-/* SH-01. Email and password only; when the password is right in several schools,
-   the person picks one (the server lists only schools where the password matched). */
+type Method = "email" | "mobile";
+const METHOD_TABS = [
+  { id: "email", label: "Email" },
+  { id: "mobile", label: "Mobile number" }
+];
+const MOBILE_TITLES = { phone: "Sign in", code: "Enter the code", choose: "Choose an account" } as const;
+
+/* SH-01. Two tabs: "Email" (email or a school-issued username, and the password) and "Mobile
+   number" (families: a one-time code by SMS, AUD-013). When the password is right in several
+   schools, the person picks one (the server lists only schools where the password matched). */
 export default function SignInPage() {
   const { signIn, endedMessage } = useAuth();
   const navigate = useNavigate();
@@ -21,6 +30,8 @@ export default function SignInPage() {
   /* Reset and invitation links name the school: sign straight in to it */
   const linkedSchool = search.get("school")?.trim() || null;
 
+  const [method, setMethod] = useState<Method>(() => (linkedSchool ? "email" : sessionStore.lastSignInMethod()));
+  const [mobileStep, setMobileStep] = useState<keyof typeof MOBILE_TITLES>("phone");
   const form = useForm({ email: "", password: "" });
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -42,7 +53,7 @@ export default function SignInPage() {
     form.setErrors({});
     try {
       const res = await login({
-        email: values.email.trim(),
+        ...identifierOf(values.email),
         password: values.password,
         ...(pick ? { schoolId: pick.id } : linkedSchool ? { schoolCode: linkedSchool } : {})
       });
@@ -53,6 +64,7 @@ export default function SignInPage() {
         setBusy(null);
         return;
       }
+      sessionStore.rememberSignInMethod("email");
       await finish(res.data);
     } catch (err) {
       setBusy(null);
@@ -65,7 +77,7 @@ export default function SignInPage() {
       if (err.status === 401) {
         form.set("password", "");
         setSchools(null);
-        return setProblem({ message: err.message || "The email or password is incorrect" });
+        return setProblem({ message: err.message || "The email, username or password is incorrect" });
       }
       setProblem({ message: errorMessage(err) });
     }
@@ -131,11 +143,20 @@ export default function SignInPage() {
       </AuthLayout>
     );
 
-  /* Step 1: email and password */
+  /* Step 1: email or username and password, or the mobile number */
+  const subtitle = linkedSchool ? (
+    <>
+      Signing in to <span className="mono">{linkedSchool}</span>.
+    </>
+  ) : method === "email" ? (
+    "Use the email or username your school gave you."
+  ) : mobileStep === "phone" ? (
+    "Students and parents: we send a code to the mobile number the school has."
+  ) : undefined;
   return (
     <AuthLayout
-      title="Sign in"
-      subtitle={linkedSchool ? <>Signing in to <span className="mono">{linkedSchool}</span>.</> : "Use the email your school gave you."}
+      title={method === "mobile" ? MOBILE_TITLES[mobileStep] : "Sign in"}
+      subtitle={subtitle}
       footer={
         <>
           <Link to={linkedSchool ? `/forgot-password?school=${encodeURIComponent(linkedSchool)}` : "/forgot-password"}>Forgot password?</Link>
@@ -145,18 +166,51 @@ export default function SignInPage() {
         </>
       }
     >
-      <form className="stack" onSubmit={submit} noValidate>
-        <TextInput label="Email" type="email" required autoComplete="username" autoFocus {...form.text("email")} />
-        <PasswordInput label="Password" required maxLength={128} autoComplete="current-password" {...form.text("password")} />
-        <Button type="submit" variant="primary" block loading={busy === "form"} disabled={waiting || !values.email.trim() || !values.password}>
-          {waiting ? `Try again in ${formatWait(cooldown.secondsLeft)}` : "Sign in"}
-        </Button>
-      </form>
-      <AuthStatus problem={status} tone={problem ? "danger" : "warning"} />
+      {/* The tabs stay while the code is being entered, so switching back is one click */}
+      <Tabs
+        tabs={METHOD_TABS}
+        value={method}
+        onChange={id => {
+          setMethod(id as Method);
+          setMobileStep("phone");
+          setProblem(null);
+        }}
+      />
+      {method === "email" ? (
+        <>
+          <form className="stack" onSubmit={submit} noValidate>
+            <TextInput
+              label="Email or username"
+              required
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoFocus
+              {...form.text("email")}
+              error={form.errors.email ?? form.errors.username}
+            />
+            <PasswordInput label="Password" required maxLength={128} autoComplete="current-password" {...form.text("password")} />
+            <Button type="submit" variant="primary" block loading={busy === "form"} disabled={waiting || !values.email.trim() || !values.password}>
+              {waiting ? `Try again in ${formatWait(cooldown.secondsLeft)}` : "Sign in"}
+            </Button>
+          </form>
+          <AuthStatus problem={status} tone={problem ? "danger" : "warning"} />
+        </>
+      ) : (
+        <MobileSignIn key="mobile" onSignedIn={finish} onStepChange={setMobileStep} />
+      )}
 
       <Dialog open={showHelp} onClose={() => setShowHelp(false)} title="First time here?" footer={<Button onClick={() => setShowHelp(false)}>Close</Button>}>
-        Ask the school office to send you an invitation email, then use its link to set your password. If the invitation has expired,{" "}
-        <Link to="/forgot-password">request a password link</Link> instead.
+        <div className="stack-sm">
+          <p>
+            <strong>Students and parents:</strong> open the <em>Mobile number</em> tab and sign in with the code we send by SMS to the
+            number the school has for you. No password needed.
+          </p>
+          <p>
+            <strong>With an email:</strong> ask the school office to send you an invitation email, then use its link to set your password.
+            If the invitation has expired, <Link to="/forgot-password">request a password link</Link> instead.
+          </p>
+        </div>
       </Dialog>
     </AuthLayout>
   );

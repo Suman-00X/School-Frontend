@@ -21,6 +21,7 @@ export type Session = {
 
 const SESSION_KEY = "school.session";
 const SCHOOL_CODE_KEY = "school.lastSchoolCode";
+const SIGN_IN_METHOD_KEY = "school.signInMethod";
 
 const read = (key: string) => {
   try {
@@ -65,5 +66,12 @@ export const sessionStore = {
   },
   set lastSchoolCode(code: string) {
     write(SCHOOL_CODE_KEY, code);
+  },
+  /* The sign-in tab used last on this device ("email" or "mobile"): families come back to the code */
+  lastSignInMethod(): "email" | "mobile" {
+    return read(SIGN_IN_METHOD_KEY) === "mobile" ? "mobile" : "email";
+  },
+  rememberSignInMethod(method: "email" | "mobile") {
+    write(SIGN_IN_METHOD_KEY, method);
   }
 };
