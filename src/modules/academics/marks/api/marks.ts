@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* Marks of students in exam papers (backend academics/marks) */
 
-export type AbsenceReason = "ABSENT" | "MEDICAL" | "EXEMPT";
+export type AbsenceReason = NonNullable<MarkRecord["absenceReason"]>;
 export const ABSENCE_REASONS: AbsenceReason[] = ["ABSENT", "MEDICAL", "EXEMPT"];
 export const ABSENCE_LABELS: Record<AbsenceReason, string> = {
   ABSENT: "Absent",
@@ -19,57 +20,29 @@ export const ABSENCE_SHORT: Record<AbsenceReason, string> = {
   EXEMPT: "EX"
 };
 
-/* One entry of POST /academics/marks/bulk (upsert per student and paper) */
-export type MarkEntry = {
-  studentId: string;
-  examPaperId: string;
-  marksObtained?: number;
-  grade?: string;
-  isAbsent: boolean;
-  absenceReason?: AbsenceReason;
-  remarks?: string;
-  /* The saved entry's updatedAt as loaded (null: none was saved); a 409 VERSION_CONFLICT
-     refuses the save when someone else saved the entry since */
-  version?: string | null;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
-/* GET /academics/marks rows */
-export type MarkRecord = {
-  id: string;
-  studentId: string;
-  examPaperId: string;
-  marksObtained: number | null;
-  grade: string | null;
-  gradeIsManual: boolean;
-  isAbsent: boolean;
-  absenceReason: AbsenceReason | null;
-  remarks: string | null;
-  evaluatedAt: string | null;
-  updatedAt: string;
-  examPaper: {
-    id: string;
-    displayCode: string;
-    component: string | null;
-    gradingType: "MARKS" | "GRADE";
-    maxMarks: number | null;
-    passMarks: number | null;
-    exam: { id: string; examName: string; examType: string | null };
-    subject: { id: string; subjectName: string; subjectCode: string };
-  };
-  student?: { id: string; admissionNumber: string | null; user: { firstName: string; lastName: string } };
-};
+/* One entry of POST /academics/marks/bulk (upsert per student and paper). version: the saved
+   entry's updatedAt as loaded (null: none was saved); a 409 VERSION_CONFLICT refuses the save
+   when someone else saved the entry since */
+export type MarkEntry = ApiBody<"/academics/marks/bulk", "post">["marks"][number];
+
+/* GET /academics/marks rows: the entry with its paper and the student */
+export type MarkRecord = Schemas["MarksRow"];
+/* A recorded or cleared entry (with its paper, without the student) */
+export type SavedMark = Schemas["MarksEntry"];
 
 export const MARKS_PATH = "/academics/marks";
 
 /* All or nothing, at most 500 entries -> { created, updated }. A refusal lists every refused
    entry (details: marks.<index>, or marks.<index>.<field> for a malformed one) */
 export const recordMarks = (marks: MarkEntry[]) =>
-  api.post<{ created: number; updated: number }>(`${MARKS_PATH}/bulk`, {
+  api.post<Schemas["MarksSaved"]>(`${MARKS_PATH}/bulk`, {
     marks
   });
 
 /* Clear one saved entry: the student has no result in the paper again */
-export const clearMark = (id: string) => api.delete<MarkRecord>(`${MARKS_PATH}/${id}`);
+export const clearMark = (id: string) => api.delete<SavedMark>(`${MARKS_PATH}/${id}`);
 
 /* Every mark of a section in one exam (the marks grid) */
 export const fetchSectionMarks = (sectionId: string, examId: string) => fetchAll<MarkRecord>(MARKS_PATH, { sectionId, examId }, { max: 10_000 });
