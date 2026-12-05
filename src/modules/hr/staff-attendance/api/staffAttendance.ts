@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { AttendanceStatus } from "../../shared/utils/format";
 
 export const STAFF_ATTENDANCE_PATH = "/hr/staff-attendance";
@@ -29,7 +30,8 @@ export type Register = {
   employees: RegisterRow[];
 };
 
-export type MarkInput = { userId: string; status: AttendanceStatus; checkIn?: string; checkOut?: string; remarks?: string };
+export type RecordInput = ApiBody<"/hr/staff-attendance", "post">;
+export type MarkInput = RecordInput["records"][number];
 
 export type RecordResult = { date: string; created: number; updated: number; counts: StatusCounts };
 
@@ -42,4 +44,4 @@ export type SummaryRow = Omit<RegisterRow, "status" | "checkIn" | "checkOut" | "
 
 export type Summary = { from: string; to: string; workingDays: number; employees: SummaryRow[] };
 
-export const recordAttendance = (body: { date: string; records: MarkInput[] }) => api.post<RecordResult>(STAFF_ATTENDANCE_PATH, body);
+export const recordAttendance = (body: RecordInput) => api.post<RecordResult>(STAFF_ATTENDANCE_PATH, body);

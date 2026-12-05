@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import { fetchAllPages } from "@/modules/users/shared";
+import type { ApiBody } from "@/common/api/contract";
 import type { AttendanceStatus } from "../../shared/utils/format";
 
 export const COMPONENTS_PATH = "/hr/salary-components";
@@ -24,7 +25,8 @@ export type SalaryComponent = {
   description: string | null;
 };
 
-export type ComponentInput = Omit<SalaryComponent, "id" | "description"> & { description?: string };
+export type ComponentInput = ApiBody<"/hr/salary-components", "post">;
+export type ComponentChanges = ApiBody<"/hr/salary-components/{componentId}", "patch">;
 
 export type SalaryLine = {
   id: string;
@@ -51,17 +53,8 @@ export type SalaryRevision = {
   isCurrent: boolean;
 };
 
-export type SalaryInput = {
-  userId: string;
-  effectiveFrom: string;
-  monthlyBasic: number;
-  lines: { componentId: string; value?: number }[];
-  bankAccountNumber?: string;
-  bankIfsc?: string;
-  panNumber?: string;
-  notes?: string;
-};
-
+export type SalaryInput = ApiBody<"/hr/employee-salaries", "post">;
+export type PayrollRunInput = ApiBody<"/hr/payroll-runs", "post">;
 export type PayrollRun = {
   id: string;
   month: string;
@@ -114,12 +107,12 @@ export type Payslip = {
 };
 
 export const createComponent = (body: ComponentInput) => api.post<SalaryComponent>(COMPONENTS_PATH, body);
-export const updateComponent = ({ id, ...body }: Partial<ComponentInput> & { id: string }) => api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
+export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string }) => api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
 export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${id}`);
 
 export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALARIES_PATH, body);
 
-export const runPayroll = (body: { month: string; notes?: string }) => api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const runPayroll = (body: PayrollRunInput) => api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const recalculateRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* A draft run made by mistake, with its draft payslips (a finalized run cannot be deleted) */
 export const deleteRun = (id: string) => api.delete<null>(`${RUNS_PATH}/${id}`);

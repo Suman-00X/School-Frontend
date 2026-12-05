@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 export const LEAVE_TYPES_PATH = "/hr/leave-types";
 export const LEAVE_REQUESTS_PATH = "/hr/leave-requests";
@@ -17,15 +18,10 @@ export type LeaveType = {
   updatedAt: string;
 };
 
-export type LeaveTypeInput = {
-  name: string;
-  code: string;
-  annualQuotaDays: number;
-  isPaid: boolean;
-  requiresApproval: boolean;
-  description?: string | null;
-};
-
+export type LeaveTypeInput = ApiBody<"/hr/leave-types", "post">;
+export type LeaveTypeChanges = ApiBody<"/hr/leave-types/{leaveTypeId}", "patch">;
+type DecisionInput = ApiBody<"/hr/leave-requests/{requestId}/decision", "post">;
+type CancelInput = ApiBody<"/hr/leave-requests/{requestId}/cancellation", "post">;
 export const LEAVE_STATUSES = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
 export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
 
@@ -68,10 +64,10 @@ export type LeaveBalance = {
 export type LeaveBalances = { userId: string; year: number; balances: LeaveBalance[] };
 
 export const createLeaveType = (body: LeaveTypeInput) => api.post<LeaveType>(LEAVE_TYPES_PATH, body);
-export const updateLeaveType = ({ id, ...body }: Partial<LeaveTypeInput> & { id: string }) => api.patch<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`, body);
+export const updateLeaveType = ({ id, ...body }: LeaveTypeChanges & { id: string }) => api.patch<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`, body);
 export const removeLeaveType = (id: string) => api.delete<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`);
 
-export const decideLeave = ({ id, ...body }: { id: string; decision: "APPROVED" | "REJECTED"; note?: string }) =>
+export const decideLeave = ({ id, ...body }: DecisionInput & { id: string }) =>
   api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/decision`, body);
 
-export const cancelLeave = ({ id, ...body }: { id: string; reason?: string }) => api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/cancellation`, body);
+export const cancelLeave = ({ id, ...body }: CancelInput & { id: string }) => api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/cancellation`, body);
