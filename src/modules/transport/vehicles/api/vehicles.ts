@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 import type { VehicleStatus } from "../../shared/utils/format";
 
 export const VEHICLES_PATH = "/transport/vehicles";
@@ -41,26 +42,12 @@ export type Vehicle = {
 
 export type VehicleDetail = Vehicle;
 
-export type VehicleInput = {
-  registrationNumber: string;
-  make?: string | null;
-  model?: string | null;
-  capacity: number;
-  driverName?: string | null;
-  driverPhone?: string | null;
-  driverLicenseNumber?: string | null;
-  attendantName?: string | null;
-  attendantPhone?: string | null;
-  insuranceExpiresOn?: string | null;
-  fitnessCertificateExpiresOn?: string | null;
-  permitExpiresOn?: string | null;
-  status?: VehicleStatus;
-  notes?: string;
-};
+export type VehicleInput = ApiBody<"/transport/vehicles", "post">;
+export type VehicleChanges = ApiBody<"/transport/vehicles/{vehicleId}", "patch">;
 
 export const createVehicle = (body: VehicleInput) => api.post<VehicleDetail>(VEHICLES_PATH, body);
 
-export const updateVehicle = ({ id, ...body }: Partial<VehicleInput> & { id: string }) =>
+export const updateVehicle = ({ id, ...body }: VehicleChanges & { id: string }) =>
   api.patch<VehicleDetail>(`${VEHICLES_PATH}/${id}`, body);
 
 export const removeVehicle = (id: string) => api.delete<unknown>(`${VEHICLES_PATH}/${id}`);

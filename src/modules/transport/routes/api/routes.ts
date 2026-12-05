@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 export const ROUTES_PATH = "/transport/routes";
 
@@ -59,27 +60,13 @@ export type TransportRoute = {
 export type RouteDetail = TransportRoute & { stops: (RouteStop & { assignedCount: number })[] };
 
 /* A stop as sent: `id` keeps an existing stop (and its students); sequence follows the order sent */
-export type StopInput = {
-  id?: string;
-  name: string;
-  pickupTime?: string;
-  dropTime?: string;
-  landmark?: string;
-  monthlyFee: number;
-  feeSlabId?: string | null;
-};
-
-export type RouteInput = {
-  name: string;
-  code?: string;
-  vehicleId?: string | null;
-  description?: string;
-  stops: StopInput[];
-};
+export type RouteInput = ApiBody<"/transport/routes", "post">;
+export type StopInput = RouteInput["stops"][number];
+export type RouteChanges = ApiBody<"/transport/routes/{routeId}", "patch">;
 
 export const createRoute = (body: RouteInput) => api.post<RouteDetail>(ROUTES_PATH, body);
 
-export const updateRoute = ({ id, ...body }: Partial<RouteInput> & { id: string }) => api.patch<RouteDetail>(`${ROUTES_PATH}/${id}`, body);
+export const updateRoute = ({ id, ...body }: RouteChanges & { id: string }) => api.patch<RouteDetail>(`${ROUTES_PATH}/${id}`, body);
 
 export const removeRoute = (id: string) => api.delete<unknown>(`${ROUTES_PATH}/${id}`);
 
