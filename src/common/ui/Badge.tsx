@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { enumLabel } from "@/common/utils/format";
+import { roleLabel } from "./roleLabel";
 
 export type Tone = "neutral" | "success" | "warning" | "danger" | "info" | "primary";
 
@@ -38,24 +39,6 @@ export function StatusBadge({ status, label }: { status: string | null | undefin
     </Badge>
   );
 }
-
-const ROLE_LABELS: Record<string, string> = {
-  ADMIN: "Admin",
-  PRINCIPAL: "Principal",
-  ACCOUNTANT: "Accountant",
-  STAFF: "Office staff",
-  TEACHER: "Teacher",
-  STUDENT: "Student",
-  PARENT: "Parent",
-  HR_MANAGER: "HR manager",
-  LIBRARIAN: "Librarian",
-  TRANSPORT_MANAGER: "Transport manager",
-  HOSTEL_MANAGER: "Hostel manager",
-  INVENTORY_MANAGER: "Inventory manager",
-  HELPDESK_MANAGER: "Helpdesk manager"
-};
-
-export const roleLabel = (role: string | null | undefined) => (role ? (ROLE_LABELS[role] ?? enumLabel(role)) : "");
 
 export function RoleBadge({ role }: { role: string | null | undefined }) {
   if (!role) return null;

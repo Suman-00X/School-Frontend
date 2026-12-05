@@ -5,6 +5,7 @@ import type { Tone } from "./Badge";
 import { Button } from "./Button";
 import { monthLabel } from "../utils/format";
 import { addMonths, monthOf } from "../utils/dates";
+import { iso, monthGridRange } from "./monthGrid";
 import "./MonthCalendar.css";
 
 /* A month grid (always six weeks, so it never changes height) with event chips and shaded
@@ -50,29 +51,6 @@ export type MonthCalendarProps = {
   /* Today, defaults to the device's date */
   today?: string;
 };
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parseMonth = (m: string) => {
-  const [y, mo] = m.split("-").map(Number);
-  return new Date(y, (mo || 1) - 1, 1);
-};
-
-/* The six-week grid's first and last day, for fetching what it shows */
-export function monthGridRange(month: string, weekStartsOn: 0 | 1 = 0) {
-  const first = parseMonth(month);
-  const offset = (first.getDay() - weekStartsOn + 7) % 7;
-  const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
-  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 41);
-  return { from: iso(start), to: iso(end) };
-}
-
-/* The month's own first and last day */
-export function monthRange(month: string) {
-  const first = parseMonth(month);
-  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
-  return { from: iso(first), to: iso(last) };
-}
 
 const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2026, 1, 1 + i).toLocaleDateString(undefined, { weekday: "short" }));
 

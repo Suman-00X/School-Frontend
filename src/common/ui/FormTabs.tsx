@@ -70,6 +70,3 @@ export function FormTabs({ tabs, attempt = 0 }: { tabs: FormTab[]; attempt?: num
     </section>
   );
 }
-
-/* How many of `keys` have an error, for FormTab.errors */
-export const errorCount = (errors: Record<string, string>, keys: readonly string[]) => keys.filter(k => errors[k]).length;

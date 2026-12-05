@@ -21,6 +21,7 @@ import {
   type Column
 } from "@/common/ui";
 import { formatDateTime, relativeTime } from "@/common/utils/format";
+import { AUDIT_MODULES } from "./auditModules";
 
 /* The shared activity log (MA-01). One component for:
    - the central audit log:   <ActivityLog basePath="/administration/audit-logs" showModuleFilter />
@@ -28,23 +29,6 @@ import { formatDateTime, relativeTime } from "@/common/utils/format";
    - a record's history:      <ActivityLog basePath="/users/activity" module="users" fixed={{ entityId }} compact />
    - a person's actions:      <ActivityLog basePath="/administration/audit-logs" fixed={{ userId }} compact />
    Filters live in the page URL (prefixed with `paramPrefix` when two logs could share a page). */
-
-export const AUDIT_MODULES = [
-  "auth",
-  "users",
-  "academics",
-  "administration",
-  "finance",
-  "communication",
-  "reports",
-  "files",
-  "library",
-  "transport",
-  "hostel",
-  "hr",
-  "inventory",
-  "helpdesk"
-];
 
 /* What kind of entry: a write by its method, or a recorded read (exports, download links and
    reads of children's and parents' sensitive details are in the trail too) */

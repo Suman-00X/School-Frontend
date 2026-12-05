@@ -1,43 +1,7 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, endSession, isApiError, onClientEvent, sessionStore, type Account, type AccessView, type Session } from "@/common/api";
-
-export type Me = { role: string; account: Account; profile: Record<string, unknown> | null };
-
-/* The body of POST /auth/login */
-export type LoginResult = {
-  accessToken: string;
-  expiresIn: number;
-  refreshToken: string;
-  user: Session["user"];
-  school: Session["school"];
-};
-
-/* "error": signed in, but the profile could not be loaded (network or server error) */
-type Status = "loading" | "signedOut" | "ready" | "error";
-
-export type AuthContextValue = {
-  status: Status;
-  session: Session | null;
-  me: Me | null;
-  access: AccessView | null;
-  /* Why the last session ended (shown on the sign-in page) */
-  endedMessage: string | null;
-  bootError: unknown;
-  /* Load the profile and access again (after a boot error) */
-  retryBoot: () => void;
-  can: (key: string) => boolean;
-  canAny: (...keys: string[]) => boolean;
-  isOwner: (module: string) => boolean;
-  /* Is this module part of the school's plan? (core modules always are) */
-  moduleOn: (module: string) => boolean;
-  signIn: (result: LoginResult) => Promise<void>;
-  signOut: () => Promise<void>;
-  reloadAccess: () => Promise<void>;
-  reloadMe: () => Promise<void>;
-};
-
-export const AuthContext = createContext<AuthContextValue | null>(null);
+import { api, endSession, isApiError, onClientEvent, sessionStore, type AccessView, type Session } from "@/common/api";
+import { AuthContext, type AuthContextValue, type LoginResult, type Me, type Status } from "./authContext";
 
 const ACCESS_REFETCH_MS = 2 * 60_000;
 

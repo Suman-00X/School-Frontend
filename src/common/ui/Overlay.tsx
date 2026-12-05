@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Button } from "./Button";
+import { ConfirmCtx, useConfirm, type ConfirmOptions } from "./confirm";
 import { focusFirstInvalid } from "./focus";
 import { useEdited, useModal } from "./layers";
 import { DISCARD_CHANGES, useUnsavedGuard } from "./unsaved";
@@ -165,20 +166,7 @@ export function FormActions({ error, children }: { error?: ReactNode; children: 
 
 /* ---- confirm(): every destructive action names the record ---- */
 
-type ConfirmOptions = {
-  title: string;
-  message?: ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  tone?: "danger" | "primary";
-  /* Focus Cancel first although the action is not destructive (it repeats something, such as a
-     second payment): Enter alone never confirms it */
-  focusCancel?: boolean;
-};
-
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
-
-const ConfirmCtx = createContext<((o: ConfirmOptions) => Promise<boolean>) | null>(null);
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
@@ -217,10 +205,4 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       </Dialog>
     </ConfirmCtx.Provider>
   );
-}
-
-export function useConfirm() {
-  const ctx = useContext(ConfirmCtx);
-  if (!ctx) throw new Error("useConfirm must be used inside <ConfirmProvider>");
-  return ctx;
 }

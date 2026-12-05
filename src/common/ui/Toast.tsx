@@ -1,18 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { errorMessage } from "@/common/api";
+import { ToastContext, type ToastApi, type ToastTone } from "./useToast";
 
-type Tone = "success" | "danger" | "warning" | "info";
-type Toast = { id: number; tone: Tone; message: ReactNode };
+type Toast = { id: number; tone: ToastTone; message: ReactNode };
 
-type ToastApi = {
-  show: (message: ReactNode, tone?: Tone) => void;
-  success: (message: ReactNode) => void;
-  error: (errOrMessage: unknown) => void;
-  warning: (message: ReactNode) => void;
-};
-
-const Ctx = createContext<ToastApi | null>(null);
 const ICONS = { success: CheckCircle2, danger: XCircle, warning: AlertTriangle, info: Info };
 let seq = 0;
 
@@ -20,7 +12,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const dismiss = useCallback((id: number) => setToasts(t => t.filter(x => x.id !== id)), []);
   const show = useCallback(
-    (message: ReactNode, tone: Tone = "info") => {
+    (message: ReactNode, tone: ToastTone = "info") => {
       const id = ++seq;
       setToasts(t => [...t.slice(-3), { id, tone, message }]);
       setTimeout(() => dismiss(id), tone === "danger" ? 8000 : 5000);
@@ -38,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [show]
   );
   return (
-    <Ctx.Provider value={api}>
+    <ToastContext.Provider value={api}>
       {children}
       <div className="toasts" aria-live="polite" data-live-region>
         {toasts.map(t => {
@@ -54,12 +46,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           );
         })}
       </div>
-    </Ctx.Provider>
+    </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useToast must be used inside <ToastProvider>");
-  return ctx;
 }

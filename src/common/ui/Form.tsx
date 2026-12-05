@@ -1,6 +1,7 @@
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { Check, Circle, Eye, EyeOff, Search } from "lucide-react";
 import { fieldErrorText, fieldLabelId, fieldMessageId } from "./fieldText";
+import { passwordChecks } from "./password";
 
 /* Label + control + hint/error. Pass the control as children, or use the field-wrapped inputs below.
    With htmlFor (one control) the control is named by the label and described by the message line
@@ -217,15 +218,6 @@ export function Switch({
     </label>
   );
 }
-
-/* The backend's password policy: 8–128 characters, a Latin letter and a digit */
-export const passwordChecks = (pw: string) => [
-  { label: "8 to 128 characters", ok: pw.length >= 8 && pw.length <= 128 },
-  { label: "At least one letter (A–Z)", ok: /[A-Za-z]/.test(pw) },
-  { label: "At least one digit", ok: /\d/.test(pw) }
-];
-
-export const passwordOk = (pw: string) => passwordChecks(pw).every(c => c.ok);
 
 export function PasswordChecklist({ password }: { password: string }) {
   return (

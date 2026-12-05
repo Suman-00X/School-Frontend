@@ -4,7 +4,7 @@ import { Menu as MenuIcon } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useNarrowScreen } from "@/common/hooks/useMediaQuery";
 import { Button, PageLoader, UnsavedChangesBlocker } from "@/common/ui";
-import { ShellHeaderContext, useShellHeaderSlot } from "@/common/layout/ShellHeader";
+import { ShellHeaderContext, useShellHeaderSlot } from "@/common/layout/shellHeaderSlot";
 import { NotificationBell } from "@/modules/communication";
 import { NoticeGate } from "@/modules/privacy";
 import { activeLocation, MODULES } from "../navigation";

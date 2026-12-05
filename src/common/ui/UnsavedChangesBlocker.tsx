@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useBlocker } from "react-router-dom";
-import { useConfirm } from "./Overlay";
+import { useConfirm } from "./confirm";
 import { DISCARD_CHANGES, wouldLoseChanges } from "./unsaved";
 
 /* The app's one navigation blocker (React Router supports one at a time), rendered by the shell:

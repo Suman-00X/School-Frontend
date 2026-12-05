@@ -1,1 +1,2 @@
-export { ActivityLog, AUDIT_MODULES } from "./ActivityLog";
+export { ActivityLog } from "./ActivityLog";
+export { AUDIT_MODULES } from "./auditModules";
