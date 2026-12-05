@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { createBrowserRouter, Outlet } from "react-router-dom";
-import { PublicOnly, RequireAuth } from "@/common/auth";
+import { createBrowserRouter, Outlet, type RouteObject } from "react-router-dom";
+import { PublicOnly, RequireAuth, RequireModule } from "@/common/auth";
 import { RootRouteError, RouteError } from "@/common/errors";
 import { AppShell } from "@/common/layout/AppShell";
 import { NotFound, Page, PageLoader } from "@/common/ui";
@@ -21,6 +21,10 @@ import { routes as reportsRoutes } from "@/modules/reports";
 import { routes as filesRoutes } from "@/modules/files";
 import { routes as helpdeskRoutes } from "@/modules/helpdesk";
 import { routes as privacyRoutes } from "@/modules/privacy";
+import { routes as platformRoutes } from "@/modules/platform";
+
+/* An add-on module's pages exist only when the module is switched on for the school */
+const addOn = (module: string, children: RouteObject[]): RouteObject => ({ element: <RequireModule module={module} />, children });
 
 /* Errors thrown while rendering: under the shell only the content area shows <RouteError> (the
    rail and header stay); anything above it (sign-in pages, the shell itself) gets <RootRouteError> */
@@ -43,6 +47,8 @@ export const router = createBrowserRouter([
         children: authPublicRoutes
       },
       ...authLinkRoutes,
+      /* The admin console (system admins): its own sign-in and frame */
+      ...platformRoutes,
       {
         element: <RequireAuth />,
         children: [
@@ -59,15 +65,15 @@ export const router = createBrowserRouter([
                   ...userRoutes,
                   ...academicsRoutes,
                   ...portalRoutes,
-                  ...financeRoutes,
-                  ...communicationRoutes,
-                  ...libraryRoutes,
-                  ...transportRoutes,
-                  ...hostelRoutes,
-                  ...hrRoutes,
-                  ...inventoryRoutes,
-                  ...reportsRoutes,
-                  ...filesRoutes,
+                  addOn("finance", financeRoutes),
+                  addOn("communication", communicationRoutes),
+                  addOn("library", libraryRoutes),
+                  addOn("transport", transportRoutes),
+                  addOn("hostel", hostelRoutes),
+                  addOn("hr", hrRoutes),
+                  addOn("inventory", inventoryRoutes),
+                  addOn("reports", reportsRoutes),
+                  addOn("files", filesRoutes),
                   ...helpdeskRoutes,
                   ...privacyRoutes,
                   ...administrationRoutes,
