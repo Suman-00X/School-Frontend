@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/common/api";
 import { useApiGet, useDebounce, useForm } from "@/common/hooks";
@@ -67,15 +67,18 @@ export function RaiseTicketDrawer({
   const studentOption = (s: PickableStudent): Option => ({ value: s.id, label: personName(s), description: `${s.admissionNumber} · ${s.section}` });
   const staffStudentOptions = [...(picked && !found.data?.some(s => s.id === picked.id) ? [picked] : []), ...(found.data ?? [])].map(studentOption);
 
-  useEffect(() => {
+  /* Start afresh when the drawer opens or is given another student (while rendering, so the first
+     frame already shows it) */
+  const [shown, setShown] = useState<{ open: boolean; defaultStudentId?: string } | null>(null);
+  if (!shown || shown.open !== open || shown.defaultStudentId !== defaultStudentId) {
+    setShown({ open, defaultStudentId });
     if (open) {
       form.reset({ ...EMPTY, studentId: defaultStudentId ?? "" });
       setFiles([]);
       setPicked(null);
       setStudentQuery("");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, defaultStudentId]);
+  }
 
   const close = () => {
     if (!busy) onClose();

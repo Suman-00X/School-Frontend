@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Inbox, UserX } from "lucide-react";
 import { useApiGet, useApiList, useDebounce, useListParams } from "@/common/hooks";
 import { Card, DataTable, EmptyState, Page, SearchInput, Select, Tabs, type Column } from "@/common/ui";
@@ -32,10 +32,11 @@ export default function QueuePage() {
   const counts = meta?.counts;
   const [search, setSearch] = useState(params.q);
   const debounced = useDebounce(search.trim());
-  useEffect(() => {
-    if (debounced !== params.q) setParams({ q: debounced });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.q) setParams({ q: next });
+  });
+  useEffect(() => pushSearch(debounced), [debounced]);
 
   /* Handlers filter by the categories they handle; managers by any */
   const categoryOptions = (categories.data ?? [])

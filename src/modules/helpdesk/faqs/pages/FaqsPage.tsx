@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -61,10 +61,11 @@ function ManageFaqs() {
   const [drawer, setDrawer] = useState<{ faq: ManagedFaq | null } | null>(null);
   const [search, setSearch] = useState(params.q);
   const debounced = useDebounce(search.trim());
-  useEffect(() => {
-    if (debounced !== params.q) setParams({ q: debounced });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.q) setParams({ q: next });
+  });
+  useEffect(() => pushSearch(debounced), [debounced]);
 
   const askRemove = async (f: ManagedFaq) => {
     const ok = await confirm({ title: "Remove this FAQ?", message: `"${f.question}" is removed for everyone, with its votes.`, confirmLabel: "Remove" });

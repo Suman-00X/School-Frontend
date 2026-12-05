@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, Drawer, Field, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
@@ -32,9 +32,10 @@ export function FaqDrawer({ open, faq, onClose }: { open: boolean; faq: ManagedF
   const update = useApiMutation(updateFaq, { invalidate: FAQ_INVALIDATE });
   const v = form.values;
 
+  /* Fill the form when the drawer opens or shows another FAQ, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(faq ? toValues(faq) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(faq ? toValues(faq) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, faq?.id]);
 
   const categoryOptions = [

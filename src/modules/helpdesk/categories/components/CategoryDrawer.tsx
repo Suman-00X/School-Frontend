@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, Drawer, Field, MultiSelect, Switch, TextInput, Textarea, roleLabel, useToast } from "@/common/ui";
@@ -51,9 +51,10 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
   const update = useApiMutation(updateCategory, { invalidate: [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories", "/helpdesk/tickets"] });
   const v = form.values;
 
+  /* Fill the form when the drawer opens or shows another category, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(category ? toValues(category) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(category ? toValues(category) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, category?.id]);
 
   /* Handlers who left keep showing until removed */

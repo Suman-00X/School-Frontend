@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { LifeBuoy } from "lucide-react";
 import { useApiList, useDebounce, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, SearchInput, Tabs, type Column } from "@/common/ui";
@@ -34,10 +34,11 @@ export function MyTicketsList({
   const filtered = !!params.status || !!params.q;
   const [search, setSearch] = useState(params.q);
   const debounced = useDebounce(search.trim());
-  useEffect(() => {
-    if (debounced !== params.q) setParams({ q: debounced });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.q) setParams({ q: next });
+  });
+  useEffect(() => pushSearch(debounced), [debounced]);
 
   const columns: Column<RaiserTicket>[] = [
     { key: "number", header: "Ticket", width: 96, render: t => <span className="mono nowrap">{t.ticketNumber}</span> },
