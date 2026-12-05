@@ -5,7 +5,8 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import { Button, EmptyState, SkeletonBlock, useToast } from "@/common/ui";
 import { INBOX_KEY, INBOX_PATH, markAllRead, UNREAD_PATH, useUnreadCount, type Notification } from "../api/notifications";
-import { NotificationDrawer, NotificationRow, useOpenNotification } from "./NotificationList";
+import { NotificationDrawer, NotificationRow } from "./NotificationList";
+import { useOpenNotification } from "../hooks/useNotificationActions";
 import "./notifications.css";
 
 /* SH-04 badge + SH-06 dropdown: the unread count on a bell in the shell header; it opens the

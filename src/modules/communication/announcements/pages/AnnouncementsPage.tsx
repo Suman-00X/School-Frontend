@@ -8,7 +8,9 @@ import { formatDateTime, relativeTime } from "@/common/utils/format";
 import { ChannelIcons } from "../../shared/components/ChannelPicker";
 import { ANNOUNCEMENTS_PATH, deleteAnnouncement, isEditable, type Announcement } from "../api/announcements";
 import { AnnouncementDrawer } from "../components/AnnouncementDrawer";
-import { AnnouncementStatusBadge, AudienceBadges, audienceScope, useAudienceOptions } from "../components/audience";
+import { AnnouncementStatusBadge, AudienceBadges } from "../components/audience";
+import { audienceScope } from "../utils/audienceScope";
+import { useAudienceOptions } from "../hooks/useAudienceOptions";
 import { PublishDialog } from "../components/PublishDialog";
 import "../components/announcements.css";
 

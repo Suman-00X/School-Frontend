@@ -15,7 +15,10 @@ import {
   type AnnouncementDetail,
   type AnnouncementInput
 } from "../api/announcements";
-import { AnnouncementStatusBadge, audienceScope, useAudienceOptions, useAuthorName } from "./audience";
+import { AnnouncementStatusBadge } from "./audience";
+import { audienceScope } from "../utils/audienceScope";
+import { useAuthorName } from "../hooks/useAuthorName";
+import { useAudienceOptions } from "../hooks/useAudienceOptions";
 import "./announcements.css";
 
 const TITLE_MAX = 200;

@@ -5,7 +5,8 @@ import { DrillHeader } from "@/common/layout/ShellHeader";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Page, Pagination, Select, SkeletonBlock, useToast } from "@/common/ui";
 import { INBOX_PATH, markAllRead, UNREAD_PATH, useUnreadCount, type Notification } from "../api/notifications";
-import { NotificationDrawer, NotificationRow, useMarkNotification, useOpenNotification } from "../components/NotificationList";
+import { NotificationDrawer, NotificationRow } from "../components/NotificationList";
+import { useMarkNotification, useOpenNotification } from "../hooks/useNotificationActions";
 import { TYPE_META, typesForRole } from "../utils/types";
 
 /* SH-06 · Notification inbox: everything sent to the signed-in person, newest first.

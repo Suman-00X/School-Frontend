@@ -4,7 +4,8 @@ import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
 import { ButtonLink, Card, EmptyState, SkeletonBlock } from "@/common/ui";
 import { INBOX_PATH, type Notification } from "../api/notifications";
-import { NotificationDrawer, NotificationRow, useOpenNotification } from "./NotificationList";
+import { NotificationDrawer, NotificationRow } from "./NotificationList";
+import { useOpenNotification } from "../hooks/useNotificationActions";
 
 /* Home: the four latest notices (announcements, fee reminders, messages), opened like in the bell */
 export function LatestNotices() {
