@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Certificates issued to students (backend academics/certificates) and the school's formats
    for them and for the report card: HTML + CSS with {{placeholders}}, every save a new version. Issuing freezes the
@@ -106,13 +107,16 @@ export function useCertificateTypes() {
 export const getDraft = (type: CertificateType, studentId: string) =>
   api.get<CertificateDraft>(`${CERTIFICATES_PATH}/draft`, { type, studentId });
 
-export const previewCertificate = (body: { type: CertificateType; studentId: string; inputs: Record<string, string> }, signal?: AbortSignal) =>
+export type CertificatePreviewInput = ApiBody<"/academics/certificates/preview", "post">;
+export type IssueInput = ApiBody<"/academics/certificates", "post">;
+
+export const previewCertificate = (body: CertificatePreviewInput, signal?: AbortSignal) =>
   api.post<{ html: string }>(`${CERTIFICATES_PATH}/preview`, body, { signal });
 
-export const issueCertificate = (body: { type: CertificateType; studentId: string; inputs: Record<string, string>; markLeft: boolean }) =>
+export const issueCertificate = (body: IssueInput) =>
   api.post<Certificate>(CERTIFICATES_PATH, body);
 
-export const cancelCertificate = ({ id, reason }: { id: string; reason: string }) => api.post<Certificate>(`${certificatePath(id)}/cancel`, { reason });
+export const cancelCertificate = ({ id, reason }: ApiBody<"/academics/certificates/{certificateId}/cancel", "post"> & { id: string }) => api.post<Certificate>(`${certificatePath(id)}/cancel`, { reason });
 
 export const certificateDocument = (id: string) => api.get<{ html: string }>(`${certificatePath(id)}/document`);
 
@@ -134,18 +138,23 @@ export const useFormatVersions = (type: FormatType, enabled: boolean) =>
 
 export const getFormatVersion = (type: FormatType, version: number) => api.get<FormatVersion>(`${formatPath(type)}/versions/${version}`);
 
-export type FormatDraft = { name: string; html: string; css: string };
+type SaveFormatInput = ApiBody<"/academics/certificate-formats/{type}/versions", "post">;
+type FormatPreviewInput = ApiBody<"/academics/certificate-formats/{type}/preview", "post">;
 
-export const saveFormat = ({ type, ...body }: FormatDraft & { type: FormatType; note?: string; baseVersion: number }) =>
+/* The editor's draft: every part always present */
+export type FormatDraft = Required<Pick<SaveFormatInput, "name" | "html" | "css">>;
+
+/* baseVersion: the version the edit started from (409 when another save came since) */
+export const saveFormat = ({ type, ...body }: SaveFormatInput & { type: FormatType; baseVersion: number }) =>
   api.post<FormatVersion>(`${formatPath(type)}/versions`, body);
 
 export const restoreFormat = ({ type, version }: { type: FormatType; version: number }) =>
   api.post<FormatVersion>(`${formatPath(type)}/versions/${version}/restore`, {});
 
-export const previewFormat = (type: FormatType, body: FormatDraft & { studentId?: string }, signal?: AbortSignal) =>
+export const previewFormat = (type: FormatType, body: FormatPreviewInput, signal?: AbortSignal) =>
   api.post<{ html: string }>(`${formatPath(type)}/preview`, body, { signal });
 
-export const previewFormatPdf = (type: FormatType, body: FormatDraft & { studentId?: string }) =>
+export const previewFormatPdf = (type: FormatType, body: ApiBody<"/academics/certificate-formats/{type}/preview/pdf", "post">) =>
   api.blob("POST", `${formatPath(type)}/preview/pdf`, { body });
 
 /* Open a PDF in a new tab. The tab opens at once (a popup opened after a fetch is blocked)
