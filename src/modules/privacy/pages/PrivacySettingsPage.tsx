@@ -11,6 +11,7 @@ import {
   usePrivacySettings,
   type GrievanceContact,
   type PrivacySettings,
+  type PrivacySettingsChanges,
   type PurgeRun,
   type RetentionClass
 } from "../api/privacy";
@@ -26,6 +27,16 @@ export default function PrivacySettingsPage() {
   /* The form starts from the saved settings; a save remounts it with the new ones */
   return <SettingsBody key={settings.data.updatedAt ?? "defaults"} s={settings.data} />;
 }
+
+/* A field never set reads as null; the API takes a text ("" clears it) or no field, so an
+   untouched empty field is left out instead of sent as null */
+const officerBody = (c: Partial<GrievanceContact>): NonNullable<PrivacySettingsChanges["grievanceOfficer"]> => ({
+  name: c.name ?? undefined,
+  designation: c.designation ?? undefined,
+  email: c.email,
+  phone: c.phone ?? undefined,
+  responseDays: c.responseDays
+});
 
 function SettingsBody({ s }: { s: PrivacySettings }) {
   const { can } = useAuth();
@@ -137,7 +148,7 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
         subtitle="Shown to families and staff under My privacy, with the time the school commits to answer in"
         footer={
           editable && (
-            <Button variant="primary" loading={save.isPending} onClick={() => save.mutate({ grievanceOfficer: contact }, done)}>
+            <Button variant="primary" loading={save.isPending} onClick={() => save.mutate({ grievanceOfficer: officerBody(contact) }, done)}>
               Save contact
             </Button>
           )
