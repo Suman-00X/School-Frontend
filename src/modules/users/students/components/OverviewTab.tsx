@@ -6,6 +6,7 @@ import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, Skeleton, StatusBadge } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime } from "@/common/utils/format";
 import { studentLoginLabel, type Student } from "../api/students";
+import { passwordSetText } from "@/modules/users/shared";
 import { useReportCards } from "../api/records";
 
 export function OverviewTab({ student: s }: { student: Student }) {
@@ -69,7 +70,7 @@ export function OverviewTab({ student: s }: { student: Student }) {
                 { label: "Gender", value: a ? enumLabel(a.gender) : <Skeleton width="50%" /> },
                 { label: "Date of birth", value: a ? formatDate(a.dob) : <Skeleton width="50%" /> },
                 { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : <Skeleton width="60%" /> },
-                { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (send an invitation or print a slip)") : <Skeleton width="60%" /> },
+                { label: "Password set", value: a ? passwordSetText(a, "Not yet (send an invitation or print a slip)", formatDateTime) : <Skeleton width="60%" /> },
                 { label: "Address", value: a ? a.address : <Skeleton width="70%" /> }
               ]}
             />

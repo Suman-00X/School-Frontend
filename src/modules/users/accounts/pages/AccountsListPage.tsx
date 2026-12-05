@@ -21,6 +21,7 @@ import {
 } from "@/common/ui";
 import { formatDateTime, fullName, relativeTime } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
+import { hasPassword } from "@/modules/users/shared";
 import { restoreAccount } from "../api/accounts";
 
 /* "Deactivated" (INACTIVE) lists the accounts that were deactivated, each with Restore */
@@ -84,7 +85,7 @@ function AccountsTable() {
       : {
           key: "passwordChangedAt",
           header: "Password set",
-          render: a => (a.passwordChangedAt ? <Badge tone="success">Yes</Badge> : <Badge>No</Badge>)
+          render: a => (hasPassword(a) ? <Badge tone="success">Yes</Badge> : <Badge>No</Badge>)
         },
     ...(deactivated && can("users.accounts.restore")
       ? ([

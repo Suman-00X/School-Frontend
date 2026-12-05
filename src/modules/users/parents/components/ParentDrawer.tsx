@@ -7,7 +7,7 @@ import { Alert, Button, ButtonLink, DescriptionList, Drawer, ErrorState, Skeleto
 import { formatDate, formatDateTime, formatMoney, fullName, enumLabel } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
 import { EraseButton } from "@/modules/privacy";
-import { nestedFieldMap, patchFrom, useSchoolCurrency } from "@/modules/users/shared";
+import { nestedFieldMap, passwordSetText, patchFrom, useSchoolCurrency } from "@/modules/users/shared";
 import { updateParent, useParent, type Parent } from "../api/parents";
 import { PARENT_PROFILE_KEYS, PARENT_PROFILE_TEXT_KEYS, parentProfileFrom, validateParentProfile } from "../utils/profile";
 import { ParentProfileFields } from "./ParentProfileFields";
@@ -71,7 +71,7 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
     { label: "Gender", value: a ? enumLabel(a.gender) : wait("40%") },
     { label: "Date of birth", value: a ? formatDate(a.dob) : wait("50%") },
     { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : wait() },
-    { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (invite them or print a slip)") : wait() },
+    { label: "Password set", value: a ? passwordSetText(a, "Not yet (invite them or print a slip)", formatDateTime) : wait() },
     { label: "Address", value: a ? a.address : wait("80%"), wide: true }
   ];
   return (

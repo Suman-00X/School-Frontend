@@ -54,6 +54,8 @@ export type Account = {
   status: UserStatus;
   isActive?: boolean;
   passwordChangedAt: string | null;
+  /* Has a password (also one stored when the account was seeded or imported, which has no passwordChangedAt) */
+  hasPassword?: boolean;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt?: string;

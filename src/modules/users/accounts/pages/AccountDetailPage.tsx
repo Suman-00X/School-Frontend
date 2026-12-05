@@ -30,6 +30,8 @@ import { DrillHeader } from "@/common/layout/ShellHeader";
 import { InviteButton, SignInMethodsCard, SlipsButton } from "@/modules/auth";
 import {
   DrillName,
+  hasPassword,
+  passwordSetText,
   EffectiveAccess,
   PERSON_TEXT_KEYS,
   RecordHeader,
@@ -242,8 +244,8 @@ function AccountTab({ account: a }: { account: Account }) {
               { label: "Last sign-in", value: a.lastLoginAt ? formatDateTime(a.lastLoginAt) : <span className="muted">Never</span> },
               {
                 label: "Password set",
-                value: a.passwordChangedAt ? (
-                  formatDateTime(a.passwordChangedAt)
+                value: hasPassword(a) ? (
+                  passwordSetText(a, "", formatDateTime)
                 ) : (
                   <span className="muted">{FAMILY_ROLES.includes(a.role) ? "Not yet: send an invitation or print a slip" : "Not yet: send an invitation"}</span>
                 )

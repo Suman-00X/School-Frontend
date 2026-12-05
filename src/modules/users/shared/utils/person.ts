@@ -115,3 +115,11 @@ export function validatePerson(v: PersonValues, contact: ContactRule = "email"):
   else if (v.dob && v.dob < "1900-01-01") e.dob = "must be 1900-01-01 or later";
   return e;
 }
+
+/* The account can sign in with a password: hasPassword comes from the API (seeded and imported
+   accounts have one without a passwordChangedAt); older answers fall back to the date */
+export const hasPassword = (a: Pick<Account, "passwordChangedAt" | "hasPassword">) => a.hasPassword ?? !!a.passwordChangedAt;
+
+/* "Password set" in account details: when it was set, "Yes" when the date was not recorded, or `notYet` */
+export const passwordSetText = (a: Pick<Account, "passwordChangedAt" | "hasPassword">, notYet: string, format: (iso: string) => string) =>
+  a.passwordChangedAt ? format(a.passwordChangedAt) : hasPassword(a) ? "Yes" : notYet;
