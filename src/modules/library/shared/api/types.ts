@@ -1,4 +1,4 @@
-import type { Schemas } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* Shapes returned by /api/v1/library (typed from the backend's services and checked against the demo API) */
 
@@ -87,22 +87,9 @@ export type Book = Stamped & {
   holdsWaiting: number;
 };
 
-export type BookInput = {
-  title: string;
-  subtitle?: string | null;
-  authors?: string[];
-  isbn?: string | null;
-  publisher?: string | null;
-  publishedYear?: number | null;
-  edition?: string | null;
-  language?: string | null;
-  category?: string | null;
-  itemType?: ItemType;
-  subjectId?: string | null;
-  shelfLocation?: string | null;
-  description?: string | null;
-  internalNotes?: string | null;
-};
+/* POST /library/books; BookChanges is the PATCH body */
+export type BookInput = ApiBody<"/library/books", "post">;
+export type BookChanges = ApiBody<"/library/books/{bookId}", "patch">;
 
 export type Availability = { total: number; available: number; onLoan: number; onHold: number; holdsWaiting: number };
 

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
 import { Button, ButtonLink, Drawer, Select, TagInput, TextInput, Textarea, useToast } from "@/common/ui";
-import type { Book, BookInput, ItemType } from "../../shared/api/types";
+import type { Book, BookChanges, BookInput, ItemType } from "../../shared/api/types";
 import { useBookOptions, useSubjectOptions } from "../../shared/hooks/useLibraryLookups";
 import { itemTypeOptions } from "../../shared/utils/labels";
 import { useCreateBook, useUpdateBook } from "../api/books";
@@ -137,7 +137,7 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
       return;
     }
     const before = { ...toValues(book) };
-    const changes: Partial<BookInput> = {};
+    const changes: BookChanges = {};
     if (body.title !== book.title) changes.title = body.title;
     if (authors.join("\n") !== book.authors.join("\n")) changes.authors = authors;
     if (body.itemType !== book.itemType) changes.itemType = body.itemType;
