@@ -1,6 +1,6 @@
 import { MoreHorizontal } from "lucide-react";
 import { Button, Menu, MenuItem } from "@/common/ui";
-import type { LoanAction } from "./LoanActions";
+import type { LoanAction } from "../hooks/useLoanActions";
 
 /* A table row's loan actions: the first as a small button, the rest in a menu */
 export function LoanRowMenu({ actions, label }: { actions: LoanAction[]; label: string }) {

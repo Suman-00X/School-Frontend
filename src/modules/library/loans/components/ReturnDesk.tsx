@@ -11,7 +11,9 @@ import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { SCAN_CODE, isMoney, plural } from "../../shared/utils/labels";
 import { findCopy } from "../../copies/api/copies";
 import { LOANS_PATH, findOpenLoan, useReturn } from "../api/loans";
-import { ConditionFields, useLoanActions, useReturnToasts } from "./LoanActions";
+import { useLoanActions } from "../hooks/useLoanActions";
+import { useReturnToasts } from "../hooks/useReturnToasts";
+import { ConditionFields } from "./ConditionFields";
 import type { LogEntry } from "./DeskLog";
 
 type Found =

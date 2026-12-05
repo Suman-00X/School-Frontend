@@ -9,7 +9,8 @@ import type { Loan } from "../../shared/api/types";
 import { BookSelect, BorrowerSelect, LibraryIntro, LoanStatusBadge } from "../../shared/components/LibraryBits";
 import { LOAN_STATUS_LABELS } from "../../shared/utils/labels";
 import { LOANS_PATH } from "../api/loans";
-import { FineAmount, useLoanActions } from "../components/LoanActions";
+import { FineAmount } from "../components/FineAmount";
+import { useLoanActions } from "../hooks/useLoanActions";
 import { LoanDrawer } from "../components/LoanDrawer";
 import { LoanRowMenu } from "../components/LoanRowMenu";
 

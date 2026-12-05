@@ -16,7 +16,8 @@ import { PlaceHoldDialog } from "../../holds/components/HoldDialogs";
 import { HoldDrawer } from "../../holds/components/HoldDrawer";
 import { LOANS_PATH, useAccount } from "../api/loans";
 import { AccountChips, StandingBox } from "../components/BorrowerStanding";
-import { FineAmount, useLoanActions } from "../components/LoanActions";
+import { FineAmount } from "../components/FineAmount";
+import { useLoanActions } from "../hooks/useLoanActions";
 import { LoanDrawer } from "../components/LoanDrawer";
 import { LoanRowMenu } from "../components/LoanRowMenu";
 

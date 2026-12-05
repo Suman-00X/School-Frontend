@@ -34,7 +34,7 @@ import { HOLDS_PATH } from "../../holds/api/holds";
 import { PlaceHoldDialog } from "../../holds/components/HoldDialogs";
 import { HoldDrawer } from "../../holds/components/HoldDrawer";
 import { LOANS_PATH } from "../../loans/api/loans";
-import { FineAmount } from "../../loans/components/LoanActions";
+import { FineAmount } from "../../loans/components/FineAmount";
 import { LoanDrawer } from "../../loans/components/LoanDrawer";
 import { useBook, useDeleteBook } from "../api/books";
 import { BookDrawer } from "../components/BookDrawer";

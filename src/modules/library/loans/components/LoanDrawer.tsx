@@ -5,7 +5,7 @@ import { LoanStatusBadge } from "../../shared/components/LibraryBits";
 import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { FINE_METHOD_LABELS, plural } from "../../shared/utils/labels";
 import { useLoan } from "../api/loans";
-import { useLoanActions } from "./LoanActions";
+import { useLoanActions } from "../hooks/useLoanActions";
 
 /* LB-05 loan drawer: the terms copied at issue, dates, money, notes, payments and waivers,
    and the actions its status allows */
