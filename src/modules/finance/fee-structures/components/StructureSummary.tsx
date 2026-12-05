@@ -5,7 +5,7 @@ import { useMoney } from "@/common/hooks";
 import { Badge, Button, ButtonLink } from "@/common/ui";
 import type { FeeStructure, StructureKind } from "../api/feeStructures";
 import { KIND_LABELS } from "../utils/structureForm";
-import { itemsTotal, type ItemRow } from "./ItemsGrid";
+import { itemsTotal, type ItemRow } from "../utils/itemRows";
 
 /* The bar above a fee structure: its class, year and total, with its invoices and remove */
 export function StructureSummary({

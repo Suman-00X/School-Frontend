@@ -2,54 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Download, X } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiMutation, useMoney } from "@/common/hooks";
-import { Button, DescriptionList, Drawer, ErrorState, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import { useMoney } from "@/common/hooks";
+import { Button, DescriptionList, Drawer, ErrorState, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { RefundStatus } from "../../shared/components/FinanceStatus";
-import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { actorName, methodLabel, studentLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { approveRefund, downloadRefundReceipt, hasRefundReceipt, rejectRefund, useRefund, type Refund } from "../api/refunds";
+import { downloadRefundReceipt, hasRefundReceipt, useRefund, type Refund } from "../api/refunds";
+import { useRefundDecisions } from "../hooks/useRefundDecisions";
 
 const refundTitle = (r: Refund) => r.refundNumber ?? "Refund request";
-
-/* Approve (pays the money back now) or reject a request; both need finance.payments.approveRefund */
-export function useRefundDecisions() {
-  const toast = useToast();
-  const confirm = useConfirm();
-  const money = useMoney();
-  const approve = useApiMutation(approveRefund, { invalidate: ["/finance/"] });
-  const reject = useApiMutation(rejectRefund, { invalidate: ["/finance/"] });
-  const [rejecting, setRejecting] = useState<Refund | null>(null);
-
-  const askApprove = async (r: Refund) => {
-    const ok = await confirm({
-      title: `Approve the refund of ${money(r.amount)}?`,
-      message: `Money will be paid back now to ${studentLabel(r.student)}'s family (${methodLabel(r.method)}), and a refund number is given.`,
-      confirmLabel: "Approve and pay back",
-      tone: "primary"
-    });
-    if (ok) approve.mutate(r.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
-  };
-
-  const rejectDialog = (
-    <ReasonDialog
-      open={!!rejecting}
-      onClose={() => setRejecting(null)}
-      title={rejecting ? `Reject the refund of ${money(rejecting.amount)}?` : "Reject"}
-      message="No money is paid back. The person who asked sees your reason."
-      label="Why is it rejected?"
-      confirmLabel="Reject request"
-      onSubmit={async ({ reason }) => {
-        if (!rejecting) return;
-        const res = await reject.mutateAsync({ refundId: rejecting.id, reason });
-        toast.success(res.message);
-      }}
-    />
-  );
-
-  return { askApprove, askReject: setRejecting, approving: approve.isPending ? approve.variables : null, rejectDialog };
-}
 
 /* FI-10 refund drawer: every field, a timeline, and the decision buttons */
 export function RefundDrawer({ refundId, onClose }: { refundId: string | null; onClose: () => void }) {

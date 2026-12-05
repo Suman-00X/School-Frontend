@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useForm } from "@/common/hooks";
 import type { FeeStructure, StructureChanges, StructureKind } from "../api/feeStructures";
-import { itemsFrom, itemsInput, newItem, type ItemRow } from "../components/ItemsGrid";
+import { itemsFrom, itemsInput, newItem, type ItemRow } from "../utils/itemRows";
 import { EVERY_CLASS } from "../utils/structureForm";
 
 type Values = { name: string; classId: string; description: string };

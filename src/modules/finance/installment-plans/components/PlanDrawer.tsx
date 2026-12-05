@@ -13,7 +13,8 @@ import {
   type InstallmentPlan,
   type PlanInput
 } from "../api/installmentPlans";
-import { gridProblem, InstallmentGrid, newRow, rowsFrom, shareTotal, toInput, type InstallmentRow } from "./InstallmentGrid";
+import { InstallmentGrid } from "./InstallmentGrid";
+import { gridProblem, newRow, rowsFrom, shareTotal, toInput, type InstallmentRow } from "../utils/installmentRows";
 import { PlanTimeline } from "./PlanTimeline";
 
 type Values = { name: string; description: string };

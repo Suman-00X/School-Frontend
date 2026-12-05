@@ -8,10 +8,11 @@ import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { Amount, RefundStatus, StudentCell } from "../../shared/components/FinanceStatus";
 import { REFUND_STATUSES, actorName, methodLabel } from "../../shared/api/records";
-import { refundStatusLabel } from "../../shared/components/FinanceStatus";
+import { refundStatusLabel } from "../../shared/utils/statusLabels";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { useRefunds, type Refund, type RefundFilters } from "../api/refunds";
-import { RefundDrawer, useRefundDecisions } from "../components/RefundDrawer";
+import { RefundDrawer } from "../components/RefundDrawer";
+import { useRefundDecisions } from "../hooks/useRefundDecisions";
 import { dateRange } from "../utils/dateRange";
 
 type View = "waiting" | "all" | "credit" | "review";

@@ -5,7 +5,8 @@ import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, useTo
 import { formatDateTime } from "@/common/utils/format";
 import { hasTooManyDecimals, MoneyInput, parseAmount } from "../../shared";
 import { createRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule, type RuleChanges, type RuleInput } from "../api/lateFeeRules";
-import { newSlab, SlabGrid, slabErrors, slabsFrom, slabsInput, type SlabRow } from "./SlabGrid";
+import { SlabGrid } from "./SlabGrid";
+import { newSlab, slabErrors, slabsFrom, slabsInput, type SlabRow } from "../utils/slabRows";
 
 type Values = { name: string; description: string; graceDays: string; maxAmount: string; isDefault: boolean };
 

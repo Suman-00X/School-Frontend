@@ -9,7 +9,8 @@ import { Button, ButtonLink, Card, DataTable, DescriptionList, EmptyState, Error
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import { useMoney } from "@/common/hooks";
 import { UserName } from "../../shared";
-import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, PaymentStatus } from "../../shared/components/FinanceStatus";
+import { Amount, InvoiceStatus, PaymentStatus } from "../../shared/components/FinanceStatus";
+import { INVOICE_KIND_LABELS } from "../../shared/utils/statusLabels";
 import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { methodLabel, studentLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";

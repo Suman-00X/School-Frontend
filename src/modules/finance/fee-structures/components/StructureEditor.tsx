@@ -9,7 +9,7 @@ import { feeStructurePath, hasTooManyDecimals, parseAmount, SETUP_PATHS } from "
 import { createStructure, removeStructure, STRUCTURES_PATH, updateStructure, type FeeStructure, type StructureInput } from "../api/feeStructures";
 import { useStructureDraft } from "../hooks/useStructureDraft";
 import type { PanelErrors } from "../utils/structureForm";
-import { itemsInput } from "./ItemsGrid";
+import { itemsInput } from "../utils/itemRows";
 import { StructureMainPanels } from "./StructureMainPanels";
 import { StructureSidePanels } from "./StructureSidePanels";
 import { StructureSummary } from "./StructureSummary";
