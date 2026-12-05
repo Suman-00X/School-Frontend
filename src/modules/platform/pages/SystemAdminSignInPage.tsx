@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage, isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
 import { Button, PageLoader, PasswordInput, TextInput } from "@/common/ui";
-import { AuthLayout } from "@/modules/auth/shared/components/AuthLayout";
+import { AuthLayout } from "@/modules/auth";
 import { confirmEnrolment, platformKeys, systemAdminLogin, verifySecondFactor, type PasswordResult, type SignedIn } from "../api/schools";
 import { consoleSession } from "../api/session";
 import { RecoveryCodes } from "../components/RecoveryCodes";

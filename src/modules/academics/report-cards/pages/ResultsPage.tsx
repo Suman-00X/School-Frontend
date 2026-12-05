@@ -21,7 +21,7 @@ import { SnapshotsPanel } from "../components/SnapshotsPanel";
 import { StudentPanel } from "../components/StudentPanel";
 import { useNepPolicy } from "../../nep-policy/api/nepPolicy";
 import { HolisticProgressPanel } from "../../holistic-progress/components/HolisticProgressPanel";
-import { GovernmentExportsPanel } from "../../../reports/government-exports/components/GovernmentExportsPanel";
+import { GovernmentExportsPanel } from "@/modules/reports";
 import "../results.css";
 
 type Scheme = {

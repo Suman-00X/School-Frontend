@@ -1,6 +1,3 @@
-import type { RouteObject } from "react-router-dom";
-import { routes as dashboardRoutes } from "./dashboards";
-import { routes as exportRoutes } from "./exports";
-
-/* Routes of the reports module: dashboards (RP-01) and exports (RP-02) */
-export const routes: RouteObject[] = [...dashboardRoutes, ...exportRoutes];
+/* The reports module's public API for other modules (its pages: ./routes.ts) */
+/* UDISE+ / APAAR government exports (D-82): shown on the academics results page */
+export { GovernmentExportsPanel } from "./government-exports/components/GovernmentExportsPanel";

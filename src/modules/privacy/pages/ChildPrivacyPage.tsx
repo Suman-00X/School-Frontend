@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MessageSquarePlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Button, PageHeader } from "@/common/ui";
-import { usePortalStudent } from "@/modules/portal/shared/components/PortalLayout";
+import { usePortalStudent } from "@/modules/portal";
 import { childDataPath } from "../api/privacy";
 import { ChildConsents } from "../components/ChildConsents";
 import { HeldData } from "../components/HeldData";
