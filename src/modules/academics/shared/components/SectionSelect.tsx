@@ -1,6 +1,6 @@
 import { useMemo, type ChangeEventHandler, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Select, type Option } from "@/common/ui";
 import type { Section } from "../../classes/api/sections";
@@ -18,17 +18,10 @@ export function useSectionOptions(enabled = true) {
     queryKey: ["/academics/sections", { all: true }],
     enabled: allowed,
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: Section[] = [];
-      for (let page = 1; ; page++) {
-        const res = await api.get<Section[]>("/academics/sections", { page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows.sort(
+    queryFn: async () =>
+      (await fetchAll<Section>("/academics/sections")).sort(
         (a, b) => (a.class?.classOrder ?? 0) - (b.class?.classOrder ?? 0) || a.sectionName.localeCompare(b.sectionName)
-      );
-    }
+      )
   });
   const sections = q.data;
   const options = useMemo<Option[]>(() => (sections ?? []).map(s => ({ value: s.id, label: sectionTitle(s) })), [sections]);
