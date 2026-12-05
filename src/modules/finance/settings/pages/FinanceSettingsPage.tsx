@@ -1,5 +1,5 @@
 /* FI-06 · Finance and payment settings: refund approval limit, and the school's Razorpay keys (BYOK) */
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
@@ -80,7 +80,12 @@ function LimitForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: 
   const [formError, setFormError] = useState<string | null>(null);
   const update = useApiMutation(updateFinanceSettings, { invalidate: [FINANCE_SETTINGS_PATH] });
 
-  useEffect(() => setText(String(settings.refundApprovalLimit)), [settings.refundApprovalLimit]);
+  /* A saved (or refetched) limit replaces the text (adjusted while rendering, not in an effect) */
+  const [seenLimit, setSeenLimit] = useState(settings.refundApprovalLimit);
+  if (settings.refundApprovalLimit !== seenLimit) {
+    setSeenLimit(settings.refundApprovalLimit);
+    setText(String(settings.refundApprovalLimit));
+  }
 
   const value = parseAmount(text);
   const dirty = value !== settings.refundApprovalLimit;

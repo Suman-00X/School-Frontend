@@ -61,7 +61,7 @@ export function useRuleOptions(enabled = true) {
       return rows;
     }
   });
-  const rules = q.data ?? [];
+  const rules = useMemo(() => q.data ?? [], [q.data]);
   const byId = useMemo(() => new Map(rules.map(r => [r.id, r])), [rules]);
   return { allowed, rules, byId, defaultRule: rules.find(r => r.isDefault) ?? null, isLoading: q.isLoading };
 }
