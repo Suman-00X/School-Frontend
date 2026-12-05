@@ -1,13 +1,7 @@
 import type { RouteObject } from "react-router-dom";
-import { Navigate, useParams } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { RosterPage } from "./pages/lazy";
-
-/* The spec's path for one route's roster opens the roster page on that route */
-function RouteRosterRedirect() {
-  const { routeId = "" } = useParams();
-  return <Navigate to={`/transport/rosters?routeId=${routeId}`} replace />;
-}
+import { RouteRosterRedirect } from "./components/RouteRosterRedirect";
 
 export const routes: RouteObject[] = [
   { path: "/transport/rosters", element: <RequirePermission permission="transport.roster.read"><RosterPage /></RequirePermission> },

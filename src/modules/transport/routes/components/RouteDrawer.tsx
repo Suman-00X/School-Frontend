@@ -8,14 +8,15 @@ import { routeLabel, VEHICLE_STATUS_LABELS, type VehicleStatus } from "../../sha
 import { useAllVehicles } from "../../vehicles/api/vehicles";
 import { useAllFeeSlabs } from "../../fee-slabs";
 import { createRoute, updateRoute, type RouteDetail, type RouteInput, type TransportRoute } from "../api/routes";
-import { blankStop, StopsEditor, stopsBody, validateStops, type StopRow } from "./StopsEditor";
+import { StopsEditor } from "./StopsEditor";
+import { blankStop, stopsBody, validateStops, type StopRow } from "../utils/stopRows";
 
 type Values = { name: string; code: string; vehicleId: string; description: string };
 
 const EMPTY: Values = { name: "", code: "", vehicleId: "", description: "" };
 
 /* Vehicles a route may use: not retired, not serving another route (those are shown, disabled) */
-export function useVehicleOptions(routeId: string | null) {
+function useVehicleOptions(routeId: string | null) {
   const vehicles = useAllVehicles();
   const options = useMemo<Option[]>(() => {
     return (vehicles.rows ?? [])

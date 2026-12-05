@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
-import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
@@ -8,20 +7,9 @@ import { StudentSelect } from "@/modules/users";
 import { DIRECTION_OPTIONS, type Direction } from "../../shared/utils/format";
 import { assignSeat, type AssignInput, type SeatAssignment } from "../api/assignments";
 import { RouteStopFields } from "./RouteStopFields";
+import { seatErrorField } from "../utils/seatErrors";
 
 type Values = { studentId: string; routeId: string; stopId: string; direction: Direction; startDate: string; notes: string };
-
-/* The server's refusals, placed on the field they are about */
-export function seatErrorField(err: unknown): string | null {
-  if (!isApiError(err)) return null;
-  const m = err.message;
-  if (/is full|has no vehicle|routeId/i.test(m)) return "routeId";
-  if (/stop/i.test(m)) return "stopId";
-  if (/not enrolled|already uses|studentId/i.test(m)) return "studentId";
-  if (/startDate|effectiveDate/i.test(m)) return /effectiveDate/.test(m) ? "effectiveDate" : "startDate";
-  if (/endDate/i.test(m)) return "endDate";
-  return null;
-}
 
 /* TR-03 "Assign" drawer: student, route (seats free), stop (times, fee), direction, start date */
 export function AssignDrawer({

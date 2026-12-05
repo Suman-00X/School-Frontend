@@ -31,7 +31,8 @@ import { AssignDrawer } from "../../assignments/components/AssignDrawer";
 import { AssignmentDrawer } from "../../assignments/components/AssignmentDrawer";
 import { removeRoute, ROUTES_PATH, updateRoute, type RouteDetail } from "../api/routes";
 import { RouteDrawer } from "../components/RouteDrawer";
-import { StopsEditor, stopRowsFrom, stopsBody, validateStops, type StopRow } from "../components/StopsEditor";
+import { StopsEditor } from "../components/StopsEditor";
+import { stopRowsFrom, stopsBody, validateStops, type StopRow } from "../utils/stopRows";
 import "../../shared/components/transport.css";
 
 type Stop = RouteDetail["stops"][number];

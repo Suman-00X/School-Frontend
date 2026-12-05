@@ -4,7 +4,7 @@ import { Button, Dialog, Field, RadioGroup, TextInput, useToast } from "@/common
 import { formatDate, todayIso } from "@/common/utils/format";
 import { DIRECTION_OPTIONS, routeLabel, type Direction } from "../../shared/utils/format";
 import { changeSeat, endSeat, riderName, type ChangeInput, type SeatAssignment } from "../api/assignments";
-import { seatErrorField } from "./AssignDrawer";
+import { seatErrorField } from "../utils/seatErrors";
 import { RouteStopFields } from "./RouteStopFields";
 
 /* The first day a change or end may take: today, but not before the seat started */

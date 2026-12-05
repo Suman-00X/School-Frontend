@@ -4,7 +4,7 @@ import type { ExpiringDocument } from "../api/vehicles";
 import "../../shared/components/transport.css";
 
 /* "Insurance expired 3 days ago" (red), "Permit in 12 days" (amber) */
-export const documentText = (d: ExpiringDocument) => {
+const documentText = (d: ExpiringDocument) => {
   if (d.isExpired) return `${d.label} expired ${plural(-d.daysLeft, "day")} ago`;
   if (d.daysLeft === 0) return `${d.label} expires today`;
   return `${d.label} in ${plural(d.daysLeft, "day")}`;
