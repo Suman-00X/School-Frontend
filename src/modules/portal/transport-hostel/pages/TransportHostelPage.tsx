@@ -2,7 +2,7 @@ import { BedDouble, Bus, Phone } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Badge, Card, DescriptionList, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
 import { enumLabel, formatClock, formatDate, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { studentFullName } from "../../shared/api/students";
 import { useMyHostel, useMyTransport, type HostelStay, type MyHostel, type MyTransport } from "../api/transportHostel";

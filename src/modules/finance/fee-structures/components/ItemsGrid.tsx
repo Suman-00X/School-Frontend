@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { Button, Select, type Option } from "@/common/ui";
-import { MoneyInput, parseAmount, sumAmounts, useMoney } from "../../shared";
+import { useMoney } from "@/common/hooks";
+import { MoneyInput, parseAmount, sumAmounts } from "../../shared";
 import type { StructureItem } from "../api/feeStructures";
 
 export type ItemRow = { key: string; feeHeadId: string; amount: string };

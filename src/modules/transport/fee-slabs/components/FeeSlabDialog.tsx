@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { errorMessage, isApiError } from "@/common/api";
-import { useApiMutation } from "@/common/hooks";
+import { useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { Button, Dialog, Textarea, TextInput, useToast } from "@/common/ui";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { ROUTES_PATH } from "../../routes/api/routes";
 import { FEE_SLABS_PATH, createFeeSlab, updateFeeSlab, type FeeSlab } from "../api/feeSlabs";
 

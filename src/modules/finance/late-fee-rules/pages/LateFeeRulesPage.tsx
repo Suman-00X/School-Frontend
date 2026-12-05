@@ -2,9 +2,8 @@
 import { useState } from "react";
 import { Hourglass, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
+import { useApiList, useApiMutation, useListParams, useMoney } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, useConfirm, useToast } from "@/common/ui";
-import { useMoney } from "../../shared";
 import { removeRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule } from "../api/lateFeeRules";
 import { RuleDrawer } from "../components/RuleDrawer";
 

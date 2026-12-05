@@ -3,17 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/common/auth";
 import { useServerSearch } from "@/common/hooks";
 import { roleLabel, type Option } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
 import { useStudentSearch } from "@/modules/users";
-import { fetchAllPages, useSchoolCurrency } from "@/modules/users/shared";
+import { fetchAllPages } from "@/modules/users/shared";
 import type { Book, CatalogueEntry } from "../api/types";
 
-/* Money in the school's currency: const money = useMoney(); money(12.5) -> "₹12.50" */
-export function useMoney() {
-  const currency = useSchoolCurrency();
-  return useCallback((n: number | null | undefined) => (n === null || n === undefined ? "" : formatMoney(n, currency)), [currency]);
-}
+/* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
+export { useMoney } from "@/common/hooks";
 
 /* Someone who may borrow (a student or an employee) */
 export type Borrower = { userId: string; name: string; role: string; className?: string; admissionNumber?: string };

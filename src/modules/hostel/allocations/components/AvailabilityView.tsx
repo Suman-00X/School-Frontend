@@ -1,10 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
 import { BedDouble, ChevronDown, ChevronRight } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useListParams } from "@/common/hooks";
+import { useApiGet, useListParams, useSchoolCurrency } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Select, SkeletonBlock, TextInput } from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { floorLabel } from "../../shared/utils/format";
 import { useAllHostels } from "../../hostels/api/hostels";
 import { AVAILABILITY_PATH, type Availability } from "../api/allocations";

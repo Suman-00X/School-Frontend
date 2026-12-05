@@ -1,7 +1,7 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { useMoney } from "@/common/hooks";
 import type { BorrowerAccount } from "../../shared/api/types";
 import { StatChips } from "../../shared/components/LibraryBits";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 
 /* KPI chips of a borrower's account (On loan, Overdue, Fines, Credit) */
 export function AccountChips({ account }: { account: BorrowerAccount | undefined }) {

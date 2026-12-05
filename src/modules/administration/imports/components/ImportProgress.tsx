@@ -4,7 +4,7 @@ import { saveBlob } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Alert, Button, ButtonLink, Card, DataTable, DescriptionList, Kpi, Pagination, Spinner, useConfirm, useToast } from "@/common/ui";
 import { formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import { useSendInvitations, type ImportType, type ImportView, type RowError } from "../api/imports";
 
 /* Step "Importing" (QUEUED / PROCESSING): the page polls every 3 s */

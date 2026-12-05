@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { Link2, Star, Unlink, UserPlus, UsersRound } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, Card, DataTable, Dialog, Drawer, EmptyState, Select, Switch, useConfirm, useToast, type Column } from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
-import { PARENT_RELATIONS, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, useSchoolCurrency, validatePerson } from "@/modules/users/shared";
+import { PARENT_RELATIONS, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, validatePerson } from "@/modules/users/shared";
 import {
   PARENT_PROFILE_KEYS,
   ParentPicker,

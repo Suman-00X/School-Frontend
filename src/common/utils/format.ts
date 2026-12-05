@@ -99,6 +99,15 @@ export function formatMoney(amount: number | string | null | undefined, currency
   }
 }
 
+/* "₹" for INR, "$" for USD; the code itself when the device has no symbol for it */
+export const currencySymbol = (currency: string) => {
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).formatToParts(0).find(p => p.type === "currency")?.value ?? currency;
+  } catch {
+    return currency;
+  }
+};
+
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

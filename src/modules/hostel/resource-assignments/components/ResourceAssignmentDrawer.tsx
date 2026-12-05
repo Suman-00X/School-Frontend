@@ -1,10 +1,9 @@
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
+import { useApiGet, useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Dialog, Drawer, ErrorState, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { PhaseBadge } from "../../shared/components/Badges";
 import { END_REASON_LABELS, resourceTypeLabel, studentName } from "../../shared/utils/format";
 import {

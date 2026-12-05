@@ -1,9 +1,8 @@
 /* FI-13 · Trial balance: every account's debit or credit balance on a date, and whether they agree */
 import { Scale } from "lucide-react";
-import { useListParams } from "@/common/hooks";
+import { useListParams, useMoney } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, PageHeader, Skeleton, TextInput } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { useMoney } from "../../shared";
 import { Amount } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { ACCOUNT_TYPE_LABELS, useTrialBalance } from "../api/ledger";

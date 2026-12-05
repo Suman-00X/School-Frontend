@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import { DoorOpen, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
+import { useApiList, useApiMutation, useListParams, useSchoolCurrency } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Select, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { RoomStatusBadge } from "../../shared/components/Badges";
 import { floorLabel, ROOM_STATUS_LABELS, ROOM_STATUSES } from "../../shared/utils/format";
 import { removeRoom, ROOMS_PATH, type Room } from "../api/rooms";

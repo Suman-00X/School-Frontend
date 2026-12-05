@@ -2,13 +2,11 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useForm } from "@/common/hooks";
+import { useApiGet, useForm, useMoney, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, ErrorState, Select, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { Copy, CopyStatus, ItemType } from "../../shared/api/types";
 import { CopyStatusBadge } from "../../shared/components/LibraryBits";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { COPY_STATUS_LABELS, ITEM_TYPE_LABELS, MANUAL_COPY_STATUSES, SCAN_CODE, isMoney, itemTypeOptions } from "../../shared/utils/labels";
 import { COPIES_PATH, useUpdateCopy, type CopyChanges } from "../api/copies";
 

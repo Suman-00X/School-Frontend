@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { ChevronDown, Copy, Link2, Plus, Trash2, UsersRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useServerSearch } from "@/common/hooks";
+import { useSchoolCurrency, useServerSearch } from "@/common/hooks";
 import { Button, Card, Checkbox, DataTable, Dialog, EmptyState, ErrorState, Menu, MenuItem, PersonCell, SearchInput, Select, SkeletonBlock, Switch } from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
-import { PARENT_RELATIONS, PersonFields, useSchoolCurrency, type PersonValues } from "@/modules/users/shared";
+import { PARENT_RELATIONS, PersonFields, type PersonValues } from "@/modules/users/shared";
 import { ParentPicker, ParentProfileFields, type ParentProfileValues } from "@/modules/users/parents";
 import { STUDENTS_PATH, useStudentParents, type Student } from "../../api/students";
 import { MAX_PARENTS, cardName, newCard, type ParentCard, type PickedParent } from "./state";

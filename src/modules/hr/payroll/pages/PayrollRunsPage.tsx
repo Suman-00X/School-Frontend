@@ -3,17 +3,16 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Calculator, Play } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageIntro, Select } from "@/common/ui";
 import { formatDateTime, monthLabel } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { RUNS_PATH, type PayrollRun } from "../api/payroll";
 import { RunPayrollDialog } from "../components/RunPayrollDialog";
 import { RunStatusBadge } from "../components/SalaryBits";
 
 export default function PayrollRunsPage() {
   const { can } = useAuth();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const { params, setParam, setPage } = useListParams({ status: "" });
   const list = useApiList<PayrollRun>(RUNS_PATH, { page: params.page, limit: params.limit, status: params.status || undefined });
   const canRun = can("hr.payrollRuns.run");

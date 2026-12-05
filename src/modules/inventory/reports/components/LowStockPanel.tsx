@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownToLine, PackageCheck } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet } from "@/common/hooks";
+import { useApiGet, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import type { Item } from "../../items/api/items";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { qty, type Unit } from "../../shared/utils/format";
 import { MovementDrawer } from "../../stock/components/MovementDrawer";
 import { useAllVendors } from "../../vendors/api/vendors";
@@ -16,7 +15,7 @@ import { ExportButtons } from "./ExportButtons";
 /* IN-05 Low stock: items at or below their reorder level, largest shortfall first */
 export function LowStockPanel() {
   const { can } = useAuth();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const report = useApiGet<LowStock>(`${REPORTS_PATH}/low-stock`);
   const vendors = useAllVendors(can("inventory.vendors.read") && can("inventory.stock.move"));
   const [receiving, setReceiving] = useState<LowStockRow | null>(null);

@@ -2,11 +2,10 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { NotebookPen, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useListParams } from "@/common/hooks";
+import { useListParams, useMoney } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
-import { useMoney } from "../../shared";
 import { Amount } from "../../shared/components/FinanceStatus";
 import { actorName } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";

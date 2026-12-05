@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { BookmarkPlus, CopyPlus, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {
   Badge,
@@ -26,7 +26,6 @@ import {
 import { formatDate, ordinal } from "@/common/utils/format";
 import type { Book, Copy, Hold, Loan } from "../../shared/api/types";
 import { CopyStatusBadge, HoldStatusBadge, ItemTypeBadge, LoanStatusBadge, StatChips } from "../../shared/components/LibraryBits";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { COPY_STATUS_LABELS, COPY_STATUSES, ITEM_TYPE_LABELS } from "../../shared/utils/labels";
 import { AddCopiesDialog } from "../../copies/components/AddCopiesDialog";
 import { CopyDrawer } from "../../copies/components/CopyDrawer";

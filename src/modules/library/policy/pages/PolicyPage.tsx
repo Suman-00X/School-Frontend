@@ -1,10 +1,9 @@
 /* LB-01 · Policy and circulation rules: the Policy tab (settings form) */
 import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/common/auth";
-import { useForm } from "@/common/hooks";
+import { useForm, useSchoolCurrency } from "@/common/hooks";
 import { Badge, Button, Card, ErrorState, Field, FormActions, RadioGroup, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { FineDayBasis, LibraryPolicy } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
 import { isMoney, isWhole } from "../../shared/utils/labels";

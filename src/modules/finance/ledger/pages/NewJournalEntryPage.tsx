@@ -3,10 +3,10 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, X } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useForm } from "@/common/hooks";
+import { useForm, useMoney } from "@/common/hooks";
 import { Button, Card, FormActions, PageHeader, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
-import { MoneyInput, hasTooManyDecimals, parseAmount, sumAmounts, useMoney } from "../../shared";
+import { MoneyInput, hasTooManyDecimals, parseAmount, sumAmounts } from "../../shared";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { postEntry, useAccountOptions, useLedgerMutation, type ManualEntryInput } from "../api/ledger";
 

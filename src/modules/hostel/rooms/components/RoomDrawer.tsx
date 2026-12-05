@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { RoomStatusBadge } from "../../shared/components/Badges";
 import { floorLabel, ROOM_STATUS_LABELS, ROOM_STATUSES, type RoomStatus } from "../../shared/utils/format";
 import { createRoom, updateRoom, type Room, type RoomInput } from "../api/rooms";

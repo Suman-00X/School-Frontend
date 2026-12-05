@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { Field } from "@/common/ui";
-import { useMoney } from "../utils/money";
+import { useMoney } from "@/common/hooks";
 import "../finance.css";
 
 /* An amount in the school's currency: the currency sign inside the box, decimal keyboard on

@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiMutation } from "@/common/hooks";
+import { useApiMutation, useMoney } from "@/common/hooks";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import {
 } from "@/common/ui";
 import { formatDate, relativeTime } from "@/common/utils/format";
 import { PaymentSettingsCard } from "../../payment-settings";
-import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName, useMoney } from "../../shared";
+import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName } from "../../shared";
 import {
   FINANCE_SETTINGS_PATH,
   updateFinanceSettings,

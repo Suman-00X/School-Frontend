@@ -2,11 +2,10 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, FileDown } from "lucide-react";
-import { useApiGet } from "@/common/hooks";
+import { useApiGet, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Button, Card, DescriptionList, ErrorState, Page, RoleBadge, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDateTime, monthLabel } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { ATTENDANCE_LABELS, ATTENDANCE_STATUSES } from "../../shared/utils/format";
 import { downloadPayslip, PAYSLIPS_PATH, RUNS_PATH, useRunPayslips, type PayLine, type Payslip } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
@@ -16,7 +15,7 @@ export default function PayslipPage() {
   const { payslipId = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const slip = useApiGet<Payslip>(`${PAYSLIPS_PATH}/${payslipId}`);
   const p = slip.data;
   const runId = p?.run?.id ?? p?.runId;

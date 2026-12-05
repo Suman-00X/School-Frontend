@@ -1,11 +1,10 @@
 /* FI-13 · Account ledger: one account's lines with a running balance, opening and closing balance */
 import { Link, useParams } from "react-router-dom";
 import { ListOrdered } from "lucide-react";
-import { useListParams } from "@/common/hooks";
+import { useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, ErrorState, Kpi, PageHeader, Skeleton, TextInput, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
-import { useMoney } from "../../shared";
 import { Amount } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { ACCOUNT_TYPE_LABELS, accountLabel, sourceLabel, useAccount, useAccountLedger, type LedgerLine } from "../api/ledger";

@@ -3,7 +3,7 @@ import { History } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { DescriptionList, Drawer, RoleBadge } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useMoney";
+import { useMoney } from "@/common/hooks";
 import { personName, qty } from "../../shared/utils/format";
 import type { Movement } from "../api/stock";
 import { Change, MovementTypeBadge } from "./MovementBits";
@@ -11,7 +11,7 @@ import { Change, MovementTypeBadge } from "./MovementBits";
 /* IN-04 movement drawer: read-only (movements are never edited; a correction is an adjustment) */
 export function MovementDetailDrawer({ movement: m, onClose }: { movement: Movement | null; onClose: () => void }) {
   const { can } = useAuth();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   return (
     <Drawer open={!!m} onClose={onClose} title={m ? m.movementNumber : ""} subtitle={m && <MovementTypeBadge type={m.type} />}>
       {m && (

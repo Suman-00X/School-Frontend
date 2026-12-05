@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Download, PartyPopper } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useDebounce, useListParams } from "@/common/hooks";
+import { useApiGet, useDebounce, useListParams, useSchoolCurrency } from "@/common/hooks";
 import { BarList, Button, Card, ColumnChart, DataTable, EmptyState, Legend, seriesColor, TextInput, useToast } from "@/common/ui";
 import { enumLabel, formatDate, formatMoney, monthLabel } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { DASHBOARDS_PATH, type FeesReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 

@@ -3,10 +3,9 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Boxes, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useDebounce, useListParams } from "@/common/hooks";
+import { useApiList, useDebounce, useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageIntro, SearchInput, Select, Switch } from "@/common/ui";
 import { useAllCategories } from "../../categories/api/categories";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { qty } from "../../shared/utils/format";
 import { ITEMS_PATH, type Item } from "../api/items";
 import { ItemStatus } from "../components/ItemBits";
@@ -16,7 +15,7 @@ import "../../shared/inventory.css";
 export default function ItemsPage() {
   const { can } = useAuth();
   const navigate = useNavigate();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   /* discontinued: "" hides discontinued items, "all" shows them too */
   const { params, setParam, setPage } = useListParams({ search: "", categoryId: "", lowStock: "", discontinued: "", sort: "" });
   const [text, setText] = useState(params.search);

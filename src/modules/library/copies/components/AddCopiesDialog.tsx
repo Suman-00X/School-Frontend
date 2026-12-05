@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Copy as CopyIcon } from "lucide-react";
-import { useForm } from "@/common/hooks";
+import { useForm, useSchoolCurrency } from "@/common/hooks";
 import { Badge, Button, Dialog, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { Book, Copy, ItemType } from "../../shared/api/types";
 import { ITEM_TYPE_LABELS, isMoney, isWhole, itemTypeOptions } from "../../shared/utils/labels";
 import { useAddCopies } from "../api/copies";

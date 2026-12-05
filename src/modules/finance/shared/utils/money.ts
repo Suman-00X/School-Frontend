@@ -1,6 +1,3 @@
-import { useMemo } from "react";
-import { useSchoolCurrency } from "@/modules/users/shared";
-import { formatMoney } from "@/common/utils/format";
 
 /* Money across finance: JSON numbers with at most 2 decimals, in the school's currency (D-16) */
 
@@ -26,20 +23,5 @@ export const hasTooManyDecimals = (text: string) => /\.\d{3,}$/.test(text.replac
 export const sumAmounts = (values: (number | null | undefined)[]) =>
   values.reduce<number>((total, v) => total + Math.round((v ?? 0) * 100), 0) / 100;
 
-/* "₹" for INR, "$" for USD; the code itself when the device has no symbol for it */
-export const currencySymbol = (currency: string) => {
-  try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).formatToParts(0).find(p => p.type === "currency")?.value ?? currency;
-  } catch {
-    return currency;
-  }
-};
-
-/* const money = useMoney(); money(5000) → "₹5,000.00" in the school's currency */
-export function useMoney() {
-  const currency = useSchoolCurrency();
-  return useMemo(() => {
-    const fn = (amount: number | string | null | undefined) => formatMoney(amount, currency);
-    return Object.assign(fn, { currency, symbol: currencySymbol(currency) });
-  }, [currency]);
-}
+/* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
+export { useMoney } from "@/common/hooks";

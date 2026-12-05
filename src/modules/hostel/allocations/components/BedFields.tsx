@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import { useApiGet } from "@/common/hooks";
+import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import { Select, type Option } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { AVAILABILITY_PATH, type Availability } from "../api/allocations";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

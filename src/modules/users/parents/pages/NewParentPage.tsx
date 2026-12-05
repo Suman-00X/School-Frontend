@@ -1,9 +1,9 @@
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, ButtonLink, Card, FormActions, Page, PageHeader, useToast } from "@/common/ui";
-import { DeactivatedAccountAlert, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, useSchoolCurrency, validatePerson } from "@/modules/users/shared";
+import { DeactivatedAccountAlert, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, validatePerson } from "@/modules/users/shared";
 import { createParent } from "../api/parents";
 import { ParentProfileFields } from "../components/ParentProfileFields";
 import { PARENT_PROFILE_KEYS, emptyParentProfile, parentProfilePayload, validateParentProfile } from "../utils/profile";

@@ -1,12 +1,11 @@
 import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Button, Drawer, Field, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { monthLabel, todayIso } from "@/common/utils/format";
 import { addMonths, monthOf } from "@/common/utils/dates";
 import { EmployeeSelect, UUID } from "../../shared/components/EmployeeSelect";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { monthRange } from "../../shared/utils/format";
 import { createSalary, lineAmount, revisionTotals, SALARIES_PATH, useAllComponents, type SalaryInput, type SalaryRevision } from "../api/payroll";
 import { KindBadge } from "./SalaryBits";
@@ -53,7 +52,7 @@ export function RevisionFormDrawer({
   onSaved?: (r: SalaryRevision) => void;
 }) {
   const toast = useToast();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const components = useAllComponents();
   const save = useApiMutation(createSalary, { invalidate: [SALARIES_PATH, "/hr/payroll-runs"] });
   const thisMonth = monthOf(todayIso());

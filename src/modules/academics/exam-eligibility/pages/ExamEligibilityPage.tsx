@@ -2,10 +2,9 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiMutation } from "@/common/hooks";
+import { useApiGet, useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { Alert, Button, Card, ErrorState, FormActions, Page, PageHeader, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
 import { formatMoney, relativeTime } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import {
   EXAM_ELIGIBILITY_POLICY_PATH,
   rulesSentence,

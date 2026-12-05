@@ -4,7 +4,7 @@ import { Undo2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Button, DataTable, DescriptionList, Drawer, ErrorState, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
-import { useMoney } from "../../shared";
+import { useMoney } from "@/common/hooks";
 import { Amount } from "../../shared/components/FinanceStatus";
 import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { actorName, studentLabel } from "../../shared/api/records";

@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useListParams } from "@/common/hooks";
+import { useApiGet, useListParams, useMoney } from "@/common/hooks";
 import { BarList, Card, DataTable, EmptyState, StatTile, StatTiles, TextInput } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { qty } from "../../shared/utils/format";
 import { REPORTS_PATH, type Consumption } from "../api/reports";
 import { ExportButtons } from "./ExportButtons";
@@ -11,7 +10,7 @@ import { ExportButtons } from "./ExportButtons";
 /* IN-05 Consumption: what was issued and returned between two dates (default: this month) */
 export function ConsumptionPanel() {
   const { can } = useAuth();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const today = todayIso();
   const { params, setParam } = useListParams({ from: `${today.slice(0, 7)}-01`, to: today });
   const bad = params.to < params.from;

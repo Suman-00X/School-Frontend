@@ -2,10 +2,9 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation, useForm } from "@/common/hooks";
+import { useApiList, useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import {
   PLAN_TYPES,
   RESOURCE_STATUS_LABELS,

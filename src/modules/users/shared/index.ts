@@ -7,4 +7,5 @@ export { DrillName, InlineSkeleton, RecordHeader } from "./components/RecordHead
 export { useUserAccess } from "./api/access";
 export * from "./utils/patch";
 export { fetchAllPages, matchesSearch, type UserSummary } from "./api/profiles";
-export { useSchoolCurrency } from "./hooks/useSchoolCurrency";
+/* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
+export { useSchoolCurrency } from "@/common/hooks";

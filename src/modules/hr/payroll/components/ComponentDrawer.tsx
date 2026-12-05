@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { COMPONENTS_PATH, createComponent, updateComponent, type Calculation, type ComponentInput, type ComponentKind, type SalaryComponent } from "../api/payroll";
 import { CalculationText, KindBadge } from "./SalaryBits";
 
@@ -34,7 +33,7 @@ export function ComponentDrawer({
   onClose: () => void;
 }) {
   const toast = useToast();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const form = useForm<Values>(EMPTY);
   const create = useApiMutation(createComponent, { invalidate: [COMPONENTS_PATH] });
   const update = useApiMutation(updateComponent, { invalidate: [COMPONENTS_PATH, "/hr/employee-salaries"] });

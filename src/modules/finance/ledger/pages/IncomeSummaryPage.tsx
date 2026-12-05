@@ -2,10 +2,9 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { useListParams } from "@/common/hooks";
+import { useListParams, useMoney } from "@/common/hooks";
 import { Card, ErrorState, PageHeader, SkeletonBlock, TextInput } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { useMoney } from "../../shared";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { useIncomeSummary } from "../api/ledger";
 

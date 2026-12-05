@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { ArrowRight, School } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiList } from "@/common/hooks";
+import { useApiGet, useApiList, useSchoolCurrency } from "@/common/hooks";
 import { Badge, ButtonLink, Card, EmptyState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
 import { formatClock, formatDate, formatMoney, minutesOf, todayIso } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { studentFullName, studentLine, studentPath } from "../../shared/api/students";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { cardErrorText } from "../../shared/components/PortalError";

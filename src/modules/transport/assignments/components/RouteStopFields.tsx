@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Select, type Option } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import { timesLabel } from "../../shared/utils/format";
 import { seatsFreeLabel, useAllRoutes, type TransportRoute } from "../../routes/api/routes";
 

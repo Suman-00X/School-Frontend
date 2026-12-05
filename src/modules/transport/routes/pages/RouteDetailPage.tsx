@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ClipboardList, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
+import { useApiGet, useApiList, useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {
   Button,
@@ -24,7 +24,6 @@ import {
   type TabItem
 } from "@/common/ui";
 import { formatDate, formatMoney, hhmm } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { SeatsBar } from "../../shared/components/SeatsBar";
 import { directionLabel, routeLabel } from "../../shared/utils/format";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../../assignments/api/assignments";

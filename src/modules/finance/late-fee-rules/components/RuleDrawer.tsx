@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { hasTooManyDecimals, MoneyInput, parseAmount, useMoney } from "../../shared";
+import { hasTooManyDecimals, MoneyInput, parseAmount } from "../../shared";
 import { createRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule, type RuleChanges, type RuleInput } from "../api/lateFeeRules";
 import { newSlab, SlabGrid, slabErrors, slabsFrom, slabsInput, type SlabRow } from "./SlabGrid";
 

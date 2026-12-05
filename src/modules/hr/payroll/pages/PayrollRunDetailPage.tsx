@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, FileDown, History, RefreshCw, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiList, useApiMutation, useDebounce } from "@/common/hooks";
+import { useApiGet, useApiList, useApiMutation, useDebounce, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {
   Button,
@@ -24,7 +24,6 @@ import {
 } from "@/common/ui";
 import { formatDateTime, monthLabel } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import { deleteRun, downloadPayslip, finalizeRun, recalculateRun, RUNS_PATH, useRunPayslips, type PayrollRun, type Payslip } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
@@ -37,7 +36,7 @@ export default function PayrollRunDetailPage() {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const navigate = useNavigate();
   const location = useLocation();
   const run = useApiGet<PayrollRun>(`${RUNS_PATH}/${runId}`);

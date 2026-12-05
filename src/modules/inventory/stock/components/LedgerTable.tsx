@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import type { ListMeta } from "@/common/api";
 import { DataTable, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
+import { useMoney } from "@/common/hooks";
 import type { ReactNode } from "react";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { personName, qty } from "../../shared/utils/format";
 import { counterparty, type Movement } from "../api/stock";
 import { Change, MovementTypeBadge } from "./MovementBits";
@@ -30,7 +30,7 @@ export function LedgerTable({
   withItem?: boolean;
   empty?: ReactNode;
 }) {
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const columns: Column<Movement>[] = [
     { key: "number", header: "Number", render: m => <span className="mono small nowrap">{m.movementNumber}</span> },
     { key: "date", header: "Date", render: m => <span className="nowrap">{formatDate(m.movementDate)}</span> },

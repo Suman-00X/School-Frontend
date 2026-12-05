@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
-import { useForm } from "@/common/hooks";
+import { useForm, useMoney, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Select, TextInput, roleLabel, useConfirm, useToast } from "@/common/ui";
 import { plural } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { CirculationRule, LoanableItemType } from "../../shared/api/types";
-import { useClassOptions, useMoney } from "../../shared/hooks/useLibraryLookups";
+import { useClassOptions } from "../../shared/hooks/useLibraryLookups";
 import { BORROWER_ROLES, ITEM_TYPE_LABELS, LOANABLE_ITEM_TYPES, isMoney, isWhole } from "../../shared/utils/labels";
 import { useCreateRule, useDeleteRule, useUpdateRule, type RuleInput } from "../api/rules";
 

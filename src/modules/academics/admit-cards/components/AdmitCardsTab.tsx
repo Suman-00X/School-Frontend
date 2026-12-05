@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiGet } from "@/common/hooks";
+import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import {
   Alert,
   Badge,
@@ -27,7 +27,6 @@ import {
   type Column
 } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import {
   EXAM_ELIGIBILITY_PAGE,
   eligibilityPath,

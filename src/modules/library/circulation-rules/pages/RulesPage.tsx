@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { Plus, Scale } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Select, roleLabel, type Column } from "@/common/ui";
 import type { CirculationRule } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
-import { useClassOptions, useMoney } from "../../shared/hooks/useLibraryLookups";
+import { useClassOptions } from "../../shared/hooks/useLibraryLookups";
 import { BORROWER_ROLES, ITEM_TYPE_LABELS, LOANABLE_ITEM_TYPES } from "../../shared/utils/labels";
 import { RULES_PATH } from "../api/rules";
 import { RuleDrawer } from "../components/RuleDrawer";

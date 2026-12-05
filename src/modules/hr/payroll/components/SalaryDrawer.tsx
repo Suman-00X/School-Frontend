@@ -3,7 +3,7 @@ import { Pencil } from "lucide-react";
 import { Badge, Button, DescriptionList, Drawer, EmptyState } from "@/common/ui";
 import { formatDate, formatDateTime, monthLabel } from "@/common/utils/format";
 import { monthOf } from "@/common/utils/dates";
-import { useMoney } from "../../shared/hooks/useMoney";
+import { useMoney } from "@/common/hooks";
 import { lineAmount, revisionTotals, type SalaryRevision } from "../api/payroll";
 import { KindBadge } from "./SalaryBits";
 import "../../shared/hr.css";
@@ -30,7 +30,7 @@ export function SalaryDrawer({
   onRevise: (from: SalaryRevision) => void;
   onAdd: () => void;
 }) {
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   /* Give it a key per employee: the picked revision starts at the current one */
   const [picked, setShownId] = useState<string | null>(null);
   const shownId = picked ?? currentId ?? revisions[0]?.id ?? null;

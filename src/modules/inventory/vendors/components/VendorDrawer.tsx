@@ -2,10 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation, useForm } from "@/common/hooks";
+import { useApiList, useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Button, DataTable, DescriptionList, Drawer, EmptyState, Tabs, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { qty } from "../../shared/utils/format";
 import type { Movement } from "../../stock/api/stock";
 import { createVendor, updateVendor, VENDORS_PATH, type Vendor, type VendorInput } from "../api/vendors";
@@ -143,7 +142,7 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
 
 /* Purchases from this vendor, newest first */
 function VendorReceipts({ vendor }: { vendor: Vendor }) {
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const [page, setPage] = useState(1);
   const list = useApiList<Movement>("/inventory/movements", { vendorId: vendor.id, type: "RECEIPT", page, limit: 10 });
   return (

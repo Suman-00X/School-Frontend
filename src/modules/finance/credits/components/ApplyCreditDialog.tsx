@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Button, Dialog, Select, useToast } from "@/common/ui";
-import { useApiMutation, useForm } from "@/common/hooks";
+import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { formatDate } from "@/common/utils/format";
-import { MoneyInput, parseAmount, hasTooManyDecimals, useMoney } from "../../shared";
+import { MoneyInput, parseAmount, hasTooManyDecimals } from "../../shared";
 import { applyCredit } from "../api/credits";
 
 type OpenInvoice = { id: string; invoiceNumber: string; balance: number; dueDate: string };

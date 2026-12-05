@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Card, DataTable, EmptyState, Kpi, Select, SkeletonBlock, StatusBadge } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import { useStatement } from "../api/records";
 import { TabError } from "./TabError";
 

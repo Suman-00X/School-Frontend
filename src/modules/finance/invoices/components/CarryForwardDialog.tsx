@@ -5,7 +5,7 @@ import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Alert, Button, DataTable, Dialog, EmptyState, Kpi, Select, TextInput, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useMoney } from "../../shared";
+import { useMoney } from "@/common/hooks";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { carryForward, useInvoiceMutation, type CarryForwardResult } from "../api/invoices";
 

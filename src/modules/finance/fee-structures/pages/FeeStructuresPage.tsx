@@ -2,9 +2,9 @@
 import { Layers, Plus, Star } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { Badge, ButtonLink, Card, DataTable, EmptyState, PageHeader, Select } from "@/common/ui";
-import { feeStructurePath, SETUP_PATHS, useClassOptions, useMoney } from "../../shared";
+import { feeStructurePath, SETUP_PATHS, useClassOptions } from "../../shared";
 import { lateFeeLabel, STRUCTURES_PATH, type FeeStructure } from "../api/feeStructures";
 
 export default function FeeStructuresPage() {

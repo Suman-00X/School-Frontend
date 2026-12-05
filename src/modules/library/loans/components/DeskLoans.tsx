@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { ScanBarcode, UserRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList } from "@/common/hooks";
+import { useApiList, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Tabs } from "@/common/ui";
 import { formatDate, plural } from "@/common/utils/format";
 import type { BorrowerAccount, Hold, Loan } from "../../shared/api/types";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { HOLDS_PATH } from "../../holds/api/holds";
 import { LOANS_PATH } from "../api/loans";
 import { useLoanActions } from "../hooks/useLoanActions";

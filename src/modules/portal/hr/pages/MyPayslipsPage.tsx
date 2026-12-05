@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Download, FileText } from "lucide-react";
-import { useApiGet, useApiList, useListParams } from "@/common/hooks";
+import { useApiGet, useApiList, useListParams, useSchoolCurrency } from "@/common/hooks";
 import { Button, Card, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
 import { formatMoney, monthLabel } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { MY_PAYSLIPS_PATH, downloadPayslip, type PayLine, type Payslip } from "../api/hr";
 import "../../shared/portal.css";
 

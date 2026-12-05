@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { ArrowRight, BookOpenCheck, CalendarCheck, CreditCard, NotebookPen } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiList } from "@/common/hooks";
+import { useApiGet, useApiList, useSchoolCurrency } from "@/common/hooks";
 import { Badge, ButtonLink, Card, Skeleton, SkeletonBlock } from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { studentFullName, studentLine, studentPath, useMyStudents, type PortalStudent } from "../../shared/api/students";
 import { feesPath, isPayable, type Statement } from "../../fees/api/fees";
 import { homeworkListPath, type Homework } from "../../homework/api/homework";

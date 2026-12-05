@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { CreditCard, Download, ReceiptText } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet } from "@/common/hooks";
+import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Kpi, Page, PageHeader, Skeleton, useToast } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";

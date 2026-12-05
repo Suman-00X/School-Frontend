@@ -3,9 +3,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { Button, Dialog, MultiSelect, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
+import { useMoney } from "@/common/hooks";
 import { useStudentSearch } from "@/modules/users";
 import { useFeeHeadOptions } from "../../fee-heads";
-import { MoneyInput, hasTooManyDecimals, parseAmount, useMoney } from "../../shared";
+import { MoneyInput, hasTooManyDecimals, parseAmount } from "../../shared";
 import { chargeStudents, useInvoiceMutation } from "../api/invoices";
 
 type Line = { key: number; feeHeadId: string; amount: string; description: string };

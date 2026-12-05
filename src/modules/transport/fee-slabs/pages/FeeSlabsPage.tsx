@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Coins, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
+import { useApiList, useApiMutation, useListParams, useSchoolCurrency } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageIntro, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { FEE_SLABS_PATH, removeFeeSlab, type FeeSlab } from "../api/feeSlabs";
 import { FeeSlabDialog } from "../components/FeeSlabDialog";
 

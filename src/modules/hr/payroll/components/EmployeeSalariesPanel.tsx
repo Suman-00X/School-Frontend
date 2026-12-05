@@ -5,9 +5,9 @@ import { useAuth } from "@/common/auth";
 import { Badge, Button, Card, DataTable, EmptyState, PersonCell, RoleBadge, SearchInput, Select, type Column } from "@/common/ui";
 import { monthLabel } from "@/common/utils/format";
 import { monthOf } from "@/common/utils/dates";
+import { useMoney } from "@/common/hooks";
 import { matchesSearch } from "@/modules/users/shared";
 import { useHrEmployees } from "../../shared/api/employees";
-import { useMoney } from "../../shared/hooks/useMoney";
 import { revisionTotals, useAllSalaries, type SalaryRevision } from "../api/payroll";
 import { RevisionFormDrawer } from "./RevisionFormDrawer";
 import { SalaryDrawer } from "./SalaryDrawer";
@@ -34,7 +34,7 @@ const SHOW = [
    listed too. */
 export function EmployeeSalariesPanel() {
   const { can } = useAuth();
-  const money = useMoney();
+  const money = useMoney({ missingAsZero: true });
   const canManage = can("hr.employeeSalaries.manage");
   const salaries = useAllSalaries();
   const { employees, complete } = useHrEmployees();
