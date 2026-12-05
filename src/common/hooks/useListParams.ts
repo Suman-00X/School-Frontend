@@ -10,6 +10,7 @@ type Reserved = { page?: never; limit?: never };
 export function useListParams<F extends Record<string, string> & Reserved>(filterDefaults: F, opts: { limit?: number } = {}) {
   const [search, setSearch] = useSearchParams();
   const defaultsKey = JSON.stringify(filterDefaults);
+  const defaultLimit = opts.limit;
 
   const params = useMemo(() => {
     const defaults = JSON.parse(defaultsKey) as F;
@@ -19,9 +20,9 @@ export function useListParams<F extends Record<string, string> & Reserved>(filte
     return {
       ...filters,
       page: Math.max(1, Number(search.get("page")) || 1),
-      limit: Math.min(100, Number(search.get("limit")) || opts.limit || 20)
+      limit: Math.min(100, Number(search.get("limit")) || defaultLimit || 20)
     };
-  }, [search, defaultsKey, opts.limit]);
+  }, [search, defaultsKey, defaultLimit]);
 
   const setParams = useCallback(
     (changes: Partial<F> & { page?: number }) =>

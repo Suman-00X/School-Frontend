@@ -13,6 +13,8 @@ type Values = Record<string, unknown>;
    invalid field once they are on screen; clearing them with an updater function does not. */
 export function useForm<T extends Values>(initial: T) {
   const [values, setValues] = useState<T>(initial);
+  /* reset() with no argument goes back to the values the form started with */
+  const [initialValues] = useState(initial);
   const [errors, setErrorState] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const focusPending = useRef(false);
@@ -64,11 +66,10 @@ export function useForm<T extends Values>(initial: T) {
   }, [setErrors]);
 
   const reset = useCallback((next?: T) => {
-    setValues(next ?? initial);
+    setValues(next ?? initialValues);
     setErrorState({});
     setFormError(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialValues]);
 
   return { values, setValues, set, text, errors, setErrors, formError, setFormError, setServerErrors, reset };
 }

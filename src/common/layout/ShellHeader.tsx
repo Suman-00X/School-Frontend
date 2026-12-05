@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -16,13 +16,12 @@ export const ShellHeaderContext = createContext<Slot | null>(null);
 export function useShellHeaderSlot() {
   const [node, setNode] = useState<HTMLElement | null>(null);
   const [claims, setClaims] = useState(0);
-  const slot: Slot = {
-    node,
-    claim: () => {
-      setClaims(c => c + 1);
-      return () => setClaims(c => c - 1);
-    }
-  };
+  /* Stable, so a header claims the slot once while it is mounted */
+  const claim = useCallback(() => {
+    setClaims(c => c + 1);
+    return () => setClaims(c => c - 1);
+  }, []);
+  const slot: Slot = useMemo(() => ({ node, claim }), [node, claim]);
   return { slot, setNode, drilled: claims > 0 };
 }
 
@@ -46,8 +45,7 @@ export function DrillHeader({
 }) {
   const slot = useContext(ShellHeaderContext);
   const claim = slot?.claim;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => claim?.(), []);
+  useEffect(() => claim?.(), [claim]);
   /* The tabs scroll on a phone: keep the current one in view */
   const stripRef = useStrip<HTMLElement>(value);
   if (!slot?.node) return null;
