@@ -1,14 +1,12 @@
 import { api } from "@/common/api";
 import type { LoginResult } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 
 /* No school code: the server finds the person's schools. schoolId picks one after "choose a school";
    schoolCode is used when a link names the school (reset and invitation links carry ?school=).
    Exactly one of email / username (families may have a school-issued username, AUD-013). */
-export type LoginInput = ({ email: string; username?: never } | { username: string; email?: never }) & {
-  password: string;
-  schoolId?: string;
-  schoolCode?: string;
-};
+export type LoginInput = Omit<ApiBody<"/auth/login", "post">, "email" | "username"> &
+  ({ email: string; username?: never } | { username: string; email?: never });
 
 /* What was typed in the one "Email or username" field: an "@" makes it an email */
 export const identifierOf = (typed: string): { email: string } | { username: string } => {
@@ -57,10 +55,10 @@ export type ChooseAccount = { chooseAccount: true; accounts: AccountChoice[] };
 
 export const isChooseAccount = (r: LoginResult | ChooseAccount): r is ChooseAccount => "chooseAccount" in r && r.chooseAccount;
 
-export const requestOtp = (phone: string) => api.post<OtpRequested>("/auth/otp-requests", { phone }, { auth: false });
+export const requestOtp = (phone: ApiBody<"/auth/otp-requests", "post">["phone"]) => api.post<OtpRequested>("/auth/otp-requests", { phone }, { auth: false });
 
 /* After a "choose an account" answer, the same phone and code again with the account picked */
-export const verifyOtp = (body: { phone: string; code: string; schoolId?: string; userId?: string }) =>
+export const verifyOtp = (body: ApiBody<"/auth/otp-sessions", "post">) =>
   api.post<LoginResult | ChooseAccount>("/auth/otp-sessions", body, { auth: false });
 
 /* An Indian mobile number as people write it (+91, 0, spaces, dashes): 10 digits starting 6-9.

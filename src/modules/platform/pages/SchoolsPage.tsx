@@ -4,7 +4,7 @@ import { Building2, Plus } from "lucide-react";
 import { useDebounce, useListParams } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, SearchInput, Select, StatusBadge, Tabs, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useModuleCatalogue, useSchools, type SchoolSort, type SchoolStatus, type SchoolSummary } from "../api/schools";
+import { useModuleCatalogue, useSchools, type SchoolFilters, type SchoolSort, type SchoolStatus, type SchoolSummary } from "../api/schools";
 
 const SORTS: { value: SchoolSort; label: string }[] = [
   { value: "newest", label: "Newest first" },
@@ -29,7 +29,7 @@ export default function SchoolsPage() {
   const schools = useSchools({
     ...(params.search && { search: params.search }),
     ...(params.status && { status: params.status as SchoolStatus }),
-    ...(params.module && { module: params.module }),
+    ...(params.module && { module: params.module as SchoolFilters["module"] }),
     sort: params.sort as SchoolSort,
     page: params.page,
     limit: params.limit

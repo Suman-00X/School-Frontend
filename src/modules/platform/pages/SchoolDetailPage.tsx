@@ -25,6 +25,7 @@ import {
   useSetModules,
   useSetStudentCount,
   type Invitation,
+  type OptionalModuleKey,
   type SchoolDetail
 } from "../api/schools";
 import { AuditTrail } from "../components/AuditTrail";
@@ -110,7 +111,7 @@ function ModulesCard({ school }: { school: SchoolDetail }) {
               variant="primary"
               loading={save.isPending}
               disabled={!dirty}
-              onClick={() => save.mutate(value, { onSuccess: res => toast.success(res.message) })}
+              onClick={() => save.mutate(value as OptionalModuleKey[], { onSuccess: res => toast.success(res.message) })}
             >
               Save modules
             </Button>

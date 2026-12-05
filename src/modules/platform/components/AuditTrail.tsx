@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Badge, DataTable, EmptyState, Select, type Column } from "@/common/ui";
 import { describeUserAgent, formatDateTime } from "@/common/utils/format";
-import { useAuditLog, type AuditEntry } from "../api/schools";
+import { useAuditLog, type AuditEntry, type AuditFilters } from "../api/schools";
 
 /* What each action is called in the console */
 const ACTION_LABELS: Record<string, string> = {
@@ -70,7 +70,7 @@ export function AuditTrail({ schoolId, limit = 20 }: { schoolId?: string; limit?
   const [family, setFamily] = useState("");
   const [outcome, setOutcome] = useState("");
   const [page, setPage] = useState(1);
-  const log = useAuditLog({ ...(schoolId && { schoolId }), ...(family && { action: family }), ...(outcome && { outcome }), page, limit });
+  const log = useAuditLog({ ...(schoolId && { schoolId }), ...(family && { action: family }), ...(outcome && { outcome: outcome as AuditFilters["outcome"] }), page, limit });
 
   const columns: Column<AuditEntry>[] = [
     { key: "when", header: "When", width: 170, render: e => formatDateTime(e.occurredAt) },

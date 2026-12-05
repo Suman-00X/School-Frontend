@@ -4,7 +4,7 @@ import { CheckCircle2, CircleAlert } from "lucide-react";
 import { compact, useDebounce, useForm } from "@/common/hooks";
 import { Button, ButtonLink, Card, ErrorState, FormActions, Page, PageHeader, Select, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
 import { countryOptions, currencyOptions, timeZoneOptions } from "@/modules/administration";
-import { checkCode, useModuleCatalogue, useOnboardSchool, type Invitation, type SchoolDetail } from "../api/schools";
+import { checkCode, useModuleCatalogue, useOnboardSchool, type Invitation, type OptionalModuleKey, type SchoolDetail } from "../api/schools";
 import { InvitationPanel } from "../components/InvitationPanel";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
 
@@ -118,7 +118,7 @@ export default function OnboardSchoolPage() {
           country: v.country
         },
         admin: { ...compact({ middleName: v.middleName, phone: v.phone }), firstName: v.firstName, lastName: v.lastName, email: v.email },
-        modules: modules ?? []
+        modules: (modules ?? []) as OptionalModuleKey[]
       },
       {
         onSuccess: res => {
