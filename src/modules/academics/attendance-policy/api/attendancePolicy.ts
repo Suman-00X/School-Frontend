@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 /* The school's attendance rules (one per school): how registers are taken, how long they stay
    editable, and who may change a locked one. The mode changes over time, from a date on. */
@@ -25,12 +26,9 @@ export type AttendancePolicy = {
   change?: { mode: AttendanceMode; effectiveFrom: string } | null;
 };
 
-export type AttendancePolicyChanges = Partial<Pick<AttendancePolicy, "editWindowDays" | "overrideRoles" | "periodPresenceThreshold" | "lowAttendanceThreshold" | "lowAttendanceMinDays">> & {
-  mode?: AttendanceMode;
-  /* With mode only; tomorrow at the earliest (the default) */
-  modeEffectiveFrom?: string;
-};
-
+/* modeEffectiveFrom: with mode only; tomorrow at the earliest (the default). classModes is
+   refused (the mode is school-wide) */
+export type AttendancePolicyChanges = Omit<ApiBody<"/academics/attendance/policy", "patch">, "classModes">;
 export const ATTENDANCE_POLICY_PATH = "/academics/attendance/policy";
 
 export const updateAttendancePolicy = (body: AttendancePolicyChanges) => api.patch<AttendancePolicy>(ATTENDANCE_POLICY_PATH, body);

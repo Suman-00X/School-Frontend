@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { formatDate } from "@/common/utils/format";
+import type { ApiBody } from "@/common/api/contract";
 
 /* GET /academics/student-leaves (header's year) and the portal's /me/students/:id/leave-requests:
    leave a parent asked for their child, decided by the class teacher */
@@ -89,7 +90,7 @@ export const leaveDays = (days: number) => (days === 0.5 ? "½ day" : `${days} d
 export const studentName = (l: StudentLeave) => (l.student?.user ? `${l.student.user.firstName} ${l.student.user.lastName}`.trim() : "Student");
 export const sectionName = (l: StudentLeave) => (l.section ? `${l.section.class?.className ?? ""}-${l.section.sectionName}` : "—");
 
-export const decideLeave = ({ id, decision, note }: { id: string; decision: "APPROVED" | "REJECTED"; note?: string }) =>
+export const decideLeave = ({ id, decision, note }: ApiBody<"/academics/student-leaves/{requestId}/decision", "post"> & { id: string }) =>
   api.post<StudentLeave>(`${STUDENT_LEAVES_PATH}/${id}/decision`, { decision, ...(note && { note }) });
 
 /* Students on leave in a section on a date, for the register */

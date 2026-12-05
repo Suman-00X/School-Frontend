@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Who may sit an exam (backend academics/exam-eligibility): the school's rules, and each
    exam's students judged against them. A student gets an admit card only when eligible. */
@@ -14,7 +15,8 @@ export type ExamEligibilityPolicy = {
   updatedAt: string;
 };
 
-export type ExamEligibilityPolicyChanges = Partial<Omit<ExamEligibilityPolicy, "id" | "updatedAt">>;
+export type ExamEligibilityPolicyChanges = ApiBody<"/academics/exam-eligibility/policy", "patch">;
+type ExemptionInput = ApiBody<"/academics/exams/{examId}/eligibility-exemptions", "post">;
 
 export type StudentEligibility = {
   studentId: string;
@@ -50,7 +52,7 @@ export const eligibilityPath = (examId: string) => `/academics/exams/${examId}/e
 export const updateExamEligibilityPolicy = (body: ExamEligibilityPolicyChanges) =>
   api.patch<ExamEligibilityPolicy>(EXAM_ELIGIBILITY_POLICY_PATH, body);
 
-export const exemptStudent = ({ examId, studentId, reason }: { examId: string; studentId: string; reason: string }) =>
+export const exemptStudent = ({ examId, studentId, reason }: ExemptionInput & { examId: string }) =>
   api.post(`/academics/exams/${examId}/eligibility-exemptions`, { studentId, reason });
 
 export const removeExemption = ({ examId, studentId }: { examId: string; studentId: string }) =>

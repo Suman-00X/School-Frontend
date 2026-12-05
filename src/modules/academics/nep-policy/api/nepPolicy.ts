@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 
 /* What the school opts into under NEP 2020 (backend academics/nep-policy): the Holistic
    Progress Card for chosen stages (Exams & results), and the UDISE+ / APAAR student files */
@@ -19,7 +20,7 @@ export type NepPolicy = {
   updatedAt: string;
 };
 
-export type NepPolicyChanges = Partial<Pick<NepPolicy, "holisticProgressCard" | "hpcStages" | "udiseExport" | "apaarExport" | "udiseCode">>;
+export type NepPolicyChanges = ApiBody<"/academics/nep-policy", "patch">;
 
 export const updateNepPolicy = (changes: NepPolicyChanges) => api.patch<NepPolicy>(NEP_POLICY_PATH, changes);
 
