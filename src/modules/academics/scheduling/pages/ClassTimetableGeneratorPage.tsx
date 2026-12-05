@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { History, Sparkles } from "lucide-react";
 import { errorMessage } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Card, Field, FormActions, MultiSelect, Page, PageHeader, RadioGroup, Stepper, useToast } from "@/common/ui";

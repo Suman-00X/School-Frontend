@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight, ListOrdered, UserPlus, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useListParams } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, Select, StatusBadge } from "@/common/ui";
 import { RollNumberRuleCard } from "../../classes/components/RollNumberRuleCard";

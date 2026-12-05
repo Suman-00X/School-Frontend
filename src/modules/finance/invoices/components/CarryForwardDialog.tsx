@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRightLeft, CheckCircle2 } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Alert, Button, DataTable, Dialog, EmptyState, Kpi, Select, TextInput, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useMoney } from "@/common/hooks";

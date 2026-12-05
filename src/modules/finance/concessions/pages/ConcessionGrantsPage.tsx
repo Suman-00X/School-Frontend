@@ -1,7 +1,7 @@
 /* FI-05 · Concession grants (Grants): who has which concession, per year */
 import { useMemo, useState } from "react";
 import { Gift, Plus, Undo2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, PersonCell, Select, useConfirm, useToast, type Option } from "@/common/ui";

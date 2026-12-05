@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode } f
 import { ListOrdered } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, ButtonLink, DescriptionList, Drawer, Select, Tabs, TextInput, Textarea, useToast, type TabItem } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";

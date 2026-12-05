@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { EyeOff, ListChecks, MessageSquareWarning, Plus } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, Select, Tabs, TextInput, useTabParam, type Column } from "@/common/ui";

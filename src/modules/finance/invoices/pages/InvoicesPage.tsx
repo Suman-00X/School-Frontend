@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowRightLeft, FilePlus2, ReceiptText, SquarePlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Field, Page, PageIntro, Select, Switch, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";

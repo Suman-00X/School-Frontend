@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { errorMessage, fetchAll } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Checkbox, DescriptionList, Dialog, Field, RadioGroup, Select, SkeletonBlock, Stepper, useToast, type Option } from "@/common/ui";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";

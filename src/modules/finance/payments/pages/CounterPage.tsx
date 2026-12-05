@@ -1,7 +1,7 @@
 /* FI-08 · Collect payment at the counter: pick a student, see what is due, take a payment, print the receipt */
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Page, PageIntro } from "@/common/ui";
 import { studentName, useStudentRecord } from "@/modules/users";
 import { isOpen, useStatement } from "../../invoices/api/invoices";

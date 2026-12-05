@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRightLeft, Armchair, CircleStop, MoreHorizontal, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, PersonCell, Select, StatusBadge, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";

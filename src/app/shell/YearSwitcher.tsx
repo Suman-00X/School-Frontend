@@ -1,4 +1,4 @@
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Badge, Select } from "@/common/ui";
 
 /* The header's academic year (in the drawer on a narrow screen) */

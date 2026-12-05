@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, Check, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { errorMessage } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, Kpi, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";

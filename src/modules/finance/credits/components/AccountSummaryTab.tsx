@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { api } from "@/common/api";
 import { useApiMutation, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, useConfirm, useToast } from "@/common/ui";

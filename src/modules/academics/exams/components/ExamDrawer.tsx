@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";

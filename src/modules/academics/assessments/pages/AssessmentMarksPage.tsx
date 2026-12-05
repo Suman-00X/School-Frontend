@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { NotebookPen, Pencil, Save, Trash2 } from "lucide-react";
 import { isVersionConflict } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";

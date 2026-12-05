@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, Drawer, Field, SkeletonBlock, Textarea, useConfirm, useToast } from "@/common/ui";

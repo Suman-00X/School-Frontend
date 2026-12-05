@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckCircle2, EyeOff, Megaphone, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";

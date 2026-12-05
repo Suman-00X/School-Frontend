@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { Archive, ArrowUpRight, CalendarCheck, Check, Plus } from "lucide-react";
 import type { AcademicYear } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Button, Card } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { PROMOTION_PAGE } from "../../shared/utils/paths";

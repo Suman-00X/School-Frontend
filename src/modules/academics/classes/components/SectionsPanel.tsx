@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ListOrdered, ListPlus, Pencil } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
 import { Alert, Button, Card, DataTable, EmptyState } from "@/common/ui";
 import type { SchoolClass } from "../api/classes";

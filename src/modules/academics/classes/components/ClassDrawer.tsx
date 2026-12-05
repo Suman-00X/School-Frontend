@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
 import { DeleteRecordButton } from "@/common/components/delete-record";

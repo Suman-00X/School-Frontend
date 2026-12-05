@@ -1,5 +1,5 @@
 import { FilePlus2, Receipt, Trash2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useMoney } from "@/common/hooks";
 import { Badge, Button, ButtonLink } from "@/common/ui";

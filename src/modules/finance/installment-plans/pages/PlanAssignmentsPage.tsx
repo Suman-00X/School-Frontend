@@ -1,7 +1,7 @@
 /* FI-02 · Plan assignments (Student plans): students who pay by a plan other than their structure's default */
 import { useState } from "react";
 import { CalendarClock, Plus, RotateCcw, Shuffle } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, PersonCell, Select, useConfirm, useToast } from "@/common/ui";

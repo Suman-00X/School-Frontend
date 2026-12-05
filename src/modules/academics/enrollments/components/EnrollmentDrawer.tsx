@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpRight, LogOut } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, StatusBadge, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";

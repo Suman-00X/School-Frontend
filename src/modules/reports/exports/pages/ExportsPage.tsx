@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarCheck, ClipboardList, FileWarning, Receipt, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { EmptyState, Page, PageIntro, Select, TextInput } from "@/common/ui";
 import { SectionSelect } from "@/modules/academics";
 import { examOption, useExams } from "../../shared/api/exams";

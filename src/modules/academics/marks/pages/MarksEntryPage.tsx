@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PenLine, Save, Undo2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, PageHeader, SkeletonBlock, useConfirm } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { paperTitle, timeRange } from "../../exams/api/exams";

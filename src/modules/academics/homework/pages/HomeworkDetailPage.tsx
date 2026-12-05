@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Download, FileText, Pencil, Paperclip, Trash2, Upload } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";

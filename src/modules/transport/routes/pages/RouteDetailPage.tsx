@@ -3,7 +3,7 @@ import { isApiError } from "@/common/api";
 import { useNavigate, useParams } from "react-router-dom";
 import { ClipboardList, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiGet, useApiList, useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {

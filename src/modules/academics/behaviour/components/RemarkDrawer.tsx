@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Alert, Badge, Button, DescriptionList, Drawer, ErrorState, Field, RadioGroup, Select, SkeletonBlock, Switch, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";

@@ -1,6 +1,6 @@
 /* FI-03 · Fee structures (list): what each class pays in the selected year */
 import { Layers, Plus, Star } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { Badge, ButtonLink, Card, DataTable, EmptyState, PageHeader, Select } from "@/common/ui";

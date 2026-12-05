@@ -5,7 +5,7 @@
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CheckCheck, Clock, MessageSquareText, PenLine, Plus } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Page, PageIntro, Select, SkeletonBlock, Tabs, type Column } from "@/common/ui";
 import { formatDateTime, todayIso } from "@/common/utils/format";

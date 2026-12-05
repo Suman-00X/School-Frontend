@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { errorMessage, isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, Select, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";

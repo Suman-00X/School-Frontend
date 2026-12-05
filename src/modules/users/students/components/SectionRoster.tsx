@@ -1,5 +1,5 @@
 import { Layers } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Badge, DataTable, EmptyState, PersonCell, Select, StatusBadge } from "@/common/ui";
 import { enumLabel } from "@/common/utils/format";
 import { sectionLabel, useClasses, useRoster, useSections } from "../api/placement";

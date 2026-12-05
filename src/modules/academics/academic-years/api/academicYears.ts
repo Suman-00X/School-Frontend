@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { api, type AcademicYear } from "@/common/api";
-import { academicYearsQueryKey } from "@/common/academic-year/AcademicYearProvider";
+import { academicYearsQueryKey } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
 

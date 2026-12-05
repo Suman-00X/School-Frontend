@@ -1,7 +1,7 @@
 /* FI-13 · Income summary: fee income by fee head, late fees, concessions, other income, expenses and the surplus for a period */
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useListParams, useMoney } from "@/common/hooks";
 import { Card, ErrorState, PageHeader, SkeletonBlock, TextInput } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";

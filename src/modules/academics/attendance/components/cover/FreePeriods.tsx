@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CalendarOff, Coffee } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Select, TextInput } from "@/common/ui";

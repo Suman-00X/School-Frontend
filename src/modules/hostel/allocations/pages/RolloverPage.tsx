@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CalendarSync } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { ButtonLink, Button, Card, DataTable, EmptyState, Field, FormActions, Page, Select, Stepper, Switch, useToast, type Column } from "@/common/ui";

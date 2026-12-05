@@ -1,7 +1,7 @@
 /* FI-02 · Installment plans (Plans): how the selected year's fees are spread, one card per plan */
 import { useState } from "react";
 import { CalendarRange, Pencil, Plus, Trash2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonBlock, useConfirm, useToast } from "@/common/ui";

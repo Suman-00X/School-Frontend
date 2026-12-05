@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Lock, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Menu, MenuItem, Tabs, useConfirm, useToast } from "@/common/ui";

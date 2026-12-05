@@ -1,7 +1,7 @@
 /* AC-13 · Exams and papers: one exam, its papers by section and its date sheet */
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { ErrorState, Page, SkeletonBlock, useTabParam, type TabItem } from "@/common/ui";

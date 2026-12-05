@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Card, Page, PageHeader } from "@/common/ui";
 import { AdmissionAgeCard } from "../components/AdmissionAgeCard";
 import { AdmissionNumberCard } from "../components/AdmissionNumberCard";

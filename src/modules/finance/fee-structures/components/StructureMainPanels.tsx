@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Card, Field, RadioGroup, Select, SkeletonBlock, TextInput, Textarea, type Option } from "@/common/ui";
 import { useFeeHeadOptions } from "../../fee-heads";
 import { useClassOptions } from "../../shared";

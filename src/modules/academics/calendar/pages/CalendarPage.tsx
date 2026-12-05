@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CalendarDays, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
 import {
   Badge,

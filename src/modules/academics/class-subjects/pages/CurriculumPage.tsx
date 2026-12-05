@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useListParams } from "@/common/hooks";
 import { Button, Page, PageHeader, Tabs, useTabParam } from "@/common/ui";
 import { useClassSectionPick } from "../../shared/components/ClassSectionPicker";

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiGet } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Card, ErrorState, Page, Skeleton, useTabParam, type TabItem } from "@/common/ui";

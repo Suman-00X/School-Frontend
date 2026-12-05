@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { History } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, ErrorState, SkeletonBlock, StatusBadge } from "@/common/ui";
 import { formatDate, formatMoney, hhmm } from "@/common/utils/format";

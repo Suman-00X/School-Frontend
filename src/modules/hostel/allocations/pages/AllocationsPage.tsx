@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CalendarSync, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Button, ButtonLink, Card, Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { AllocateDrawer, type AllocatePrefill } from "../components/AllocateDrawer";
 import { AllocationDrawer } from "../components/AllocationDrawer";

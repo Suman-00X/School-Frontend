@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, TextInput, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, Textarea, useConfirm, useToast } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { errorMessage } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, Stepper, useConfirm, useToast } from "@/common/ui";

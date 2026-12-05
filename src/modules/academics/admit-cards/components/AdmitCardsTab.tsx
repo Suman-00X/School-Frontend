@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, FileBadge, MoreHorizontal, ShieldCheck, ShieldOff } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useSchoolCurrency } from "@/common/hooks";

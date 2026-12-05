@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BookOpen, Plus, Repeat, Settings2, Trash2, UserMinus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PersonCell, useConfirm, useToast } from "@/common/ui";
 import { ClassSectionPicker, type ClassSectionPick } from "../../shared/components/ClassSectionPicker";

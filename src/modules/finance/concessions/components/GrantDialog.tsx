@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Select, Textarea, useToast, type Option } from "@/common/ui";
 import { StudentSelect } from "@/modules/users";

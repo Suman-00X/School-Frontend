@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { FileSpreadsheet, MoreHorizontal, Pencil, PenLine, Plus, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, ErrorState, Menu, MenuItem, Select, SkeletonBlock, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Card, DataTable, EmptyState, Kpi, Select, SkeletonBlock, StatusBadge } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";

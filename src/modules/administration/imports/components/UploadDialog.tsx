@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Download } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Button, Checkbox, Dialog, FileDrop, Select, TextInput, useToast } from "@/common/ui";
 import { downloadTemplate, useImportTypes, useUpload, type ImportKind, type UploadOptions } from "../api/imports";
 

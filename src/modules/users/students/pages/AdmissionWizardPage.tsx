@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AcademicYear } from "@/common/api";
 import { CalendarRange, ChevronLeft, ChevronRight, Layers } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, PageLoader, Stepper, useToast, useUnsavedGuard } from "@/common/ui";

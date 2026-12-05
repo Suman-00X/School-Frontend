@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Lock, Trash2 } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Card, Textarea, useConfirm, useToast } from "@/common/ui";

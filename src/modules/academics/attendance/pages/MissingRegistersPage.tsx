@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarRange, CheckCircle2, ChevronDown, ChevronRight, Lock } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Kpi, PageIntro, roleLabel, Select, TextInput, type Column } from "@/common/ui";

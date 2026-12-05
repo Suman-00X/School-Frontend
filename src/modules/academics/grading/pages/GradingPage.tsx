@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FlaskConical, Layers, Plus, Scale, Sigma } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, Select, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";

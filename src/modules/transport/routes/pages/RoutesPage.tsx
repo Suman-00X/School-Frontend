@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Route as RouteIcon } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageIntro, Select, type Column } from "@/common/ui";
 import { SeatsBar } from "../../shared/components/SeatsBar";

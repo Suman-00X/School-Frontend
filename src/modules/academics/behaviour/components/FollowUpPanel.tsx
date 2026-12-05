@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Check, ListChecks, Plus, RotateCcw, X } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, Card, FormActions, Select, Switch, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";

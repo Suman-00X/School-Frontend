@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarDays, Clock } from "lucide-react";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Card, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, Tabs, useTabParam, type TabItem } from "@/common/ui";

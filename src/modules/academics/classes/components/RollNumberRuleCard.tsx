@@ -1,6 +1,6 @@
 import { ListOrdered } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import { Button, Card, RadioGroup, useConfirm, useToast } from "@/common/ui";
 import { SECTIONS_PATH } from "../api/sections";

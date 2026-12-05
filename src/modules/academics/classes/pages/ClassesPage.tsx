@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ListPlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
+import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, Page, PageHeader, Skeleton, SkeletonBlock, Tabs } from "@/common/ui";
 import { byClassOrder, CLASSES_PATH, useClassLevels, type SchoolClass } from "../api/classes";
