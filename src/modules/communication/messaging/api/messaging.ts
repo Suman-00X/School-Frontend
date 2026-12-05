@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 import type { OutboundChannel } from "../../shared/utils/channels";
 
 /* Communication › Messaging (AUD-033): the school's senders, template registrations, fallback
@@ -50,13 +51,7 @@ export type MessagingSettings = {
 };
 
 /* "" or null clears a value; routes: [] removes a type's order */
-export type MessagingSettingsChanges = {
-  sms?: { ownSender?: boolean; senderId?: string | null; entityId?: string | null; schoolName?: string | null };
-  whatsapp?: { ownNumber?: boolean; phoneNumberId?: string | null; accessToken?: string | null };
-  email?: { fromName?: string | null; replyTo?: string | null };
-  routes?: Partial<Record<RoutableType, OutboundChannel[]>>;
-};
-
+export type MessagingSettingsChanges = ApiBody<"/communication/messaging/settings", "patch">;
 export type TemplateChannel = "SMS" | "WHATSAPP";
 export type Registration = {
   dltTemplateId: string | null;
@@ -80,9 +75,9 @@ export type MessageTemplate = {
   platform: Partial<Registration> | null;
 };
 
-export type TemplateRegistration =
-  | { dltTemplateId: string; providerTemplateId?: string | null }
-  | { whatsappName: string; whatsappLanguage?: string | null };
+/* An SMS template's DLT ids or a WhatsApp template's name (the channel says which) */
+export type TemplateRegistration = ApiBody<"/communication/messaging/templates/{channel}/{templateKey}", "put"> &
+  ({ dltTemplateId: string } | { whatsappName: string });
 
 export type MessagingUsage = {
   currentMonth: string;
