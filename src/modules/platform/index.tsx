@@ -1,8 +1,11 @@
 import type { RouteObject } from "react-router-dom";
 import { PlatformLayout } from "./components/PlatformLayout";
+import AuditLogPage from "./pages/AuditLogPage";
+import DeletedSchoolsPage from "./pages/DeletedSchoolsPage";
 import OnboardSchoolPage from "./pages/OnboardSchoolPage";
 import SchoolDetailPage from "./pages/SchoolDetailPage";
 import SchoolsPage from "./pages/SchoolsPage";
+import SecurityPage from "./pages/SecurityPage";
 import SystemAdminSignInPage from "./pages/SystemAdminSignInPage";
 import { RequireSystemAdmin } from "./shared/guards";
 
@@ -20,7 +23,10 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <SchoolsPage /> },
           { path: "tenants/new", element: <OnboardSchoolPage /> },
-          { path: "tenants/:schoolId", element: <SchoolDetailPage /> }
+          { path: "tenants/:schoolId", element: <SchoolDetailPage /> },
+          { path: "deleted-schools", element: <DeletedSchoolsPage /> },
+          { path: "audit-log", element: <AuditLogPage /> },
+          { path: "security", element: <SecurityPage /> }
         ]
       }
     ]

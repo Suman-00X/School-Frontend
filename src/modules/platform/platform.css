@@ -243,16 +243,6 @@
   color: var(--text-3);
 }
 
-.invite-link {
-  display: flex;
-  gap: 8px;
-}
-.invite-link .input {
-  flex: 1;
-  min-width: 0;
-  font-size: 12.5px;
-}
-
 /* School detail */
 .detail-layout {
   display: grid;
@@ -279,4 +269,57 @@
 }
 .admin-row-end {
   align-items: flex-end;
+}
+
+/* Sign-in: setting up an authenticator app, recovery codes */
+.enrol-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.enrol-steps li {
+  display: grid;
+  gap: 6px;
+}
+.enrol-secret {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  user-select: all;
+  word-break: break-all;
+}
+.recovery-codes {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 14px;
+  user-select: all;
+}
+
+/* Lifecycle: exports, deletion, audit entries */
+.lifecycle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.lifecycle-row:first-child {
+  border-top: 0;
+}
+.audit-details {
+  font-size: 12.5px;
+  color: var(--text-3);
+  word-break: break-word;
 }

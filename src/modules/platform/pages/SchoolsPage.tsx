@@ -73,7 +73,19 @@ export default function SchoolsPage() {
         );
       }
     },
-    { key: "status", header: "Status", width: 120, render: s => <StatusBadge status={s.status} /> },
+    {
+      key: "status",
+      header: "Status",
+      width: 150,
+      render: s =>
+        s.deletion ? (
+          <Badge tone="danger" dot>
+            Deleting {formatDate(s.deletion.dueAt)}
+          </Badge>
+        ) : (
+          <StatusBadge status={s.status} />
+        )
+    },
     { key: "createdAt", header: "Onboarded", width: 130, render: s => formatDate(s.createdAt) }
   ];
 

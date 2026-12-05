@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Ban, MailPlus, Pencil, RotateCcw } from "lucide-react";
+import { MailPlus, Pencil } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import {
   Alert,
@@ -15,7 +15,6 @@ import {
   PageLoader,
   StatusBadge,
   TextInput,
-  useConfirm,
   useToast
 } from "@/common/ui";
 import { formatDate, formatDateTime, fullName } from "@/common/utils/format";
@@ -24,15 +23,17 @@ import {
   useModuleCatalogue,
   useSchool,
   useSetModules,
-  useSetStatus,
   useSetStudentCount,
   type Invitation,
   type SchoolDetail
 } from "../api/schools";
+import { AuditTrail } from "../components/AuditTrail";
 import { InvitationPanel } from "../components/InvitationPanel";
+import { CodeCard, DeletionCard, ExportsCard, LifecycleBanner, SuspensionCard } from "../components/LifecycleCards";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
 
-/* PL-04. One school: its profile, administrators, modules and status */
+/* PL-04. One school: its profile, administrators, modules, access (suspend/resume), exports,
+   deletion, code and its entries in the platform audit trail */
 export default function SchoolDetailPage() {
   const { schoolId = "" } = useParams();
   const school = useSchool(schoolId);
@@ -52,16 +53,25 @@ export default function SchoolDetailPage() {
         }
         breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: s.name }]}
       />
-      <div className="detail-layout">
-        <div className="stack">
-          {/* A new answer from the server (a save, another system admin's change) starts the switches afresh */}
-          <ModulesCard key={s.modules.join(",")} school={s} />
-        </div>
-        <div className="stack">
-          <StudentsCard key={s.studentCount ?? "none"} school={s} />
-          <ProfileCard school={s} />
-          <AdminsCard school={s} />
-          <StatusCard school={s} />
+      <div className="stack">
+        <LifecycleBanner school={s} />
+        <div className="detail-layout">
+          <div className="stack">
+            {/* A new answer from the server (a save, another system admin's change) starts the switches afresh */}
+            <ModulesCard key={s.modules.join(",")} school={s} />
+            <ExportsCard school={s} />
+            <Card title="Audit trail" subtitle="What system admins and the platform did to this school">
+              <AuditTrail schoolId={s.id} limit={10} />
+            </Card>
+          </div>
+          <div className="stack">
+            <StudentsCard key={s.studentCount ?? "none"} school={s} />
+            <ProfileCard school={s} />
+            <AdminsCard school={s} />
+            <SuspensionCard school={s} />
+            <CodeCard school={s} />
+            <DeletionCard school={s} />
+          </div>
         </div>
       </div>
     </Page>
@@ -246,46 +256,6 @@ function AdminsCard({ school }: { school: SchoolDetail }) {
           </div>
         ))}
         {sent && <InvitationPanel invitation={sent.invitation} email={sent.email} />}
-      </div>
-    </Card>
-  );
-}
-
-function StatusCard({ school }: { school: SchoolDetail }) {
-  const setStatus = useSetStatus(school.id);
-  const confirm = useConfirm();
-  const toast = useToast();
-  const active = school.status === "ACTIVE";
-
-  const change = async () => {
-    const ok = await confirm(
-      active
-        ? {
-            title: `Suspend ${school.name}?`,
-            message: "Nobody in the school can sign in or use it until it is reactivated. Its records are kept.",
-            confirmLabel: "Suspend school",
-            tone: "danger"
-          }
-        : { title: `Reactivate ${school.name}?`, message: "Everyone in the school can sign in again.", confirmLabel: "Reactivate", tone: "primary" }
-    );
-    if (!ok) return;
-    setStatus.mutate(active ? "SUSPENDED" : "ACTIVE", { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
-  };
-
-  return (
-    <Card title="Status">
-      <div className="stack-sm">
-        <p className="muted">{active ? "The school is active. Suspend it to lock everyone out without losing data." : "The school is suspended: nobody can sign in."}</p>
-        <div>
-          <Button
-            variant={active ? "danger" : "primary"}
-            icon={active ? <Ban size={15} /> : <RotateCcw size={15} />}
-            loading={setStatus.isPending}
-            onClick={() => void change()}
-          >
-            {active ? "Suspend school" : "Reactivate school"}
-          </Button>
-        </div>
       </div>
     </Card>
   );

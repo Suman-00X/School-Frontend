@@ -264,7 +264,7 @@ function CodeHint({ state, code }: { state: CodeState; code: string }) {
     );
   if (state === "invalid") return <>2-20 letters, digits or dashes</>;
   if (state === "checking") return <>Checking…</>;
-  return <>Staff use it on links; it can't be changed later.</>;
+  return <>Staff use it to sign in and on links. It can be changed later; the old code keeps working.</>;
 }
 
 /* After onboarding: the invitation, and where to go next */

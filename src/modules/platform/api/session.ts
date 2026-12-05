@@ -2,7 +2,14 @@
    learns who is signed in from GET /platform/auth/me. When a call answers 401 the session is
    over; the console listens here to send the admin back to sign-in, saying why. */
 
-export type SystemAdmin = { id: string; name: string; email: string };
+export type SystemAdmin = {
+  id: string;
+  name: string;
+  email: string;
+  /* When the authenticator app was set up */
+  twoFactorEnabledAt?: string | null;
+  recoveryCodesLeft?: number;
+};
 
 const listeners = new Set<() => void>();
 let endedMessage: string | null = null;
