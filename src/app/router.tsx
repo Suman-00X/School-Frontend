@@ -74,7 +74,7 @@ export const router = createBrowserRouter([
                   addOn("inventory", inventoryRoutes),
                   addOn("reports", reportsRoutes),
                   addOn("files", filesRoutes),
-                  ...helpdeskRoutes,
+                  addOn("helpdesk", helpdeskRoutes),
                   ...privacyRoutes,
                   ...administrationRoutes,
                   {

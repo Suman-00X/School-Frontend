@@ -42,7 +42,7 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 const ACCESS_REFETCH_MS = 2 * 60_000;
 
 /* The modules a school can be without (the platform switches them on per school) */
-const ADD_ON_MODULES = ["finance", "communication", "reports", "files", "library", "transport", "hostel", "hr", "inventory"];
+const ADD_ON_MODULES = ["finance", "communication", "reports", "files", "library", "transport", "hostel", "hr", "inventory", "helpdesk"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
