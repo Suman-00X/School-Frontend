@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Plus } from "lucide-react";
 import { useDebounce, useListParams } from "@/common/hooks";
@@ -22,9 +22,11 @@ export default function SchoolsPage() {
   const { params, setParams, setPage } = useListParams({ search: "", status: "", module: "", sort: "newest" });
   const [search, setSearch] = useState(params.search);
   const debounced = useDebounce(search.trim(), 250);
-  useEffect(() => {
-    if (debounced !== params.search) setParams({ search: debounced });
-  }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.search) setParams({ search: next });
+  });
+  useEffect(() => pushSearch(debounced), [debounced]);
 
   const schools = useSchools({
     ...(params.search && { search: params.search }),
