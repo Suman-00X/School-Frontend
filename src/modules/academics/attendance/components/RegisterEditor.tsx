@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCheck, Coffee, Lock } from "lucide-react";
 import { isApiError, isVersionConflict } from "@/common/api";
@@ -96,7 +96,7 @@ export function RegisterEditor({
   const [dirty, setDirty] = useState(false);
   /* Another day, section, tab or page would drop the marks: ask first */
   useUnsavedGuard(dirty);
-  const [subjectId, setSubjectId] = useState("");
+  const [subjectId, setSubjectId] = useState(defaultSubjectId ?? "");
   const [note, setNote] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -107,21 +107,21 @@ export function RegisterEditor({
   const data = reg.data;
   const registerId = `${sectionId}|${date}|${kind}|${periodNumber}`;
 
-  /* Load the saved marks when a register opens, and on later loads unless there are unsaved changes */
-  const loaded = useRef<string | null>(null);
-  const dirtyRef = useRef(false);
-  dirtyRef.current = dirty;
-  useEffect(() => {
-    if (!data) return;
-    if (loaded.current === registerId && dirtyRef.current) return;
-    loaded.current = registerId;
-    setMarks(Object.fromEntries(data.students.map(s => [s.studentId, { status: s.status, remarks: s.remarks ?? "" }])));
-    setDirty(false);
-    setRowErrors({});
-    setError(null);
-    setConflict(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, registerId]);
+  /* Load the saved marks when a register opens, and on later loads unless there are unsaved changes
+     (adjusted while rendering when the data or the register changes, not in an effect) */
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const [seen, setSeen] = useState<{ data: RegisterDay | undefined; registerId: string } | null>(null);
+  if (!seen || seen.data !== data || seen.registerId !== registerId) {
+    setSeen({ data, registerId });
+    if (data && !(loadedId === registerId && dirty)) {
+      setLoadedId(registerId);
+      setMarks(Object.fromEntries(data.students.map(s => [s.studentId, { status: s.status, remarks: s.remarks ?? "" }])));
+      setDirty(false);
+      setRowErrors({});
+      setError(null);
+      setConflict(false);
+    }
+  }
 
   /* After a conflict: drop the marks set here and show the register as saved by the other person */
   const showSaved = () => {
@@ -133,11 +133,14 @@ export function RegisterEditor({
     setConflict(false);
   };
 
-  useEffect(() => {
+  /* Another register (or its timetabled subject changed): start the subject, note and reason afresh */
+  const [seenFor, setSeenFor] = useState({ registerId, defaultSubjectId });
+  if (seenFor.registerId !== registerId || seenFor.defaultSubjectId !== defaultSubjectId) {
+    setSeenFor({ registerId, defaultSubjectId });
     setSubjectId(defaultSubjectId ?? "");
     setNote("");
     setOverrideReason("");
-  }, [registerId, defaultSubjectId]);
+  }
 
   const students = useMemo(() => data?.students ?? [], [data]);
   const sessionKind = kind === "FORENOON" || kind === "AFTERNOON";
