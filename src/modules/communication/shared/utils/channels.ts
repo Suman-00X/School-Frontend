@@ -36,6 +36,9 @@ export const DELIVERY_META: Record<DeliveryStatus, { label: string; color: strin
 export const OUTBOUND_CHANNELS = ["EMAIL", "SMS", "WHATSAPP"] as const;
 export type OutboundChannel = (typeof OUTBOUND_CHANNELS)[number];
 
-/* Who an announcement can go to (the API's audience roles) */
-export const AUDIENCE_ROLES = ["ADMIN", "PRINCIPAL", "ACCOUNTANT", "STAFF", "TEACHER", "STUDENT", "PARENT"] as const;
+/* Who an announcement can go to (the API's audience roles): the school's roles, and the
+   managers of the add-on modules, listed apart */
+export const CORE_AUDIENCE_ROLES = ["ADMIN", "PRINCIPAL", "ACCOUNTANT", "STAFF", "TEACHER", "STUDENT", "PARENT"] as const;
+export const MANAGER_AUDIENCE_ROLES = ["HR_MANAGER", "LIBRARIAN", "TRANSPORT_MANAGER", "HOSTEL_MANAGER", "INVENTORY_MANAGER", "HELPDESK_MANAGER"] as const;
+export const AUDIENCE_ROLES = [...CORE_AUDIENCE_ROLES, ...MANAGER_AUDIENCE_ROLES] as const;
 export type AudienceRole = (typeof AUDIENCE_ROLES)[number];

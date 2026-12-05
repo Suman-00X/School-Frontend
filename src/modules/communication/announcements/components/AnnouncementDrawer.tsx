@@ -5,7 +5,7 @@ import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Card, Checkbox, DescriptionList, Drawer, Field, MultiSelect, roleLabel, SkeletonBlock, StackedBar, TextInput, Textarea, useToast, ErrorState } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { ChannelIcons, ChannelPicker } from "../../shared/components/ChannelPicker";
-import { AUDIENCE_ROLES, CHANNEL_META, CHANNELS, DELIVERY_META, type AudienceRole, type Channel, type DeliveryStatus } from "../../shared/utils/channels";
+import { CHANNEL_META, CHANNELS, CORE_AUDIENCE_ROLES, DELIVERY_META, MANAGER_AUDIENCE_ROLES, type AudienceRole, type Channel, type DeliveryStatus } from "../../shared/utils/channels";
 import {
   ANNOUNCEMENTS_PATH,
   createAnnouncement,
@@ -209,10 +209,20 @@ function Editor({
         <TextInput label="Title" required autoFocus={!announcement} maxLength={TITLE_MAX} placeholder="e.g. School closed on Friday" {...form.text("title")} />
         <Textarea label="Announcement" required rows={8} maxLength={BODY_MAX} hint={`${values.body.length} / ${BODY_MAX} characters · plain text`} {...form.text("body")} />
         <Field label="Who gets it" required error={errors.roles} hint="Everyone with these roles">
-          <div className="audience-roles" role="group" aria-label="Audience">
-            {AUDIENCE_ROLES.map(r => (
-              <Checkbox key={r} label={roleLabel(r)} checked={values.roles.includes(r)} onChange={() => toggleRole(r)} />
-            ))}
+          <div className="stack-sm">
+            <div className="audience-roles" role="group" aria-label="Audience">
+              {CORE_AUDIENCE_ROLES.map(r => (
+                <Checkbox key={r} label={roleLabel(r)} checked={values.roles.includes(r)} onChange={() => toggleRole(r)} />
+              ))}
+            </div>
+            <div className="small muted" id="audience-managers">
+              Module managers
+            </div>
+            <div className="audience-roles" role="group" aria-labelledby="audience-managers">
+              {MANAGER_AUDIENCE_ROLES.map(r => (
+                <Checkbox key={r} label={roleLabel(r)} checked={values.roles.includes(r)} onChange={() => toggleRole(r)} />
+              ))}
+            </div>
           </div>
         </Field>
         {/* Always shown (disabled until students or parents are picked), so the form never shifts */}
