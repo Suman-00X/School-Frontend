@@ -349,6 +349,10 @@ export const POLICY_SETTING_KEYS: (keyof PolicySettings)[] = [
   "subjects"
 ];
 
+/* A published report card's status on the portal */
+export const PUBLICATION_STATUS_LABELS = { CURRENT: "On the portal", SUPERSEDED: "Replaced", WITHDRAWN: "Withdrawn" } as const;
+export const PUBLICATION_STATUS_TONES = { CURRENT: "success", SUPERSEDED: "neutral", WITHDRAWN: "warning" } as const;
+
 const LINE_LABELS: Partial<Record<LineStatus, string>> = { NOT_RECORDED: "Not entered", ABSENT: "Absent", EXEMPT: "Exempt" };
 
 /* "Passed", "Absent"… for a subject line */

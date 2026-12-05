@@ -6,10 +6,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { checkIntegrity, publish, publishVersion, withdraw, type Integrity, type Publication, type Source } from "../api/reportCards";
-
-const STATUS_TONES = { CURRENT: "success", SUPERSEDED: "neutral", WITHDRAWN: "warning" } as const;
-const STATUS_LABELS = { CURRENT: "On the portal", SUPERSEDED: "Replaced", WITHDRAWN: "Withdrawn" } as const;
+import { checkIntegrity, PUBLICATION_STATUS_LABELS, PUBLICATION_STATUS_TONES, publish, publishVersion, withdraw, type Integrity, type Publication, type Source } from "../api/reportCards";
 
 /* Every query this page shows that publishing changes */
 const RESULT_QUERY_PREFIXES = ["/academics/exams", "/academics/assessment-schemes", "/academics/report-cards"];
@@ -108,8 +105,8 @@ export function PublicationPanel({
       key: "status",
       header: "Status",
       render: v => (
-        <Badge tone={STATUS_TONES[v.status]} dot>
-          {STATUS_LABELS[v.status]}
+        <Badge tone={PUBLICATION_STATUS_TONES[v.status]} dot>
+          {PUBLICATION_STATUS_LABELS[v.status]}
         </Badge>
       )
     },

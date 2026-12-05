@@ -5,6 +5,7 @@ import { Badge, Button, Card, DataTable, Drawer, EmptyState, Select, useToast, t
 import { formatDateTime, fullName, pct } from "@/common/utils/format";
 import {
   downloadSnapshotPdf,
+  PUBLICATION_STATUS_LABELS,
   SNAPSHOTS_PATH,
   sourcePaths,
   type Publication,
@@ -14,8 +15,6 @@ import {
 } from "../api/reportCards";
 import { ReportCardView } from "./ReportCardView";
 import { ResultBadge } from "./ResultBits";
-
-const STATUS_LABELS = { CURRENT: "On the portal", SUPERSEDED: "Replaced", WITHDRAWN: "Withdrawn" } as const;
 
 /* AC-15 Snapshots: report cards exactly as published, every version (sealed; a changed one is refused) */
 export function SnapshotsPanel({ source, sectionId, versions }: { source: Source; sectionId: string; versions: Publication[] }) {
@@ -77,7 +76,7 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
           </Badge>
         ) : s.publicationStatus ? (
           <Badge tone={s.publicationStatus === "CURRENT" ? "success" : "neutral"} dot>
-            {STATUS_LABELS[s.publicationStatus]}
+            {PUBLICATION_STATUS_LABELS[s.publicationStatus]}
           </Badge>
         ) : null
     },
