@@ -6,18 +6,50 @@ export type ImportStatus = "MAPPING" | "QUEUED" | "PROCESSING" | "COMPLETED" | "
 export const IMPORT_STATUSES: ImportStatus[] = ["MAPPING", "QUEUED", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED"];
 export const RUNNING: ImportStatus[] = ["QUEUED", "PROCESSING"];
 
+/* The kinds of import (AUD-031): students, staff, opening balances, past payments, library, stock */
+export type ImportType = "STUDENTS" | "STAFF" | "FEE_BALANCES" | "PAST_PAYMENTS" | "LIBRARY_BOOKS" | "INVENTORY_STOCK";
+
+/* GET /administration/imports/types: the kinds the caller may run */
+export type ImportKind = {
+  type: ImportType;
+  slug: string;
+  label: string;
+  description: string;
+  options: { option: string; label: string }[];
+  fields: { field: string; label: string; required: boolean; hint?: string }[];
+};
+
+/* What a finished import reports, by kind */
+export type ImportSummary = {
+  admissionNumbers?: { series: string; prefix: string; width: number; next: string | null; highest: string } | null;
+  accountsByRole?: Record<string, number>;
+  invitationsPending?: number;
+  openingBalances?: { invoices: number; total: number; asOfDate: string };
+  pastPayments?: { recorded: number; total: number };
+  library?: { books: number; copies: number };
+  openingStock?: { items: number; value: number; asOfDate: string };
+};
+
+export type DryRun = { checkedAt: string; totalRows: number; wouldCreate: number; wouldSkip: number; failed: number; rowErrors?: RowError[] };
+
 /* A row of GET /administration/imports */
 export type ImportJob = {
   id: string;
-  type: "STUDENTS";
+  type: ImportType;
+  label?: string;
   status: ImportStatus;
   fileName: string;
-  options: { academicYearId?: string };
+  options: Record<string, string | boolean | undefined>;
   mapping: Record<string, string>;
   totalRows: number;
   processedRows: number;
   succeeded: number;
+  skipped?: number;
   failed: number;
+  summary?: ImportSummary;
+  dryRun?: DryRun;
+  accountsCreated?: number;
+  invitationsSentAt?: string;
   failureReason?: string;
   createdBy: string;
   createdAt: string;
@@ -28,7 +60,7 @@ export type ImportJob = {
 
 export type MappingField = { field: string; label: string; required: boolean; column: string | null };
 export type MappingColumn = { header: string; mapped: boolean; samples: string[] };
-export type PreviewRow = { row: number; ok: boolean; message?: string };
+export type PreviewRow = { row: number; ok: boolean; skip?: boolean; message?: string };
 export type RowError = { row: number; message: string };
 
 /* GET /administration/imports/:importId. While MAPPING it carries the mapping view
@@ -43,7 +75,7 @@ export type ImportView = Omit<ImportJob, "columns"> & {
 
 const BASE = "/administration/imports";
 
-export const useImports = (query: { status?: string; page: number; limit: number }) => useApiList<ImportJob>(BASE, query);
+export const useImports = (query: { status?: string; type?: string; page: number; limit: number }) => useApiList<ImportJob>(BASE, query);
 
 /* Polls every 3 s while the import is queued or running */
 export const useImport = (importId: string | undefined) =>
@@ -54,14 +86,34 @@ export const useImport = (importId: string | undefined) =>
     refetchInterval: q => (q.state.data && RUNNING.includes(q.state.data.status) ? 3000 : false)
   });
 
-export const downloadTemplate = () => api.download(`${BASE}/students/template`, undefined, "student-import-template.csv");
+export const useImportTypes = () =>
+  useQuery({
+    queryKey: [`${BASE}/types`],
+    queryFn: async ({ signal }) => (await api.get<ImportKind[]>(`${BASE}/types`, undefined, { signal })).data,
+    staleTime: 5 * 60_000
+  });
 
-export const useUploadStudents = () =>
+export const IMPORT_TYPE_LABELS: Record<ImportType, string> = {
+  STUDENTS: "Students",
+  STAFF: "Teachers and staff",
+  FEE_BALANCES: "Opening fee balances",
+  PAST_PAYMENTS: "Past payments",
+  LIBRARY_BOOKS: "Library books",
+  INVENTORY_STOCK: "Stock items"
+};
+
+export const downloadTemplate = (slug = "students") => api.download(`${BASE}/${slug}/template`, undefined, `${slug}-import-template.csv`);
+
+export type UploadOptions = Record<string, string | boolean | undefined>;
+
+/* Options go in the query; empty ones are left out so the API's defaults apply */
+export const useUpload = () =>
   useApiMutation(
-    ({ file, academicYearId }: { file: File; academicYearId?: string }) => {
+    ({ slug, file, options }: { slug: string; file: File; options: UploadOptions }) => {
       const form = new FormData();
       form.append("file", file);
-      return api.upload<ImportView>(`${BASE}/students`, form, { query: { academicYearId } });
+      const query = Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined && v !== ""));
+      return api.upload<ImportView>(`${BASE}/${slug}`, form, { query });
     },
     { invalidate: [BASE] }
   );
@@ -80,6 +132,13 @@ export const useUpdateMapping = (importId: string) =>
 
 export const useStartImport = (importId: string) =>
   useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/start`));
+
+/* Every row checked as starting would; nothing saved */
+export const useDryRun = (importId: string) => useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/dry-run`));
+
+/* Set-password invitations for the accounts a finished staff import created */
+export const useSendInvitations = (importId: string) =>
+  useApiMutation(() => api.post<{ invited: number; skipped: unknown[] }>(`${BASE}/${importId}/invitations`), { invalidate: [BASE] });
 
 export const useCancelImport = (importId: string) =>
   useImportWrite(importId, () => api.delete<ImportView>(`${BASE}/${importId}`));

@@ -409,7 +409,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { label: "New parent", to: "/users/parents/new", icon: Users, permissions: ["users.parents.create"] },
   { label: "New teacher", to: "/users/teachers/new", icon: GraduationCap, permissions: ["users.teachers.create"] },
   { label: "New staff member", to: "/users/staff/new", icon: BriefcaseBusiness, permissions: ["users.staff.create"] },
-  { label: "Import students", to: "/administration/imports", icon: FileUp, permissions: ["administration.imports.create"] },
+  { label: "Import from a file", to: "/administration/imports", icon: FileUp, permissions: ["administration.imports.run"] },
   { label: "New operator role", to: "/administration/access/operator-roles/new", icon: KeyRound, permissions: ["administration.access.manage"] },
   { label: "New announcement", to: "/communication/announcements?new=1", icon: Megaphone, permissions: ["communication.announcements.manage"] },
   { label: "Send a message", to: "/communication/messages/new", icon: MessageSquarePlus, permissions: ["communication.notifications.send"] },

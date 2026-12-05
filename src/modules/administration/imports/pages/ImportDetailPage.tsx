@@ -4,7 +4,7 @@ import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { ButtonLink, Card, EmptyState, ErrorState, Page, Skeleton, SkeletonBlock, StatusBadge, Stepper } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { useImport, type ImportStatus } from "../api/imports";
+import { IMPORT_TYPE_LABELS, useImport, type ImportStatus } from "../api/imports";
 import { MappingStep } from "../components/MappingStep";
 import { DoneStep, ImportingStep } from "../components/ImportProgress";
 import "../imports.css";
@@ -37,7 +37,7 @@ export default function ImportDetailPage() {
       ) : (
         <>
           <div className="muted" style={{ minHeight: 21 }}>
-            {data ? `Student import · uploaded ${formatDateTime(data.createdAt)}` : <Skeleton width={260} />}
+            {data ? `${data.label ?? IMPORT_TYPE_LABELS[data.type]} · uploaded ${formatDateTime(data.createdAt)}` : <Skeleton width={260} />}
           </div>
           <Stepper steps={STEPS} current={!data ? 1 : data.status === "COMPLETED" ? STEPS.length : STEP_OF[data.status]} />
           {!data && (
@@ -45,9 +45,9 @@ export default function ImportDetailPage() {
               <SkeletonBlock lines={8} />
             </Card>
           )}
-          {data?.status === "MAPPING" && <MappingStep job={data} canEdit={can("administration.imports.create")} onStale={() => void job.refetch()} />}
+          {data?.status === "MAPPING" && <MappingStep job={data} canEdit={can("administration.imports.run")} onStale={() => void job.refetch()} />}
           {(data?.status === "QUEUED" || data?.status === "PROCESSING") && <ImportingStep job={data} />}
-          {(data?.status === "COMPLETED" || data?.status === "FAILED") && <DoneStep job={data} />}
+          {(data?.status === "COMPLETED" || data?.status === "FAILED") && <DoneStep job={data} canRun={can("administration.imports.run")} />}
           {data?.status === "CANCELLED" && (
             <EmptyState
               icon={<Ban />}

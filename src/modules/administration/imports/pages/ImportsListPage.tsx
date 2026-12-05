@@ -1,33 +1,23 @@
 import { useState } from "react";
-import { Download, FileUp } from "lucide-react";
+import { FileUp } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, Select, StatusBadge, useToast, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Page, Select, StatusBadge, type Column } from "@/common/ui";
 import { enumOptions, formatDateTime, relativeTime } from "@/common/utils/format";
-import { IMPORT_STATUSES, downloadTemplate, useImports, type ImportJob } from "../api/imports";
+import { IMPORT_STATUSES, IMPORT_TYPE_LABELS, useImportTypes, useImports, type ImportJob } from "../api/imports";
 import { UploadDialog } from "../components/UploadDialog";
 import { PageIntro } from "../../shared/components/PageIntro";
 
 /* AD-02 */
 export default function ImportsListPage() {
   const { can } = useAuth();
-  const canCreate = can("administration.imports.create");
-  const toast = useToast();
-  const { params, setParam, setPage } = useListParams({ status: "" });
+  /* Whoever may run some kind of import; the dialog offers the kinds they may run */
+  const canCreate = can("administration.imports.run");
+  const { params, setParam, setPage } = useListParams({ status: "", type: "" });
   const list = useImports(params);
+  const types = useImportTypes();
   const [uploading, setUploading] = useState(false);
-  const [downloading, setDownloading] = useState(false);
-
-  const template = async () => {
-    setDownloading(true);
-    try {
-      await downloadTemplate();
-    } catch (e) {
-      toast.error(e);
-    } finally {
-      setDownloading(false);
-    }
-  };
+  const filtered = !!(params.status || params.type);
 
   const columns: Column<ImportJob>[] = [
     {
@@ -36,7 +26,7 @@ export default function ImportsListPage() {
       render: j => (
         <div>
           <div style={{ fontWeight: 550 }}>{j.fileName}</div>
-          <div className="small muted">Students</div>
+          <div className="small muted">{j.label ?? IMPORT_TYPE_LABELS[j.type]}</div>
         </div>
       )
     },
@@ -51,6 +41,7 @@ export default function ImportsListPage() {
           <span className="nowrap">
             <span style={{ color: "var(--success-text)" }}>{j.succeeded} imported</span>
             {" · "}
+            {j.skipped ? <span className="muted">{j.skipped} already in · </span> : null}
             <span style={{ color: j.failed ? "var(--danger-text)" : undefined }}>{j.failed} failed</span>
             {" · "}
             {j.totalRows} total
@@ -75,18 +66,14 @@ export default function ImportsListPage() {
       <PageIntro
         actions={
           canCreate && (
-            <>
-              <Button icon={<Download />} loading={downloading} onClick={() => void template()}>
-                Download template
-              </Button>
-              <Button variant="primary" icon={<FileUp />} onClick={() => setUploading(true)}>
-                Import students
-              </Button>
-            </>
+            <Button variant="primary" icon={<FileUp />} onClick={() => setUploading(true)}>
+              Import from a file
+            </Button>
           )
         }
       >
-        Admit many students at once from a CSV file.
+        Bring in students, staff, opening fee balances, past payments, library books and stock from CSV files. Each kind has a template and a
+        dry run, and rows already in the school are skipped.
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
@@ -98,6 +85,16 @@ export default function ImportsListPage() {
             placeholder="Any status"
             options={enumOptions(IMPORT_STATUSES)}
           />
+          {(types.data?.length ?? 0) > 1 && (
+            <Select
+              label="Kind"
+              className="select-sm"
+              value={params.type}
+              onChange={e => setParam("type", e.target.value)}
+              placeholder="Any kind"
+              options={(types.data ?? []).map(k => ({ value: k.type, label: k.label }))}
+            />
+          )}
         </div>
         <DataTable
           columns={columns}
@@ -112,13 +109,13 @@ export default function ImportsListPage() {
           empty={
             <EmptyState
               icon={<FileUp />}
-              title={params.status ? "No imports with this status." : "No imports yet"}
-              message={params.status ? undefined : "Download the template, fill it in, then import it."}
+              title={filtered ? "No imports match these filters." : "No imports yet"}
+              message={filtered ? undefined : "Choose what to import, download its template, fill it in, then upload it."}
               actions={
                 canCreate &&
-                !params.status && (
+                !filtered && (
                   <Button variant="primary" onClick={() => setUploading(true)}>
-                    Import students
+                    Import from a file
                   </Button>
                 )
               }

@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Download, GraduationCap } from "lucide-react";
+import { Download, GraduationCap, Mail } from "lucide-react";
 import { saveBlob } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { Alert, Button, ButtonLink, Card, DataTable, Kpi, Pagination, Spinner } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
-import type { ImportView, RowError } from "../api/imports";
+import { Alert, Button, ButtonLink, Card, DataTable, DescriptionList, Kpi, Pagination, Spinner, useConfirm, useToast } from "@/common/ui";
+import { formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
+import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSendInvitations, type ImportType, type ImportView, type RowError } from "../api/imports";
 
 /* Step "Importing" (QUEUED / PROCESSING): the page polls every 3 s */
 export function ImportingStep({ job }: { job: ImportView }) {
@@ -23,6 +24,7 @@ export function ImportingStep({ job }: { job: ImportView }) {
         </div>
         <div className="kpis">
           <Kpi label="Imported" value={job.succeeded} />
+          <Kpi label="Already in, skipped" value={job.skipped ?? 0} />
           <Kpi label="Failed" value={job.failed} />
           <Kpi label="Rows in file" value={job.totalRows} />
         </div>
@@ -45,9 +47,92 @@ function downloadErrors(job: ImportView) {
   saveBlob(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }), `${base}-errors.csv`);
 }
 
+/* What the imported rows became, by kind */
+const DONE_NOUN: Record<ImportType, string> = {
+  STUDENTS: "student(s) admitted",
+  STAFF: "account(s) created",
+  FEE_BALANCES: "opening balance(s) billed as previous dues",
+  PAST_PAYMENTS: "past payment(s) recorded",
+  LIBRARY_BOOKS: "cop(ies) added to the library",
+  INVENTORY_STOCK: "item(s) added with opening stock"
+};
+
+/* Where to look at what was imported */
+const OPEN_LINK: Record<ImportType, { to: string; label: string; permission: string }> = {
+  STUDENTS: { to: "/users/students", label: "Open students", permission: "users.students.read" },
+  STAFF: { to: "/users/staff", label: "Open staff", permission: "users.staff.read" },
+  FEE_BALANCES: { to: "/finance/invoices?kind=OPENING_BALANCE", label: "Open invoices", permission: "finance.invoices.read" },
+  PAST_PAYMENTS: { to: "/finance/invoices", label: "Open finance", permission: "finance.invoices.read" },
+  LIBRARY_BOOKS: { to: "/library/books", label: "Open the library", permission: "library.books.read" },
+  INVENTORY_STOCK: { to: "/inventory/items", label: "Open inventory", permission: "inventory.items.read" }
+};
+
+/* The import's summary as label/value pairs */
+function summaryItems(job: ImportView, money: (n: number) => string) {
+  const s = job.summary;
+  if (!s) return [];
+  const items: { label: string; value: string }[] = [];
+  if (s.admissionNumbers)
+    items.push(
+      { label: "Highest kept admission number", value: s.admissionNumbers.highest },
+      { label: "Next admission gets", value: s.admissionNumbers.next ?? "—" }
+    );
+  if (s.accountsByRole) {
+    const byRole = Object.entries(s.accountsByRole).map(([role, n]) => `${n} ${role.toLowerCase().replace(/_/g, " ")}`);
+    items.push({ label: "Accounts by role", value: byRole.join(", ") || "None" });
+  }
+  if (s.openingBalances)
+    items.push(
+      { label: "Previous dues billed", value: `${s.openingBalances.invoices} invoice(s), ${money(s.openingBalances.total)}` },
+      { label: "Balances as of", value: formatDate(s.openingBalances.asOfDate) }
+    );
+  if (s.pastPayments) items.push({ label: "Past payments", value: `${s.pastPayments.recorded}, ${money(s.pastPayments.total)} (for reference only)` });
+  if (s.library) items.push({ label: "Library", value: `${s.library.books} new title(s), ${s.library.copies} cop(ies)` });
+  if (s.openingStock)
+    items.push(
+      { label: "Opening stock", value: `${s.openingStock.items} item(s) worth ${money(s.openingStock.value)}` },
+      { label: "Stock counted on", value: formatDate(s.openingStock.asOfDate) }
+    );
+  return items;
+}
+
+/* Staff imports create accounts without invitations: the school sends them when it is ready */
+function InvitationsCard({ job }: { job: ImportView }) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const send = useSendInvitations(job.id);
+  const count = job.accountsCreated ?? 0;
+  const go = async () => {
+    const ok = await confirm({
+      title: "Send invitations?",
+      message: `${count} account(s) from this import get an email to set their password. Accounts that already set one are skipped.`,
+      confirmLabel: "Send invitations"
+    });
+    if (ok) send.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+  };
+  return (
+    <Card
+      title="Invitations"
+      subtitle={
+        job.invitationsSentAt
+          ? `Sent ${formatDateTime(job.invitationsSentAt)}. Send again to remind those who have not set a password.`
+          : "The accounts were created without invitations. Send them when the school is ready."
+      }
+      actions={
+        <Button icon={<Mail />} variant={job.invitationsSentAt ? undefined : "primary"} loading={send.isPending} onClick={() => void go()}>
+          {job.invitationsSentAt ? "Send again" : "Send invitations"}
+        </Button>
+      }
+    />
+  );
+}
+
 /* Step "Done" (COMPLETED / FAILED) */
-export function DoneStep({ job }: { job: ImportView }) {
+export function DoneStep({ job, canRun }: { job: ImportView; canRun: boolean }) {
   const { can } = useAuth();
+  const currency = useSchoolCurrency();
+  const items = summaryItems(job, n => formatMoney(n, currency));
+  const open = OPEN_LINK[job.type];
   const [page, setPage] = useState(1);
   const errors = job.rowErrors ?? [];
   const rows = useMemo<RowError[]>(() => errors.slice((page - 1) * PAGE, page * PAGE), [errors, page]);
@@ -62,16 +147,24 @@ export function DoneStep({ job }: { job: ImportView }) {
         </Alert>
       ) : (
         <Alert tone={job.failed ? "warning" : "success"} title="Import finished">
-          {job.succeeded} student(s) admitted
-          {job.failed ? `; ${job.failed} row(s) were skipped. Fix them in the file and import those rows again.` : "."}
+          {job.succeeded} {DONE_NOUN[job.type]}
+          {job.skipped ? `; ${job.skipped} row(s) were already in the school and skipped` : ""}
+          {job.failed ? `; ${job.failed} row(s) failed. Fix them in the file and import it again: rows already in are skipped.` : "."}
           {job.finishedAt && <span className="muted"> Finished {formatDateTime(job.finishedAt)}.</span>}
         </Alert>
       )}
       <div className="kpis">
         <Kpi label="Imported" value={job.succeeded} />
+        <Kpi label="Already in, skipped" value={job.skipped ?? 0} />
         <Kpi label="Failed" value={job.failed} />
         <Kpi label="Rows in file" value={job.totalRows} />
       </div>
+      {items.length > 0 && (
+        <Card title="Summary">
+          <DescriptionList items={items} />
+        </Card>
+      )}
+      {job.type === "STAFF" && canRun && (job.accountsCreated ?? 0) > 0 && <InvitationsCard job={job} />}
       {errors.length > 0 && (
         <Card
           flush
@@ -99,10 +192,10 @@ export function DoneStep({ job }: { job: ImportView }) {
           )}
         </Card>
       )}
-      {can("users.students.read") && job.succeeded > 0 && (
+      {can(open.permission) && job.succeeded > 0 && (
         <div className="form-actions">
-          <ButtonLink to="/users/students" variant="primary" icon={<GraduationCap />}>
-            Open students
+          <ButtonLink to={open.to} variant="primary" icon={<GraduationCap />}>
+            {open.label}
           </ButtonLink>
         </div>
       )}

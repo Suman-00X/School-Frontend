@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, Info, Play, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, ListChecks, MinusCircle, Play, XCircle } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { Alert, Badge, Button, Card, DataTable, Select, useConfirm, useToast } from "@/common/ui";
-import { useCancelImport, useStartImport, useUpdateMapping, type ImportView, type MappingColumn } from "../api/imports";
+import { Alert, Badge, Button, Card, DataTable, Kpi, Select, useConfirm, useToast } from "@/common/ui";
+import { formatDateTime } from "@/common/utils/format";
+import { useCancelImport, useDryRun, useStartImport, useUpdateMapping, type ImportView, type MappingColumn } from "../api/imports";
 
 const NOT_IN_FILE = "";
 
@@ -15,13 +16,14 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
   const update = useUpdateMapping(job.id);
   const start = useStartImport(job.id);
   const cancel = useCancelImport(job.id);
+  const dryRun = useDryRun(job.id);
 
   const fields = job.fields ?? [];
   const columns = job.columns as MappingColumn[];
   const missing = fields.filter(f => job.missingRequired?.includes(f.field));
   /* The API's summary of the last change ("6 of 15 fields matched…") */
   const [summary, setSummary] = useState<string | null>(null);
-  const busy = update.isPending || start.isPending || cancel.isPending;
+  const busy = update.isPending || start.isPending || cancel.isPending || dryRun.isPending;
 
   /* 409: someone started or cancelled it meanwhile */
   const onError = (e: unknown) => {
@@ -35,6 +37,8 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
     if (column) for (const f of fields) if (f.field !== field && f.column === column) changes[f.field] = null;
     update.mutate(changes, { onSuccess: res => setSummary(res.message), onError });
   };
+
+  const checkAll = () => dryRun.mutate(undefined, { onSuccess: res => toast.success(res.message), onError });
 
   const startImport = () =>
     start.mutate(undefined, {
@@ -119,11 +123,18 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
               ))}
             </div>
           </div>
-          <Alert tone="info" title="How parents are matched">
-            A parent email or mobile number that already belongs to a parent links that parent (for siblings). An email that
-            belongs to an account that is not a parent fails that row. Emails are optional: a student needs none, and a parent
-            needs an email or a mobile number.
-          </Alert>
+          {job.type === "STUDENTS" && (
+            <Alert tone="info" title="How parents are matched">
+              A parent email that already belongs to a parent links that parent (for siblings); else a parent whose phone
+              number ends in the same 10 digits. An email that belongs to an account that is not a parent fails that row.
+              Emails are optional: a student needs none, and a new parent needs an email or a mobile number.
+            </Alert>
+          )}
+          {job.type === "STAFF" && (
+            <Alert tone="info" title="No invitations yet">
+              Accounts are created without sending invitations. Send them from the finished import when the school is ready.
+            </Alert>
+          )}
         </div>
       </Card>
 
@@ -134,7 +145,7 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
       >
         <div className="row small muted" style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>
           <Info size={14} />
-          This checks the first 20 rows only. Rows with problems are skipped during the import and listed afterwards.
+          This checks the first 20 rows only; a dry run checks them all. Rows with problems are skipped during the import and listed afterwards, and rows already in the school are skipped.
         </div>
         <DataTable
           columns={[
@@ -143,7 +154,11 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
               key: "ok",
               header: "Check",
               render: p =>
-                p.ok ? (
+                p.ok && p.skip ? (
+                  <span className="row import-problem muted" style={{ flexWrap: "nowrap" }} title={p.message}>
+                    <MinusCircle size={15} style={{ flexShrink: 0 }} /> <span className="import-problem-text">{p.message ?? "Already in the school: skipped"}</span>
+                  </span>
+                ) : p.ok ? (
                   <span className="row" style={{ color: "var(--success-text)" }}>
                     <CheckCircle2 size={15} /> OK
                   </span>
@@ -161,10 +176,39 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
         />
       </Card>
 
+      {job.dryRun && (
+        <Card flush title="Dry run" subtitle={`Every row checked ${formatDateTime(job.dryRun.checkedAt)}; nothing was saved`}>
+          <div className="kpis" style={{ padding: 14 }}>
+            <Kpi label="Would import" value={job.dryRun.wouldCreate} />
+            <Kpi label="Already in, skipped" value={job.dryRun.wouldSkip} />
+            <Kpi label="Need attention" value={job.dryRun.failed} />
+          </div>
+          {(job.dryRun.rowErrors?.length ?? 0) > 0 && (
+            <DataTable
+              columns={[
+                { key: "row", header: "Row", width: 80 },
+                { key: "message", header: "Problem" }
+              ]}
+              rows={job.dryRun.rowErrors ?? []}
+              rowKey={e => String(e.row)}
+            />
+          )}
+        </Card>
+      )}
+
       {canEdit && (
         <div className="form-actions-bar" style={{ justifyContent: "flex-end" }}>
           <Button onClick={() => void cancelImport()} disabled={busy} loading={cancel.isPending}>
             Cancel import
+          </Button>
+          <Button
+            icon={<ListChecks />}
+            onClick={checkAll}
+            disabled={busy || missing.length > 0}
+            loading={dryRun.isPending}
+            title={missing.length ? "Map every required field first" : "Check every row without saving anything"}
+          >
+            Dry run
           </Button>
           <Button
             variant="primary"
