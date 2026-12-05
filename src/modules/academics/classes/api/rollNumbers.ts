@@ -14,12 +14,28 @@ export const orderLabel = (o: RollNumberOrder | undefined) => ROLL_NUMBER_ORDERS
 
 /* ageToleranceYears: the admission age rule (AUD-059): a class takes students of its usual age
    (Class 1: 6 when the year starts) give or take this many years; null: no age rule */
-export type RollNumberPolicy = { rollNumberOrder: RollNumberOrder; ageToleranceYears: number | null; updatedAt: string | null };
+export type RollNumberPolicy = {
+  rollNumberOrder: RollNumberOrder;
+  ageToleranceYears: number | null;
+  admissionNumbers?: AdmissionNumberRule;
+  updatedAt: string | null;
+};
+
+/* AUD-031: YEARLY: ADM<yy>-<serial>, counted per year; CONTINUOUS: one series across years,
+   prefix + serial padded to width (what an import that kept old numbers switches to).
+   next: what the next admission gets (CONTINUOUS only) */
+export type AdmissionNumberSeries = "YEARLY" | "CONTINUOUS";
+export type AdmissionNumberRule = { series: AdmissionNumberSeries; prefix: string; width: number; next: string | null };
+export type AdmissionNumberRuleInput = { series?: AdmissionNumberSeries; prefix?: string; width?: number; next?: number };
 
 export const ROLL_POLICY_PATH = "/academics/enrollments/policy";
 export const ENROLLMENTS_PATH = "/academics/enrollments";
 
-export const updateRollPolicy = (body: { rollNumberOrder?: RollNumberOrder; ageToleranceYears?: number | null }) =>
+export const updateRollPolicy = (body: {
+  rollNumberOrder?: RollNumberOrder;
+  ageToleranceYears?: number | null;
+  admissionNumbers?: AdmissionNumberRuleInput;
+}) =>
   api.patch<RollNumberPolicy>(ROLL_POLICY_PATH, body);
 
 /* Exactly one: a section, every section of a class, or every section of the year */

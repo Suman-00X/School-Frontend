@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Card, Page, PageHeader } from "@/common/ui";
 import { AdmissionAgeCard } from "../components/AdmissionAgeCard";
+import { AdmissionNumberCard } from "../components/AdmissionNumberCard";
 import { RollNumberRuleCard } from "../components/RollNumberRuleCard";
 import { RollNumbersDialog } from "../components/RollNumbersDialog";
 import "../components/classes.css";
@@ -28,6 +29,7 @@ export default function RollNumbersPage() {
           </ul>
         </Card>
         <AdmissionAgeCard />
+        <AdmissionNumberCard />
       </div>
       {rollAll && <RollNumbersDialog target={{ all: true }} label={`all of ${yearName}`} onClose={() => setRollAll(false)} />}
     </Page>
