@@ -1,6 +1,6 @@
 /* HR-05 · Payroll run: totals, recalculate and finalize a draft, and the run's payslips */
 import { useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, FileDown, History, RefreshCw, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation, useDebounce } from "@/common/hooks";
@@ -39,6 +39,7 @@ export default function PayrollRunDetailPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const money = useMoney();
+  const navigate = useNavigate();
   const location = useLocation();
   const run = useApiGet<PayrollRun>(`${RUNS_PATH}/${runId}`);
   const { employees, complete } = useHrEmployees();
