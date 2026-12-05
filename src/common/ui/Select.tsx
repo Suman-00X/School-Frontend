@@ -74,7 +74,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const typed = useRef({ text: "", at: 0 });
+  const typed = useRef({ text: "", at: -Infinity });
 
   const { creatable, onSearch } = props;
   const searchable = creatable || !!onSearch || (props.searchable ?? options.length > SEARCH_FROM);
@@ -137,7 +137,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !popRef.current?.contains(t)) hide(false);
+      if (!triggerRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     window.addEventListener("scroll", position, true);
@@ -147,7 +147,6 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       window.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, position]);
 
   useLayoutEffect(() => {
@@ -165,8 +164,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   };
 
   /* Type-ahead without a search box: jump to the first option starting with what was typed */
-  const typeAhead = (key: string) => {
-    const now = Date.now();
+  const typeAhead = (key: string, now: number) => {
     typed.current = { text: now - typed.current.at > 700 ? key : typed.current.text + key, at: now };
     const t = typed.current.text.toLowerCase();
     const i = rows.findIndex(r => !r.disabled && !r.clear && r.label.toLowerCase().startsWith(t));
@@ -211,7 +209,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         hide();
         break;
       default:
-        if (!searchable && e.key.length === 1 && !e.metaKey && !e.ctrlKey) typeAhead(e.key);
+        if (!searchable && e.key.length === 1 && !e.metaKey && !e.ctrlKey) typeAhead(e.key, e.timeStamp);
     }
   };
 

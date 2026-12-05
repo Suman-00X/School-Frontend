@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { todayIso as deviceToday } from "@/common/utils/format";
 import type { Tone } from "./Badge";
 import { Button } from "./Button";
 import "./MonthCalendar.css";
@@ -99,7 +100,7 @@ export function MonthCalendar({
   maxChips = 3,
   today
 }: MonthCalendarProps) {
-  const todayIso = today ?? iso(new Date());
+  const todayIso = today ?? deviceToday();
   const { from } = monthGridRange(month, weekStartsOn);
 
   const days = useMemo(() => {

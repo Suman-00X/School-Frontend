@@ -86,7 +86,7 @@ export function MultiSelect({
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !popRef.current?.contains(t)) hide(false);
+      if (!triggerRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     window.addEventListener("scroll", position, true);
@@ -96,7 +96,6 @@ export function MultiSelect({
       window.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, position]);
 
   useLayoutEffect(() => {

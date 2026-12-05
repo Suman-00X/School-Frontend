@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { History, UserRound, X } from "lucide-react";
 import type { AuditEntry } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -102,10 +102,11 @@ export function ActivityLog({
   });
   const [searchText, setSearchText] = useState(params.search);
   const debouncedSearch = useDebounce(searchText, 350);
-  useEffect(() => {
-    if (!compact && debouncedSearch !== params.search) setParam("search", debouncedSearch);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
+  /* Runs when the typed text settles; reads the URL's current search without re-running when it changes */
+  const applySearch = useEffectEvent((text: string) => {
+    if (!compact && text !== params.search) setParam("search", text);
+  });
+  useEffect(() => applySearch(debouncedSearch), [debouncedSearch]);
 
   const [openId, setOpenId] = useState<string | null>(null);
 

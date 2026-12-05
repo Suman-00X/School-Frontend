@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 export type FormTab = {
   id: string;
@@ -17,12 +17,15 @@ export type FormTab = {
 export function FormTabs({ tabs, attempt = 0 }: { tabs: FormTab[]; attempt?: number }) {
   const [value, setValue] = useState(tabs[0]?.id ?? "");
 
-  useEffect(() => {
-    if (!attempt || tabs.find(t => t.id === value)?.errors) return;
-    const first = tabs.find(t => t.errors);
-    if (first) setValue(first.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
+  /* A new failed save (attempt changed): adjust the open tab while rendering, not in an effect */
+  const [seenAttempt, setSeenAttempt] = useState(attempt);
+  if (attempt !== seenAttempt) {
+    setSeenAttempt(attempt);
+    if (attempt && !tabs.find(t => t.id === value)?.errors) {
+      const first = tabs.find(t => t.errors);
+      if (first) setValue(first.id);
+    }
+  }
 
   return (
     <section className="card form-tabs">
