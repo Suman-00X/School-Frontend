@@ -1,10 +1,10 @@
 import type { RouteObject } from "react-router-dom";
-import { routes as activityRoutes } from "./activity";
-import { routes as categoryRoutes } from "./categories";
-import { routes as dashboardRoutes } from "./dashboard";
-import { routes as faqRoutes } from "./faqs";
-import { routes as myTicketRoutes } from "./my-tickets";
-import { routes as queueRoutes } from "./queue";
+import { routes as activityRoutes } from "./activity/routes";
+import { routes as categoryRoutes } from "./categories/routes";
+import { routes as dashboardRoutes } from "./dashboard/routes";
+import { routes as faqRoutes } from "./faqs/routes";
+import { routes as myTicketRoutes } from "./my-tickets/routes";
+import { routes as queueRoutes } from "./queue/routes";
 
 /* Helpdesk (D-89, common HR case-management tools): queries, requests, complaints, grievances and
    suggestions. My tickets (HD-01/02), the handlers' queue and ticket page (HD-03/04), the

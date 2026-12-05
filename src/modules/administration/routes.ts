@@ -1,8 +1,8 @@
 import type { RouteObject } from "react-router-dom";
-import { routes as settingsRoutes } from "./settings";
-import { listRoutes as importListRoutes, routes as importRoutes } from "./imports";
-import { routes as auditLogRoutes } from "./audit-logs";
-import { routes as accessRoutes } from "./access";
+import { routes as settingsRoutes } from "./settings/routes";
+import { listRoutes as importListRoutes, routes as importRoutes } from "./imports/routes";
+import { routes as auditLogRoutes } from "./audit-logs/routes";
+import { routes as accessRoutes } from "./access/routes";
 
 export const routes: RouteObject[] = [...settingsRoutes, ...importRoutes, ...auditLogRoutes, ...accessRoutes];
 

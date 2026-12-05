@@ -1,8 +1,8 @@
 import type { RouteObject } from "react-router-dom";
-import { routes as sessionRoutes } from "./sessions";
-import { linkRoutes as passwordLinkRoutes, routes as credentialRoutes } from "./credentials";
-import { routes as myAccountRoutes } from "./my-account";
-import { linkRoutes as slipLinkRoutes } from "./slips";
+import { routes as sessionRoutes } from "./sessions/routes";
+import { linkRoutes as passwordLinkRoutes, routes as credentialRoutes } from "./credentials/routes";
+import { routes as myAccountRoutes } from "./my-account/routes";
+import { linkRoutes as slipLinkRoutes } from "./slips/routes";
 
 /* Sign-in and forgot password: not signed in */
 export const publicRoutes: RouteObject[] = [...sessionRoutes, ...credentialRoutes];

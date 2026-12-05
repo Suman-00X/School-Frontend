@@ -1,0 +1,8 @@
+import type { RouteObject } from "react-router-dom";
+import { RequirePermission } from "@/common/auth";
+import { LateFeeRulesPage } from "./pages/lazy";
+
+/* Inside Finance › Setup (side list) */
+export const routes: RouteObject[] = [
+  { path: "/finance/late-fee-rules", element: <RequirePermission permission="finance.lateFeeRules.read"><LateFeeRulesPage /></RequirePermission> }
+];

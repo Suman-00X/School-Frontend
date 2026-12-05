@@ -1,17 +1,17 @@
 import { createElement } from "react";
 import type { RouteObject } from "react-router-dom";
 import { SetupLayout } from "./shared";
-import { routes as feeHeadRoutes } from "./fee-heads";
-import { routes as installmentPlanRoutes } from "./installment-plans";
-import { routes as lateFeeRuleRoutes } from "./late-fee-rules";
-import { routes as concessionRoutes } from "./concessions";
-import { routes as financeSettingsRoutes } from "./settings";
-import { recordRoutes as feeStructureRecordRoutes, routes as feeStructureRoutes } from "./fee-structures";
-import { routes as invoiceRoutes } from "./invoices";
-import { routes as paymentRoutes } from "./payments";
-import { routes as creditRoutes } from "./credits";
-import { routes as ledgerRoutes } from "./ledger";
-import { routes as activityRoutes } from "./activity";
+import { routes as feeHeadRoutes } from "./fee-heads/routes";
+import { routes as installmentPlanRoutes } from "./installment-plans/routes";
+import { routes as lateFeeRuleRoutes } from "./late-fee-rules/routes";
+import { routes as concessionRoutes } from "./concessions/routes";
+import { routes as financeSettingsRoutes } from "./settings/routes";
+import { recordRoutes as feeStructureRecordRoutes, routes as feeStructureRoutes } from "./fee-structures/routes";
+import { routes as invoiceRoutes } from "./invoices/routes";
+import { routes as paymentRoutes } from "./payments/routes";
+import { routes as creditRoutes } from "./credits/routes";
+import { routes as ledgerRoutes } from "./ledger/routes";
+import { routes as activityRoutes } from "./activity/routes";
 
 /* Finance › Setup (FI-01 to FI-06): the setup pages share one side list */
 const setupRoutes: RouteObject[] = [...feeHeadRoutes, ...feeStructureRoutes, ...installmentPlanRoutes, ...lateFeeRuleRoutes, ...concessionRoutes, ...financeSettingsRoutes];
