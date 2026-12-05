@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Teachers' own marked work counted in assessment-scheme buckets (backend academics/assessments).
    Per subject, a student's counted items are averaged (each item's percentage counts equally)
@@ -59,20 +60,9 @@ export type Assessment = {
   updatedAt: string;
 };
 
-export type AssessmentInput = {
-  bucketId: string;
-  sectionId: string;
-  subjectId: string;
-  assessmentType: AssessmentType;
-  title: string;
-  assessedOn?: string;
-  maxMarks: number;
-  counts: boolean;
-  description?: string;
-};
+export type AssessmentInput = ApiBody<"/academics/assessments", "post">;
 
-export type AssessmentPatch = Partial<Pick<AssessmentInput, "bucketId" | "title" | "assessedOn" | "maxMarks" | "counts" | "description">>;
-
+export type AssessmentPatch = ApiBody<"/academics/assessments/{assessmentId}", "patch">;
 /* GET /academics/assessments/:id/marks: every student of the section */
 export type ItemMarks = {
   assessment: Assessment;
@@ -93,7 +83,7 @@ export type ItemMarks = {
 };
 
 /* version: the entry's version as loaded (null: none); 409 VERSION_CONFLICT when someone saved it since */
-export type MarksEntry = { studentId: string; status?: EntryStatus; marksObtained?: number; remarks?: string; clear?: boolean; version?: string | null };
+export type MarksEntry = ApiBody<"/academics/assessments/{assessmentId}/marks", "post">["marks"][number];
 
 export const ASSESSMENTS_PATH = "/academics/assessments";
 export const assessmentPath = (id: string) => `${ASSESSMENTS_PATH}/${id}`;

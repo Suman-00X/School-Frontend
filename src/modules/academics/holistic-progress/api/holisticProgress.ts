@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { SubjectRef } from "../../report-cards/api/reportCards";
 
 /* The NEP 2020 Holistic Progress Card of each student per exam (backend academics/holistic-progress) */
@@ -76,7 +77,8 @@ export type HpcCard = Common &
     attendance: { from: string; to: string; workingDays: number; attendedDays: number; percentage: number | null } | null;
   };
 
-export type HpcSave = Partial<Record<ReflectionKey, string | null>> & { subjects: HpcEntry[] };
+/* The page always sends every subject's entry */
+export type HpcSave = ApiBody<"/academics/holistic-progress/exams/{examId}/students/{studentId}", "put"> & { subjects: HpcEntry[] };
 
 export const hpcSectionPath = (examId: string, sectionId: string) => `${HPC_PATH}/exams/${examId}/sections/${sectionId}`;
 export const hpcStudentPath = (examId: string, studentId: string) => `${HPC_PATH}/exams/${examId}/students/${studentId}`;
