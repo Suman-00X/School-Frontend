@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, type AcademicYear } from "@/common/api";
 import { academicYearsQueryKey } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* GET /academics/academic-years rows */
 export type AcademicYearRecord = AcademicYear & {
@@ -16,17 +17,10 @@ export type AcademicYearRecord = AcademicYear & {
   updatedAt: string;
 };
 
-/* No name: the server derives it from the dates ("2026-27") and re-derives it when they change */
-export type AcademicYearInput = {
-  startDate: string;
-  endDate: string;
-  isCurrent?: boolean;
-  weeklyOffDays?: number[];
-  offSaturdays?: number[];
-  /* "" clears it (the API refuses null) */
-  description?: string;
-};
-
+/* No name: the server derives it from the dates ("2026-27") and re-derives it when they change.
+   description: "" clears it (the API refuses null) */
+export type AcademicYearInput = Omit<ApiBody<"/academics/academic-years", "post">, "yearName">;
+export type AcademicYearChanges = Omit<ApiBody<"/academics/academic-years/{academicYearId}", "patch">, "yearName">;
 export const ACADEMIC_YEARS_PATH = "/academics/academic-years";
 
 /* The year list itself is school-wide: never send the header's year */
@@ -35,7 +29,7 @@ const noYear = { academicYearId: null };
 export const createAcademicYear = (body: AcademicYearInput) => api.post<AcademicYearRecord>(ACADEMIC_YEARS_PATH, body, noYear);
 
 /* version: the year's updatedAt as read (If-Match; 409 VERSION_CONFLICT when it changed since) */
-export const updateAcademicYear = ({ id, version, ...body }: Partial<AcademicYearInput> & { id: string; version?: string }) =>
+export const updateAcademicYear = ({ id, version, ...body }: AcademicYearChanges & { id: string; version?: string }) =>
   api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}`, body, { ...noYear, version });
 
 /* Only a year that is not current and that nothing belongs to (409 names what does) */

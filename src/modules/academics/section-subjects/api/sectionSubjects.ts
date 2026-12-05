@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* A subject taught in one section in one year (the header's year) */
 export type SectionSubject = {
@@ -14,14 +15,7 @@ export type SectionSubject = {
   subject: { id: string; subjectName: string; subjectCode: string };
 };
 
-export type SectionSubjectInput = {
-  sectionId: string;
-  subjectId: string;
-  /* 1–50 */
-  weeklyNoOfClasses?: number;
-  description?: string;
-};
-
+export type SectionSubjectInput = ApiBody<"/academics/section-subjects", "post">;
 export const SECTION_SUBJECTS_PATH = "/academics/section-subjects";
 
 export const addSectionSubject = (body: SectionSubjectInput) => api.post<SectionSubject>(SECTION_SUBJECTS_PATH, body);

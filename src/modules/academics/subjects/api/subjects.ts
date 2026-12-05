@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* A subject is school-wide (shared by every year), added under School structure › Subjects;
@@ -22,14 +23,8 @@ export type Subject = {
   updatedAt: string;
 };
 
-export type SubjectInput = {
-  subjectName: string;
-  subjectCode: string;
-  subjectType?: SubjectType;
-  isOptional?: boolean;
-  description?: string;
-};
-
+export type SubjectInput = ApiBody<"/academics/subjects", "post">;
+export type SubjectChanges = ApiBody<"/academics/subjects/{subjectId}", "patch">;
 export const SUBJECTS_PATH = "/academics/subjects";
 
 /* Letters only: a class subject's code adds three digits (MA + 221, see Policy › Subject codes) */
@@ -45,11 +40,11 @@ export const subjectTypeLabel = (t: SubjectType | null | undefined) => SUBJECT_T
 export const createSubject = (body: SubjectInput) => api.post<Subject>(SUBJECTS_PATH, body);
 
 /* All or nothing, at most 200 */
-export const createSubjects = (subjects: SubjectInput[]) => api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
+export const createSubjects = (subjects: ApiBody<"/academics/subjects/bulk", "post">["subjects"]) => api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
 
 /* Only a subject nothing uses yet (409 names what does) */
 export const deleteSubject = (id: string) => api.delete<null>(`${SUBJECTS_PATH}/${id}`);
-export const updateSubject = ({ id, version, ...body }: Partial<SubjectInput> & { id: string; version?: string }) =>
+export const updateSubject = ({ id, version, ...body }: SubjectChanges & { id: string; version?: string }) =>
   api.patch<Subject>(`${SUBJECTS_PATH}/${id}`, body, { version });
 
 /* Every subject the person may see (a teacher: the ones of their sections), by name */

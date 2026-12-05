@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Subject codes (Academics › Setup › Policy): each class's place, the two middle digits of a class
    subject's code. MA221 = Mathematics (MA), stage 2, position 2, required (1; optional is 0). */
@@ -17,7 +18,7 @@ export type CodeSlot = {
   locked: boolean;
 };
 
-export type SlotInput = { classId: string; stage: number; position: number };
+export type SlotInput = ApiBody<"/academics/subject-codes/slots", "put">["slots"][number];
 
 export const SUBJECT_CODE_SLOTS_PATH = "/academics/subject-codes/slots";
 

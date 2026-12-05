@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { SubjectInput, SubjectType } from "../../subjects/api/subjects";
+import type { ApiBody } from "@/common/api/contract";
+import type { SubjectType } from "../../subjects/api/subjects";
 
 /* A subject a class is taught in one year (the header's year). A required one goes to every
    section of the class (a section may drop it); an optional one to the sections given it. */
@@ -19,19 +20,13 @@ export type ClassSubject = {
   sections: { id: string; sectionName: string; sectionSubjectId: string | null }[];
 };
 
-type Settings = {
-  isOptional?: boolean;
-  /* 1–50 */
-  weeklyNoOfClasses?: number;
-  description?: string;
-};
+/* weeklyNoOfClasses: 1–50 */
+type Settings = ApiBody<"/academics/class-subjects/{classSubjectId}", "patch">;
 
-/* An existing subject (subjectId) or a new one, created with it (subject) */
-export type ClassSubjectInput = Settings & { classId: string } & (
-    | { subjectId: string; subject?: never }
-    | { subject: Omit<SubjectInput, "isOptional">; subjectId?: never }
-  );
-
+/* An existing subject (subjectId) or a new one, created with it (subject): exactly one */
+type AddBody = ApiBody<"/academics/class-subjects", "post">;
+export type ClassSubjectInput = Omit<AddBody, "subjectId" | "subject"> &
+  ({ subjectId: string; subject?: never } | { subject: NonNullable<AddBody["subject"]>; subjectId?: never });
 export const CLASS_SUBJECTS_PATH = "/academics/class-subjects";
 
 export const addClassSubject = (body: ClassSubjectInput) => api.post<ClassSubject>(CLASS_SUBJECTS_PATH, body);
