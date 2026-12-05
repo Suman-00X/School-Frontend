@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
@@ -26,14 +26,16 @@ export function AccountDrawer({ open, account, canEdit, onClose }: { open: boole
   const update = useLedgerMutation(updateAccount);
   const { values, errors } = form;
 
+  /* Filled when the drawer opens or shows another account */
+  const fill = useEffectEvent(() => {
+    form.reset(
+      account
+        ? { code: account.code, name: account.name, accountType: account.accountType, isContra: account.isContra, description: account.description ?? "" }
+        : EMPTY
+    );
+  });
   useEffect(() => {
-    if (open)
-      form.reset(
-        account
-          ? { code: account.code, name: account.name, accountType: account.accountType, isContra: account.isContra, description: account.description ?? "" }
-          : EMPTY
-      );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, account?.id]);
 
   const fixed = account && (

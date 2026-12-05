@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -62,9 +62,12 @@ export function ConcessionDrawer({
   const update = useApiMutation(updateConcession, { invalidate });
   const { values, errors } = form;
 
+  /* Filled when the drawer opens or shows another concession */
+  const fill = useEffectEvent(() => {
+    form.reset(concession ? toValues(concession) : EMPTY);
+  });
   useEffect(() => {
-    if (open) form.reset(concession ? toValues(concession) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, concession?.id]);
 
   const headsLabel = (c: Concession) => (c.feeHeads.length ? c.feeHeads.map(h => h.name).join(", ") : "Every fee head");

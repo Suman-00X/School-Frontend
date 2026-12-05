@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { api, errorMessage } from "@/common/api";
@@ -64,18 +64,21 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
   const single = useApiMutation(assignPlan, { invalidate });
   const bulk = useApiMutation(assignPlanBulk, { invalidate });
 
-  useEffect(() => {
-    if (!open) return;
-    setStep(preset ? 1 : 0);
-    setScope("student");
-    setStudentId(preset?.studentId ?? "");
-    setSectionId("");
-    setClassId("");
-    setPicked(new Set());
-    setPlanId("");
-    setError(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, preset?.studentId]);
+  /* Starts afresh when the dialog opens or is opened for another student (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; studentId: string | undefined } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.studentId !== preset?.studentId) {
+    setSeenOpen({ open, studentId: preset?.studentId });
+    if (open) {
+      setStep(preset ? 1 : 0);
+      setScope("student");
+      setStudentId(preset?.studentId ?? "");
+      setSectionId("");
+      setClassId("");
+      setPicked(new Set());
+      setPlanId("");
+      setError(null);
+    }
+  }
 
   const planOptions = useMemo<Option[]>(
     () => [{ value: DEFAULT, label: "Structure default", description: "Each fee structure's own default plan" }, ...plans.options.filter(o => o.value !== preset?.planId)],

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Dialog, Select, useToast } from "@/common/ui";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { formatDate } from "@/common/utils/format";
@@ -33,14 +33,17 @@ export function ApplyCreditDialog({
   const target = invoices.find(i => i.id === form.values.invoiceId);
   const max = target ? Math.min(credit, target.balance) : credit;
 
-  useEffect(() => {
-    if (!open) return;
-    const only = invoiceId ?? (invoices.length === 1 ? invoices[0].id : "");
-    const first = invoices.find(i => i.id === only);
-    reset({ invoiceId: only, amount: first ? String(Math.min(credit, first.balance)) : "" });
-    setTouched(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  /* Starts afresh each time the dialog opens (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState<boolean | null>(null);
+  if (open !== seenOpen) {
+    setSeenOpen(open);
+    if (open) {
+      const only = invoiceId ?? (invoices.length === 1 ? invoices[0].id : "");
+      const first = invoices.find(i => i.id === only);
+      reset({ invoiceId: only, amount: first ? String(Math.min(credit, first.balance)) : "" });
+      setTouched(false);
+    }
+  }
 
   const options = useMemo(
     () => invoices.map(i => ({ value: i.id, label: i.invoiceNumber, description: `Balance ${money(i.balance)} · due ${formatDate(i.dueDate)}` })),

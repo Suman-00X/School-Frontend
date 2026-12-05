@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
@@ -19,9 +19,12 @@ export function FeeHeadDrawer({ open, head, canEdit, onClose }: { open: boolean;
   const update = useApiMutation(updateFeeHead, { invalidate: [FEE_HEADS_PATH, "/finance/fee-structures", "/finance/concessions"] });
   const { values, errors } = form;
 
+  /* Filled when the drawer opens or shows another fee head */
+  const fill = useEffectEvent(() => {
+    form.reset(head ? { name: head.name, code: head.code, description: head.description ?? "" } : EMPTY);
+  });
   useEffect(() => {
-    if (open) form.reset(head ? { name: head.name, code: head.code, description: head.description ?? "" } : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, head?.id]);
 
   if (head && !canEdit)

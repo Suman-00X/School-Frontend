@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -35,14 +35,17 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
   const create = useApiMutation(createPlan, { invalidate });
   const update = useApiMutation(updatePlan, { invalidate });
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(plan ? { name: plan.name, description: plan.description ?? "" } : { name: "", description: "" });
-    setRows(plan ? rowsFrom(plan.installments) : starterRows());
-    setGridError(null);
-    setLockedByServer(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, plan?.id]);
+  /* Filled when the drawer opens or shows another plan (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; id: string | undefined } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.id !== plan?.id) {
+    setSeenOpen({ open, id: plan?.id });
+    if (open) {
+      form.reset(plan ? { name: plan.name, description: plan.description ?? "" } : { name: "", description: "" });
+      setRows(plan ? rowsFrom(plan.installments) : starterRows());
+      setGridError(null);
+      setLockedByServer(false);
+    }
+  }
 
   if (plan && !canEdit)
     return (

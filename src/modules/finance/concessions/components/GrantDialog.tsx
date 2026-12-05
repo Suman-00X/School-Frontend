@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
@@ -19,16 +19,19 @@ export function GrantDialog({ open, onClose, preset }: { open: boolean; onClose:
   const [formError, setFormError] = useState<string | null>(null);
   const grant = useApiMutation(grantConcession, { invalidate: [GRANTS_PATH, "/finance/invoices", "/finance/students"] });
 
-  useEffect(() => {
-    if (!open) return;
-    setStudentId(preset?.studentId ?? "");
-    setConcessionId(preset?.concessionId ?? "");
-    setYearId(selected && !selected.archivedAt ? selected.id : (years.find(y => y.isCurrent)?.id ?? ""));
-    setReason("");
-    setErrors({});
-    setFormError(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  /* Starts afresh each time the dialog opens (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState<boolean | null>(null);
+  if (open !== seenOpen) {
+    setSeenOpen(open);
+    if (open) {
+      setStudentId(preset?.studentId ?? "");
+      setConcessionId(preset?.concessionId ?? "");
+      setYearId(selected && !selected.archivedAt ? selected.id : (years.find(y => y.isCurrent)?.id ?? ""));
+      setReason("");
+      setErrors({});
+      setFormError(null);
+    }
+  }
 
   /* Archived years are read-only */
   const yearOptions = useMemo<Option[]>(

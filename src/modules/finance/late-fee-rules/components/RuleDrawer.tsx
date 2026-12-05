@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, useToast } from "@/common/ui";
@@ -35,13 +35,16 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
   const update = useApiMutation(updateRule, { invalidate });
   const { values } = form;
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(rule ? toValues(rule) : EMPTY);
-    setSlabs(rule ? slabsFrom(rule.slabs) : starterSlabs());
-    setSlabMessage(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, rule?.id]);
+  /* Filled when the drawer opens or shows another rule (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; id: string | undefined } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.id !== rule?.id) {
+    setSeenOpen({ open, id: rule?.id });
+    if (open) {
+      form.reset(rule ? toValues(rule) : EMPTY);
+      setSlabs(rule ? slabsFrom(rule.slabs) : starterSlabs());
+      setSlabMessage(null);
+    }
+  }
 
   if (rule && !canEdit)
     return (
