@@ -180,7 +180,12 @@ async function sendOnce(method: string, path: string, opts: RequestOptions): Pro
       }
     }
   }
-  if (res.status === 403) emit({ type: "forbidden" });
+  if (res.status === 403) {
+    /* The school was suspended by the platform: every call would say so; sign out with its message */
+    const err = await errorFromResponse(res.clone());
+    if (err.code === "SCHOOL_SUSPENDED") endSession(err.message);
+    else emit({ type: "forbidden" });
+  }
   return res;
 }
 
