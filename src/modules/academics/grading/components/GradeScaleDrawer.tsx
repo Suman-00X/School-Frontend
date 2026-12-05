@@ -74,7 +74,7 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
     const description = values.description.trim();
     if (!scale) {
       if (template && sameBands(values.rows, rowsOf(template.bands))) {
-        out.templateKey = template.key;
+        out.templateKey = template.key as GradeScaleInput["templateKey"];
         if (name && name !== template.name) out.name = name;
         if (description !== template.description) out.description = description;
       } else {

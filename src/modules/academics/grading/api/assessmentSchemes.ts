@@ -4,6 +4,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* A term or annual result that combines exams of one year with weights adding up to 100.
@@ -32,19 +33,13 @@ export type AssessmentScheme = {
   updatedAt: string;
 };
 
-export type SchemeInput = {
-  name?: string;
-  description?: string;
-  policyId?: string | null;
-  exams?: { examId: string; weight: number }[];
-  /* id keeps an existing bucket (and the items teachers put in it) */
-  buckets?: { id?: string; name: string; weight: number }[];
-};
-
+/* buckets: an id keeps an existing bucket (and the items teachers put in it) */
+export type SchemeInput = ApiBody<"/academics/assessment-schemes", "post">;
+export type SchemeChanges = ApiBody<"/academics/assessment-schemes/{schemeId}", "patch">;
 export const SCHEMES_PATH = "/academics/assessment-schemes";
 
 export const createScheme = (body: SchemeInput) => api.post<AssessmentScheme>(SCHEMES_PATH, body);
-export const updateScheme = ({ id, ...body }: SchemeInput & { id: string }) => api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${id}`, body);
+export const updateScheme = ({ id, ...body }: SchemeChanges & { id: string }) => api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${id}`, body);
 export const deleteScheme = (id: string) => api.delete<AssessmentScheme>(`${SCHEMES_PATH}/${id}`);
 
 /* Exams of the header's year, for pickers */

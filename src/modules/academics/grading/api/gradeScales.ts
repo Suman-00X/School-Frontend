@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* Grade scales are school-wide. Bands tile 0–100%: each runs from minPercent (included) to
@@ -30,21 +31,14 @@ export type GradeScale = {
 
 export type GradeScaleTemplate = { key: string; name: string; description: string; bands: GradeBand[] };
 
-export type BandInput = { grade: string; minPercent: number; maxPercent: number; gradePoint?: number; remark?: string; isPassing: boolean };
-
-export type GradeScaleInput = {
-  name?: string;
-  description?: string;
-  isDefault?: boolean;
-  /* Either bands or templateKey on create */
-  bands?: BandInput[];
-  templateKey?: string;
-};
-
+/* Either bands or templateKey on create */
+export type GradeScaleInput = ApiBody<"/academics/grade-scales", "post">;
+export type GradeScaleChanges = ApiBody<"/academics/grade-scales/{gradeScaleId}", "patch">;
+export type BandInput = NonNullable<GradeScaleInput["bands"]>[number];
 export const GRADE_SCALES_PATH = "/academics/grade-scales";
 
 export const createGradeScale = (body: GradeScaleInput) => api.post<GradeScale>(GRADE_SCALES_PATH, body);
-export const updateGradeScale = ({ id, ...body }: GradeScaleInput & { id: string }) => api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${id}`, body);
+export const updateGradeScale = ({ id, ...body }: GradeScaleChanges & { id: string }) => api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${id}`, body);
 export const deleteGradeScale = (id: string) => api.delete<GradeScale>(`${GRADE_SCALES_PATH}/${id}`);
 
 export function useGradeScaleTemplates(enabled = true) {

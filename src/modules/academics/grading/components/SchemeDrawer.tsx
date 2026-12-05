@@ -5,7 +5,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, Drawer, Field, Select, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { createScheme, deleteScheme, SCHEMES_PATH, updateScheme, useExamOptions, type AssessmentScheme, type SchemeInput } from "../api/assessmentSchemes";
+import { createScheme, deleteScheme, SCHEMES_PATH, updateScheme, useExamOptions, type AssessmentScheme, type SchemeChanges, type SchemeInput } from "../api/assessmentSchemes";
 import { usePolicyOptions } from "../api/resultPolicies";
 
 type Row = { key: number; examId: string; weight: string };
@@ -58,10 +58,10 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
     buckets: bucketsOf(bucketRows)
   });
 
-  let changes: SchemeInput | null = null;
+  let changes: SchemeChanges | null = null;
   if (scheme) {
     const now = body();
-    const out: SchemeInput = {};
+    const out: SchemeChanges = {};
     if (now.name !== scheme.name) out.name = now.name;
     if (now.description !== (scheme.description ?? "")) out.description = now.description;
     if ((now.policyId ?? null) !== (scheme.policyId ?? null)) out.policyId = now.policyId;
