@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -74,9 +74,10 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
   const chosenStudent = useStudentRecord(open && values.who === "student" ? values.studentId : null);
   const save = useApiMutation(recordMovement, { invalidate: ["/inventory/items", MOVEMENTS_PATH, "/inventory/reports"] });
 
+  /* Start afresh when the drawer opens or its item or preset changes */
+  const fill = useEffectEvent(() => form.reset(blank()));
   useEffect(() => {
-    if (open) form.reset(blank());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, fixedItem?.id, preset?.type, preset?.vendorId]);
 
   const item = fixedItem ?? items.data?.find(i => i.id === values.itemId) ?? null;

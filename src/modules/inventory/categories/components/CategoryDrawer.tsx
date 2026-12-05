@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
@@ -13,9 +13,10 @@ export function CategoryDrawer({ open, category, canEdit, onClose }: { open: boo
   const create = useApiMutation(createCategory, { invalidate: [CATEGORIES_PATH] });
   const update = useApiMutation(updateCategory, { invalidate: [CATEGORIES_PATH, "/inventory/items"] });
 
+  /* Fill the form when the drawer opens or shows another category, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset({ name: category?.name ?? "", description: category?.description ?? "" }));
   useEffect(() => {
-    if (open) form.reset({ name: category?.name ?? "", description: category?.description ?? "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, category?.id]);
 
   const onError = (err: unknown) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -27,13 +27,17 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
   const [tab, setTab] = useState("details");
   const showReceipts = !!vendor && can("inventory.stock.read");
 
-  useEffect(() => {
-    if (open) {
+  /* Fill the form when the drawer opens or shows another vendor, not when the same one refetches
+     (while rendering, so the first frame already shows it) */
+  const showing = open ? (vendor?.id ?? "new") : null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (showing !== filledFor) {
+    setFilledFor(showing);
+    if (showing !== null) {
       form.reset(toValues(vendor));
       setTab("details");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, vendor?.id]);
+  }
 
   const onError = (err: unknown) => {
     if (isApiError(err) && err.status === 409) {

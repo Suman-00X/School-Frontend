@@ -1,5 +1,5 @@
 /* IN-02 · Vendors: who the school buys store items from */
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useDebounce, useListParams } from "@/common/hooks";
@@ -15,10 +15,11 @@ export default function VendorsPage() {
   const { params, setParam, setPage } = useListParams({ q: "" });
   const [text, setText] = useState(params.q);
   const q = useDebounce(text, 300);
-  useEffect(() => {
-    if (q.trim() !== params.q) setParam("q", q.trim());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.q) setParam("q", next);
+  });
+  useEffect(() => pushSearch(q.trim()), [q]);
   const list = useApiList<Vendor>(VENDORS_PATH, { page: params.page, limit: params.limit, q: params.q || undefined });
   const [drawer, setDrawer] = useState<{ vendor: Vendor | null } | null>(null);
   const canManage = can("inventory.vendors.manage");

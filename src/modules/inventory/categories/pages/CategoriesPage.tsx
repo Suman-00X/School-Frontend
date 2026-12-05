@@ -1,5 +1,5 @@
 /* IN-01 · Categories: how store items are grouped (stationery, lab, sports…) */
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FolderTree, Pencil, Plus, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
@@ -18,10 +18,11 @@ export default function CategoriesPage() {
   const { params, setParam, setPage } = useListParams({ q: "" });
   const [text, setText] = useState(params.q);
   const q = useDebounce(text, 300);
-  useEffect(() => {
-    if (q.trim() !== params.q) setParam("q", q.trim());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.q) setParam("q", next);
+  });
+  useEffect(() => pushSearch(q.trim()), [q]);
   const list = useApiList<Category>(CATEGORIES_PATH, { page: params.page, limit: params.limit, q: params.q || undefined });
   const [drawer, setDrawer] = useState<{ category: Category | null } | null>(null);
   const canManage = can("inventory.categories.manage");

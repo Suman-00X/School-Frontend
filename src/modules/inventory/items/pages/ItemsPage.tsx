@@ -1,5 +1,5 @@
 /* IN-03 · Items: the store's items with stock on hand, reorder level and value */
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Boxes, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -22,10 +22,11 @@ export default function ItemsPage() {
   const { params, setParam, setPage } = useListParams({ search: "", categoryId: "", lowStock: "", discontinued: "", sort: "" });
   const [text, setText] = useState(params.search);
   const q = useDebounce(text, 300);
-  useEffect(() => {
-    if (q.trim() !== params.search) setParam("search", q.trim());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
+  /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
+  const pushSearch = useEffectEvent((next: string) => {
+    if (next !== params.search) setParam("search", next);
+  });
+  useEffect(() => pushSearch(q.trim()), [q]);
   const list = useApiList<Item>(ITEMS_PATH, {
     page: params.page,
     limit: params.limit,

@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
@@ -31,9 +31,10 @@ export function ItemFormDrawer({ open, item, defaultCategoryId, onClose, onSaved
   const update = useApiMutation(updateItem, { invalidate: [ITEMS_PATH, "/inventory/reports", "/inventory/movements"] });
   const { values } = form;
 
+  /* Fill the form when the drawer opens or shows another item, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(toValues(item, defaultCategoryId)));
   useEffect(() => {
-    if (open) form.reset(toValues(item, defaultCategoryId));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, item?.id]);
 
   const whole = !!values.unit && COUNTABLE_UNITS.includes(values.unit);
