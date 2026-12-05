@@ -1,14 +1,16 @@
 import { api } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Tone } from "@/common/ui";
 
 /* The helpdesk (D-89): queries, requests, complaints, grievances and suggestions. Everyone raises
    tickets in a category; the category's handlers work them. Employees raise at /helpdesk/me,
    students and parents at /me/helpdesk (the same routes); handlers work /helpdesk/tickets. */
 
-export type TicketType = "QUERY" | "REQUEST" | "COMPLAINT" | "GRIEVANCE" | "SUGGESTION";
-export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-export type TicketStatus = "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED" | "REOPENED" | "CANCELLED";
-export type RaiserGroup = "PARENT" | "STUDENT" | "TEACHER" | "STAFF";
+/* Ticket types are generated from the API's OpenAPI document (npm run api:types) */
+export type TicketType = Schemas["HelpdeskTicket"]["type"];
+export type TicketPriority = Schemas["HelpdeskTicket"]["priority"];
+export type TicketStatus = Schemas["HelpdeskTicket"]["status"];
+export type RaiserGroup = NonNullable<Schemas["HelpdeskTicket"]["raiserGroup"]>;
 
 export const TICKET_TYPES: { value: TicketType; label: string; description: string }[] = [
   { value: "QUERY", label: "Query", description: "A question for the school" },
@@ -66,113 +68,32 @@ export const ATTACH_HINT = "PDF, Office, text or an image, up to 10 MB each";
 export const MAX_TICKET_FILES = 10;
 export const MAX_REPLY_FILES = 5;
 
-export type Person = { id: string; firstName: string; lastName: string; role: string };
+export type Person = Schemas["HelpdeskPerson"];
 export type Name = { firstName: string; lastName: string };
-export type TicketFile = { id: string; fileName: string; contentType: string; size: number; createdAt: string };
-export type TicketStudent = { id: string; admissionNumber: string | null; user: Name | null } | null;
+export type TicketFile = Schemas["HelpdeskAttachment"];
+export type TicketStudent = Schemas["HelpdeskMyTicket"]["student"];
 
 /* GET …/categories as a raiser sees them (never their handlers). SLA disabled (D-89): no hours. */
-export type RaisableCategory = {
-  id: string;
-  name: string;
-  description: string | null;
-  allowAnonymous: boolean;
-};
+export type RaisableCategory = Schemas["HelpdeskRaisableCategory"];
 
-export type TimelineKind =
-  | "CREATED"
-  | "ASSIGNED"
-  | "UNASSIGNED"
-  | "STATUS_CHANGED"
-  | "TRANSFERRED"
-  | "PRIORITY_CHANGED"
-  | "TYPE_CHANGED"
-  | "REOPENED"
-  | "RATED"
-  | "WITHDRAWN"
-  | "AUTO_CLOSED";
+export type TimelineKind = Schemas["HelpdeskEvent"]["kind"];
+export type TimelineDetails = Schemas["HelpdeskTimelineDetails"];
 
-export type TimelineDetails = {
-  from?: string;
-  to?: string;
-  note?: string;
-  auto?: boolean;
-  name?: string;
-  rating?: number;
-  days?: number;
-};
-
-/* Shared by both views. Raiser: public messages only, author null on their own.
-   Staff: internal notes too; author null on an anonymous raiser's messages. */
-export type TicketMessage = {
-  id: string;
-  body: string;
-  byRaiser: boolean;
-  isInternal?: boolean;
-  authorId?: string | null;
-  author: (Name & { id?: string; role?: string }) | null;
-  createdAt: string;
-  attachments: TicketFile[];
-};
-
-export type TimelineEvent = {
-  id: string;
-  kind: TimelineKind;
-  byRaiser: boolean;
-  isPublic?: boolean;
-  actorId?: string | null;
-  actor: (Name & { id?: string; role?: string }) | null;
-  details: TimelineDetails;
-  createdAt: string;
-};
+/* Shared by both views (the raiser's shape, plus what only staff get). Raiser: public messages
+   only, author null on their own. Staff: internal notes too; author null on an anonymous
+   raiser's messages. */
+type StaffMessage = Schemas["HelpdeskMessage"];
+type StaffEvent = Schemas["HelpdeskEvent"];
+export type TicketMessage = Schemas["HelpdeskMyMessage"] & Partial<Pick<StaffMessage, "isInternal" | "authorId">>;
+export type TimelineEvent = Schemas["HelpdeskMyEvent"] & Partial<Pick<StaffEvent, "isPublic" | "actorId">>;
 
 export type Thread = { attachments: TicketFile[]; messages: TicketMessage[]; timeline: TimelineEvent[] };
 
 /* The raiser's view of their own ticket (no internal notes) */
-export type RaiserTicket = {
-  id: string;
-  ticketNumber: string;
-  type: TicketType;
-  categoryId: string;
-  category: { id: string; name: string } | null;
-  subject: string;
-  description: string;
-  priority: TicketPriority;
-  status: TicketStatus;
-  isAnonymous: boolean;
-  studentId: string | null;
-  student: TicketStudent;
-  assignee: Name | null;
-  resolvedAt: string | null;
-  resolutionNote: string | null;
-  resolver: Name | null;
-  closedAt: string | null;
-  reopenCount: number;
-  cancelledAt: string | null;
-  cancelReason: string | null;
-  rating: number | null;
-  ratingComment: string | null;
-  ratedAt: string | null;
-  lastActivityAt: string;
-  createdAt: string;
-  canReply: boolean;
-  canWithdraw: boolean;
-  canReopen: boolean;
-  reopenUntil: string | null;
-  canRate: boolean;
-};
+export type RaiserTicket = Schemas["HelpdeskMyTicket"];
+export type RaiserTicketDetail = Schemas["HelpdeskMyTicketDetail"];
 
-export type RaiserTicketDetail = RaiserTicket & Thread;
-
-export type RaiseInput = {
-  categoryId: string;
-  type: TicketType;
-  priority: TicketPriority;
-  subject: string;
-  description: string;
-  studentId?: string;
-  isAnonymous?: boolean;
-};
+export type RaiseInput = ApiBody<"/helpdesk/me/tickets", "post">;
 
 /* The raiser's routes under one base: "/helpdesk/me" (employees) or "/me/helpdesk" (portal) */
 export const raiserApi = (base: string) => {
@@ -189,7 +110,7 @@ export const raiserApi = (base: string) => {
       api.post<RaiserTicketDetail>(`${ticketPath(id)}/rating`, comment ? { rating, comment } : { rating }),
     withdraw: ({ id, reason }: { id: string; reason?: string }) => api.post<RaiserTicketDetail>(`${ticketPath(id)}/withdrawal`, reason ? { reason } : {}),
     upload: ({ id, file, messageId }: { id: string; file: File; messageId?: string }) => uploadTo(`${ticketPath(id)}/attachments`, file, messageId),
-    fileLink: (id: string, fileId: string) => api.get<{ url: string }>(`${ticketPath(id)}/attachments/${fileId}/download-url`),
+    fileLink: (id: string, fileId: string) => api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`),
     /* The published FAQs for the person's group (HD-08, PO-16, the raise drawer's suggestions) */
     faqsPath: `${base}/faqs`,
     vote: ({ id, helpful }: { id: string; helpful: boolean }) => api.put<ReaderFaq>(`${base}/faqs/${id}/vote`, { helpful }),
@@ -229,4 +150,4 @@ export type ReaderFaq = {
 
 /* GET /helpdesk/me/students?q=: a student staff may raise a ticket about (a teacher's sections;
    other employees: anyone enrolled this year) */
-export type PickableStudent = { id: string; admissionNumber: string; firstName: string; lastName: string; section: string };
+export type PickableStudent = Schemas["HelpdeskPickableStudent"];

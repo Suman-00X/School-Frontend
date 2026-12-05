@@ -33,7 +33,8 @@ import {
   ticketPath,
   updateTicket,
   uploadToReply,
-  type StaffTicketDetail
+  type StaffTicketDetail,
+  type TicketStatusChange
 } from "../api/queue";
 
 const ACTIVE: TicketStatus[] = ["OPEN", "IN_PROGRESS", "ON_HOLD", "REOPENED"];
@@ -58,7 +59,7 @@ export default function TicketPage() {
   const { me, can } = useAuth();
   const myId = me?.account.id;
   const q = useApiGet<StaffTicketDetail>(ticketPath(ticketId));
-  const [move, setMove] = useState<TicketStatus | null>(null);
+  const [move, setMove] = useState<TicketStatusChange["status"] | null>(null);
   const [transferring, setTransferring] = useState(false);
   const update = useApiMutation(updateTicket, { invalidate: [QUEUE_PATH] });
   const assign = useApiMutation(assignTicket, { invalidate: [QUEUE_PATH] });

@@ -3,12 +3,12 @@ import { errorMessage, isApiError } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Select, Textarea, useToast } from "@/common/ui";
 import { CATEGORIES_PATH, type HelpdeskCategory } from "../../categories/api/categories";
-import { STATUS_LABELS, type TicketStatus } from "../../shared/api/helpdesk";
-import { QUEUE_PATH, setTicketStatus, transferTicket, type StaffTicket, type StaffTicketDetail } from "../api/queue";
+import { STATUS_LABELS } from "../../shared/api/helpdesk";
+import { QUEUE_PATH, setTicketStatus, transferTicket, type StaffTicket, type StaffTicketDetail, type TicketStatusChange } from "../api/queue";
 
 /* What each move asks for. The note is always shown to the raiser. An optional note's hint gets
    "Optional." in front where it is shown, so the hints here never say it. */
-const MOVES: Partial<Record<TicketStatus, { title: string; label: string; hint: string; required: boolean | "unlessResolved"; confirm: string }>> = {
+const MOVES: Record<TicketStatusChange["status"], { title: string; label: string; hint: string; required: boolean | "unlessResolved"; confirm: string }> = {
   IN_PROGRESS: { title: "Mark in progress", label: "Note to the raiser", hint: "The raiser sees this", required: false, confirm: "Mark in progress" },
   ON_HOLD: { title: "Put on hold", label: "What you need from the raiser", hint: "The raiser is asked for this and replies on the ticket", required: true, confirm: "Put on hold" },
   RESOLVED: { title: "Resolve ticket", label: "Resolution", hint: "How it was resolved. The raiser sees this and can reopen within 7 days", required: true, confirm: "Resolve" },
@@ -16,7 +16,7 @@ const MOVES: Partial<Record<TicketStatus, { title: string; label: string; hint: 
 };
 
 /* HD-04 · Move a ticket on: in progress, on hold, resolved or closed. Keyed per move, so it starts empty. */
-export function StatusDialog({ ticket, status, onClose }: { ticket: StaffTicket; status: TicketStatus | null; onClose: () => void }) {
+export function StatusDialog({ ticket, status, onClose }: { ticket: StaffTicket; status: TicketStatusChange["status"] | null; onClose: () => void }) {
   const toast = useToast();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
