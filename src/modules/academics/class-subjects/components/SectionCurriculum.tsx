@@ -1,50 +1,23 @@
 /* AC-03 + AC-04, the Curriculum tab of Academics › Setup › Curriculum: a class, then one of its
    sections, with each subject the section is taught, its teacher and classes a week */
-import { useState, type FormEvent, type ReactElement } from "react";
-import { Link } from "react-router-dom";
-import { BookOpen, MoreHorizontal, Plus, Repeat, Settings2, Trash2, UserMinus } from "lucide-react";
-import { isApiError } from "@/common/api";
+import { useState } from "react";
+import { BookOpen, Plus, Repeat, Settings2, Trash2, UserMinus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useApiMutation } from "@/common/hooks";
-import {
-  Badge,
-  Button,
-  Card,
-  DataTable,
-  Dialog,
-  EmptyState,
-  Field,
-  Menu,
-  MenuItem,
-  PersonCell,
-  RadioGroup,
-  Select,
-  TextInput,
-  Textarea,
-  useConfirm,
-  useToast
-} from "@/common/ui";
-import { useTeacherOptions } from "../../classes/api/sections";
+import { Badge, Button, Card, DataTable, EmptyState, PersonCell, useConfirm, useToast } from "@/common/ui";
 import { ClassSectionPicker, type ClassSectionPick } from "../../shared/components/ClassSectionPicker";
 import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
-import { SETUP_PATHS } from "../../shared/utils/paths";
-import { useSubjectOptions } from "../../subjects/api/subjects";
-import {
-  addSectionSubject,
-  removeSectionSubject,
-  SECTION_SUBJECTS_PATH,
-  useSectionSubjects,
-  type SectionSubject
-} from "../../section-subjects/api/sectionSubjects";
-import { assignTeacher, TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../../teacher-assignments/api/teacherAssignments";
+import { removeSectionSubject, useSectionSubjects, type SectionSubject } from "../../section-subjects/api/sectionSubjects";
+import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../../teacher-assignments/api/teacherAssignments";
 import { AssignTeacherDialog } from "../../teacher-assignments/components/AssignTeacherDialog";
 import { useRemoveAssignment, type AssignDialogState } from "../../teacher-assignments/components/ByTeacher";
-import { addClassSubject, CLASS_SUBJECTS_PATH, removeClassSubject, useClassSubjects, type ClassSubject } from "../api/classSubjects";
+import { removeClassSubject, useClassSubjects, type ClassSubject } from "../api/classSubjects";
+import { CURRICULUM_INVALIDATE as INVALIDATE } from "../utils/invalidate";
+import { AddSubjectDialog } from "./AddSubjectDialog";
 import { ClassSubjectDialog } from "./ClassSubjectDialog";
+import { RowActionsMenu, type RowAction } from "./RowActionsMenu";
 import "./classSubjects.css";
-
-const INVALIDATE = [SECTION_SUBJECTS_PATH, CLASS_SUBJECTS_PATH, TEACHER_ASSIGNMENTS_PATH];
 
 type Row = { subject: SectionSubject; classSubject?: ClassSubject; assignment?: TeacherAssignment };
 
@@ -142,40 +115,8 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
           danger: true,
           run: () => void askRemoveFromClass(r.classSubject!)
         }
-    ].filter(Boolean) as { key: string; icon: ReactElement; label: string; danger?: boolean; run: () => void }[];
-    if (!items.length) return null;
-    return (
-      <div className="row-actions">
-        <Menu
-          trigger={toggle => (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<MoreHorizontal />}
-              onClick={toggle}
-              aria-label={`Actions for ${r.subject.subject.subjectName}`}
-              title="More"
-            />
-          )}
-        >
-          {close =>
-            items.map(i => (
-              <MenuItem
-                key={i.key}
-                icon={i.icon}
-                danger={i.danger}
-                onClick={() => {
-                  close();
-                  i.run();
-                }}
-              >
-                {i.label}
-              </MenuItem>
-            ))
-          }
-        </Menu>
-      </div>
-    );
+    ].filter(Boolean) as RowAction[];
+    return <RowActionsMenu subjectName={r.subject.subject.subjectName} items={items} />;
   };
 
   return (
@@ -287,178 +228,5 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
         />
       )}
     </Card>
-  );
-}
-
-type Reach = "section" | "class";
-
-/* Give the section a subject, and its teacher if known. A subject its class doesn't have yet can go
-   to this section only (optional in the class) or to every section of the class (required). */
-function AddSubjectDialog({
-  sectionId,
-  classId,
-  label,
-  className,
-  inSection,
-  classSubjects,
-  canAssign,
-  onClose
-}: {
-  sectionId: string;
-  classId: string;
-  label: string;
-  className: string;
-  inSection: string[];
-  classSubjects: ClassSubject[];
-  canAssign: boolean;
-  onClose: () => void;
-}) {
-  const { can } = useAuth();
-  const toast = useToast();
-  const school = useSubjectOptions();
-  const teachers = useTeacherOptions();
-  const [subjectId, setSubjectId] = useState("");
-  const [reach, setReach] = useState<Reach>("section");
-  const [weekly, setWeekly] = useState("");
-  const [teacherId, setTeacherId] = useState("");
-  const [description, setDescription] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const addToSection = useApiMutation(addSectionSubject, { invalidate: INVALIDATE });
-  const addToClass = useApiMutation(addClassSubject, { invalidate: INVALIDATE });
-  const assign = useApiMutation(assignTeacher, { invalidate: INVALIDATE });
-
-  const inClass = new Map(classSubjects.map(c => [c.subjectId, c]));
-  /* The school's subjects; someone who can't read them picks from the class's */
-  const options = (
-    school.allowed
-      ? school.subjects.map(s => ({ id: s.id, name: s.subjectName, code: s.subjectCode }))
-      : classSubjects.map(c => ({ id: c.subjectId, name: c.subject.subjectName, code: c.subject.subjectCode }))
-  )
-    .filter(s => !inSection.includes(s.id))
-    .map(s => {
-      const c = inClass.get(s.id);
-      return { value: s.id, label: s.name, description: c ? `${s.code} · ${c.isOptional ? "optional" : "required"} in ${className}` : s.code };
-    });
-  const newToClass = !!subjectId && !inClass.has(subjectId);
-  const canReachClass = can("academics.classSubjects.create");
-  const subjectsLink = can("academics.subjects.create") ? <Link to={SETUP_PATHS.subjects}>Subjects</Link> : "Subjects";
-
-  const pickSubject = (value: string) => {
-    setSubjectId(value);
-    setErrors(({ subjectId: _drop, ...rest }) => rest);
-    const c = inClass.get(value);
-    if (c?.weeklyNoOfClasses && !weekly) setWeekly(String(c.weeklyNoOfClasses));
-    /* A new subject follows its default on the Subjects page */
-    const s = school.byId.get(value);
-    setReach(!c && s && !s.isOptional && canReachClass ? "class" : "section");
-  };
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const errs: Record<string, string> = {};
-    if (!subjectId) errs.subjectId = "Pick a subject";
-    const n = weekly.trim() ? Number(weekly) : null;
-    if (n !== null && (!Number.isInteger(n) || n < 1 || n > 50)) errs.weeklyNoOfClasses = "A whole number from 1 to 50";
-    setErrors(errs);
-    setFormError(null);
-    if (Object.keys(errs).length) return;
-    const copied = { ...(n !== null ? { weeklyNoOfClasses: n } : {}), ...(description.trim() ? { description: description.trim() } : {}) };
-    setSaving(true);
-    try {
-      const res =
-        newToClass && reach === "class"
-          ? await addToClass.mutateAsync({ classId, subjectId, isOptional: false, ...copied })
-          : await addToSection.mutateAsync({ sectionId, subjectId, ...copied });
-      let message = res.message;
-      if (teacherId) {
-        const name = teachers.options.find(o => o.value === teacherId)?.label ?? "The teacher";
-        try {
-          await assign.mutateAsync({ sectionId, subjectId, teacherId });
-          message = `${message}; ${name} teaches it in ${label}`;
-        } catch (err) {
-          toast.error(`Subject added, but ${name} could not be assigned: ${isApiError(err) ? err.message : "please try again"}`);
-          onClose();
-          return;
-        }
-      }
-      toast.success(message);
-      onClose();
-    } catch (err) {
-      if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
-      else if (isApiError(err) && err.status === 409) setErrors({ subjectId: err.message });
-      setFormError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={`Add a subject to ${label}`}
-      footerStatus={formError}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="section-subject-form" variant="primary" loading={saving}>
-            Add subject
-          </Button>
-        </>
-      }
-    >
-      <form id="section-subject-form" className="stack" onSubmit={e => void submit(e)} noValidate>
-        <Select
-          label="Subject"
-          required
-          searchable
-          options={options}
-          value={subjectId}
-          placeholder={school.isLoading ? "Loading subjects…" : options.length ? "Pick a subject" : "No subjects left to add"}
-          hint={<>The school&apos;s subjects. Missing one? Add it on {subjectsLink} first.</>}
-          error={errors.subjectId}
-          onChange={e => pickSubject(e.target.value)}
-        />
-        {newToClass && canReachClass && (
-          <Field label="Give it to">
-            <RadioGroup<Reach>
-              aria-label="Which sections"
-              value={reach}
-              onChange={setReach}
-              options={[
-                { value: "section", label: `Only ${label}`, description: `Optional in ${className}; give it to other sections later` },
-                { value: "class", label: `Every section of ${className}`, description: "Required: also sections added later; one can be taken off" }
-              ]}
-            />
-          </Field>
-        )}
-        <TextInput
-          label="Classes a week"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={50}
-          placeholder="5"
-          hint="Optional; the timetable shows it as a target"
-          value={weekly}
-          error={errors.weeklyNoOfClasses}
-          onChange={e => setWeekly(e.target.value)}
-        />
-        {canAssign && (
-          <Select
-            label="Teacher"
-            searchable
-            options={teachers.options}
-            value={teacherId}
-            placeholder={teachers.isLoading ? "Loading teachers…" : "Pick a teacher"}
-            hint={`Optional; who teaches it in ${label}`}
-            onChange={e => setTeacherId(e.target.value)}
-          />
-        )}
-        <Textarea label="Note" rows={2} maxLength={1000} value={description} error={errors.description} onChange={e => setDescription(e.target.value)} />
-      </form>
-    </Dialog>
   );
 }
