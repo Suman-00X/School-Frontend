@@ -27,7 +27,12 @@ export function AppShell() {
   const location = useLocation();
   const narrow = useNarrowScreen();
   const [navOpen, setNavOpen] = useState(false);
-  useEffect(() => setNavOpen(false), [location.pathname]);
+  /* Moving to another page closes the drawer (adjusted while rendering, not in an effect) */
+  const [seenPath, setSeenPath] = useState(location.pathname);
+  if (location.pathname !== seenPath) {
+    setSeenPath(location.pathname);
+    setNavOpen(false);
+  }
   const { slot, setNode, drilled } = useShellHeaderSlot();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const railRef = useRef<HTMLElement>(null);

@@ -93,7 +93,12 @@ function RailMore({ modules, activeId }: { modules: NavModule[]; activeId?: stri
     if (shown) focusFirstMenuItem(panelRef.current);
   }, [shown]);
 
-  useEffect(() => setAnchor(null), [location.pathname]);
+  /* Moving to another page closes the panel (adjusted while rendering, not in an effect) */
+  const [seenPath, setSeenPath] = useState(location.pathname);
+  if (location.pathname !== seenPath) {
+    setSeenPath(location.pathname);
+    setAnchor(null);
+  }
   useEffect(() => {
     if (!anchor) return;
     const onDoc = (e: MouseEvent) => !wrapRef.current?.contains(e.target as Node) && setAnchor(null);
