@@ -45,6 +45,9 @@ export function formatDateTime(value: string | null | undefined) {
   return d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+/* A time of day from the API, "08:30:00" → "08:30" (as time inputs take it) */
+export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
+
 export function relativeTime(value: string | null | undefined) {
   if (!value) return "";
   const diff = (new Date(value).getTime() - Date.now()) / 1000;

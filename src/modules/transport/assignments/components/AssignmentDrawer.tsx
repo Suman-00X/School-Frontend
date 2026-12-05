@@ -5,9 +5,9 @@ import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiGet } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, ErrorState, SkeletonBlock, StatusBadge } from "@/common/ui";
-import { formatDate, formatMoney } from "@/common/utils/format";
+import { formatDate, formatMoney, hhmm } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
-import { directionLabel, hhmm, routeLabel } from "../../shared/utils/format";
+import { directionLabel, routeLabel } from "../../shared/utils/format";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../api/assignments";
 import { ChangeSeatDialog, EndSeatDialog } from "./SeatDialogs";
 

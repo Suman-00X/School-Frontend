@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { Button, Select, TextInput } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
+import { formatMoney, hhmm } from "@/common/utils/format";
 import type { FeeSlab } from "../../fee-slabs";
-import { hhmm } from "../../shared/utils/format";
 import type { RouteStop, StopInput } from "../api/routes";
 import "../../shared/components/transport.css";
 

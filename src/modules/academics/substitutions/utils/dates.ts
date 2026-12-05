@@ -1,6 +1,3 @@
-/* "08:30:00" -> "08:30" */
-export const hhmm = (time: string) => time.slice(0, 5);
-
 export const shiftDate = (iso: string, days: number) => {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

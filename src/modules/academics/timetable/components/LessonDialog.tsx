@@ -2,11 +2,11 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Select, TextInput, useConfirm, useToast } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import {
   createSlot,
   deleteSlot,
-  hhmm,
   TIMETABLE_INVALIDATE,
   updateSlot,
   useSectionAssignments,

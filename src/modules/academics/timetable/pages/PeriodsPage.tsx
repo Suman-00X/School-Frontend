@@ -7,8 +7,9 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Page, PageHeader } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 import { SETUP_PATHS } from "../../shared/utils/paths";
-import { hhmm, PERIODS_PATH, type Period } from "../api/timetable";
+import { PERIODS_PATH, type Period } from "../api/timetable";
 import { PeriodDrawer } from "../components/PeriodDrawer";
 
 export default function PeriodsPage() {

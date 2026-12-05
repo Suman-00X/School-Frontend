@@ -3,13 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 import { useSectionOptions, sectionTitle } from "../../shared/components/SectionSelect";
 import {
   COMPONENT_LABELS,
   createPaper,
   PAPER_COMPONENTS,
   papersPath,
-  shortTime,
   updatePaper,
   type Exam,
   type ExamPaper,
@@ -60,8 +60,8 @@ const toValues = (p: ExamPaper): Values => ({
   gradingType: p.gradingType,
   component: p.component ?? "",
   examDate: p.examDate ?? "",
-  startTime: shortTime(p.startTime),
-  endTime: shortTime(p.endTime),
+  startTime: hhmm(p.startTime),
+  endTime: hhmm(p.endTime),
   room: p.room ?? "",
   maxMarks: p.maxMarks !== null ? String(p.maxMarks) : "",
   passMarks: p.passMarks !== null ? String(p.passMarks) : "",

@@ -1,8 +1,9 @@
 import { useApiGet } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
 import { Badge, Card } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 import { MY_DUTIES_PATH, type Duty } from "../api/substitutions";
-import { dayName, hhmm } from "../utils/dates";
+import { dayName } from "../utils/dates";
 import "./substitutions.css";
 
 type MyDuties = { teacherId: string; from: string; to: string; duties: Duty[] };

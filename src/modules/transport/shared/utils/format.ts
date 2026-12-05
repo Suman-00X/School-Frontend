@@ -1,9 +1,7 @@
 import type { Tone } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 
 /* Display helpers shared by the transport submodules */
-
-/* "07:30:00" -> "07:30" */
-export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
 
 /* "07:10 / 15:40", with a dash for a missing time */
 export const timesLabel = (pickup: string | null | undefined, drop: string | null | undefined) =>

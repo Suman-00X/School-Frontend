@@ -39,9 +39,6 @@ export const addDays = (date: string, n: number) => {
 
 export const firstOfMonth = (date: string) => `${date.slice(0, 7)}-01`;
 
-/* "09:15:00" -> "09:15" (for time inputs) */
-export const clock = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
-
 export const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "HALF_DAY", "LEAVE", "ON_DUTY"] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
 

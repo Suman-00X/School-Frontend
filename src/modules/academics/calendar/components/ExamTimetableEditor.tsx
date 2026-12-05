@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from "react";
 import { TextInput } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
-import { componentLabel, shortTime, type ExamPaper } from "../../exams/api/exams";
+import { formatDate, hhmm } from "@/common/utils/format";
+import { componentLabel, type ExamPaper } from "../../exams/api/exams";
 import type { Section } from "../../classes/api/sections";
 import type { TimetableRow } from "../api/calendar";
 import "./calendar.css";
@@ -24,7 +24,7 @@ export type TimetableGroup = {
   differs: boolean;
 };
 
-const slotOf = (p: ExamPaper): Slot => ({ examDate: p.examDate ?? "", startTime: shortTime(p.startTime), endTime: shortTime(p.endTime) });
+const slotOf = (p: ExamPaper): Slot => ({ examDate: p.examDate ?? "", startTime: hhmm(p.startTime), endTime: hhmm(p.endTime) });
 const sameSlot = (a: Slot, b: Slot) => a.examDate === b.examDate && a.startTime === b.startTime && a.endTime === b.endTime;
 
 /* The exam's papers by class, then subject */

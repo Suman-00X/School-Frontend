@@ -23,10 +23,10 @@ import {
   type Column,
   type TabItem
 } from "@/common/ui";
-import { formatDate, formatMoney } from "@/common/utils/format";
+import { formatDate, formatMoney, hhmm } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { SeatsBar } from "../../shared/components/SeatsBar";
-import { directionLabel, hhmm, routeLabel } from "../../shared/utils/format";
+import { directionLabel, routeLabel } from "../../shared/utils/format";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../../assignments/api/assignments";
 import { AssignDrawer } from "../../assignments/components/AssignDrawer";
 import { AssignmentDrawer } from "../../assignments/components/AssignmentDrawer";

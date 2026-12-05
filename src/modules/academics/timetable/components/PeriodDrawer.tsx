@@ -2,7 +2,8 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Switch, TextInput, useConfirm, useToast } from "@/common/ui";
-import { createPeriod, deletePeriod, hhmm, TIMETABLE_INVALIDATE, updatePeriod, type Period, type PeriodInput } from "../api/timetable";
+import { hhmm } from "@/common/utils/format";
+import { createPeriod, deletePeriod, TIMETABLE_INVALIDATE, updatePeriod, type Period, type PeriodInput } from "../api/timetable";
 
 type Values = { periodNumber: string; name: string; startTime: string; endTime: string; isBreak: boolean };
 

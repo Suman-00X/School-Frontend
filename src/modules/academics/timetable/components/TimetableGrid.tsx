@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
-import { hhmm, type GridDay, type GridPeriod, type GridSlot, type TimetableGridData } from "../api/timetable";
+import { hhmm } from "@/common/utils/format";
+import { type GridDay, type GridPeriod, type GridSlot, type TimetableGridData } from "../api/timetable";
 import "./timetable.css";
 
 /* ISO weekday (1 = Monday) and "HH:MM" on this device */

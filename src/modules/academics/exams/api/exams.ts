@@ -3,6 +3,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
+import { hhmm } from "@/common/utils/format";
 
 /* Exams of an academic year and their papers (backend academics/exams) */
 
@@ -135,11 +136,11 @@ export function useExamPapers(examId: string | null | undefined, sectionId?: str
 /* "Theory", or "" for a whole paper */
 export const componentLabel = (c: PaperComponent | null | undefined) => (c ? COMPONENT_LABELS[c] : "");
 
-/* "09:00:00" -> "09:00" */
-export const shortTime = (t: string | null | undefined) => (t ? t.slice(0, 5) : "");
+/* Temporary: hhmm from "@/common/utils/format" under its old name, for pages not yet switched (remove with the last importer) */
+export { hhmm as shortTime } from "@/common/utils/format";
 
 export const timeRange = (p: Pick<ExamPaper, "startTime" | "endTime">) =>
-  p.startTime ? `${shortTime(p.startTime)}${p.endTime ? `–${shortTime(p.endTime)}` : ""}` : "";
+  p.startTime ? `${hhmm(p.startTime)}${p.endTime ? `–${hhmm(p.endTime)}` : ""}` : "";
 
 /* "English · Theory" */
 export const paperTitle = (p: Pick<ExamPaper, "subject" | "component">) =>

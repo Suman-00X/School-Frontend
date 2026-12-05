@@ -4,7 +4,7 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, FormActions, GridEditor, SearchInput, SkeletonBlock, StatTile, StatTiles, Switch, TextInput, useConfirm, useToast, type GridChoice, type GridRow, useUnsavedGuard } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, hhmm, todayIso } from "@/common/utils/format";
 import { matchesSearch } from "@/modules/users/shared";
 import {
   addDays,
@@ -12,7 +12,6 @@ import {
   ATTENDANCE_SHORT,
   ATTENDANCE_STATUSES,
   CLOSURE_LABELS,
-  clock,
   TIMED_STATUSES,
   type AttendanceStatus
 } from "../../shared/utils/format";
@@ -31,7 +30,7 @@ const CHOICES: GridChoice[] = ATTENDANCE_STATUSES.map(s => ({
 
 type Mark = { status: AttendanceStatus | null; checkIn: string; checkOut: string; remarks: string };
 
-const markOf = (r: RegisterRow): Mark => ({ status: r.status, checkIn: clock(r.checkIn), checkOut: clock(r.checkOut), remarks: r.remarks ?? "" });
+const markOf = (r: RegisterRow): Mark => ({ status: r.status, checkIn: hhmm(r.checkIn), checkOut: hhmm(r.checkOut), remarks: r.remarks ?? "" });
 
 const same = (a: Mark, b: Mark) => a.status === b.status && a.checkIn === b.checkIn && a.checkOut === b.checkOut && a.remarks.trim() === b.remarks.trim();
 

@@ -4,6 +4,7 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Alert, Badge, Button, Dialog, EmptyState, ErrorState, SkeletonBlock, useToast, type Tone } from "@/common/ui";
+import { hhmm } from "@/common/utils/format";
 import {
   SUBSTITUTIONS_INVALIDATE,
   SUBSTITUTIONS_PATH,
@@ -14,7 +15,7 @@ import {
   type DayPlan,
   type Duty
 } from "../api/substitutions";
-import { dayName, hhmm, longDate, shiftDate } from "../utils/dates";
+import { dayName, longDate, shiftDate } from "../utils/dates";
 import { CoverEditor } from "./CoverEditor";
 import "./substitutions.css";
 

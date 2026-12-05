@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight, Plus, X } from "lucide-react";
 import { Button, Card, MultiSelect, Select, TextInput, type Option } from "@/common/ui";
-import { hhmm } from "../../timetable/api/timetable";
+import { hhmm } from "@/common/utils/format";
 import type { ClassInputs } from "../api/scheduling";
 import {
   newAwayRow,

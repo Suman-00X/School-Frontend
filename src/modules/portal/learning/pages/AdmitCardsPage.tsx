@@ -3,13 +3,12 @@ import { useState } from "react";
 import { Download, FileBadge } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, hhmm } from "@/common/utils/format";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { admitCardsPath, downloadPortalAdmitCard, type PortalAdmitCard } from "../api/learning";
 
-const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 const COMPONENTS: Record<string, string> = { THEORY: "Theory", PRACTICAL: "Practical", INTERNAL: "Internal", PROJECT: "Project", ORAL: "Oral" };
 
 export default function AdmitCardsPage() {
