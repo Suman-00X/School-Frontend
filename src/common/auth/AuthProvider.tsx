@@ -54,40 +54,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [bootError, setBootError] = useState<unknown>(null);
   const lastAccessFetch = useRef(0);
 
-  const loadAccess = useCallback(async () => {
+  /* Promise chains rather than async/await: state is set when the answer arrives, never
+     synchronously, so the first load can start from an effect */
+  const loadAccess = useCallback(() => {
     lastAccessFetch.current = Date.now();
-    const res = await api.get<AccessView>("/administration/access/me/access");
-    setAccess(res.data);
+    return api.get<AccessView>("/administration/access/me/access").then(res => setAccess(res.data));
   }, []);
 
-  const loadMe = useCallback(async () => {
-    const res = await api.get<Me>("/me");
-    setMe(res.data);
-  }, []);
+  const loadMe = useCallback(() => api.get<Me>("/me").then(res => setMe(res.data)), []);
+
+  /* Load the profile and access; the status says "loading" meanwhile (boot sets it) */
+  const load = useCallback(
+    () =>
+      Promise.all([loadMe(), loadAccess()])
+        .then(() => {
+          setSession(sessionStore.get());
+          setStatus(sessionStore.get() ? "ready" : "signedOut");
+        })
+        .catch((e: unknown) => {
+          /* A 401 has already ended the session. Any other refusal (e.g. "School not found")
+             means this session can't be used either; a network or server error can be retried. */
+          if (!sessionStore.get()) setStatus("signedOut");
+          else if (isApiError(e) && e.status < 500) endSession(e.message);
+          else {
+            setBootError(e);
+            setStatus("error");
+          }
+        }),
+    [loadAccess, loadMe]
+  );
 
   const boot = useCallback(async () => {
     setStatus("loading");
     setBootError(null);
-    try {
-      await Promise.all([loadMe(), loadAccess()]);
-      setSession(sessionStore.get());
-      setStatus(sessionStore.get() ? "ready" : "signedOut");
-    } catch (e) {
-      /* A 401 has already ended the session. Any other refusal (e.g. "School not found")
-         means this session can't be used either; a network or server error can be retried. */
-      if (!sessionStore.get()) setStatus("signedOut");
-      else if (isApiError(e) && e.status < 500) endSession(e.message);
-      else {
-        setBootError(e);
-        setStatus("error");
-      }
-    }
-  }, [loadAccess, loadMe]);
+    await load();
+  }, [load]);
 
-  /* First load with a stored session */
+  /* First load with a stored session: the status already starts as "loading" */
   useEffect(() => {
-    if (sessionStore.get()) void boot();
-  }, [boot]);
+    if (sessionStore.get()) void load();
+  }, [load]);
 
   /* The client tells us when the session ends or a call was refused */
   useEffect(

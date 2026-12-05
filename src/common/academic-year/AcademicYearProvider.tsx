@@ -36,7 +36,14 @@ export function AcademicYearProvider({ children }: { children: ReactNode }) {
   const { status, can } = useAuth();
   const queryClient = useQueryClient();
   const canSwitch = status === "ready" && can("academics.academicYears.read");
-  const [pickedId, setPickedId] = useState<string | null>(() => readStored());
+  /* Signing out forgets the picked year: at the start (signed out) and when the status changes to
+     signed out (adjusted while rendering, not in an effect); the stored copy is removed below */
+  const [pickedId, setPickedId] = useState<string | null>(() => (status === "signedOut" ? null : readStored()));
+  const [seenStatus, setSeenStatus] = useState(status);
+  if (status !== seenStatus) {
+    setSeenStatus(status);
+    if (status === "signedOut") setPickedId(null);
+  }
 
   const { data: years = [], isLoading } = useQuery({
     queryKey: academicYearsQueryKey,
@@ -56,7 +63,6 @@ export function AcademicYearProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (status === "signedOut") {
-      setPickedId(null);
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch {
