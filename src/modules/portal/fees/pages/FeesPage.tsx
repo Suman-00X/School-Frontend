@@ -21,6 +21,7 @@ import {
   invoiceFor,
   invoicePagePath,
   isPayable,
+  PAY_AT_COUNTER,
   type Invoice,
   type Statement
 } from "../api/fees";
@@ -37,7 +38,7 @@ export default function FeesPage() {
   const s = statement.data;
   /* The statement carries the school's currency (families can't read the settings) */
   const currency = s?.currency ?? schoolCurrency;
-  const unavailable = useOnlinePaymentsUnavailable();
+  const unavailable = useOnlinePaymentsUnavailable(s);
   const canPay = can("portal.fees.pay") && !unavailable;
   const [paying, setPaying] = useState<Invoice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -127,10 +128,12 @@ export default function FeesPage() {
                   align: "right",
                   action: true,
                   render: i =>
-                    canPay && isPayable(i) ? (
+                    !isPayable(i) ? null : canPay ? (
                       <Button size="sm" variant="primary" icon={<CreditCard />} onClick={() => setPaying(i)}>
                         Pay {money(i.balance)}
                       </Button>
+                    ) : unavailable && can("portal.fees.pay") ? (
+                      <span className="small muted">{PAY_AT_COUNTER}</span>
                     ) : null
                 }
               ]}

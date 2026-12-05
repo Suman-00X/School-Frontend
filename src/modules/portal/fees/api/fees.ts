@@ -96,9 +96,19 @@ export type Statement = {
     method: string | null;
     description: string | null;
   }[];
+  /* The school takes payments online (its gateway keys are saved); false: pay at the fee counter */
+  onlinePayments?: boolean;
 };
 
-export type InvoiceDetail = Invoice & { currency: string; payments: Payment[]; creditApplications: { id: string; amount: number; createdAt: string }[] };
+export type InvoiceDetail = Invoice & {
+  currency: string;
+  payments: Payment[];
+  creditApplications: { id: string; amount: number; createdAt: string }[];
+  onlinePayments?: boolean;
+};
+
+/* Shown where Pay would be when the school takes no online payments */
+export const PAY_AT_COUNTER = "Pay at the school's fee counter";
 
 export type PaymentOrder = {
   paymentId: string;

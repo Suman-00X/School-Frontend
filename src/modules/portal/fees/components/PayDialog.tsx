@@ -12,10 +12,11 @@ import { openCheckout } from "../api/razorpay";
 
 const UNAVAILABLE_KEY = ["portal", "online-payments-unavailable"];
 
-/* Once the API says the school takes no online payments, Pay buttons hide for the session */
-export function useOnlinePaymentsUnavailable() {
+/* No online payments: the statement or invoice says the school has no gateway (onlinePayments
+   false), or a Pay already met "not set up" this session. Pay buttons hide and point to the counter. */
+export function useOnlinePaymentsUnavailable(answer?: { onlinePayments?: boolean } | null) {
   const q = useQuery({ queryKey: UNAVAILABLE_KEY, queryFn: () => false, initialData: false, staleTime: Infinity, gcTime: Infinity });
-  return q.data;
+  return q.data || answer?.onlinePayments === false;
 }
 
 const NOT_COMPLETED = "The payment was not completed. If money was deducted, it will be confirmed automatically.";

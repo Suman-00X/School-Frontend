@@ -19,6 +19,7 @@ import {
   invoiceFor,
   invoicePath,
   isPayable,
+  PAY_AT_COUNTER,
   type InvoiceDetail
 } from "../api/fees";
 import { PayDialog, useOnlinePaymentsUnavailable } from "../components/PayDialog";
@@ -35,7 +36,7 @@ export default function InvoicePage() {
   const i = inv.data;
   /* The invoice carries the school's currency (families can't read the settings) */
   const currency = i?.currency ?? schoolCurrency;
-  const unavailable = useOnlinePaymentsUnavailable();
+  const unavailable = useOnlinePaymentsUnavailable(i);
   const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const money = (n: number | null | undefined) => formatMoney(n ?? 0, currency);
@@ -96,12 +97,14 @@ export default function InvoicePage() {
               .join(" · ")}
             actions={
               can("portal.fees.pay") &&
-              !unavailable &&
-              isPayable(i) && (
+              isPayable(i) &&
+              (unavailable ? (
+                <span className="small muted">{PAY_AT_COUNTER}</span>
+              ) : (
                 <Button variant="primary" icon={<CreditCard />} onClick={() => setPaying(true)}>
                   Pay {money(i.balance)}
                 </Button>
-              )
+              ))
             }
           >
             <DescriptionList

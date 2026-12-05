@@ -127,7 +127,8 @@ function FeesLine({ studentId, to, canPay }: { studentId: string; to: string; ca
   const st = useApiGet<Statement>(feesPath(studentId));
   const s = st.data;
   const money = (n: number) => formatMoney(n, s?.currency ?? schoolCurrency);
-  const payable = !!s?.invoices.some(isPayable);
+  /* No Pay when the school takes no online payments: the line still opens the fee page */
+  const payable = !!s?.invoices.some(isPayable) && s?.onlinePayments !== false;
   return (
     <Line
       icon={<CreditCard />}
