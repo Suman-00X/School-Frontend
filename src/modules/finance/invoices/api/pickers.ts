@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
+import { fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 
@@ -44,14 +44,6 @@ export function useSectionRoster(sectionId: string | null) {
     queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: RosterRow[] = [];
-      for (let page = 1; page <= 10; page++) {
-        const res = await api.get<RosterRow[]>("/academics/enrollments", { sectionId, page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows.filter(r => r.status === "ACTIVE");
-    }
+    queryFn: async () => (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(r => r.status === "ACTIVE")
   });
 }

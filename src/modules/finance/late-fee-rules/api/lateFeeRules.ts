@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
@@ -51,15 +51,7 @@ export function useRuleOptions(enabled = true) {
     queryKey: [RULES_PATH, { all: true }],
     enabled: allowed,
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: LateFeeRule[] = [];
-      for (let page = 1; page <= 5; page++) {
-        const res = await api.get<LateFeeRule[]>(RULES_PATH, { page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows;
-    }
+    queryFn: () => fetchAll<LateFeeRule>(RULES_PATH, {}, { maxPages: 5 })
   });
   const rules = useMemo(() => q.data ?? [], [q.data]);
   const byId = useMemo(() => new Map(rules.map(r => [r.id, r])), [rules]);

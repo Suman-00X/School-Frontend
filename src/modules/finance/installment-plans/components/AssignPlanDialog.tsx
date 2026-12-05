@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
-import { api, errorMessage } from "@/common/api";
+import { errorMessage, fetchAll } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Checkbox, DescriptionList, Dialog, Field, RadioGroup, Select, SkeletonBlock, Stepper, useToast, type Option } from "@/common/ui";
@@ -30,15 +30,7 @@ function useRoster(sectionId: string) {
   return useQuery({
     queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
-    queryFn: async () => {
-      const rows: RosterRow[] = [];
-      for (let page = 1; page <= 10; page++) {
-        const res = await api.get<RosterRow[]>("/academics/enrollments", { sectionId, page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows.filter(r => r.status === "ACTIVE");
-    }
+    queryFn: async () => (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(r => r.status === "ACTIVE")
   });
 }
 

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api, type ListMeta, type Query } from "@/common/api";
+import { api, fetchAll, type ListMeta, type Query } from "@/common/api";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { Option } from "@/common/ui";
 import type { ApiBody, ApiQuery } from "@/common/api/contract";
@@ -54,15 +54,7 @@ export function useAllAccounts(enabled = true) {
     queryKey: [`${LEDGER_PATH}/accounts`, { all: true }],
     enabled,
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: LedgerAccount[] = [];
-      for (let page = 1; page <= 10; page++) {
-        const res = await api.get<LedgerAccount[]>(`${LEDGER_PATH}/accounts`, { page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows.sort((a, b) => a.code.localeCompare(b.code));
-    }
+    queryFn: async () => (await fetchAll<LedgerAccount>(`${LEDGER_PATH}/accounts`, {}, { maxPages: 10 })).sort((a, b) => a.code.localeCompare(b.code))
   });
   return { ...q, accounts: q.data ?? [] };
 }

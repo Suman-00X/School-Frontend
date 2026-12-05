@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
@@ -46,15 +46,7 @@ export function usePlanOptions(enabled = true) {
     queryKey: [PLANS_PATH, { all: true }],
     enabled: allowed,
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: InstallmentPlan[] = [];
-      for (let page = 1; page <= 5; page++) {
-        const res = await api.get<InstallmentPlan[]>(PLANS_PATH, { page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows;
-    }
+    queryFn: () => fetchAll<InstallmentPlan>(PLANS_PATH, {}, { maxPages: 5 })
   });
   const options = useMemo<Option[]>(
     () => (q.data ?? []).map(p => ({ value: p.id, label: p.name, description: installmentsLabel(p.installmentCount) })),
