@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* Exams of an academic year and their papers (backend academics/exams) */
 
@@ -28,23 +29,10 @@ export type Exam = {
   updatedAt: string;
 };
 
-export type ExamInput = {
-  examName: string;
-  examType?: ExamType;
-  startDate?: string;
-  endDate?: string;
-  gradeScaleId?: string;
-  description?: string;
-};
+export type ExamInput = ApiBody<"/academics/exams", "post">;
 
 /* PATCH: null clears the type, the dates and the scale; "" clears the description */
-export type ExamPatch = Partial<Omit<ExamInput, "examType" | "startDate" | "endDate" | "gradeScaleId">> & {
-  examType?: ExamType | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  gradeScaleId?: string | null;
-};
-
+export type ExamPatch = ApiBody<"/academics/exams/{examId}", "patch">;
 export type PaperComponent = "THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL";
 export const PAPER_COMPONENTS: PaperComponent[] = ["THEORY", "PRACTICAL", "INTERNAL", "PROJECT", "ORAL"];
 export const COMPONENT_LABELS: Record<PaperComponent, string> = {
@@ -81,36 +69,19 @@ export type ExamPaper = {
   updatedAt: string;
 };
 
-export type PaperInput = {
-  sectionId: string;
-  subjectId: string;
-  gradingType: GradingType;
-  component?: PaperComponent;
-  examDate?: string;
-  startTime?: string;
-  endTime?: string;
-  room?: string;
-  maxMarks?: number;
-  passMarks?: number;
-  description?: string;
-};
+/* The page always says how the paper is graded */
+export type PaperInput = ApiBody<"/academics/exams/{examId}/papers", "post"> & { gradingType: GradingType };
 
 /* Section, subject, grading type and component are fixed once the paper exists; null clears
    the date, the times and the room */
-export type PaperPatch = Partial<Omit<PaperInput, "sectionId" | "subjectId" | "gradingType" | "component" | "examDate" | "startTime" | "endTime" | "room">> & {
-  examDate?: string | null;
-  startTime?: string | null;
-  endTime?: string | null;
-  room?: string | null;
-};
-
+export type PaperPatch = ApiBody<"/academics/exams/{examId}/papers/{paperId}", "patch">;
 export const EXAMS_PATH = "/academics/exams";
 export const examPath = (examId: string) => `${EXAMS_PATH}/${examId}`;
 export const papersPath = (examId: string) => `${EXAMS_PATH}/${examId}/papers`;
 
 export const createExam = (body: ExamInput) => api.post<Exam>(EXAMS_PATH, body);
 /* All or nothing, at most 200; names must not repeat */
-export const createExams = (exams: ExamInput[]) => api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
+export const createExams = (exams: ApiBody<"/academics/exams/bulk", "post">["exams"]) => api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
 export const updateExam = ({ id, version, ...body }: ExamPatch & { id: string; version?: string }) => api.patch<Exam>(examPath(id), body, { version });
 /* Refused (409) once results are published, marks are recorded or a scheme combines the exam; its papers go with it */
 export const deleteExam = (examId: string) => api.delete<null>(examPath(examId));
