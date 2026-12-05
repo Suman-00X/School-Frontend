@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Coins, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, useConfirm, useToast, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { FEE_SLABS_PATH, removeFeeSlab, type FeeSlab } from "../api/feeSlabs";
 import { FeeSlabDialog } from "../components/FeeSlabDialog";
 
@@ -66,7 +65,7 @@ export default function FeeSlabsPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>Monthly fee bands. A stop on a slab charges the slab's fee; transport fee structures bill it by the month.</PageIntro>
+      <PageIntro as="div" actions={newButton}>Monthly fee bands. A stop on a slab charges the slab's fee; transport fee structures bill it by the month.</PageIntro>
       <Card flush>
         <DataTable
           columns={columns}

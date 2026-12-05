@@ -2,9 +2,8 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Trophy } from "lucide-react";
 import { useApiGet, useListParams } from "@/common/hooks";
-import { Card, DataTable, EmptyState, Select, type Column } from "@/common/ui";
+import { Card, DataTable, EmptyState, PageIntro, Select, type Column } from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { useSectionOptions } from "../../shared/components/SectionSelect";
 import { LEADERBOARD_PATH, formatPoints, type LeaderboardRow } from "../api/behaviour";
 

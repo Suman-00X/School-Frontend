@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { Button, Page } from "@/common/ui";
+import { Button, Page, PageIntro } from "@/common/ui";
 import { EMPLOYEE_BASE, raiserApi } from "../../shared/api/helpdesk";
 import { MyTicketsList } from "../../shared/components/MyTicketsList";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { RaiseTicketDrawer } from "../../shared/components/RaiseTicketDrawer";
 
 const rapi = raiserApi(EMPLOYEE_BASE);

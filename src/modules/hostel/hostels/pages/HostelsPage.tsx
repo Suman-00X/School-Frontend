@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Building2, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, PersonCell, Select, Skeleton, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, PersonCell, Select, Skeleton, type Column } from "@/common/ui";
 import { GenderBadge } from "../../shared/components/Badges";
 import { BedsUsed } from "../../shared/components/Facts";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { GENDER_LABELS, RESIDENT_GENDERS } from "../../shared/utils/format";
 import { HOSTELS_PATH, useOccupancy, wardenName, type Hostel } from "../api/hostels";
 import { HostelDrawer } from "../components/HostelDrawer";
@@ -47,7 +46,7 @@ export default function HostelsPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>Boarding houses, their wardens, rooms and beds.</PageIntro>
+      <PageIntro as="div" actions={newButton}>Boarding houses, their wardens, rooms and beds.</PageIntro>
       <Card flush>
         <div className="filter-bar">
           <Select

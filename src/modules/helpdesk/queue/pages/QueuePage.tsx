@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Inbox, UserX } from "lucide-react";
 import { useApiGet, useApiList, useDebounce, useListParams } from "@/common/hooks";
-import { Card, DataTable, EmptyState, Page, SearchInput, Select, Tabs, type Column } from "@/common/ui";
+import { Card, DataTable, EmptyState, Page, PageIntro, SearchInput, Select, Tabs, type Column } from "@/common/ui";
 import { formatDateTime, relativeTime } from "@/common/utils/format";
 import { CATEGORIES_PATH, type HelpdeskCategory } from "../../categories/api/categories";
 import { STATUS_OPTIONS, TICKET_PRIORITIES, TICKET_TYPES, personName, typeLabel } from "../../shared/api/helpdesk";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { PriorityBadge, TicketStatusBadge } from "../../shared/components/TicketBadges";
 import "../../shared/components/helpdesk.css";
 import { RaiserCell } from "../components/TicketCells";

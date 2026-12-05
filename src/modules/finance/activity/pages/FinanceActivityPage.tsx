@@ -1,7 +1,6 @@
 /* FI-14 · Finance activity: who did what in finance (MA-01, administrators only) */
 import { ActivityLog } from "@/common/components/activity-log";
-import { Page } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro } from "@/common/ui";
 
 export default function FinanceActivityPage() {
   return (

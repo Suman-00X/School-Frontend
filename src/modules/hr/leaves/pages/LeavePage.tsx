@@ -1,8 +1,7 @@
 /* HR-04 · Leave requests and balances: the approval queue, and one employee's balances */
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { Page, Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { BalancesPanel } from "../components/BalancesPanel";
 import { RequestsPanel } from "../components/RequestsPanel";
 

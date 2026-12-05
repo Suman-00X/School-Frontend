@@ -1,8 +1,7 @@
 /* HR-02 · Salary setup: salary components, and each employee's salary (revisions) */
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { Page, Tabs, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro, Tabs, type TabItem } from "@/common/ui";
 import { ComponentsPanel } from "../components/ComponentsPanel";
 import { EmployeeSalariesPanel } from "../components/EmployeeSalariesPanel";
 

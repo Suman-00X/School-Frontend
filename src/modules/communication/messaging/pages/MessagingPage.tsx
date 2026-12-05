@@ -1,5 +1,4 @@
-import { ErrorState, SkeletonBlock } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { ErrorState, PageIntro, SkeletonBlock } from "@/common/ui";
 import { useMessageTemplates, useMessagingSettings } from "../api/messaging";
 import { FallbackSection } from "../components/FallbackSection";
 import { SenderSection } from "../components/SenderSection";

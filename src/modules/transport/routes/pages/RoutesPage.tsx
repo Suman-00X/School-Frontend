@@ -3,8 +3,7 @@ import { Plus, Route as RouteIcon } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, Select, type Column } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, Select, type Column } from "@/common/ui";
 import { SeatsBar } from "../../shared/components/SeatsBar";
 import { useAllVehicles } from "../../vehicles/api/vehicles";
 import { ROUTES_PATH, type TransportRoute } from "../api/routes";
@@ -51,7 +50,7 @@ export default function RoutesPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>
+      <PageIntro as="div" actions={newButton}>
         Routes, the vehicle that runs each one and its stops in order. Seats used are counted in {selected?.yearName ?? "the current year"}.
       </PageIntro>
       <Card flush>

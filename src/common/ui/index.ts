@@ -19,6 +19,7 @@ export { DISCARD_CHANGES, hasUnsavedChanges, useUnsavedGuard } from "./unsaved";
 export type { GuardOptions } from "./unsaved";
 export { notifyEdit } from "./edits";
 export * from "./PageHeader";
+export * from "./PageIntro";
 export * from "./Spinner";
 export * from "./Stepper";
 export * from "./Tabs";

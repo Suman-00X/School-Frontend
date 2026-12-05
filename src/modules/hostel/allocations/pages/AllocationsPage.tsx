@@ -2,8 +2,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { CalendarSync, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
-import { Button, ButtonLink, Card, Page, Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Button, ButtonLink, Card, Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { AllocateDrawer, type AllocatePrefill } from "../components/AllocateDrawer";
 import { AllocationDrawer } from "../components/AllocationDrawer";
 import { AllocationList } from "../components/AllocationList";
@@ -63,7 +62,7 @@ export default function AllocationsPage() {
 
   return (
     <Page>
-      <PageIntro
+      <PageIntro as="div"
         actions={
           canManage && (
             <>

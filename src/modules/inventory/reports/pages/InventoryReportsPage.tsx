@@ -1,7 +1,6 @@
 /* IN-05 · Inventory reports: low stock, valuation and consumption, each exportable */
 import { useSearchParams } from "react-router-dom";
-import { Page, Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { ConsumptionPanel } from "../components/ConsumptionPanel";
 import { LowStockPanel } from "../components/LowStockPanel";
 import { ValuationPanel } from "../components/ValuationPanel";

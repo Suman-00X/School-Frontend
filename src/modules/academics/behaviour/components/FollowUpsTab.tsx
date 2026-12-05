@@ -3,9 +3,8 @@ import { Link } from "react-router-dom";
 import { ListChecks } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Card, DataTable, EmptyState, Select, type Column } from "@/common/ui";
+import { Badge, Card, DataTable, EmptyState, PageIntro, Select, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { FOLLOW_UPS_PATH, FOLLOW_UP_STATUSES, FOLLOW_UP_STATUS_OF, KIND_OF, SEVERITY_OF, personName, type FollowUp } from "../api/behaviour";
 import { RemarkDrawer } from "./RemarkDrawer";
 

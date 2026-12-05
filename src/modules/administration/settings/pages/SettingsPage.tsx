@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent } from "react";
 import { useAuth } from "@/common/auth";
 import { changedFields, useForm } from "@/common/hooks";
-import { Alert, Button, Card, ErrorState, FormActions, Page, Select, TextInput, Textarea, useToast, useUnsavedGuard } from "@/common/ui";
+import { Alert, Button, Card, ErrorState, FormActions, Page, PageIntro, Select, TextInput, Textarea, useToast, useUnsavedGuard } from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import { useSettings, useUpdateSettings, type SchoolSettings, type SettingsChanges } from "../api/settings";
 import { LogoCard } from "../components/LogoCard";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { countryOptions, currencyOptions, timeZoneOptions } from "../utils/regions";
 import "../settings.css";
 
@@ -58,7 +57,7 @@ export default function SettingsPage() {
   return (
     <Page>
       {/* The header tab already says "School settings": no title */}
-      <PageIntro>
+      <PageIntro tooltip={false}>
         {settings.data ? `The school's profile, region and logo · last updated ${relativeTime(settings.data.updatedAt)}` : "The school's profile, region and logo"}
       </PageIntro>
       {!canEdit && <Alert tone="info">Only an administrator can change the school's settings.</Alert>}

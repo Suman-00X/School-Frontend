@@ -1,7 +1,6 @@
 /* AC-17 · Academics activity: every change in the academics module (MA-01) */
 import { ActivityLog } from "@/common/components/activity-log";
-import { Page } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro } from "@/common/ui";
 
 export default function AcademicsActivityPage() {
   return (

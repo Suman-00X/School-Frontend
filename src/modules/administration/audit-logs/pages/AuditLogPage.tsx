@@ -1,8 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
-import { Page, Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 
 /* AD-03. Two views of one log, so two in-page tabs (a side list would be heavier for two items).
    The header tab already says "Audit log": no title. */
@@ -21,7 +20,7 @@ export default function AuditLogPage() {
 
   return (
     <Page>
-      <PageIntro>Every change made in the school, newest first. Nothing here can be edited.</PageIntro>
+      <PageIntro tooltip={false}>Every change made in the school, newest first. Nothing here can be edited.</PageIntro>
       <Tabs tabs={tabs} value={tab} onChange={switchTab} />
       {tab === "all" ? (
         <ActivityLog key="all" basePath="/administration/audit-logs" showModuleFilter />

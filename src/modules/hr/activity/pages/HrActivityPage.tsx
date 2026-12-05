@@ -1,7 +1,6 @@
 /* MA-01 · HR activity: every change made in HR (leave, attendance, salaries, payroll) */
 import { ActivityLog } from "@/common/components/activity-log";
-import { Page } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro } from "@/common/ui";
 
 export default function HrActivityPage() {
   return (

@@ -2,11 +2,10 @@ import { useState } from "react";
 import { FileUp } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, Select, StatusBadge, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, Select, StatusBadge, type Column } from "@/common/ui";
 import { enumOptions, formatDateTime, relativeTime } from "@/common/utils/format";
 import { IMPORT_STATUSES, IMPORT_TYPE_LABELS, useImportTypes, useImports, type ImportFilters, type ImportJob } from "../api/imports";
 import { UploadDialog } from "../components/UploadDialog";
-import { PageIntro } from "../../shared/components/PageIntro";
 
 /* AD-02 */
 export default function ImportsListPage() {
@@ -63,7 +62,7 @@ export default function ImportsListPage() {
   return (
     <Page>
       {/* The header tab already says "Imports": no title, just what it is for */}
-      <PageIntro
+      <PageIntro tooltip={false}
         actions={
           canCreate && (
             <Button variant="primary" icon={<FileUp />} onClick={() => setUploading(true)}>

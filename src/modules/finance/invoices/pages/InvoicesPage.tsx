@@ -5,11 +5,10 @@ import { ArrowRightLeft, FilePlus2, ReceiptText, SquarePlus } from "lucide-react
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Field, Page, Select, Switch, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Field, Page, PageIntro, Select, Switch, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMoney } from "../../shared";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, StudentCell } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { useInvoices, type Invoice, type InvoiceFilters } from "../api/invoices";

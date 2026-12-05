@@ -7,11 +7,10 @@ import { CalendarRange, CheckCircle2, ChevronDown, ChevronRight, Lock } from "lu
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Kpi, roleLabel, Select, TextInput, type Column } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, Kpi, PageIntro, roleLabel, Select, TextInput, type Column } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useMyTeaching } from "../../shared/api/teaching";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { useSectionOptions } from "../../shared/components/SectionSelect";
 import { addDays, registerKey, useLockRules, type MissingRegister, type MissingRegisters } from "../api/attendance";
 import { registerLink } from "../api/paths";

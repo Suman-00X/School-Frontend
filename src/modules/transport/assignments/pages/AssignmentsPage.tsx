@@ -4,10 +4,9 @@ import { ArrowRightLeft, Armchair, CircleStop, MoreHorizontal, Plus } from "luci
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PersonCell, Select, StatusBadge, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, PersonCell, Select, StatusBadge, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { directionLabel, timesLabel } from "../../shared/utils/format";
 import { useAllRoutes } from "../../routes/api/routes";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../api/assignments";
@@ -131,7 +130,7 @@ export default function AssignmentsPage() {
 
   return (
     <Page>
-      <PageIntro actions={assignButton}>
+      <PageIntro as="div" actions={assignButton}>
         Which student rides which route and stop in {year?.yearName ?? "the current year"}.
         {readOnly && " The year is archived, so its seats are read-only here."}
       </PageIntro>

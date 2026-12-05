@@ -3,8 +3,7 @@ import { ChevronDown, ClipboardList, Download, Printer } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, ErrorState, Menu, MenuItem, Page, Select, SkeletonBlock, useToast, type Column } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Button, Card, DataTable, EmptyState, ErrorState, Menu, MenuItem, Page, PageIntro, Select, SkeletonBlock, useToast, type Column } from "@/common/ui";
 import { directionLabel, routeLabel, timesLabel } from "../../shared/utils/format";
 import { useAllRoutes } from "../../routes/api/routes";
 import { rosterPath, type Roster, type RosterRider } from "../api/roster";
@@ -53,7 +52,7 @@ export default function RosterPage() {
   return (
     <Page>
       <div className="no-print">
-        <PageIntro
+        <PageIntro as="div"
           actions={
             <>
               <Button icon={<Printer />} disabled={!r} onClick={() => window.print()}>

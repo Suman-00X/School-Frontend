@@ -2,11 +2,10 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { Lock, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, PersonCell, Select, Tabs, TextInput, type Column } from "@/common/ui";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, PersonCell, Select, Tabs, TextInput, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { PhaseBadge } from "../../shared/components/Badges";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { END_REASON_LABELS, PHASE_LABELS, PHASES, resourceTypeLabel, studentName } from "../../shared/utils/format";
 import { useAllHostels } from "../../hostels/api/hostels";
 import { RESOURCES_PATH, type Resource } from "../../resources/api/resources";
@@ -76,7 +75,7 @@ export default function ResourceAssignmentsPage() {
 
   return (
     <Page>
-      <PageIntro actions={giveButton}>Who holds which locker, cupboard, study table or plan, and for which dates.</PageIntro>
+      <PageIntro as="div" actions={giveButton}>Who holds which locker, cupboard, study table or plan, and for which dates.</PageIntro>
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={[...PHASES.map(p => ({ id: p, label: PHASE_LABELS[p] })), { id: "ALL", label: "All" }]} value={params.phase} onChange={id => setParam("phase", id)} />

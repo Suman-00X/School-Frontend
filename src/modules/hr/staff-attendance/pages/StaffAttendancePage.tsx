@@ -1,7 +1,6 @@
 /* HR-03 · Staff attendance: the daily register (grid editor) and a summary over a range */
 import { useSearchParams } from "react-router-dom";
-import { Page, Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { RegisterPanel } from "../components/RegisterPanel";
 import { SummaryPanel } from "../components/SummaryPanel";
 

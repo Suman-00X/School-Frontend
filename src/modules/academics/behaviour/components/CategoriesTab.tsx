@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Ban, MoreHorizontal, Plus, RotateCcw, Tags, Trash2 } from "lucide-react";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Field, Menu, MenuItem, RadioGroup, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Badge, Button, Card, DataTable, Dialog, EmptyState, Field, Menu, MenuItem, PageIntro, RadioGroup, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
 import {
   CATEGORIES_PATH,
   MAX_POINTS,

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { CalendarCheck2 } from "lucide-react";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Card, DataTable, EmptyState, PersonCell, Select, StatusBadge, TextInput, type Column } from "@/common/ui";
+import { Badge, Card, DataTable, EmptyState, PageIntro, PersonCell, Select, StatusBadge, TextInput, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import {
   LEAVE_STATUS_OPTIONS,

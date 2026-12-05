@@ -1,6 +1,5 @@
 import { ActivityLog } from "@/common/components/activity-log";
-import { Page } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Page, PageIntro } from "@/common/ui";
 
 /* MA-01 for Files: documents uploaded and deleted */
 export default function FilesActivityPage() {

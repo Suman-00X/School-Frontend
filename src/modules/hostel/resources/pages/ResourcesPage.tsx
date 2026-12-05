@@ -3,10 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Lock, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, Select, Tabs, useConfirm, useToast, type Column } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, Select, Tabs, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
-import { PageIntro } from "../../shared/components/PageIntro";
 import { RESOURCE_STATUS_LABELS, RESOURCE_STATUSES, RESOURCE_TYPE_LABELS, RESOURCE_TYPES, resourceTypeLabel } from "../../shared/utils/format";
 import { useAllHostels } from "../../hostels/api/hostels";
 import { ROOMS_PATH, type Room } from "../../rooms/api/rooms";
@@ -112,7 +111,7 @@ export default function ResourcesPage() {
 
   return (
     <Page>
-      <PageIntro actions={addButton}>Lockers, cupboards and study tables in rooms or hostel-wide, and the mess and laundry plans. Fees are stored for reference.</PageIntro>
+      <PageIntro as="div" actions={addButton}>Lockers, cupboards and study tables in rooms or hostel-wide, and the mess and laundry plans. Fees are stored for reference.</PageIntro>
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={TYPE_TABS} value={params.resourceType} onChange={id => setParam("resourceType", id)} />

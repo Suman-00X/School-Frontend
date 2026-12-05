@@ -5,8 +5,7 @@ import { FolderTree, Pencil, Plus, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useDebounce, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, SearchInput, useConfirm, useToast } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { Button, Card, DataTable, EmptyState, Page, PageIntro, SearchInput, useConfirm, useToast } from "@/common/ui";
 import { CATEGORIES_PATH, removeCategory, type Category } from "../api/categories";
 import { CategoryDrawer } from "../components/CategoryDrawer";
 
