@@ -4,23 +4,13 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList } from "@/common/hooks";
 import { Badge, ButtonLink, Card, SkeletonBlock } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatClock, formatDate, minutesOf, todayIso } from "@/common/utils/format";
 import { MY_TIMETABLE_PATH, type TeacherTimetable } from "../../timetable/api/timetable";
 import { HOMEWORK_PATH, homeworkPath, type Homework } from "../../homework/api/homework";
 import { STUDENT_LEAVES_PATH } from "../../student-leaves/api/studentLeaves";
 import { registerKey, type MissingRegisters } from "../api/attendance";
 import { ATTENDANCE_PAGES, registerLink } from "../api/paths";
 import "./attendance.css";
-
-/* "08:45:00" → "8:45 AM" */
-const clock = (value: string) => {
-  const [h, m] = value.split(":").map(Number);
-  return new Date(2026, 0, 1, h, m || 0).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-};
-const minutesOf = (value: string) => {
-  const [h, m] = value.split(":").map(Number);
-  return h * 60 + (m || 0);
-};
 
 /* Home for teachers (UX-010): today's classes, the registers still to take, homework handed in
    and not yet reviewed, and leave requests waiting for them, each opening the page to act on.
@@ -74,7 +64,7 @@ function TodaysClasses() {
             const live = minutes >= minutesOf(s.period.startTime) && minutes < minutesOf(s.period.endTime);
             return (
               <li key={s.id} className={live ? "now" : undefined}>
-                <span className="small muted nowrap today-time">{clock(s.period.startTime)}</span>
+                <span className="small muted nowrap today-time">{formatClock(s.period.startTime)}</span>
                 <span className="today-grow today-two" title={[s.section?.name, s.subject?.subjectName].filter(Boolean).join(" · ")}>
                   <span>{s.section?.name ?? "Class"}</span>
                   <span className="small muted">{[s.subject?.subjectName ?? "Lesson", s.room].filter(Boolean).join(" · ")}</span>

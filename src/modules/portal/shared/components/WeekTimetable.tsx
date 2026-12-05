@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Tabs } from "@/common/ui";
+import { formatClock, minutesOf } from "@/common/utils/format";
 import { TimetableGrid as WeekGrid, type TimetableGridData } from "@/modules/academics";
-import { formatClock, isWeekdayToday, minutesOf, useNow } from "../utils/time";
+import { isWeekdayToday, useNow } from "../utils/time";
 
 /* GET /me/students/:id/timetable and /me/teaching/timetable share this shape (academics' grid data) */
 export type { TimetableGridData };

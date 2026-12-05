@@ -48,6 +48,20 @@ export function formatDateTime(value: string | null | undefined) {
 /* A time of day from the API, "08:30:00" → "08:30" (as time inputs take it) */
 export const hhmm = (time: string | null | undefined) => (time ? time.slice(0, 5) : "");
 
+/* "08:45:00" → "8:45 AM" in the device's clock style */
+export function formatClock(value: string | null | undefined) {
+  if (!value) return "";
+  const [h, m] = value.split(":").map(Number);
+  if (!Number.isFinite(h)) return value;
+  return new Date(2026, 0, 1, h, m || 0).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+/* "08:45:00" → minutes since midnight */
+export const minutesOf = (value: string) => {
+  const [h, m] = value.split(":").map(Number);
+  return h * 60 + (m || 0);
+};
+
 export function relativeTime(value: string | null | undefined) {
   if (!value) return "";
   const diff = (new Date(value).getTime() - Date.now()) / 1000;

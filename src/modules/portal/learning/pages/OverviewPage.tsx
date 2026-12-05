@@ -3,12 +3,12 @@ import { ArrowRight, School } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList } from "@/common/hooks";
 import { Badge, ButtonLink, Card, EmptyState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
-import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
+import { formatClock, formatDate, formatMoney, minutesOf, todayIso } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { studentFullName, studentLine, studentPath } from "../../shared/api/students";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { cardErrorText } from "../../shared/components/PortalError";
-import { formatClock, isWeekdayToday, minutesOf, useNow } from "../../shared/utils/time";
+import { isWeekdayToday, useNow } from "../../shared/utils/time";
 import { homeworkListPath, type Homework } from "../../homework/api/homework";
 import { feesPath, invoicePagePath, isPayable, type Statement } from "../../fees/api/fees";
 import {

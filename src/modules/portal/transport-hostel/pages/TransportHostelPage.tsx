@@ -1,11 +1,10 @@
 import { BedDouble, Bus, Phone } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Badge, Card, DescriptionList, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
-import { enumLabel, formatDate, formatMoney } from "@/common/utils/format";
+import { enumLabel, formatClock, formatDate, formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { studentFullName } from "../../shared/api/students";
-import { formatClock } from "../../shared/utils/time";
 import { useMyHostel, useMyTransport, type HostelStay, type MyHostel, type MyTransport } from "../api/transportHostel";
 
 function CallLine({ role, person }: { role: string; person: { name: string | null; phone: string | null } | null }) {

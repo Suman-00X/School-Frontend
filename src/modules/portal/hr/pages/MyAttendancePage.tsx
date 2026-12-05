@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { useApiGet, useListParams } from "@/common/hooks";
 import { CalendarLegend, Card, ErrorState, Kpi, MonthCalendar, Page, PageHeader, Skeleton, monthOf, monthRange } from "@/common/ui";
-import { todayIso } from "@/common/utils/format";
-import { formatClock } from "../../shared/utils/time";
+import { formatClock, todayIso } from "@/common/utils/format";
 import { MY_ATTENDANCE_PATH, STAFF_STATUS_LABELS, STAFF_STATUS_SHORT, STAFF_STATUS_TONES, type MyAttendance, type StaffAttendanceStatus } from "../api/hr";
 import "../../shared/portal.css";
 
