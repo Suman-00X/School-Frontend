@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
@@ -41,9 +41,10 @@ export function ComponentDrawer({
   const { values } = form;
   const percent = values.calculation === "PERCENT_OF_BASIC";
 
+  /* Fill the form when the drawer opens or shows another component, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(component ? toValues(component) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(component ? toValues(component) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, component?.id]);
 
   const validate = () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { isApiError } from "@/common/api";
@@ -30,18 +30,19 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
   const [formError, setFormError] = useState<string | null>(null);
   const run = useApiMutation(runPayroll, { invalidate: [RUNS_PATH] });
 
-  useEffect(() => {
-    if (open) {
+  /* On opening the fields start afresh, and each time the runs load the month defaults to the
+     oldest month after the latest run, else this month (while rendering, so the first frame
+     already shows them) */
+  const [shown, setShown] = useState<{ open: boolean; runs: PayrollRun[] | undefined } | null>(null);
+  if (!shown || shown.open !== open || shown.runs !== runs.data) {
+    setShown({ open, runs: runs.data });
+    if (open && !shown?.open) {
       setNotes("");
       setError(null);
       setFormError(null);
     }
-  }, [open]);
-  /* Default: the oldest month after the latest run, else this month */
-  useEffect(() => {
     if (open && runs.data) setMonth(firstFree ?? thisMonth);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, runs.data]);
+  }
 
   const options = monthRange(addMonths(thisMonth, -18), thisMonth).map(m => {
     const existing = byMonth.get(m);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -70,9 +70,10 @@ export function RevisionFormDrawer({
   const form = useForm<Values>(initial());
   const { values, errors } = form;
 
+  /* Start afresh when the drawer opens or its person or base revision changes */
+  const fill = useEffectEvent(() => form.reset(initial()));
   useEffect(() => {
-    if (open) form.reset(initial());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, userId, from?.id]);
 
   const byId = useMemo(() => new Map((components.data ?? []).map(c => [c.id, c])), [components.data]);

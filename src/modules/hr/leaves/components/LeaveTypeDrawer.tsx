@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, Textarea, useToast } from "@/common/ui";
@@ -28,9 +28,10 @@ export function LeaveTypeDrawer({ open, type, canEdit, onClose }: { open: boolea
   const update = useApiMutation(updateLeaveType, { invalidate: [LEAVE_TYPES_PATH, "/hr/leave-balances", "/hr/leave-requests"] });
   const { values, errors } = form;
 
+  /* Fill the form when the drawer opens or shows another leave type, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(type ? toValues(type) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(type ? toValues(type) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, type?.id]);
 
   const validate = () => {
