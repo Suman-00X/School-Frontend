@@ -5,7 +5,7 @@ import { isApiError, isVersionConflict } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Badge, Button, Card, EmptyState, ErrorState, FooterStatus, GridEditor, roleLabel, Select, SkeletonBlock, TextInput, useToast, type GridRow, useUnsavedGuard } from "@/common/ui";
-import { formatDate, formatDateTime, fullName } from "@/common/utils/format";
+import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
   ATTENDANCE_INVALIDATE,
   recordAttendance,
@@ -20,11 +20,10 @@ import {
   type RegisterKind
 } from "../api/attendance";
 import { SESSION_LABELS, useOnLeave, type OnLeave } from "../../student-leaves";
+import { studentName } from "../utils/studentName";
 import "./attendance.css";
 
 type Mark = { status: AttendanceStatus | null; remarks: string };
-
-const studentName = (s: { firstName?: string; lastName?: string }) => fullName(s) || "Student";
 
 /* A full-day leave covers every register of the day; a half day, its own session */
 const leaveCovers = (leave: OnLeave, kind: RegisterKind) => leave.session === "FULL_DAY" || leave.session === kind;
