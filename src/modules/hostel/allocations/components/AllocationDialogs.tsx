@@ -4,7 +4,7 @@ import { Button, Dialog, Field, RadioGroup, TextInput, Textarea, useToast } from
 import { formatDate, todayIso } from "@/common/utils/format";
 import { studentName } from "../../shared/utils/format";
 import { bedLabel, cancelAllocation, transferBed, updateAllocation, vacateBed, type Allocation } from "../api/allocations";
-import { bedErrorField } from "./AllocateDrawer";
+import { bedErrorField } from "../utils/bedErrors";
 import { BedFields } from "./BedFields";
 
 const done = (toast: ReturnType<typeof useToast>, onClose: () => void) => (res: { message: string }) => {

@@ -1,27 +1,15 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
-import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { allocateBed, type AllocateInput, type Allocation } from "../api/allocations";
 import { BedFields } from "./BedFields";
+import { bedErrorField } from "../utils/bedErrors";
 
 export type AllocatePrefill = { roomId?: string; bedNumber?: number; fromDate?: string; toDate?: string; studentId?: string };
 
 type Values = { studentId: string; roomId: string; bedNumber: string; fromDate: string; toDate: string; notes: string };
-
-/* The server's refusals, placed on the field they are about */
-export function bedErrorField(err: unknown): string | null {
-  if (!isApiError(err)) return null;
-  const m = err.message;
-  if (/^Bed \d+ in .* is booked|bed \d+ does not exist/i.test(m)) return "bedNumber";
-  if (/already has bed|not actively enrolled|cannot stay in|studentId/i.test(m)) return "studentId";
-  if (/closed|under maintenance|no bed free|roomId/i.test(m)) return "roomId";
-  if (/toDate/.test(m)) return "toDate";
-  if (/fromDate|start/i.test(m)) return "fromDate";
-  return null;
-}
 
 /* HO-02 "Allocate": a bed for a student from a date (a later date books ahead), open-ended or to a last night */
 export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boolean; prefill?: AllocatePrefill; onClose: () => void; onDone?: (a: Allocation) => void }) {
