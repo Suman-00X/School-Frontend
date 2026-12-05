@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Download } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
@@ -33,13 +33,18 @@ export function UploadDialog({ open, onClose, slug: initialSlug }: { open: boole
   /* A kind's options start from the API's defaults (the current year, today) */
   const defaults = (): UploadOptions => ({ academicYearId: current?.id, continueSeries: true });
 
-  useEffect(() => {
-    if (!open) return;
-    setFile(null);
-    setError(null);
-    setSlug(initialSlug ?? "");
-    setOptions({ academicYearId: current?.id, continueSeries: true });
-  }, [open, initialSlug, current?.id]);
+  /* Starts afresh when the dialog opens (or its kind or the current year changes while open),
+     adjusted while rendering, not in an effect */
+  const [seenOpen, setSeenOpen] = useState<{ open: boolean; initialSlug?: string; yearId?: string } | null>(null);
+  if (!seenOpen || seenOpen.open !== open || seenOpen.initialSlug !== initialSlug || seenOpen.yearId !== current?.id) {
+    setSeenOpen({ open, initialSlug, yearId: current?.id });
+    if (open) {
+      setFile(null);
+      setError(null);
+      setSlug(initialSlug ?? "");
+      setOptions({ academicYearId: current?.id, continueSeries: true });
+    }
+  }
 
   const chooseKind = (next: string) => {
     setSlug(next);

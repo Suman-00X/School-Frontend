@@ -134,7 +134,7 @@ export function DoneStep({ job, canRun }: { job: ImportView; canRun: boolean }) 
   const items = summaryItems(job, n => formatMoney(n, currency));
   const open = OPEN_LINK[job.type];
   const [page, setPage] = useState(1);
-  const errors = job.rowErrors ?? [];
+  const errors = useMemo(() => job.rowErrors ?? [], [job.rowErrors]);
   const rows = useMemo<RowError[]>(() => errors.slice((page - 1) * PAGE, page * PAGE), [errors, page]);
   /* Only the first 1000 row errors are kept */
   const unlisted = job.failed - errors.length;

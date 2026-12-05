@@ -27,12 +27,14 @@ export function LogoCard({
   /* The signed link lasts an hour: re-fetch once when it stops loading */
   const retried = useRef<string | null>(null);
 
+  /* The preview link is made when a file is picked, and released when it is replaced or the card goes */
+  const pick = (next: File | null) => {
+    setFile(next);
+    setPreview(next ? URL.createObjectURL(next) : null);
+  };
   useEffect(() => {
-    if (!file) return setPreview(null);
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (preview) return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const save = () => {
     if (!file) return;
@@ -40,7 +42,7 @@ export function LogoCard({
     upload.mutate(file, {
       onSuccess: res => {
         toast.success(res.message);
-        setFile(null);
+        pick(null);
       },
       onError: e => setError(errorMessage(e))
     });
@@ -97,7 +99,7 @@ export function LogoCard({
               file={file}
               onFile={f => {
                 setError(null);
-                setFile(f);
+                pick(f);
               }}
               onReject={setError}
               hint="PNG, JPEG or WebP, up to 2 MB"
@@ -108,7 +110,7 @@ export function LogoCard({
                 {error}
               </div>
               <div className="form-actions">
-                <Button onClick={() => setFile(null)} disabled={!file || upload.isPending}>
+                <Button onClick={() => pick(null)} disabled={!file || upload.isPending}>
                   Cancel
                 </Button>
                 <Button variant="primary" icon={<Upload />} loading={upload.isPending} onClick={save} disabled={!file}>

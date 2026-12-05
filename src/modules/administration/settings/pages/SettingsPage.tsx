@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent } from "react";
 import { useAuth } from "@/common/auth";
 import { changedFields, useForm } from "@/common/hooks";
 import { Alert, Button, Card, ErrorState, FormActions, Page, Select, TextInput, Textarea, useToast, useUnsavedGuard } from "@/common/ui";
@@ -85,10 +85,11 @@ function SettingsForm({ settings, canEdit, loading }: { settings: SchoolSettings
 
   /* New settings (a save, a logo upload, a re-fetch): adopt them unless there are unsaved edits */
   const previous = useRef(original);
-  useEffect(() => {
-    if (Object.keys(changedFields(previous.current, form.values)).length === 0) form.reset(original);
-    previous.current = original;
-  }, [original]); // eslint-disable-line react-hooks/exhaustive-deps
+  const adopt = useEffectEvent((next: Values) => {
+    if (Object.keys(changedFields(previous.current, form.values)).length === 0) form.reset(next);
+    previous.current = next;
+  });
+  useEffect(() => adopt(original), [original]);
 
   const changes = changedFields(original, values);
   const dirty = Object.keys(changes).length > 0;
