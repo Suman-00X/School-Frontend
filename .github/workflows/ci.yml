@@ -39,6 +39,9 @@ jobs:
       # Errors fail the job; the existing warnings are reported (fix them, then add --deny-warnings)
       - name: Lint
         run: npm run lint
+      # Import cycles across modules (also through lazy pages) fail; module boundaries are part of lint
+      - name: Import cycles
+        run: npm run check:cycles
       - name: Production build
         run: npx vite build
       - name: Bundle size
