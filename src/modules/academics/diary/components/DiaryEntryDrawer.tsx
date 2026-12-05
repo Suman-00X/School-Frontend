@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -61,14 +61,16 @@ export function DiaryEntryDrawer({
   const update = useApiMutation(updateEntry, { invalidate });
   const remove = useApiMutation(deleteEntry, { invalidate });
 
-  useEffect(() => {
-    if (!open) return;
+  /* Filled when the drawer opens or shows another entry */
+  const fill = useEffectEvent(() => {
     form.reset(
       entry
         ? { kind: entry.kind, subjectId: entry.subjectId ?? "", audience: entry.studentId ? "STUDENT" : "SECTION", studentId: entry.studentId ?? "", body: entry.body }
         : { kind: "", subjectId: "", audience: "SECTION", studentId: "", body: "" }
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (open) fill();
   }, [open, entry?.id]);
 
   const editable = !readOnly && (!entry || !!entry.canEdit);

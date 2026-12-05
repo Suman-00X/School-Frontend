@@ -2,7 +2,7 @@
    reminders and notes (to the whole class or one family); online homework set that day shows
    beside them. Parents sign each day in the app, optionally with a note back; the class
    teacher sees who signed. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CheckCheck, Clock, MessageSquareText, PenLine, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
@@ -54,15 +54,18 @@ export default function DiaryPage() {
   const set = (changes: Record<string, string>) =>
     setSearch(prev => {
       const next = new URLSearchParams(prev);
-      for (const [k, v] of Object.entries(changes)) v ? next.set(k, v) : next.delete(k);
+      for (const [k, v] of Object.entries(changes)) {
+        if (v) next.set(k, v);
+        else next.delete(k);
+      }
       return next;
     }, { replace: true });
 
   /* Keep the URL on a section the person can open */
-  useEffect(() => {
+  const checkSection = useEffectEvent(() => {
     if (!sections.isLoading && sectionId && sectionOptions.length && !sectionOptions.some(o => o.value === sectionId)) set({ sectionId: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections.isLoading, sectionId, sectionOptions.length]);
+  });
+  useEffect(() => checkSection(), [sections.isLoading, sectionId, sectionOptions.length]);
 
   const monday = weekStart(date);
   const day = useSectionDiaryDay(sectionId, date);
