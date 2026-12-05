@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+*.md
+# Generated (npm run api:types); CI compares them with the backend's document
+src/common/api/generated/
