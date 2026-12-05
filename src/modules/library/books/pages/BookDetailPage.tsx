@@ -23,11 +23,11 @@ import {
   useToast,
   type TabItem
 } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, ordinal } from "@/common/utils/format";
 import type { Book, Copy, Hold, Loan } from "../../shared/api/types";
 import { CopyStatusBadge, HoldStatusBadge, ItemTypeBadge, LoanStatusBadge, StatChips } from "../../shared/components/LibraryBits";
 import { useMoney } from "../../shared/hooks/useLibraryLookups";
-import { COPY_STATUS_LABELS, COPY_STATUSES, ITEM_TYPE_LABELS, ordinal } from "../../shared/utils/labels";
+import { COPY_STATUS_LABELS, COPY_STATUSES, ITEM_TYPE_LABELS } from "../../shared/utils/labels";
 import { AddCopiesDialog } from "../../copies/components/AddCopiesDialog";
 import { CopyDrawer } from "../../copies/components/CopyDrawer";
 import { HOLDS_PATH } from "../../holds/api/holds";

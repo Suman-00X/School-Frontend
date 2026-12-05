@@ -19,12 +19,8 @@ export const monthName = (month: string) => {
   return new Date(y, (m || 1) - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 };
 
-/* 2 → "2nd" */
-export function ordinal(n: number) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-}
+/* Temporary re-export for pages not yet switched to "@/common/utils/format" (remove with the last importer) */
+export { ordinal } from "@/common/utils/format";
 
 /* A date-only value is before today (device calendar) */
 export const isPast = (date: string, today: string) => date < today;

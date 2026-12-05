@@ -2,11 +2,10 @@ import { useState } from "react";
 import { ChevronRight, Download, FileX2 } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, DescriptionList, EmptyState, Page, PageHeader, SkeletonBlock, useToast, type Column } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, ordinal } from "@/common/utils/format";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
-import { ordinal } from "../../shared/utils/time";
 import {
   RESULT_LABELS,
   RESULT_TONES,

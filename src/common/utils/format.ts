@@ -16,6 +16,13 @@ export const initials = (name: string) =>
 /* 1 → "1 lesson", 3 → "3 lessons"; `many` for other plurals ("2 classes") */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/* 1 → "1st", 2 → "2nd", 11 → "11th", 23 → "23rd" */
+export function ordinal(n: number) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
+}
+
 /* 82.5 → "82.5%"; `empty` when there is no figure */
 export const pct = (n: number | null | undefined, empty = "—") => (n === null || n === undefined ? empty : `${n}%`);
 

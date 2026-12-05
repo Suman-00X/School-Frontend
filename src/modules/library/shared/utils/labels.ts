@@ -85,13 +85,6 @@ export const BORROWER_ROLES = ["STUDENT", ...STAFF_BORROWER_ROLES];
 /* Temporary re-export for pages not yet switched to "@/common/utils/format" (remove with the last importer) */
 export { plural } from "@/common/utils/format";
 
-/* "1st", "2nd", "3rd", "11th" */
-export const ordinal = (n: number) => {
-  const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
-  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
-};
-
 /* Codes a scanner reads: an accession number (ACC-000001) or a barcode (3-64 letters, digits or -) */
 export const ACCESSION = /^ACC-\d{6,}$/i;
 export const SCAN_CODE = /^[A-Za-z0-9-]{3,64}$/;

@@ -3,10 +3,9 @@ import { Link } from "react-router-dom";
 import { ScanBarcode, X } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Button, ButtonLink, DescriptionList, Drawer, ErrorState, RoleBadge, SkeletonBlock } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, ordinal } from "@/common/utils/format";
 import type { Hold } from "../../shared/api/types";
 import { HoldStatusBadge } from "../../shared/components/LibraryBits";
-import { ordinal } from "../../shared/utils/labels";
 import { useHold } from "../api/holds";
 import { CancelHoldDialog } from "./HoldDialogs";
 
