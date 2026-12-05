@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
@@ -61,9 +61,10 @@ export function RoomDrawer({
   const update = useApiMutation(updateRoom, { invalidate: ["/hostel"] });
   const { values, errors } = form;
 
+  /* Fill the form when the drawer opens or shows another room, not when the same room refetches */
+  const fill = useEffectEvent(() => form.reset(room ? toValues(room) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(room ? toValues(room) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, room?.id]);
 
   const before = room ? toValues(room) : null;

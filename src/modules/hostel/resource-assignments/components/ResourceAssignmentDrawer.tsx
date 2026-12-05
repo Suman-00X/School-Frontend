@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
@@ -112,10 +112,11 @@ function DatesDialog({ assignment: a, onClose }: { assignment: ResourceAssignmen
   const save = useApiMutation(updateResourceAssignment, { invalidate: ["/hostel"] });
   const upcoming = a?.phase === "UPCOMING";
 
-  useEffect(() => {
+  /* Fill the form when another assignment is shown, not when the same one refetches */
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ fromDate: a.fromDate, toDate: a.toDate ?? "", notes: a.notes ?? "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const { values } = form;
   const body = a
@@ -180,10 +181,10 @@ function ReleaseDialog({ assignment: a, onClose }: { assignment: ResourceAssignm
   const form = useForm({ releasedOn: "", notes: "" });
   const release = useApiMutation(releaseResource, { invalidate: ["/hostel"] });
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ releasedOn: a.toDate && a.toDate < todayIso() ? a.toDate : todayIso(), notes: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -242,10 +243,10 @@ function CancelDialog({ assignment: a, onClose }: { assignment: ResourceAssignme
   const form = useForm({ reason: "" });
   const cancel = useApiMutation(cancelResourceAssignment, { invalidate: ["/hostel"] });
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ reason: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

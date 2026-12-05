@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
@@ -31,17 +31,19 @@ export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boole
   const { values, errors } = form;
   const today = todayIso();
 
+  /* Start afresh (with the prefill) each time the drawer opens */
+  const fill = useEffectEvent(() =>
+    form.reset({
+      studentId: prefill?.studentId ?? "",
+      roomId: prefill?.roomId ?? "",
+      bedNumber: prefill?.bedNumber ? String(prefill.bedNumber) : "",
+      fromDate: prefill?.fromDate && prefill.fromDate > today ? prefill.fromDate : today,
+      toDate: prefill?.toDate ?? "",
+      notes: ""
+    })
+  );
   useEffect(() => {
-    if (open)
-      form.reset({
-        studentId: prefill?.studentId ?? "",
-        roomId: prefill?.roomId ?? "",
-        bedNumber: prefill?.bedNumber ? String(prefill.bedNumber) : "",
-        fromDate: prefill?.fromDate && prefill.fromDate > today ? prefill.fromDate : today,
-        toDate: prefill?.toDate ?? "",
-        notes: ""
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open]);
 
   const submit = (e: FormEvent) => {

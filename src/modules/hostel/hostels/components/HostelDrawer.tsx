@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -60,12 +60,17 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
       }
     : null;
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(before ?? { name: "", code: "", residentGender: "", address: "", contactPhone: "", description: "" });
-    setWarden(hostel?.warden ? toPerson(hostel.warden) : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, hostel?.id]);
+  /* Fill the form when the drawer opens or shows another hostel, not when the same one refetches
+     (while rendering, so the first frame already shows it) */
+  const showing = open ? (hostel?.id ?? "new") : null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (showing !== filledFor) {
+    setFilledFor(showing);
+    if (showing !== null) {
+      form.reset(before ?? { name: "", code: "", residentGender: "", address: "", contactPhone: "", description: "" });
+      setWarden(hostel?.warden ? toPerson(hostel.warden) : null);
+    }
+  }
 
   const changes = (() => {
     if (!before || !hostel) return null;

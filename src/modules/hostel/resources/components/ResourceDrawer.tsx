@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -78,9 +78,10 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
   const isPlan = !!type && PLAN_TYPES.includes(type);
   const rooms = useApiList<Room>(ROOMS_PATH, { hostelId: values.hostelId, limit: 100 }, { enabled: open && !resource && !!values.hostelId && !isPlan && can("hostel.rooms.read") });
 
+  /* Fill the form when the drawer opens or shows another resource, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(resource ? toValues(resource) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(resource ? toValues(resource) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, resource?.id]);
 
   const before = resource ? toValues(resource) : null;

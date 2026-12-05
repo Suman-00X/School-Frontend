@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Select, TextInput, Textarea, useToast, type Option } from "@/common/ui";
@@ -34,9 +34,12 @@ export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; 
   const give = useApiMutation(giveResource, { invalidate: ["/hostel"] });
   const { values, errors } = form;
 
+  /* Start afresh (with the prefill) each time the drawer opens */
+  const fill = useEffectEvent(() =>
+    form.reset({ studentId: prefill?.studentId ?? "", allocationId: "", resourceId: prefill?.resourceId ?? "", fromDate: "", toDate: "", notes: "" })
+  );
   useEffect(() => {
-    if (open) form.reset({ studentId: prefill?.studentId ?? "", allocationId: "", resourceId: prefill?.resourceId ?? "", fromDate: "", toDate: "", notes: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open]);
 
   /* The student's current and upcoming beds */
@@ -44,11 +47,13 @@ export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; 
   const openBeds = useMemo(() => (beds.isPlaceholderData ? [] : (beds.rows ?? [])).filter(a => a.phase === "CURRENT" || a.phase === "UPCOMING"), [beds.rows, beds.isPlaceholderData]);
 
   /* Tie to the first open bed once the beds load */
+  const tieFirstBed = useEffectEvent(() => {
+    if (!values.allocationId) form.set("allocationId", openBeds[0]?.id ?? NO_BED);
+  });
   useEffect(() => {
     /* (not while the previous student's beds are still shown) */
     if (!values.studentId || !beds.rows || beds.isPlaceholderData) return;
-    if (!values.allocationId) form.set("allocationId", openBeds[0]?.id ?? NO_BED);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    tieFirstBed();
   }, [beds.rows, beds.isPlaceholderData, values.studentId]);
 
   const bed = openBeds.find(a => a.id === values.allocationId) ?? null;

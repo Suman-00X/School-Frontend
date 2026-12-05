@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
@@ -20,10 +20,11 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
   const a = allocation;
   const upcoming = a?.phase === "UPCOMING";
 
-  useEffect(() => {
+  /* Fill the form when another stay is shown, not when the same one refetches */
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ fromDate: a.fromDate, toDate: a.toDate ?? "", notes: a.notes ?? "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const { values } = form;
   const body = a
@@ -99,13 +100,13 @@ export function TransferDialog({ allocation, onClose, onDone }: { allocation: Al
   const transfer = useApiMutation(transferBed, { invalidate: ["/hostel"] });
   const a = allocation;
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) {
       const today = todayIso();
       form.reset({ roomId: "", bedNumber: "", fromDate: a.fromDate > today ? a.fromDate : today, notes: "" });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const { values, errors } = form;
 
@@ -203,13 +204,13 @@ export function VacateDialog({ allocation, onClose }: { allocation: Allocation |
   const vacate = useApiMutation(vacateBed, { invalidate: ["/hostel"] });
   const a = allocation;
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) {
       const today = todayIso();
       form.reset({ vacatedOn: a.toDate && a.toDate < today ? a.toDate : today, notes: "" });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -275,10 +276,10 @@ export function CancelBookingDialog({ allocation, onClose }: { allocation: Alloc
   const a = allocation;
   const transfer = a?.source === "TRANSFER" && !!a.previousAllocationId;
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ reason: "", restore: "restore" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
