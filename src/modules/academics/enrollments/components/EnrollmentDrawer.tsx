@@ -21,7 +21,7 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
   const capacity = useCapacityOverride();
   const [sectionId, setSectionId] = useState(enrollment.sectionId);
   const [rollNumber, setRollNumber] = useState(enrollment.rollNumber ?? "");
-  const [admissionType, setAdmissionType] = useState<AdmissionType>(enrollment.admissionType);
+  const [admissionType, setAdmissionType] = useState<AdmissionType>(enrollment.admissionType ?? "NEW");
   const [description, setDescription] = useState(enrollment.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
   const changes: EnrollmentChanges = {};
   if (sectionId !== enrollment.sectionId) changes.sectionId = sectionId;
   if (rollNumber.trim() !== (enrollment.rollNumber ?? "")) changes.rollNumber = rollNumber.trim();
-  if (admissionType !== enrollment.admissionType) changes.admissionType = admissionType;
+  if (admissionType !== (enrollment.admissionType ?? "NEW")) changes.admissionType = admissionType;
   if (description.trim() !== (enrollment.description ?? "")) changes.description = description.trim();
   const dirty = Object.keys(changes).length > 0;
 

@@ -2481,7 +2481,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionDetail"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2512,7 +2517,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Section"];
+            };
           };
         };
       };
@@ -2547,7 +2556,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Section"][];
+            };
           };
         };
       };
@@ -2567,7 +2580,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionDetail"];
+            };
           };
         };
       };
@@ -2585,7 +2602,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2614,7 +2635,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Section"];
+            };
           };
         };
       };
@@ -2943,7 +2968,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["EnrollmentRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2974,7 +3004,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Enrollment"];
+            };
           };
         };
       };
@@ -2992,7 +3026,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["EnrollmentPolicy"];
+            };
           };
         };
       };
@@ -3021,7 +3059,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["EnrollmentPolicy"];
+            };
           };
         };
       };
@@ -3050,9 +3092,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["RollNumberAssignment"];
+            };
           };
         };
       };
@@ -3083,7 +3129,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Enrollment"];
+            };
           };
         };
       };
@@ -3109,7 +3159,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PromotionBatch"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -3137,7 +3192,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Promotion"];
+            };
           };
         };
       };
@@ -3170,7 +3229,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionPromotion"];
+            };
           };
         };
       };
@@ -3190,7 +3253,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PromotionUndone"];
+            };
           };
         };
       };
@@ -3812,7 +3879,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MarksRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -3838,10 +3910,14 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** 201 for a new entry, 200 when an existing one was updated */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MarksEntry"];
+            };
           };
         };
       };
@@ -3872,9 +3948,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MarksSaved"];
+            };
           };
         };
       };
@@ -3894,7 +3974,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MarksEntry"];
+            };
           };
         };
       };
@@ -4087,7 +4171,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendancePolicy"];
+            };
           };
         };
       };
@@ -4116,7 +4204,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendancePolicyUpdate"];
+            };
           };
         };
       };
@@ -4149,10 +4241,14 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** 201 for a new register, 200 when one was retaken */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceRecorded"];
+            };
           };
         };
       };
@@ -4175,7 +4271,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceRegister"];
+            };
           };
         };
       };
@@ -4201,7 +4301,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceMarkRemoved"];
+            };
           };
         };
       };
@@ -4223,7 +4327,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceSummary"];
+            };
           };
         };
       };
@@ -4250,7 +4358,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MissingRegisters"];
+            };
           };
         };
       };
@@ -4268,7 +4380,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceCoverSections"];
+            };
           };
         };
       };
@@ -4288,7 +4404,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceCoverSection"];
+            };
           };
         };
       };
@@ -4312,7 +4432,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceFreePeriod"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -4335,10 +4460,14 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** 201 for a new free period, 200 when its reason was changed */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceFreePeriod"];
+            };
           };
         };
       };
@@ -4360,7 +4489,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceFreePeriod"];
+            };
           };
         };
       };
@@ -4380,7 +4513,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LowAttendance"];
+            };
           };
         };
       };
@@ -4404,7 +4541,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentAttendance"];
+            };
           };
         };
       };
@@ -18980,6 +19121,290 @@ export interface components {
       /** What happened to the profile: "kept", "staff profile created" or "teacher profile created" */
       profile: string;
     };
+    AttendanceCoverSection: {
+      date: string;
+      section: {
+        id: string;
+        label: string;
+      };
+      periods: {
+        periodNumber: number;
+        name: string;
+        startTime: string;
+        endTime: string;
+        timetabled: ({
+          subject: {
+            id: string;
+            subjectName: string;
+          };
+          teacher: ({
+            id: string;
+            name: string | null;
+          }) | null;
+        }) | null;
+        taken: boolean;
+        takenBy: string | null;
+        takenByName: string | null;
+        substitute: boolean;
+        subjectTaught: {
+          id: string;
+          subjectName: string;
+        } | null;
+        free: components["schemas"]["AttendanceFreeMark"] | null;
+        planned: ({
+          kind: string;
+          substitute: {
+            id: string;
+            name: string;
+          } | null;
+          subject: {
+            id: string;
+            subjectName: string;
+          } | null;
+          activity: string | null;
+        }) | null;
+      }[];
+      subjects: {
+        id: string;
+        subjectName: string;
+      }[];
+    };
+    AttendanceCoverSections: {
+      date: string;
+      mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+      workingDay: boolean;
+      sections: {
+        id: string;
+        label: string;
+        className: string;
+        covering: boolean;
+      }[];
+    };
+    AttendanceFreeMark: {
+      id: string;
+      reason: string;
+      markedBy: string;
+      markedByName: string | null;
+      markedAt: string;
+    };
+    AttendanceFreePeriod: {
+      id: string;
+      section: {
+        id: string;
+        label: string;
+      };
+      date: string;
+      periodNumber: number;
+      label: string;
+      reason: string;
+      markedBy: string;
+      markedByName: string | null;
+      markedAt: string;
+      lockOverride: components["schemas"]["AttendanceLockOverride"] | null;
+    };
+    AttendanceLockOverride: {
+      reason: string;
+      by: string;
+      byName: string | null;
+      at: string;
+    };
+    AttendanceMarkRemoved: {
+      studentId: string;
+      sectionId: string;
+      date: string;
+      kind: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
+      periodNumber: number;
+      label: string;
+      registerRemoved: boolean;
+      overridden: boolean;
+    };
+    AttendancePolicy: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      editWindowDays: number;
+      overrideRoles: string[];
+      periodPresenceThreshold: number;
+      lowAttendanceThreshold: number;
+      lowAttendanceMinDays: number;
+      mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+      scheduled: {
+        mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+        effectiveFrom: string;
+      }[];
+    };
+    AttendancePolicyUpdate: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      editWindowDays: number;
+      overrideRoles: string[];
+      periodPresenceThreshold: number;
+      lowAttendanceThreshold: number;
+      lowAttendanceMinDays: number;
+      mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+      scheduled: {
+        mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+        effectiveFrom: string;
+      }[];
+      change: ({
+        mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+        effectiveFrom: string;
+      }) | null;
+    };
+    AttendanceRecorded: {
+      created: boolean;
+      overridden: boolean;
+      session: {
+        id: string;
+        sectionId: string;
+        sectionName: string;
+        date: string;
+        mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+        kind: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
+        periodNumber: number;
+        label: string;
+        subject: {
+          id: string;
+          subjectName: string;
+        } | null;
+        takenBy: string;
+        takenByName: string | null;
+        substitute: boolean;
+        version: string;
+      };
+      summary: {
+        rosterSize: number;
+        marked: number;
+        unmarked: number;
+        counts: {
+          PRESENT: number;
+          ABSENT: number;
+          LATE: number;
+          HALF_DAY: number;
+          EXCUSED: number;
+        };
+      };
+    };
+    AttendanceRegister: {
+      section: {
+        id: string;
+        sectionName: string;
+        className: string;
+      };
+      date: string;
+      mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+      kind: ("DAY" | "FORENOON" | "AFTERNOON" | "PERIOD") | null;
+      periodNumber: number | null;
+      taken: boolean;
+      takenAt: string | null;
+      version: string | null;
+      takenBy: string | null;
+      takenByName: string | null;
+      substitute: boolean;
+      free: components["schemas"]["AttendanceFreeMark"] | null;
+      locked: boolean;
+      editableUntil: string;
+      lockOverride: components["schemas"]["AttendanceLockOverride"] | null;
+      registers: components["schemas"]["AttendanceRegisterSlot"][];
+      students: {
+        studentId: string;
+        rollNumber: string;
+        firstName: string;
+        lastName: string;
+        status: ("PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED") | null;
+        remarks?: string | null;
+        marks?: { [key: string]: ("PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED") | null };
+      }[];
+    };
+    AttendanceRegisterSlot: {
+      key: string;
+      kind: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
+      periodNumber: number;
+      label: string;
+      subject: {
+        id: string;
+        subjectName: string;
+      } | null;
+      teacher: {
+        id: string;
+        name: string;
+      } | null;
+      taken: boolean;
+      takenAt: string | null;
+      version: string | null;
+      takenBy: string | null;
+      takenByName: string | null;
+      substitute: boolean;
+      free: components["schemas"]["AttendanceFreeMark"] | null;
+      lockOverride: components["schemas"]["AttendanceLockOverride"] | null;
+    };
+    AttendanceSummary: {
+      section: {
+        id: string;
+        sectionName: string;
+        className: string;
+      };
+      from: string;
+      to: string;
+      workingDays: number;
+      modes: {
+        mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+        from: string;
+        to: string;
+      }[];
+      /** PERIODS when every working day of the range was period-wise */
+      basis: "DAYS" | "PERIODS";
+      periodPresenceThreshold: number;
+      /** One decimal; null when nothing counts yet */
+      averagePercentage: number | null;
+      students: {
+        studentId: string;
+        rollNumber: string;
+        firstName: string;
+        lastName: string;
+        workingDays: number;
+        marked: number;
+        unmarked: number;
+        counts: {
+          PRESENT: number;
+          ABSENT: number;
+          LATE: number;
+          HALF_DAY: number;
+          EXCUSED: number;
+        };
+        attendedDays: number;
+        countableDays: number;
+        /** One decimal; null when nothing counts yet */
+        dayPercentage: number | null;
+        periods: components["schemas"]["AttendanceTally"] | null;
+        subjects: ({
+          subjectId: string;
+          name: string | null;
+          held: number;
+          attended: number;
+          excused: number;
+          /** One decimal; null when nothing counts yet */
+          percentage: number | null;
+          daysAttended: number;
+        }[]) | null;
+        /** PERIODS when every working day of the range was period-wise */
+        basis: "DAYS" | "PERIODS";
+        /** One decimal; null when nothing counts yet */
+        percentage: number | null;
+      }[];
+    };
+    AttendanceTally: {
+      held: number;
+      attended: number;
+      excused: number;
+      /** One decimal; null when nothing counts yet */
+      percentage: number | null;
+    };
     CancelledInvoice: {
       id: string;
       tenantId: string;
@@ -19018,6 +19443,64 @@ export interface components {
       classOrder: number;
       created: boolean;
       classId: string | null;
+    };
+    Enrollment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      rollNumber: string;
+      admissionType: ("NEW" | "PROMOTED" | "REPEAT") | null;
+      status: "ACTIVE" | "LEFT";
+      description: string | null;
+      capacityOverrideReason: string | null;
+      capacityOverriddenBy: string | null;
+      capacityOverriddenAt: string | null;
+    };
+    EnrollmentPolicy: {
+      rollNumberOrder: "ALPHABETICAL" | "RESULT_RANK";
+      ageToleranceYears: number | null;
+      admissionNumbers: {
+        series: "YEARLY" | "CONTINUOUS";
+        prefix: string;
+        width: number;
+        next: string | null;
+      };
+      updatedAt: string;
+    };
+    EnrollmentRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      rollNumber: string;
+      admissionType: ("NEW" | "PROMOTED" | "REPEAT") | null;
+      status: "ACTIVE" | "LEFT";
+      description: string | null;
+      capacityOverrideReason: string | null;
+      capacityOverriddenBy: string | null;
+      capacityOverriddenAt: string | null;
+      student: {
+        id: string;
+        studentCode: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      section: {
+        id: string;
+        sectionName: string;
+      };
     };
     FeeStatement: {
       studentId: string;
@@ -19310,6 +19793,166 @@ export interface components {
       limit: number;
       total: number;
       totalPages: number;
+    };
+    LowAttendance: {
+      academicYearId: string;
+      asOf: string;
+      threshold: number;
+      minDays: number;
+      total: number;
+      sections: {
+        section: {
+          id: string;
+          name: string;
+        };
+        role: ("CLASS_TEACHER" | "DEPUTY" | "SUBJECT") | null;
+        students: {
+          studentId: string;
+          rollNumber: string;
+          firstName: string;
+          lastName: string;
+          percentage: number;
+          /** PERIODS when every working day of the range was period-wise */
+          basis: "DAYS" | "PERIODS";
+          attendedDays: number;
+          countedDays: number;
+          toRecover: ({
+            /** PERIODS when every working day of the range was period-wise */
+            unit: "DAYS" | "PERIODS";
+            count: number;
+          }) | null;
+        }[];
+      }[];
+    };
+    MarksEntry: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      examPaperId: string;
+      marksObtained: number | null;
+      grade: string | null;
+      gradeIsManual: boolean;
+      isAbsent: boolean;
+      absenceReason: ("ABSENT" | "MEDICAL" | "EXEMPT") | null;
+      evaluatedBy: string | null;
+      evaluatedAt: string | null;
+      remarks: string | null;
+      examPaper: {
+        id: string;
+        displayCode: string;
+        component: ("THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL") | null;
+        gradingType: "MARKS" | "GRADE";
+        maxMarks: number | null;
+        passMarks: number | null;
+        exam: {
+          id: string;
+          examName: string;
+          examType: ("INTERNAL" | "FINAL") | null;
+        };
+        subject: {
+          id: string;
+          subjectName: string;
+          subjectCode: string;
+        };
+      };
+    };
+    MarksRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      examPaperId: string;
+      marksObtained: number | null;
+      grade: string | null;
+      gradeIsManual: boolean;
+      isAbsent: boolean;
+      absenceReason: ("ABSENT" | "MEDICAL" | "EXEMPT") | null;
+      evaluatedBy: string | null;
+      evaluatedAt: string | null;
+      remarks: string | null;
+      examPaper: {
+        id: string;
+        displayCode: string;
+        component: ("THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL") | null;
+        gradingType: "MARKS" | "GRADE";
+        maxMarks: number | null;
+        passMarks: number | null;
+        exam: {
+          id: string;
+          examName: string;
+          examType: ("INTERNAL" | "FINAL") | null;
+        };
+        subject: {
+          id: string;
+          subjectName: string;
+          subjectCode: string;
+        };
+      };
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+    };
+    MarksSaved: {
+      created: number;
+      updated: number;
+    };
+    MissingRegister: {
+      date: string;
+      section: {
+        id: string;
+        name: string;
+      };
+      mode: "DAILY" | "TWO_SESSIONS" | "PERIOD_WISE";
+      kind: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
+      periodNumber: number;
+      label: string;
+      subject: {
+        id: string;
+        subjectName: string;
+      } | null;
+      responsible: {
+        teacherId: string;
+        userId: string;
+        name: string;
+      } | null;
+      responsibleAs: ("CLASS_TEACHER" | "SUBSTITUTE" | "TIMETABLED_TEACHER" | "SUBJECT_TEACHER") | null;
+      reason: string;
+      locked: boolean;
+      editableUntil: string;
+      free?: {
+        id: string | null;
+        reason: string;
+        markedBy: string | null;
+        markedByName: string | null;
+        markedAt: string | null;
+        leisure: boolean;
+      };
+    };
+    MissingRegisters: {
+      academicYearId: string;
+      from: string;
+      to: string;
+      total: number;
+      byTeacher: {
+        teacherId: string;
+        name: string;
+        missing: number;
+      }[];
+      unassigned: number;
+      registers: components["schemas"]["MissingRegister"][];
+      freePeriods: components["schemas"]["MissingRegister"][];
     };
     Parent: {
       id: string;
@@ -19613,6 +20256,114 @@ export interface components {
       /** The school takes payments online (else at the fee counter) */
       onlinePayments: boolean;
     };
+    Promotion: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      rollNumber: string;
+      admissionType: ("NEW" | "PROMOTED" | "REPEAT") | null;
+      status: "ACTIVE" | "LEFT";
+      description: string | null;
+      capacityOverrideReason: string | null;
+      capacityOverriddenBy: string | null;
+      capacityOverriddenAt: string | null;
+      promotionBatchId: string;
+      deferred: boolean;
+    };
+    PromotionBatch: {
+      id: string;
+      fromAcademicYearId: string;
+      toAcademicYearId: string;
+      fromSectionId: string | null;
+      toSectionId: string;
+      deferred: boolean;
+      sourcesClosedAt: string | null;
+      createdAt: string;
+      createdBy: string | null;
+      undoneAt: string | null;
+      counts: {
+        promoted: number;
+        repeated: number;
+        left: number;
+      };
+      items: {
+        studentId: string;
+        action: "PROMOTE" | "REPEAT" | "LEAVE";
+        sourceEnrollmentId: string;
+        targetEnrollmentId: string | null;
+      }[];
+    };
+    PromotionUndone: {
+      id: string;
+      fromAcademicYearId: string;
+      toAcademicYearId: string;
+      fromSectionId: string | null;
+      toSectionId: string;
+      deferred: boolean;
+      sourcesClosedAt: string | null;
+      createdAt: string;
+      createdBy: string | null;
+      undoneAt: string | null;
+      counts: {
+        promoted: number;
+        repeated: number;
+        left: number;
+      };
+      items: {
+        studentId: string;
+        action: "PROMOTE" | "REPEAT" | "LEAVE";
+        sourceEnrollmentId: string;
+        targetEnrollmentId: string | null;
+      }[];
+      removed: number;
+      reopened: number;
+    };
+    RollNumberAssignment: {
+      rule: "ALPHABETICAL" | "RESULT_RANK";
+      academicYear: {
+        id: string;
+        yearName: string;
+      };
+      previousAcademicYear?: {
+        id: string;
+        yearName: string;
+      } | null;
+      dryRun: boolean;
+      totals: {
+        sections: number;
+        students: number;
+        changed: number;
+      };
+      sections: {
+        sectionId: string;
+        sectionName: string;
+        classId: string;
+        students: number;
+        changed: number;
+        ranked?: number;
+        unranked?: number;
+        left: number;
+        nextRollNumber: string;
+        order?: {
+          enrollmentId: string;
+          studentId: string;
+          name: string;
+          admissionNumber: string;
+          currentRollNumber: string;
+          rollNumber: string;
+          previousResult?: ({
+            percentage: number;
+            result: string;
+            source: string | null;
+          }) | null;
+        }[];
+      }[];
+    };
     SchoolClass: {
       id: string;
       tenantId: string;
@@ -19625,6 +20376,60 @@ export interface components {
       description: string | null;
       studentLogin: boolean;
     };
+    Section: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      classId: string;
+      sectionName: string;
+      capacity: number | null;
+      classTeacherId: string | null;
+      deputyClassTeacherId: string | null;
+      description: string | null;
+    };
+    SectionDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      classId: string;
+      sectionName: string;
+      capacity: number | null;
+      classTeacherId: string | null;
+      deputyClassTeacherId: string | null;
+      description: string | null;
+      class: {
+        id: string;
+        level: ("NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12") | null;
+        className: string;
+        classOrder: number;
+      };
+      classTeacher: components["schemas"]["SectionTeacherRef"];
+      deputyClassTeacher: components["schemas"]["SectionTeacherRef"];
+    };
+    SectionPromotion: {
+      promoted: number;
+      repeated: number;
+      left: number;
+      skipped: {
+        studentId: string;
+        reason: string;
+      }[];
+      deferred: boolean;
+      promotionBatchId: string | null;
+      fromYearName: string;
+      toYearName: string;
+      enrollments: components["schemas"]["Enrollment"][];
+    };
+    SectionTeacherRef: {
+      id: string;
+      employeeCode: string;
+    } | null;
     StaffMember: {
       id: string;
       tenantId: string;
@@ -19727,6 +20532,65 @@ export interface components {
         status: string;
         description: string | null;
       };
+    };
+    StudentAttendance: {
+      studentId: string;
+      academicYearId: string;
+      from: string;
+      to: string;
+      mode: ("DAILY" | "TWO_SESSIONS" | "PERIOD_WISE") | null;
+      periodPresenceThreshold: number;
+      workingDays: number;
+      marked: number;
+      unmarked: number;
+      counts: {
+        PRESENT: number;
+        ABSENT: number;
+        LATE: number;
+        HALF_DAY: number;
+        EXCUSED: number;
+      };
+      attendedDays: number;
+      countableDays: number;
+      /** One decimal; null when nothing counts yet */
+      dayPercentage: number | null;
+      periods: components["schemas"]["AttendanceTally"] | null;
+      subjects: ({
+        subjectId: string;
+        name: string | null;
+        held: number;
+        attended: number;
+        excused: number;
+        /** One decimal; null when nothing counts yet */
+        percentage: number | null;
+        daysAttended: number;
+      }[]) | null;
+      /** PERIODS when every working day of the range was period-wise */
+      basis: "DAYS" | "PERIODS";
+      /** One decimal; null when nothing counts yet */
+      percentage: number | null;
+      days: {
+        date: string;
+        status: "PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED";
+        remarks: string | null;
+        attended: number;
+        periods?: {
+          held: number;
+          attended: number;
+          excused: number;
+        };
+        breakdown: {
+          kind: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
+          periodNumber: number;
+          label: string;
+          subject: {
+            id: string;
+            subjectName: string;
+          } | null;
+          status: ("PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED") | null;
+          remarks: string | null;
+        }[];
+      }[];
     };
     StudentCreditEntry: {
       id: string;

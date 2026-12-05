@@ -1,33 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
+import type { Schemas } from "@/common/api/contract";
 
 /* The academics reads that admission and the section roster need */
 
-export type SchoolClass = { id: string; className: string; classOrder: number };
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+export type SchoolClass = Schemas["SchoolClass"];
 
-export type Section = {
-  id: string;
-  academicYearId: string;
-  classId: string;
-  sectionName: string;
-  capacity: number | null;
-  class?: { id: string; className: string; classOrder: number };
-  /* Only the employee code (gap: no name) */
-  classTeacher?: { id: string; employeeCode: string } | null;
-};
+/* As lists show it: with its class and the class teacher's employee code (no name) */
+export type Section = Schemas["SectionDetail"];
 
-export type Enrollment = {
-  id: string;
-  academicYearId: string;
-  studentId: string;
-  sectionId: string;
-  rollNumber: string;
-  admissionType: string;
-  status: string;
-  student?: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
-  section?: { id: string; sectionName: string };
-};
+/* A section roster row (GET /academics/enrollments) */
+export type Enrollment = Schemas["EnrollmentRow"];
 
 /* The same list read as the Classes page and the grading screens (one cache entry, { rows, meta }),
    in class order */

@@ -1,49 +1,34 @@
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
+import type { ApiBody, Schemas } from "@/common/api/contract";
+
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+
+/* A class's division in one academic year (the header's year), as lists and the detail show it */
+export type Section = Schemas["SectionDetail"];
 
 /* The API gives only the employee code; names come from GET /users/teachers when permitted */
-export type TeacherRef = { id: string; employeeCode: string } | null;
+export type TeacherRef = Section["classTeacher"];
 
-/* A class's division in one academic year (the header's year) */
-export type Section = {
-  id: string;
-  academicYearId: string;
-  classId: string;
-  sectionName: string;
-  capacity: number | null;
-  classTeacherId: string | null;
-  deputyClassTeacherId: string | null;
-  description: string | null;
-  class: { id: string; className: string; classOrder: number };
-  classTeacher: TeacherRef;
-  deputyClassTeacher: TeacherRef;
-  /* The record's version (If-Match when editing it) */
-  updatedAt: string;
-};
+/* A created or updated section (without its class and teachers) */
+export type SavedSection = Schemas["Section"];
 
-export type SectionInput = {
-  classId: string;
-  /* 1–5 letters or digits, upper-cased by the API */
-  sectionName: string;
-  capacity?: number;
-  classTeacherId?: string;
-  /* null removes the deputy */
-  deputyClassTeacherId?: string | null;
-  description?: string;
-};
+/* sectionName: 1–5 letters or digits, upper-cased by the API; deputyClassTeacherId null removes the deputy */
+export type SectionInput = ApiBody<"/academics/sections", "post">;
+export type SectionChanges = ApiBody<"/academics/sections/{sectionId}", "patch">;
 
 export const SECTIONS_PATH = "/academics/sections";
 
-export const createSection = (body: SectionInput) => api.post<Section>(SECTIONS_PATH, body);
+export const createSection = (body: SectionInput) => api.post<SavedSection>(SECTIONS_PATH, body);
 
 /* All or nothing, at most 200 */
-export const createSections = (sections: SectionInput[]) => api.post<Section[]>(`${SECTIONS_PATH}/bulk`, { sections });
+export const createSections = (sections: SectionInput[]) => api.post<SavedSection[]>(`${SECTIONS_PATH}/bulk`, { sections });
 
 /* Only a section nothing uses yet (409 names what does); its subjects go with it */
 export const deleteSection = (id: string) => api.delete<null>(`${SECTIONS_PATH}/${id}`);
-export const updateSection = ({ id, version, ...body }: Partial<SectionInput> & { id: string; version?: string }) =>
-  api.patch<Section>(`${SECTIONS_PATH}/${id}`, body, { version });
+export const updateSection = ({ id, version, ...body }: SectionChanges & { id: string; version?: string }) =>
+  api.patch<SavedSection>(`${SECTIONS_PATH}/${id}`, body, { version });
 
 /* GET /users/teachers rows, as much as the pickers need */
 export type TeacherOption = {
