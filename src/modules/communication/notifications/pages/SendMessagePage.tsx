@@ -106,7 +106,7 @@ export default function SendMessagePage() {
       .join(", ");
     const ok = await confirm({
       title: `Send “${values.title.trim()}”?`,
-      message: `It goes to ${who}, in their inbox${channels.includes("EMAIL") ? ", by email" : ""}${channels.includes("SMS") ? " and by SMS" : ""}. A sent message can't be recalled.`,
+      message: `It goes to ${who}, in their inbox${byChannels(channels)}. A sent message can't be recalled.`,
       confirmLabel: "Send",
       tone: "primary"
     });
@@ -251,4 +251,11 @@ function MessagePreview({ title, body }: { title: string; body: string }) {
       </Card>
     </div>
   );
+}
+
+/* ", by email, SMS and WhatsApp" for the confirmation */
+function byChannels(channels: string[]) {
+  const names = [channels.includes("EMAIL") && "email", channels.includes("SMS") && "SMS", channels.includes("WHATSAPP") && "WhatsApp"].filter(Boolean) as string[];
+  if (!names.length) return "";
+  return `, by ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}`;
 }

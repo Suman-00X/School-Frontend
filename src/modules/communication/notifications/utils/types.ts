@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Banknote, BellRing, CalendarClock, ClipboardX, FileBadge, FileUp, GraduationCap, LifeBuoy, Megaphone, MessageSquare, Receipt, RotateCcw, TrendingDown, UserX } from "lucide-react";
+import { Banknote, BellRing, CalendarClock, ClipboardX, FileBadge, FileUp, Gauge, GraduationCap, LifeBuoy, Megaphone, MessageSquare, Receipt, RotateCcw, TrendingDown, UserX } from "lucide-react";
 import type { Notification, NotificationType } from "../api/notifications";
 
 export const TYPE_META: Record<NotificationType, { label: string; icon: LucideIcon }> = {
@@ -19,7 +19,8 @@ export const TYPE_META: Record<NotificationType, { label: string; icon: LucideIc
   FEE_REMINDER: { label: "Fee reminder", icon: BellRing },
   IMPORT_COMPLETED: { label: "Import finished", icon: FileUp },
   SUBSTITUTION: { label: "Lesson to cover", icon: CalendarClock },
-  HELPDESK: { label: "Helpdesk", icon: LifeBuoy }
+  HELPDESK: { label: "Helpdesk", icon: LifeBuoy },
+  MESSAGING_LIMIT: { label: "Message limit reached", icon: Gauge }
 };
 
 const FAMILY: NotificationType[] = [
@@ -36,7 +37,7 @@ const FAMILY: NotificationType[] = [
   "HELPDESK"
 ];
 const TEACHER: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "ATTENDANCE_LOW", "SUBSTITUTION", "HELPDESK"];
-const STAFF: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUND_REJECTED", "IMPORT_COMPLETED", "HELPDESK"];
+const STAFF: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUND_REJECTED", "IMPORT_COMPLETED", "HELPDESK", "MESSAGING_LIMIT"];
 
 /* The types a person of this role can receive (for the type filter) */
 export const typesForRole = (role: string | undefined): NotificationType[] =>
@@ -96,6 +97,9 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
       if (n.data.raisedByMe) return can("portal.helpdesk.raise") ? `/me/school/helpdesk/${ticketId}` : can("helpdesk.tickets.raise") ? `/helpdesk/my-tickets/${ticketId}` : null;
       return can("helpdesk.tickets.handle") ? `/helpdesk/tickets/${ticketId}` : null;
     }
+    /* The month's usage against the platform's limits */
+    case "MESSAGING_LIMIT":
+      return can("communication.messaging.read") ? "/communication/messaging/usage" : null;
     /* Behaviour remarks come as messages naming the remark */
     case "MESSAGE":
       return str(n.data.remarkId) ? portal("behaviour", "portal.behaviour.read") : null;

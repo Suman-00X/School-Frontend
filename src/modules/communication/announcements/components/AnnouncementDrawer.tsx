@@ -5,7 +5,7 @@ import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Card, Checkbox, DescriptionList, Drawer, Field, MultiSelect, roleLabel, SkeletonBlock, StackedBar, TextInput, Textarea, useToast, ErrorState } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { ChannelIcons, ChannelPicker } from "../../shared/components/ChannelPicker";
-import { AUDIENCE_ROLES, CHANNEL_META, CHANNELS, type AudienceRole, type Channel } from "../../shared/utils/channels";
+import { AUDIENCE_ROLES, CHANNEL_META, CHANNELS, DELIVERY_META, type AudienceRole, type Channel, type DeliveryStatus } from "../../shared/utils/channels";
 import {
   ANNOUNCEMENTS_PATH,
   createAnnouncement,
@@ -246,12 +246,17 @@ function Editor({
   );
 }
 
-const DELIVERY_SEGMENTS = [
-  { key: "SENT", label: "Sent", color: "var(--success)" },
-  { key: "PENDING", label: "Pending", color: "var(--warning)" },
-  { key: "FAILED", label: "Failed", color: "var(--danger)" },
-  { key: "SKIPPED", label: "Skipped", color: "var(--text-3)" }
-] as const;
+/* Every status (AUD-033), in delivery order; the four that always applied stay in the legend,
+   the others (QUEUED, DELIVERED, STANDBY, NOT_NEEDED) join it when they have a count */
+const ALWAYS_SHOWN: DeliveryStatus[] = ["SENT", "PENDING", "FAILED", "SKIPPED"];
+const DELIVERY_ORDER: DeliveryStatus[] = ["DELIVERED", "SENT", "QUEUED", "PENDING", "STANDBY", "NOT_NEEDED", "SKIPPED", "FAILED"];
+const deliverySegments = (counts: Partial<Record<DeliveryStatus, number>>) =>
+  DELIVERY_ORDER.filter(s => ALWAYS_SHOWN.includes(s) || (counts[s] ?? 0) > 0).map(s => ({
+    key: s,
+    label: DELIVERY_META[s].label,
+    color: DELIVERY_META[s].color,
+    value: counts[s] ?? 0
+  }));
 
 /* Read-only: published announcements, and readers without manage */
 function AnnouncementView({ a, onClose }: { a: Announcement; onClose: () => void }) {
@@ -283,7 +288,7 @@ function AnnouncementView({ a, onClose }: { a: Announcement; onClose: () => void
                   return (
                     <div key={c} className="stack-sm">
                       <strong className="small">{CHANNEL_META[c].label}</strong>
-                      <StackedBar ariaLabel={`${CHANNEL_META[c].label} delivery`} segments={DELIVERY_SEGMENTS.map(s => ({ ...s, value: counts[s.key] }))} />
+                      <StackedBar ariaLabel={`${CHANNEL_META[c].label} delivery`} segments={deliverySegments(counts)} />
                     </div>
                   );
                 })}

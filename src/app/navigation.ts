@@ -213,6 +213,8 @@ export const MODULES: NavModule[] = [
     tabs: [
       { label: "Announcements", to: "/communication/announcements", permissions: ["communication.announcements.read"] },
       { label: "Send message", to: "/communication/messages/new", permissions: ["communication.notifications.send"] },
+      /* AUD-033: senders, DLT and WhatsApp templates, fallback order, usage */
+      { label: "Messaging", to: "/communication/messaging", permissions: ["communication.messaging.read"] },
       { label: "Activity", to: "/communication/activity", permissions: ["communication.activity.read"] }
     ]
   },

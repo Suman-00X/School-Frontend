@@ -1,11 +1,13 @@
 import { Checkbox, Field } from "@/common/ui";
-import { CHANNEL_META, CHANNELS, SMS_COST_NOTE, type Channel } from "../utils/channels";
+import { CHANNEL_META, CHANNELS, SMS_COST_NOTE, TEMPLATE_NOTE, type Channel } from "../utils/channels";
 
-/* In-app (always on, locked), Email and SMS. The SMS cost note sits in the field's reserved line. */
+/* In-app (always on, locked), Email, SMS and WhatsApp. The SMS cost note, or the template note for
+   WhatsApp, sits in the field's reserved line. Picking SMS or WhatsApp may be refused on sending
+   (422: the template is not registered for the school's sender): the form shows the message. */
 export function ChannelPicker({ value, onChange, error, disabled }: { value: Channel[]; onChange: (next: Channel[]) => void; error?: string | null; disabled?: boolean }) {
   const toggle = (c: Channel) => onChange(value.includes(c) ? value.filter(v => v !== c) : [...value, c]);
   return (
-    <Field label="Send by" hint={value.includes("SMS") ? SMS_COST_NOTE : "Everyone gets it in their inbox. Email and SMS are extra."} error={error}>
+    <Field label="Send by" hint={value.includes("SMS") ? SMS_COST_NOTE : value.includes("WHATSAPP") ? TEMPLATE_NOTE : "Everyone gets it in their inbox. Email, SMS and WhatsApp are extra."} error={error}>
       <div className="row" role="group" aria-label="Channels" style={{ gap: 18, minHeight: 34 }}>
         {CHANNELS.map(c => {
           const Icon = CHANNEL_META[c].icon;

@@ -1,9 +1,10 @@
 import { api } from "@/common/api";
-import type { AudienceRole, Channel } from "../../shared/utils/channels";
+import type { AudienceRole, Channel, DeliveryStatus } from "../../shared/utils/channels";
 
 export type AnnouncementStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
 
-export type DeliveryCounts = { PENDING: number; SENT: number; FAILED: number; SKIPPED: number };
+/* Per channel, every delivery status (AUD-033: QUEUED, DELIVERED, STANDBY and NOT_NEEDED too) */
+export type DeliveryCounts = Partial<Record<DeliveryStatus, number>>;
 
 export type Announcement = {
   id: string;

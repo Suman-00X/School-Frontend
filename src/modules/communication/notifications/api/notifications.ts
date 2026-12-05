@@ -19,7 +19,9 @@ export const NOTIFICATION_TYPES = [
   "FEE_REMINDER",
   "IMPORT_COMPLETED",
   "SUBSTITUTION",
-  "HELPDESK"
+  "HELPDESK",
+  /* Administrators: the school reached its monthly SMS, WhatsApp or email limit (AUD-033) */
+  "MESSAGING_LIMIT"
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
