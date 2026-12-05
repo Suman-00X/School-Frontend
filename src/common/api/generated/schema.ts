@@ -8894,7 +8894,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskRaisableCategory"][];
+            };
           };
         };
       };
@@ -8919,7 +8923,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicket"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -8947,7 +8956,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -8967,7 +8980,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -8993,7 +9010,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -9017,9 +9038,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -9044,9 +9069,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -9070,9 +9099,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -9098,7 +9131,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachment"];
+            };
           };
         };
       };
@@ -9119,7 +9156,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachmentLink"];
+            };
           };
         };
       };
@@ -9347,7 +9388,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Notification"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -9365,7 +9411,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["NotificationUnreadCount"];
+            };
           };
         };
       };
@@ -9381,9 +9431,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["NotificationsMarkedRead"];
+            };
           };
         };
       };
@@ -9409,7 +9463,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Notification"];
+            };
           };
         };
       };
@@ -12510,7 +12568,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Announcement"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12539,7 +12602,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Announcement"];
+            };
           };
         };
       };
@@ -12559,7 +12626,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AnnouncementDetail"];
+            };
           };
         };
       };
@@ -12577,7 +12648,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -12608,7 +12683,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Announcement"];
+            };
           };
         };
       };
@@ -12632,9 +12711,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Announcement"];
+            };
           };
         };
       };
@@ -12663,7 +12746,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CommunicationMessageSent"];
+            };
           };
         };
       };
@@ -14798,7 +14885,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoan"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14826,7 +14918,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanDetail"];
+            };
           };
         };
       };
@@ -14846,7 +14942,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanDetail"];
+            };
           };
         };
       };
@@ -14872,9 +14972,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanDetail"];
+            };
           };
         };
       };
@@ -14898,9 +15002,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanRecovery"];
+            };
           };
         };
       };
@@ -14918,9 +15026,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanDetail"];
+            };
           };
         };
       };
@@ -14948,7 +15060,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryFinePaymentResult"];
+            };
           };
         };
       };
@@ -14975,7 +15091,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryFineWaiverResult"];
+            };
           };
         };
       };
@@ -15093,7 +15213,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryBorrower"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15113,7 +15238,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryAccount"];
+            };
           };
         };
       };
@@ -15452,7 +15581,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoan"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15470,9 +15604,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryLoanDetail"];
+            };
           };
         };
       };
@@ -15561,7 +15699,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryAccount"][];
+            };
           };
         };
       };
@@ -17849,7 +17991,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicket"][];
+              meta?: components["schemas"]["HelpdeskQueueMeta"];
+            };
           };
         };
       };
@@ -17869,7 +18016,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -17894,7 +18045,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -17920,7 +18075,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -17945,9 +18104,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -17974,7 +18137,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -18001,7 +18168,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskTicketDetail"];
+            };
           };
         };
       };
@@ -18027,7 +18198,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachment"];
+            };
           };
         };
       };
@@ -18048,7 +18223,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachmentLink"];
+            };
           };
         };
       };
@@ -18205,7 +18384,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskRaisableCategory"][];
+            };
           };
         };
       };
@@ -18226,7 +18409,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskPickableStudent"][];
+            };
           };
         };
       };
@@ -18251,7 +18438,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicket"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -18279,7 +18471,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18299,7 +18495,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18325,7 +18525,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18349,9 +18553,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18376,9 +18584,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18402,9 +18614,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskMyTicketDetail"];
+            };
           };
         };
       };
@@ -18430,7 +18646,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachment"];
+            };
           };
         };
       };
@@ -18451,7 +18671,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HelpdeskAttachmentLink"];
+            };
           };
         };
       };
@@ -19121,6 +19345,49 @@ export interface components {
       /** What happened to the profile: "kept", "staff profile created" or "teacher profile created" */
       profile: string;
     };
+    Announcement: {
+      id: string;
+      tenantId: string;
+      title: string;
+      body: string;
+      audience: {
+        roles: ("ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT")[];
+        classIds: string[];
+        sectionIds: string[];
+      };
+      channels: ("IN_APP" | "EMAIL" | "SMS" | "WHATSAPP")[];
+      status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+      publishAt?: string | null;
+      publishedAt?: string;
+      recipientCount: number;
+      createdBy: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+    AnnouncementDelivery: {
+      recipients: number;
+      channels: { [key: string]: { [key: string]: number } };
+    };
+    AnnouncementDetail: {
+      id: string;
+      tenantId: string;
+      title: string;
+      body: string;
+      audience: {
+        roles: ("ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT")[];
+        classIds: string[];
+        sectionIds: string[];
+      };
+      channels: ("IN_APP" | "EMAIL" | "SMS" | "WHATSAPP")[];
+      status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+      publishAt?: string | null;
+      publishedAt?: string;
+      recipientCount: number;
+      createdBy: string;
+      createdAt: string;
+      updatedAt: string;
+      delivery?: components["schemas"]["AnnouncementDelivery"];
+    };
     AttendanceCoverSection: {
       date: string;
       section: {
@@ -19444,6 +19711,10 @@ export interface components {
       created: boolean;
       classId: string | null;
     };
+    CommunicationMessageSent: {
+      /** How many people were notified */
+      recipients: number;
+    };
     Enrollment: {
       id: string;
       tenantId: string;
@@ -19557,6 +19828,332 @@ export interface components {
         firstName: string;
         lastName: string;
       };
+    };
+    HelpdeskAttachment: {
+      id: string;
+      fileName: string;
+      contentType: string;
+      size: number;
+      createdAt: string;
+    };
+    HelpdeskAttachmentLink: {
+      url: string;
+      fileName: string;
+      contentType: string;
+      expiresAt: string;
+    };
+    HelpdeskEvent: {
+      id: string;
+      ticketId: string;
+      kind: "CREATED" | "ASSIGNED" | "UNASSIGNED" | "STATUS_CHANGED" | "TRANSFERRED" | "PRIORITY_CHANGED" | "TYPE_CHANGED" | "REOPENED" | "RATED" | "WITHDRAWN" | "AUTO_CLOSED";
+      actorId: string | null;
+      actor: components["schemas"]["HelpdeskPerson"] | null;
+      byRaiser: boolean;
+      isPublic: boolean;
+      details: components["schemas"]["HelpdeskTimelineDetails"];
+      createdAt: string;
+    };
+    HelpdeskMessage: {
+      id: string;
+      ticketId: string;
+      authorId: string | null;
+      author: components["schemas"]["HelpdeskPerson"] | null;
+      byRaiser: boolean;
+      isInternal: boolean;
+      body: string;
+      createdAt: string;
+      attachments: components["schemas"]["HelpdeskAttachment"][];
+    };
+    HelpdeskMyEvent: {
+      id: string;
+      kind: "CREATED" | "ASSIGNED" | "UNASSIGNED" | "STATUS_CHANGED" | "TRANSFERRED" | "PRIORITY_CHANGED" | "TYPE_CHANGED" | "REOPENED" | "RATED" | "WITHDRAWN" | "AUTO_CLOSED";
+      byRaiser: boolean;
+      actor: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      details: components["schemas"]["HelpdeskTimelineDetails"];
+      createdAt: string;
+    };
+    HelpdeskMyMessage: {
+      id: string;
+      body: string;
+      byRaiser: boolean;
+      author: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      createdAt: string;
+      attachments: components["schemas"]["HelpdeskAttachment"][];
+    };
+    HelpdeskMyTicket: {
+      id: string;
+      ticketNumber: string;
+      type: "QUERY" | "REQUEST" | "COMPLAINT" | "GRIEVANCE" | "SUGGESTION";
+      categoryId: string;
+      subject: string;
+      description: string;
+      priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+      status: "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED" | "REOPENED" | "CANCELLED";
+      isAnonymous: boolean;
+      studentId: string | null;
+      /** The student it is about (null on anonymous tickets) */
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      resolvedAt: string | null;
+      resolutionNote: string | null;
+      closedAt: string | null;
+      reopenCount: number;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      rating: number | null;
+      ratingComment: string | null;
+      ratedAt: string | null;
+      lastActivityAt: string;
+      createdAt: string;
+      updatedAt: string;
+      category: {
+        id: string;
+        name: string;
+      };
+      assignee: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      resolver: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      canReply: boolean;
+      canWithdraw: boolean;
+      canReopen: boolean;
+      reopenUntil: string | null;
+      canRate: boolean;
+    };
+    HelpdeskMyTicketDetail: {
+      id: string;
+      ticketNumber: string;
+      type: "QUERY" | "REQUEST" | "COMPLAINT" | "GRIEVANCE" | "SUGGESTION";
+      categoryId: string;
+      subject: string;
+      description: string;
+      priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+      status: "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED" | "REOPENED" | "CANCELLED";
+      isAnonymous: boolean;
+      studentId: string | null;
+      /** The student it is about (null on anonymous tickets) */
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      resolvedAt: string | null;
+      resolutionNote: string | null;
+      closedAt: string | null;
+      reopenCount: number;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      rating: number | null;
+      ratingComment: string | null;
+      ratedAt: string | null;
+      lastActivityAt: string;
+      createdAt: string;
+      updatedAt: string;
+      category: {
+        id: string;
+        name: string;
+      };
+      assignee: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      resolver: {
+        firstName: string;
+        lastName: string;
+      } | null;
+      canReply: boolean;
+      canWithdraw: boolean;
+      canReopen: boolean;
+      reopenUntil: string | null;
+      canRate: boolean;
+      attachments: components["schemas"]["HelpdeskAttachment"][];
+      messages: components["schemas"]["HelpdeskMyMessage"][];
+      timeline: components["schemas"]["HelpdeskMyEvent"][];
+    };
+    HelpdeskPerson: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+    HelpdeskPickableStudent: {
+      id: string;
+      admissionNumber: string;
+      firstName: string;
+      lastName: string;
+      section: string;
+    };
+    HelpdeskQueueMeta: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+      counts: {
+        mine: number;
+        unassigned: number;
+        open: number;
+      };
+      scope: {
+        manager: boolean;
+        categoryIds: string[];
+      };
+    };
+    HelpdeskRaisableCategory: {
+      id: string;
+      name: string;
+      description: string | null;
+      allowAnonymous: boolean;
+    };
+    HelpdeskTicket: {
+      id: string;
+      ticketNumber: string;
+      type: "QUERY" | "REQUEST" | "COMPLAINT" | "GRIEVANCE" | "SUGGESTION";
+      categoryId: string;
+      subject: string;
+      description: string;
+      priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+      status: "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED" | "REOPENED" | "CANCELLED";
+      isAnonymous: boolean;
+      studentId: string | null;
+      /** The student it is about (null on anonymous tickets) */
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      resolvedAt: string | null;
+      resolutionNote: string | null;
+      closedAt: string | null;
+      reopenCount: number;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      rating: number | null;
+      ratingComment: string | null;
+      ratedAt: string | null;
+      lastActivityAt: string;
+      createdAt: string;
+      updatedAt: string;
+      tenantId: string;
+      isActive: boolean;
+      raisedBy: string | null;
+      /** null on anonymous tickets */
+      raiser: components["schemas"]["HelpdeskPerson"] | null;
+      /** null on anonymous tickets */
+      raiserGroup: ("PARENT" | "STUDENT" | "TEACHER" | "STAFF") | null;
+      category: {
+        id: string;
+        name: string;
+        allowAnonymous: boolean;
+        isEnabled: boolean;
+      };
+      assigneeId: string | null;
+      assignee: components["schemas"]["HelpdeskPerson"] | null;
+      assignedAt: string | null;
+      resolvedBy: string | null;
+      resolver: components["schemas"]["HelpdeskPerson"] | null;
+      closedBy: string | null;
+      /** Where a handler may move it from its status (PUT …/status) */
+      nextStatuses: ("IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED")[];
+      isFinished: boolean;
+    };
+    HelpdeskTicketDetail: {
+      id: string;
+      ticketNumber: string;
+      type: "QUERY" | "REQUEST" | "COMPLAINT" | "GRIEVANCE" | "SUGGESTION";
+      categoryId: string;
+      subject: string;
+      description: string;
+      priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+      status: "OPEN" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED" | "REOPENED" | "CANCELLED";
+      isAnonymous: boolean;
+      studentId: string | null;
+      /** The student it is about (null on anonymous tickets) */
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      resolvedAt: string | null;
+      resolutionNote: string | null;
+      closedAt: string | null;
+      reopenCount: number;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      rating: number | null;
+      ratingComment: string | null;
+      ratedAt: string | null;
+      lastActivityAt: string;
+      createdAt: string;
+      updatedAt: string;
+      tenantId: string;
+      isActive: boolean;
+      raisedBy: string | null;
+      /** null on anonymous tickets */
+      raiser: components["schemas"]["HelpdeskPerson"] | null;
+      /** null on anonymous tickets */
+      raiserGroup: ("PARENT" | "STUDENT" | "TEACHER" | "STAFF") | null;
+      category: {
+        id: string;
+        name: string;
+        allowAnonymous: boolean;
+        isEnabled: boolean;
+      };
+      assigneeId: string | null;
+      assignee: components["schemas"]["HelpdeskPerson"] | null;
+      assignedAt: string | null;
+      resolvedBy: string | null;
+      resolver: components["schemas"]["HelpdeskPerson"] | null;
+      closedBy: string | null;
+      /** Where a handler may move it from its status (PUT …/status) */
+      nextStatuses: ("IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED")[];
+      isFinished: boolean;
+      attachments: components["schemas"]["HelpdeskAttachment"][];
+      messages: components["schemas"]["HelpdeskMessage"][];
+      timeline: components["schemas"]["HelpdeskEvent"][];
+      handlers: components["schemas"]["HelpdeskPerson"][];
+      /** Who the caller may assign it to (a helpdesk manager: any employee). Absent in the transfer answer */
+      assignable?: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+        /** Handles the ticket's category */
+        handler: boolean;
+      }[];
+    };
+    HelpdeskTimelineDetails: {
+      from?: string;
+      to?: string;
+      note?: string;
+      auto?: boolean;
+      name?: string;
+      rating?: number;
+      days?: number;
     };
     Invoice: {
       id: string;
@@ -19788,6 +20385,316 @@ export interface components {
       };
       concessions: components["schemas"]["InvoiceConcession"][];
     };
+    LibraryAccount: {
+      borrower: {
+        id: string;
+        name: string;
+        role: string;
+        status: string;
+      };
+      openLoans: number;
+      overdueLoans: number;
+      finesOutstanding: number;
+      credit: number;
+      canBorrow: boolean;
+      blocks: components["schemas"]["LibraryBorrowerBlock"][];
+      loansWithFines: {
+        loanId: string;
+        title: string;
+        accessionNumber: string;
+        status: "ISSUED" | "RETURNED" | "LOST";
+        dueDate: string;
+        lateFine: number;
+        lostCharge: number;
+        damageCharge: number;
+        finePaid: number;
+        fineWaived: number;
+        fineOutstanding: number;
+      }[];
+      payments: {
+        id: string;
+        loanId: string;
+        amount: number;
+        method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
+        receiptNumber: string;
+        paidAt: string;
+        title: string;
+      }[];
+      credits: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        borrowerUserId: string;
+        amount: number;
+        reason: string;
+        loanId: string | null;
+        paymentId: string | null;
+        createdBy: string | null;
+      }[];
+    };
+    LibraryBorrower: {
+      userId: string;
+      name: string;
+      role: "STUDENT" | "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER";
+      className: string | null;
+      admissionNumber: string | null;
+    };
+    LibraryBorrowerBlock: {
+      reason: "OVERDUE" | "FINES";
+      message: string;
+    };
+    LibraryFinePayment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      loanId: string;
+      amount: number;
+      method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
+      receiptNumber: string;
+      paidAt: string;
+      reference: string | null;
+      receivedBy: string | null;
+    };
+    LibraryFinePaymentResult: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      loanId: string;
+      amount: number;
+      method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
+      receiptNumber: string;
+      paidAt: string;
+      reference: string | null;
+      receivedBy: string | null;
+      loan: components["schemas"]["LibraryLoanDetail"];
+    };
+    LibraryFineWaiver: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      loanId: string;
+      amount: number;
+      reason: string;
+      waivedBy: string | null;
+      waivedAt: string;
+    };
+    LibraryFineWaiverResult: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      loanId: string;
+      amount: number;
+      reason: string;
+      waivedBy: string | null;
+      waivedAt: string;
+      loan: components["schemas"]["LibraryLoanDetail"];
+    };
+    LibraryLoan: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      copyId: string;
+      bookId: string;
+      borrowerUserId: string;
+      borrowerRole: "STUDENT" | "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER";
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      ruleId: string | null;
+      loanDays: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      fineCap: number | null;
+      issuedOn: string;
+      dueDate: string;
+      returnedOn: string | null;
+      lostOn: string | null;
+      foundOn: string | null;
+      status: "ISSUED" | "RETURNED" | "LOST";
+      returnCondition: ("OK" | "DAMAGED" | "LOST") | null;
+      returnNotes: string | null;
+      renewalCount: number;
+      lateFine: number;
+      lostCharge: number;
+      damageCharge: number;
+      lostChargeReversed: number;
+      finePaid: number;
+      fineWaived: number;
+      fineCredited: number;
+      fineOutstanding: number;
+      backdateReason: string | null;
+      blockOverrideReason: string | null;
+      issuedBy: string | null;
+      returnedTo: string | null;
+      copy: {
+        id: string;
+        accessionNumber: string;
+        barcode: string | null;
+        status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      };
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+      };
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+        name: string;
+      };
+      fineTotal: number;
+      fineIsFinal: boolean;
+      isOverdue: boolean;
+      daysOverdue: number;
+    };
+    LibraryLoanDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      copyId: string;
+      bookId: string;
+      borrowerUserId: string;
+      borrowerRole: "STUDENT" | "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER";
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      ruleId: string | null;
+      loanDays: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      fineCap: number | null;
+      issuedOn: string;
+      dueDate: string;
+      returnedOn: string | null;
+      lostOn: string | null;
+      foundOn: string | null;
+      status: "ISSUED" | "RETURNED" | "LOST";
+      returnCondition: ("OK" | "DAMAGED" | "LOST") | null;
+      returnNotes: string | null;
+      renewalCount: number;
+      lateFine: number;
+      lostCharge: number;
+      damageCharge: number;
+      lostChargeReversed: number;
+      finePaid: number;
+      fineWaived: number;
+      fineCredited: number;
+      fineOutstanding: number;
+      backdateReason: string | null;
+      blockOverrideReason: string | null;
+      issuedBy: string | null;
+      returnedTo: string | null;
+      copy: {
+        id: string;
+        accessionNumber: string;
+        barcode: string | null;
+        status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      };
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+      };
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+        name: string;
+      };
+      fineTotal: number;
+      fineIsFinal: boolean;
+      isOverdue: boolean;
+      daysOverdue: number;
+      payments: components["schemas"]["LibraryFinePayment"][];
+      waivers: components["schemas"]["LibraryFineWaiver"][];
+    };
+    LibraryLoanRecovery: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      copyId: string;
+      bookId: string;
+      borrowerUserId: string;
+      borrowerRole: "STUDENT" | "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER";
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      ruleId: string | null;
+      loanDays: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      fineCap: number | null;
+      issuedOn: string;
+      dueDate: string;
+      returnedOn: string | null;
+      lostOn: string | null;
+      foundOn: string | null;
+      status: "ISSUED" | "RETURNED" | "LOST";
+      returnCondition: ("OK" | "DAMAGED" | "LOST") | null;
+      returnNotes: string | null;
+      renewalCount: number;
+      lateFine: number;
+      lostCharge: number;
+      damageCharge: number;
+      lostChargeReversed: number;
+      finePaid: number;
+      fineWaived: number;
+      fineCredited: number;
+      fineOutstanding: number;
+      backdateReason: string | null;
+      blockOverrideReason: string | null;
+      issuedBy: string | null;
+      returnedTo: string | null;
+      copy: {
+        id: string;
+        accessionNumber: string;
+        barcode: string | null;
+        status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      };
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+      };
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+        name: string;
+      };
+      fineTotal: number;
+      fineIsFinal: boolean;
+      isOverdue: boolean;
+      daysOverdue: number;
+      payments: components["schemas"]["LibraryFinePayment"][];
+      waivers: components["schemas"]["LibraryFineWaiver"][];
+      found: {
+        reversed: number;
+        credited: number;
+        daysLost: number;
+        refundDays: number;
+      };
+    };
     ListMeta: {
       page: number;
       limit: number;
@@ -19953,6 +20860,24 @@ export interface components {
       unassigned: number;
       registers: components["schemas"]["MissingRegister"][];
       freePeriods: components["schemas"]["MissingRegister"][];
+    };
+    Notification: {
+      id: string;
+      tenantId: string;
+      userId: string;
+      type: "ANNOUNCEMENT" | "MESSAGE" | "ATTENDANCE_ABSENT" | "ATTENDANCE_MISSED" | "ATTENDANCE_LOW" | "RESULTS_PUBLISHED" | "ADMIT_CARD_ISSUED" | "INVOICE_ISSUED" | "PAYMENT_RECEIVED" | "REFUND_PROCESSED" | "REFUND_REQUESTED" | "REFUND_APPROVED" | "REFUND_REJECTED" | "PAYMENT_REVIEW" | "FEE_REMINDER" | "IMPORT_COMPLETED" | "SUBSTITUTION" | "HELPDESK" | "MESSAGING_LIMIT";
+      title: string;
+      body: string;
+      /** Links for the app: studentId, invoiceId, examId, announcementId, ticketId… Absent when there are none */
+      data?: { [key: string]: unknown };
+      readAt: string | null;
+      createdAt: string;
+    };
+    NotificationsMarkedRead: {
+      updated: number;
+    };
+    NotificationUnreadCount: {
+      unread: number;
     };
     Parent: {
       id: string;

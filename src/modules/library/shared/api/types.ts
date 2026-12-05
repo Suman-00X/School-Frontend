@@ -1,3 +1,5 @@
+import type { Schemas } from "@/common/api/contract";
+
 /* Shapes returned by /api/v1/library (typed from the backend's services and checked against the demo API) */
 
 export type ItemType = "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
@@ -141,98 +143,20 @@ export type Copy = Stamped & {
   book?: { id: string; title: string; authors: string[]; isbn: string | null; shelfLocation: string | null; itemType: ItemType };
 };
 
-export type BorrowerRef = { id: string; firstName: string; lastName: string; role: string; name: string };
+/* Loans, fines and borrower accounts: types generated from the API's OpenAPI document */
 
-export type FinePayment = {
-  id: string;
-  receiptNumber: string;
-  amount: number;
-  method: FineMethod;
-  /* Not in the borrower account's list */
-  reference?: string | null;
-  paidAt: string;
-  loanId?: string;
-  /* The borrower account's list only */
-  title?: string;
-};
-
-export type FineWaiver = { id: string; amount: number; reason: string; waivedAt: string };
-
-/* GET /library/loans, /library/loans/:loanId */
-export type Loan = Stamped & {
-  copyId: string;
-  bookId: string;
-  borrowerUserId: string;
-  borrowerRole: string;
-  itemType: ItemType;
-  ruleId: string | null;
-  /* Terms copied from the rule at issue */
-  loanDays: number;
-  maxRenewals: number;
-  finePerDay: number;
-  fineGraceDays: number;
-  fineCap: number | null;
-  issuedOn: string;
-  dueDate: string;
-  returnedOn: string | null;
-  lostOn: string | null;
-  foundOn: string | null;
-  status: LoanStatus;
-  returnCondition: ReturnCondition | null;
-  returnNotes: string | null;
-  renewalCount: number;
-  lateFine: number;
-  lostCharge: number;
-  damageCharge: number;
-  lostChargeReversed: number;
-  finePaid: number;
-  fineWaived: number;
-  fineCredited: number;
-  fineOutstanding: number;
-  backdateReason: string | null;
-  blockOverrideReason: string | null;
-  copy: { id: string; accessionNumber: string; barcode: string | null; status: CopyStatus };
-  book: { id: string; title: string; authors: string[]; isbn: string | null };
-  borrower: BorrowerRef;
-  fineTotal: number;
-  /* false while the book is out: the late fine still grows */
-  fineIsFinal: boolean;
-  isOverdue: boolean;
-  daysOverdue: number;
-  /* GET /library/loans/:loanId only */
-  payments?: FinePayment[];
-  waivers?: FineWaiver[];
-  /* POST …/recovery only */
-  found?: { reversed: number; credited: number; daysLost: number; refundDays: number };
-};
-
-export type Block = { reason: "OVERDUE" | "FINES" | string; message: string };
-
-/* GET /library/borrowers/:userId/account */
-export type BorrowerAccount = {
-  borrower: { id: string; name: string; role: string; status: string };
-  openLoans: number;
-  overdueLoans: number;
-  finesOutstanding: number;
-  credit: number;
-  canBorrow: boolean;
-  blocks: Block[];
-  loansWithFines: {
-    loanId: string;
-    title: string;
-    accessionNumber: string;
-    status: LoanStatus;
-    dueDate: string;
-    lateFine: number;
-    lostCharge: number;
-    damageCharge: number;
-    finePaid: number;
-    fineWaived: number;
-    fineOutstanding: number;
-  }[];
-  payments: FinePayment[];
-  credits: { id: string; amount: number; reason: string; createdAt: string; loanId?: string | null }[];
-};
+/* GET /library/loans rows */
+export type Loan = Schemas["LibraryLoan"];
+/* GET /library/loans/:loanId and every circulation action: with its payments and waivers */
+export type LoanDetail = Schemas["LibraryLoanDetail"];
+/* POST …/recovery: the loan and what finding the copy changed */
+export type LoanRecovery = Schemas["LibraryLoanRecovery"];
+export type BorrowerRef = Loan["borrower"];
+export type FinePayment = Schemas["LibraryFinePayment"];
+export type FineWaiver = Schemas["LibraryFineWaiver"];
+export type Block = Schemas["LibraryBorrowerBlock"];
+/* GET /library/borrowers/:userId/account (and /library/my-fines, one per borrower) */
+export type BorrowerAccount = Schemas["LibraryAccount"];
 
 /* GET /library/holds */
 export type Hold = Stamped & {

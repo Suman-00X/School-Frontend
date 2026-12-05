@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import type { BorrowerAccount, FineMethod, FinePayment, FineWaiver, Loan, ReturnCondition } from "../../shared/api/types";
+import type { ApiBody, ApiData, ApiQuery } from "@/common/api/contract";
+import type { BorrowerAccount, Loan, LoanDetail, LoanRecovery } from "../../shared/api/types";
 
 export const LOANS_PATH = "/library/loans";
 
@@ -15,44 +16,40 @@ export const CIRCULATION_INVALIDATES = [
   "/library/reports"
 ];
 
-export type IssueInput = {
-  borrowerUserId: string;
-  copyId?: string;
-  accessionNumber?: string;
-  issuedOn?: string;
-  backdateReason?: string;
-  dueDate?: string;
-  overrideReason?: string;
-};
+export type IssueInput = ApiBody<"/library/loans", "post">;
+export type LoanFilters = ApiQuery<"/library/loans">;
+export type ReturnInput = { id: string } & ApiBody<"/library/loans/{loanId}/return", "post">;
+export type PayInput = { id: string } & ApiBody<"/library/loans/{loanId}/fine-payment", "post">;
+export type WaiveInput = { id: string } & ApiBody<"/library/loans/{loanId}/fine-waiver", "post">;
+/* The payment or waiver, with the loan as it now stands */
+export type FinePaymentResult = ApiData<"/library/loans/{loanId}/fine-payment", "post">;
+export type FineWaiverResult = ApiData<"/library/loans/{loanId}/fine-waiver", "post">;
 
-export type ReturnInput = { id: string; condition: ReturnCondition; damageCharge?: number; notes?: string };
-export type PayInput = { id: string; amount: number; method: FineMethod; reference?: string };
-export type WaiveInput = { id: string; amount?: number; reason: string };
-
-export const useLoan = (loanId: string | null) => useApiGet<Loan>(loanId ? `${LOANS_PATH}/${loanId}` : null);
+export const useLoan = (loanId: string | null) => useApiGet<LoanDetail>(loanId ? `${LOANS_PATH}/${loanId}` : null);
 
 export const useAccount = (userId: string | null, enabled = true) =>
   useApiGet<BorrowerAccount>(userId ? `/library/borrowers/${userId}/account` : null, undefined, { enabled });
 
 const opts = { invalidate: CIRCULATION_INVALIDATES };
 
-export const useIssue = () => useApiMutation((body: IssueInput) => api.post<Loan>(LOANS_PATH, body), opts);
+export const useIssue = () => useApiMutation((body: IssueInput) => api.post<LoanDetail>(LOANS_PATH, body), opts);
 
-export const useReturn = () => useApiMutation(({ id, ...body }: ReturnInput) => api.post<Loan>(`${LOANS_PATH}/${id}/return`, body), opts);
+export const useReturn = () => useApiMutation(({ id, ...body }: ReturnInput) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/return`, body), opts);
 
-export const useRenew = () => useApiMutation((id: string) => api.post<Loan>(`${LOANS_PATH}/${id}/renewal`), opts);
+export const useRenew = () => useApiMutation((id: string) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/renewal`), opts);
 
 export const useRecordFound = () =>
-  useApiMutation(({ id, notes }: { id: string; notes?: string }) => api.post<Loan>(`${LOANS_PATH}/${id}/recovery`, notes ? { notes } : {}), opts);
+  useApiMutation(({ id, notes }: { id: string; notes?: string }) => api.post<LoanRecovery>(`${LOANS_PATH}/${id}/recovery`, notes ? { notes } : {}), opts);
 
 export const usePayFine = () =>
-  useApiMutation(({ id, ...body }: PayInput) => api.post<FinePayment & { loan: Loan }>(`${LOANS_PATH}/${id}/fine-payment`, body), opts);
+  useApiMutation(({ id, ...body }: PayInput) => api.post<FinePaymentResult>(`${LOANS_PATH}/${id}/fine-payment`, body), opts);
 
 export const useWaiveFine = () =>
-  useApiMutation(({ id, ...body }: WaiveInput) => api.post<FineWaiver & { loan: Loan }>(`${LOANS_PATH}/${id}/fine-waiver`, body), opts);
+  useApiMutation(({ id, ...body }: WaiveInput) => api.post<FineWaiverResult>(`${LOANS_PATH}/${id}/fine-waiver`, body), opts);
 
 /* The open loan of a copy (return mode) */
 export async function findOpenLoan(copyId: string): Promise<Loan | null> {
-  const res = await api.get<Loan[]>(LOANS_PATH, { copyId, status: "ISSUED", limit: 1 });
+  const filters: LoanFilters = { copyId, status: "ISSUED", limit: 1 };
+  const res = await api.get<Loan[]>(LOANS_PATH, filters);
   return res.data[0] ?? null;
 }

@@ -477,6 +477,312 @@
           "profile"
         ]
       },
+      "Announcement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ADMIN",
+                    "PRINCIPAL",
+                    "ACCOUNTANT",
+                    "STAFF",
+                    "HR_MANAGER",
+                    "LIBRARIAN",
+                    "TRANSPORT_MANAGER",
+                    "HOSTEL_MANAGER",
+                    "INVENTORY_MANAGER",
+                    "HELPDESK_MANAGER",
+                    "TEACHER",
+                    "STUDENT",
+                    "PARENT"
+                  ]
+                }
+              },
+              "classIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sectionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "roles",
+              "classIds",
+              "sectionIds"
+            ]
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IN_APP",
+                "EMAIL",
+                "SMS",
+                "WHATSAPP"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "PUBLISHED"
+            ]
+          },
+          "publishAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipientCount": {
+            "type": "integer"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "title",
+          "body",
+          "audience",
+          "channels",
+          "status",
+          "recipientCount",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AnnouncementDelivery": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "integer"
+          },
+          "channels": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "IN_APP",
+                "EMAIL",
+                "SMS",
+                "WHATSAPP"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "PENDING",
+                  "QUEUED",
+                  "SENT",
+                  "DELIVERED",
+                  "FAILED",
+                  "SKIPPED",
+                  "STANDBY",
+                  "NOT_NEEDED"
+                ]
+              },
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "required": [
+                "PENDING",
+                "QUEUED",
+                "SENT",
+                "DELIVERED",
+                "FAILED",
+                "SKIPPED",
+                "STANDBY",
+                "NOT_NEEDED"
+              ]
+            }
+          }
+        },
+        "required": [
+          "recipients",
+          "channels"
+        ]
+      },
+      "AnnouncementDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ADMIN",
+                    "PRINCIPAL",
+                    "ACCOUNTANT",
+                    "STAFF",
+                    "HR_MANAGER",
+                    "LIBRARIAN",
+                    "TRANSPORT_MANAGER",
+                    "HOSTEL_MANAGER",
+                    "INVENTORY_MANAGER",
+                    "HELPDESK_MANAGER",
+                    "TEACHER",
+                    "STUDENT",
+                    "PARENT"
+                  ]
+                }
+              },
+              "classIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sectionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "roles",
+              "classIds",
+              "sectionIds"
+            ]
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IN_APP",
+                "EMAIL",
+                "SMS",
+                "WHATSAPP"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "PUBLISHED"
+            ]
+          },
+          "publishAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipientCount": {
+            "type": "integer"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/AnnouncementDelivery"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "title",
+          "body",
+          "audience",
+          "channels",
+          "status",
+          "recipientCount",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "AttendanceCoverSection": {
         "type": "object",
         "properties": {
@@ -2284,6 +2590,18 @@
           "classId"
         ]
       },
+      "CommunicationMessageSent": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "integer",
+            "description": "How many people were notified"
+          }
+        },
+        "required": [
+          "recipients"
+        ]
+      },
       "Enrollment": {
         "type": "object",
         "properties": {
@@ -2886,6 +3204,1937 @@
           "admissionNumber",
           "user"
         ]
+      },
+      "HelpdeskAttachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "contentType",
+          "size",
+          "createdAt"
+        ]
+      },
+      "HelpdeskAttachmentLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "fileName",
+          "contentType",
+          "expiresAt"
+        ]
+      },
+      "HelpdeskEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "ASSIGNED",
+              "UNASSIGNED",
+              "STATUS_CHANGED",
+              "TRANSFERRED",
+              "PRIORITY_CHANGED",
+              "TYPE_CHANGED",
+              "REOPENED",
+              "RATED",
+              "WITHDRAWN",
+              "AUTO_CLOSED"
+            ]
+          },
+          "actorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byRaiser": {
+            "type": "boolean"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "details": {
+            "$ref": "#/components/schemas/HelpdeskTimelineDetails"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "kind",
+          "actorId",
+          "actor",
+          "byRaiser",
+          "isPublic",
+          "details",
+          "createdAt"
+        ]
+      },
+      "HelpdeskMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byRaiser": {
+            "type": "boolean"
+          },
+          "isInternal": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskAttachment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "authorId",
+          "author",
+          "byRaiser",
+          "isInternal",
+          "body",
+          "createdAt",
+          "attachments"
+        ]
+      },
+      "HelpdeskMyEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "ASSIGNED",
+              "UNASSIGNED",
+              "STATUS_CHANGED",
+              "TRANSFERRED",
+              "PRIORITY_CHANGED",
+              "TYPE_CHANGED",
+              "REOPENED",
+              "RATED",
+              "WITHDRAWN",
+              "AUTO_CLOSED"
+            ]
+          },
+          "byRaiser": {
+            "type": "boolean"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/HelpdeskTimelineDetails"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "byRaiser",
+          "actor",
+          "details",
+          "createdAt"
+        ]
+      },
+      "HelpdeskMyMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          },
+          "byRaiser": {
+            "type": "boolean"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskAttachment"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "byRaiser",
+          "author",
+          "createdAt",
+          "attachments"
+        ]
+      },
+      "HelpdeskMyTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "QUERY",
+              "REQUEST",
+              "COMPLAINT",
+              "GRIEVANCE",
+              "SUGGESTION"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "ON_HOLD",
+              "RESOLVED",
+              "CLOSED",
+              "REOPENED",
+              "CANCELLED"
+            ]
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          },
+          "studentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "student": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "admissionNumber": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "firstName",
+                      "lastName"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "admissionNumber",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student it is about (null on anonymous tickets)"
+          },
+          "resolvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reopenCount": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rating": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ratingComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolver": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReply": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          },
+          "canReopen": {
+            "type": "boolean"
+          },
+          "reopenUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canRate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "ticketNumber",
+          "type",
+          "categoryId",
+          "subject",
+          "description",
+          "priority",
+          "status",
+          "isAnonymous",
+          "studentId",
+          "student",
+          "resolvedAt",
+          "resolutionNote",
+          "closedAt",
+          "reopenCount",
+          "cancelledAt",
+          "cancelReason",
+          "rating",
+          "ratingComment",
+          "ratedAt",
+          "lastActivityAt",
+          "createdAt",
+          "updatedAt",
+          "category",
+          "assignee",
+          "resolver",
+          "canReply",
+          "canWithdraw",
+          "canReopen",
+          "reopenUntil",
+          "canRate"
+        ]
+      },
+      "HelpdeskMyTicketDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "QUERY",
+              "REQUEST",
+              "COMPLAINT",
+              "GRIEVANCE",
+              "SUGGESTION"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "ON_HOLD",
+              "RESOLVED",
+              "CLOSED",
+              "REOPENED",
+              "CANCELLED"
+            ]
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          },
+          "studentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "student": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "admissionNumber": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "firstName",
+                      "lastName"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "admissionNumber",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student it is about (null on anonymous tickets)"
+          },
+          "resolvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reopenCount": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rating": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ratingComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolver": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "firstName",
+                  "lastName"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReply": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          },
+          "canReopen": {
+            "type": "boolean"
+          },
+          "reopenUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canRate": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskAttachment"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskMyMessage"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskMyEvent"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ticketNumber",
+          "type",
+          "categoryId",
+          "subject",
+          "description",
+          "priority",
+          "status",
+          "isAnonymous",
+          "studentId",
+          "student",
+          "resolvedAt",
+          "resolutionNote",
+          "closedAt",
+          "reopenCount",
+          "cancelledAt",
+          "cancelReason",
+          "rating",
+          "ratingComment",
+          "ratedAt",
+          "lastActivityAt",
+          "createdAt",
+          "updatedAt",
+          "category",
+          "assignee",
+          "resolver",
+          "canReply",
+          "canWithdraw",
+          "canReopen",
+          "reopenUntil",
+          "canRate",
+          "attachments",
+          "messages",
+          "timeline"
+        ]
+      },
+      "HelpdeskPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "role"
+        ]
+      },
+      "HelpdeskPickableStudent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "admissionNumber",
+          "firstName",
+          "lastName",
+          "section"
+        ]
+      },
+      "HelpdeskQueueMeta": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "mine": {
+                "type": "integer"
+              },
+              "unassigned": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "mine",
+              "unassigned",
+              "open"
+            ]
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "manager": {
+                "type": "boolean"
+              },
+              "categoryIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "manager",
+              "categoryIds"
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "counts",
+          "scope"
+        ]
+      },
+      "HelpdeskRaisableCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowAnonymous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "allowAnonymous"
+        ]
+      },
+      "HelpdeskTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "QUERY",
+              "REQUEST",
+              "COMPLAINT",
+              "GRIEVANCE",
+              "SUGGESTION"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "ON_HOLD",
+              "RESOLVED",
+              "CLOSED",
+              "REOPENED",
+              "CANCELLED"
+            ]
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          },
+          "studentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "student": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "admissionNumber": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "firstName",
+                      "lastName"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "admissionNumber",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student it is about (null on anonymous tickets)"
+          },
+          "resolvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reopenCount": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rating": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ratingComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "raisedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raiser": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null on anonymous tickets"
+          },
+          "raiserGroup": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PARENT",
+                  "STUDENT",
+                  "TEACHER",
+                  "STAFF"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null on anonymous tickets"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "allowAnonymous": {
+                "type": "boolean"
+              },
+              "isEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "allowAnonymous",
+              "isEnabled"
+            ]
+          },
+          "assigneeId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolvedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IN_PROGRESS",
+                "ON_HOLD",
+                "RESOLVED",
+                "CLOSED"
+              ]
+            },
+            "description": "Where a handler may move it from its status (PUT …/status)"
+          },
+          "isFinished": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "ticketNumber",
+          "type",
+          "categoryId",
+          "subject",
+          "description",
+          "priority",
+          "status",
+          "isAnonymous",
+          "studentId",
+          "student",
+          "resolvedAt",
+          "resolutionNote",
+          "closedAt",
+          "reopenCount",
+          "cancelledAt",
+          "cancelReason",
+          "rating",
+          "ratingComment",
+          "ratedAt",
+          "lastActivityAt",
+          "createdAt",
+          "updatedAt",
+          "tenantId",
+          "isActive",
+          "raisedBy",
+          "raiser",
+          "raiserGroup",
+          "category",
+          "assigneeId",
+          "assignee",
+          "assignedAt",
+          "resolvedBy",
+          "resolver",
+          "closedBy",
+          "nextStatuses",
+          "isFinished"
+        ]
+      },
+      "HelpdeskTicketDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketNumber": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "QUERY",
+              "REQUEST",
+              "COMPLAINT",
+              "GRIEVANCE",
+              "SUGGESTION"
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "ON_HOLD",
+              "RESOLVED",
+              "CLOSED",
+              "REOPENED",
+              "CANCELLED"
+            ]
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          },
+          "studentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "student": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "admissionNumber": {
+                    "type": "string"
+                  },
+                  "user": {
+                    "type": "object",
+                    "properties": {
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "firstName",
+                      "lastName"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "admissionNumber",
+                  "user"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The student it is about (null on anonymous tickets)"
+          },
+          "resolvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reopenCount": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rating": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ratingComment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "raisedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raiser": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null on anonymous tickets"
+          },
+          "raiserGroup": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PARENT",
+                  "STUDENT",
+                  "TEACHER",
+                  "STAFF"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null on anonymous tickets"
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "allowAnonymous": {
+                "type": "boolean"
+              },
+              "isEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "allowAnonymous",
+              "isEnabled"
+            ]
+          },
+          "assigneeId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolvedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpdeskPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "IN_PROGRESS",
+                "ON_HOLD",
+                "RESOLVED",
+                "CLOSED"
+              ]
+            },
+            "description": "Where a handler may move it from its status (PUT …/status)"
+          },
+          "isFinished": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskAttachment"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskMessage"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskEvent"
+            }
+          },
+          "handlers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpdeskPerson"
+            }
+          },
+          "assignable": {
+            "description": "Who the caller may assign it to (a helpdesk manager: any employee). Absent in the transfer answer",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "firstName": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "handler": {
+                  "type": "boolean",
+                  "description": "Handles the ticket's category"
+                }
+              },
+              "required": [
+                "id",
+                "firstName",
+                "lastName",
+                "role",
+                "handler"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ticketNumber",
+          "type",
+          "categoryId",
+          "subject",
+          "description",
+          "priority",
+          "status",
+          "isAnonymous",
+          "studentId",
+          "student",
+          "resolvedAt",
+          "resolutionNote",
+          "closedAt",
+          "reopenCount",
+          "cancelledAt",
+          "cancelReason",
+          "rating",
+          "ratingComment",
+          "ratedAt",
+          "lastActivityAt",
+          "createdAt",
+          "updatedAt",
+          "tenantId",
+          "isActive",
+          "raisedBy",
+          "raiser",
+          "raiserGroup",
+          "category",
+          "assigneeId",
+          "assignee",
+          "assignedAt",
+          "resolvedBy",
+          "resolver",
+          "closedBy",
+          "nextStatuses",
+          "isFinished",
+          "attachments",
+          "messages",
+          "timeline",
+          "handlers"
+        ]
+      },
+      "HelpdeskTimelineDetails": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "auto": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer"
+          },
+          "days": {
+            "type": "integer"
+          }
+        }
       },
       "Invoice": {
         "type": "object",
@@ -4198,6 +6447,1786 @@
           "concessions"
         ]
       },
+      "LibraryAccount": {
+        "type": "object",
+        "properties": {
+          "borrower": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "role",
+              "status"
+            ]
+          },
+          "openLoans": {
+            "type": "integer"
+          },
+          "overdueLoans": {
+            "type": "integer"
+          },
+          "finesOutstanding": {
+            "type": "number"
+          },
+          "credit": {
+            "type": "number"
+          },
+          "canBorrow": {
+            "type": "boolean"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryBorrowerBlock"
+            }
+          },
+          "loansWithFines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "loanId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "accessionNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ISSUED",
+                    "RETURNED",
+                    "LOST"
+                  ]
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "lateFine": {
+                  "type": "number"
+                },
+                "lostCharge": {
+                  "type": "number"
+                },
+                "damageCharge": {
+                  "type": "number"
+                },
+                "finePaid": {
+                  "type": "number"
+                },
+                "fineWaived": {
+                  "type": "number"
+                },
+                "fineOutstanding": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "loanId",
+                "title",
+                "accessionNumber",
+                "status",
+                "dueDate",
+                "lateFine",
+                "lostCharge",
+                "damageCharge",
+                "finePaid",
+                "fineWaived",
+                "fineOutstanding"
+              ]
+            }
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "loanId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "CASH",
+                    "UPI",
+                    "CARD",
+                    "LIBRARY_CREDIT"
+                  ]
+                },
+                "receiptNumber": {
+                  "type": "string"
+                },
+                "paidAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "loanId",
+                "amount",
+                "method",
+                "receiptNumber",
+                "paidAt",
+                "title"
+              ]
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "tenantId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "borrowerUserId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "loanId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paymentId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdBy": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "tenantId",
+                "isActive",
+                "createdAt",
+                "updatedAt",
+                "borrowerUserId",
+                "amount",
+                "reason",
+                "loanId",
+                "paymentId",
+                "createdBy"
+              ]
+            }
+          }
+        },
+        "required": [
+          "borrower",
+          "openLoans",
+          "overdueLoans",
+          "finesOutstanding",
+          "credit",
+          "canBorrow",
+          "blocks",
+          "loansWithFines",
+          "payments",
+          "credits"
+        ]
+      },
+      "LibraryBorrower": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "ADMIN",
+              "PRINCIPAL",
+              "ACCOUNTANT",
+              "STAFF",
+              "HR_MANAGER",
+              "LIBRARIAN",
+              "TRANSPORT_MANAGER",
+              "HOSTEL_MANAGER",
+              "INVENTORY_MANAGER",
+              "HELPDESK_MANAGER",
+              "TEACHER"
+            ]
+          },
+          "className": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "admissionNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "role",
+          "className",
+          "admissionNumber"
+        ]
+      },
+      "LibraryBorrowerBlock": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "OVERDUE",
+              "FINES"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "message"
+        ]
+      },
+      "LibraryFinePayment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "loanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "LIBRARY_CREDIT"
+            ]
+          },
+          "receiptNumber": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "loanId",
+          "amount",
+          "method",
+          "receiptNumber",
+          "paidAt",
+          "reference",
+          "receivedBy"
+        ]
+      },
+      "LibraryFinePaymentResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "loanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "UPI",
+              "CARD",
+              "LIBRARY_CREDIT"
+            ]
+          },
+          "receiptNumber": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loan": {
+            "$ref": "#/components/schemas/LibraryLoanDetail"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "loanId",
+          "amount",
+          "method",
+          "receiptNumber",
+          "paidAt",
+          "reference",
+          "receivedBy",
+          "loan"
+        ]
+      },
+      "LibraryFineWaiver": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "loanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "waivedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "loanId",
+          "amount",
+          "reason",
+          "waivedBy",
+          "waivedAt"
+        ]
+      },
+      "LibraryFineWaiverResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "loanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "waivedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "loan": {
+            "$ref": "#/components/schemas/LibraryLoanDetail"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "loanId",
+          "amount",
+          "reason",
+          "waivedBy",
+          "waivedAt",
+          "loan"
+        ]
+      },
+      "LibraryLoan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "copyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerRole": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "ADMIN",
+              "PRINCIPAL",
+              "ACCOUNTANT",
+              "STAFF",
+              "HR_MANAGER",
+              "LIBRARIAN",
+              "TRANSPORT_MANAGER",
+              "HOSTEL_MANAGER",
+              "INVENTORY_MANAGER",
+              "HELPDESK_MANAGER",
+              "TEACHER"
+            ]
+          },
+          "itemType": {
+            "type": "string",
+            "enum": [
+              "BOOK",
+              "REFERENCE",
+              "PERIODICAL",
+              "MEDIA"
+            ]
+          },
+          "ruleId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loanDays": {
+            "type": "integer"
+          },
+          "maxRenewals": {
+            "type": "integer"
+          },
+          "finePerDay": {
+            "type": "number"
+          },
+          "fineGraceDays": {
+            "type": "integer"
+          },
+          "fineCap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "returnedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lostOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "foundOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "RETURNED",
+              "LOST"
+            ]
+          },
+          "returnCondition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "DAMAGED",
+                  "LOST"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewalCount": {
+            "type": "integer"
+          },
+          "lateFine": {
+            "type": "number"
+          },
+          "lostCharge": {
+            "type": "number"
+          },
+          "damageCharge": {
+            "type": "number"
+          },
+          "lostChargeReversed": {
+            "type": "number"
+          },
+          "finePaid": {
+            "type": "number"
+          },
+          "fineWaived": {
+            "type": "number"
+          },
+          "fineCredited": {
+            "type": "number"
+          },
+          "fineOutstanding": {
+            "type": "number"
+          },
+          "backdateReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blockOverrideReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accessionNumber": {
+                "type": "string"
+              },
+              "barcode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "AVAILABLE",
+                  "ISSUED",
+                  "ON_HOLD",
+                  "LOST",
+                  "DAMAGED",
+                  "WITHDRAWN",
+                  "MISSING"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "accessionNumber",
+              "barcode",
+              "status"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "authors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "isbn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "authors",
+              "isbn"
+            ]
+          },
+          "borrower": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "firstName",
+              "lastName",
+              "role",
+              "name"
+            ]
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "fineIsFinal": {
+            "type": "boolean"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "daysOverdue": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "copyId",
+          "bookId",
+          "borrowerUserId",
+          "borrowerRole",
+          "itemType",
+          "ruleId",
+          "loanDays",
+          "maxRenewals",
+          "finePerDay",
+          "fineGraceDays",
+          "fineCap",
+          "issuedOn",
+          "dueDate",
+          "returnedOn",
+          "lostOn",
+          "foundOn",
+          "status",
+          "returnCondition",
+          "returnNotes",
+          "renewalCount",
+          "lateFine",
+          "lostCharge",
+          "damageCharge",
+          "lostChargeReversed",
+          "finePaid",
+          "fineWaived",
+          "fineCredited",
+          "fineOutstanding",
+          "backdateReason",
+          "blockOverrideReason",
+          "issuedBy",
+          "returnedTo",
+          "copy",
+          "book",
+          "borrower",
+          "fineTotal",
+          "fineIsFinal",
+          "isOverdue",
+          "daysOverdue"
+        ]
+      },
+      "LibraryLoanDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "copyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerRole": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "ADMIN",
+              "PRINCIPAL",
+              "ACCOUNTANT",
+              "STAFF",
+              "HR_MANAGER",
+              "LIBRARIAN",
+              "TRANSPORT_MANAGER",
+              "HOSTEL_MANAGER",
+              "INVENTORY_MANAGER",
+              "HELPDESK_MANAGER",
+              "TEACHER"
+            ]
+          },
+          "itemType": {
+            "type": "string",
+            "enum": [
+              "BOOK",
+              "REFERENCE",
+              "PERIODICAL",
+              "MEDIA"
+            ]
+          },
+          "ruleId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loanDays": {
+            "type": "integer"
+          },
+          "maxRenewals": {
+            "type": "integer"
+          },
+          "finePerDay": {
+            "type": "number"
+          },
+          "fineGraceDays": {
+            "type": "integer"
+          },
+          "fineCap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "returnedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lostOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "foundOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "RETURNED",
+              "LOST"
+            ]
+          },
+          "returnCondition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "DAMAGED",
+                  "LOST"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewalCount": {
+            "type": "integer"
+          },
+          "lateFine": {
+            "type": "number"
+          },
+          "lostCharge": {
+            "type": "number"
+          },
+          "damageCharge": {
+            "type": "number"
+          },
+          "lostChargeReversed": {
+            "type": "number"
+          },
+          "finePaid": {
+            "type": "number"
+          },
+          "fineWaived": {
+            "type": "number"
+          },
+          "fineCredited": {
+            "type": "number"
+          },
+          "fineOutstanding": {
+            "type": "number"
+          },
+          "backdateReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blockOverrideReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accessionNumber": {
+                "type": "string"
+              },
+              "barcode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "AVAILABLE",
+                  "ISSUED",
+                  "ON_HOLD",
+                  "LOST",
+                  "DAMAGED",
+                  "WITHDRAWN",
+                  "MISSING"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "accessionNumber",
+              "barcode",
+              "status"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "authors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "isbn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "authors",
+              "isbn"
+            ]
+          },
+          "borrower": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "firstName",
+              "lastName",
+              "role",
+              "name"
+            ]
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "fineIsFinal": {
+            "type": "boolean"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "daysOverdue": {
+            "type": "integer"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryFinePayment"
+            }
+          },
+          "waivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryFineWaiver"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "copyId",
+          "bookId",
+          "borrowerUserId",
+          "borrowerRole",
+          "itemType",
+          "ruleId",
+          "loanDays",
+          "maxRenewals",
+          "finePerDay",
+          "fineGraceDays",
+          "fineCap",
+          "issuedOn",
+          "dueDate",
+          "returnedOn",
+          "lostOn",
+          "foundOn",
+          "status",
+          "returnCondition",
+          "returnNotes",
+          "renewalCount",
+          "lateFine",
+          "lostCharge",
+          "damageCharge",
+          "lostChargeReversed",
+          "finePaid",
+          "fineWaived",
+          "fineCredited",
+          "fineOutstanding",
+          "backdateReason",
+          "blockOverrideReason",
+          "issuedBy",
+          "returnedTo",
+          "copy",
+          "book",
+          "borrower",
+          "fineTotal",
+          "fineIsFinal",
+          "isOverdue",
+          "daysOverdue",
+          "payments",
+          "waivers"
+        ]
+      },
+      "LibraryLoanRecovery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "copyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "borrowerRole": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "ADMIN",
+              "PRINCIPAL",
+              "ACCOUNTANT",
+              "STAFF",
+              "HR_MANAGER",
+              "LIBRARIAN",
+              "TRANSPORT_MANAGER",
+              "HOSTEL_MANAGER",
+              "INVENTORY_MANAGER",
+              "HELPDESK_MANAGER",
+              "TEACHER"
+            ]
+          },
+          "itemType": {
+            "type": "string",
+            "enum": [
+              "BOOK",
+              "REFERENCE",
+              "PERIODICAL",
+              "MEDIA"
+            ]
+          },
+          "ruleId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loanDays": {
+            "type": "integer"
+          },
+          "maxRenewals": {
+            "type": "integer"
+          },
+          "finePerDay": {
+            "type": "number"
+          },
+          "fineGraceDays": {
+            "type": "integer"
+          },
+          "fineCap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "issuedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "returnedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lostOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "foundOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "RETURNED",
+              "LOST"
+            ]
+          },
+          "returnCondition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "OK",
+                  "DAMAGED",
+                  "LOST"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnNotes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewalCount": {
+            "type": "integer"
+          },
+          "lateFine": {
+            "type": "number"
+          },
+          "lostCharge": {
+            "type": "number"
+          },
+          "damageCharge": {
+            "type": "number"
+          },
+          "lostChargeReversed": {
+            "type": "number"
+          },
+          "finePaid": {
+            "type": "number"
+          },
+          "fineWaived": {
+            "type": "number"
+          },
+          "fineCredited": {
+            "type": "number"
+          },
+          "fineOutstanding": {
+            "type": "number"
+          },
+          "backdateReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blockOverrideReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issuedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returnedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "accessionNumber": {
+                "type": "string"
+              },
+              "barcode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "AVAILABLE",
+                  "ISSUED",
+                  "ON_HOLD",
+                  "LOST",
+                  "DAMAGED",
+                  "WITHDRAWN",
+                  "MISSING"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "accessionNumber",
+              "barcode",
+              "status"
+            ]
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "authors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "isbn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "authors",
+              "isbn"
+            ]
+          },
+          "borrower": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "firstName",
+              "lastName",
+              "role",
+              "name"
+            ]
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "fineIsFinal": {
+            "type": "boolean"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "daysOverdue": {
+            "type": "integer"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryFinePayment"
+            }
+          },
+          "waivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryFineWaiver"
+            }
+          },
+          "found": {
+            "type": "object",
+            "properties": {
+              "reversed": {
+                "type": "number"
+              },
+              "credited": {
+                "type": "number"
+              },
+              "daysLost": {
+                "type": "integer"
+              },
+              "refundDays": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "reversed",
+              "credited",
+              "daysLost",
+              "refundDays"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "copyId",
+          "bookId",
+          "borrowerUserId",
+          "borrowerRole",
+          "itemType",
+          "ruleId",
+          "loanDays",
+          "maxRenewals",
+          "finePerDay",
+          "fineGraceDays",
+          "fineCap",
+          "issuedOn",
+          "dueDate",
+          "returnedOn",
+          "lostOn",
+          "foundOn",
+          "status",
+          "returnCondition",
+          "returnNotes",
+          "renewalCount",
+          "lateFine",
+          "lostCharge",
+          "damageCharge",
+          "lostChargeReversed",
+          "finePaid",
+          "fineWaived",
+          "fineCredited",
+          "fineOutstanding",
+          "backdateReason",
+          "blockOverrideReason",
+          "issuedBy",
+          "returnedTo",
+          "copy",
+          "book",
+          "borrower",
+          "fineTotal",
+          "fineIsFinal",
+          "isOverdue",
+          "daysOverdue",
+          "payments",
+          "waivers",
+          "found"
+        ]
+      },
       "ListMeta": {
         "type": "object",
         "properties": {
@@ -5132,6 +9161,108 @@
           "unassigned",
           "registers",
           "freePeriods"
+        ]
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ANNOUNCEMENT",
+              "MESSAGE",
+              "ATTENDANCE_ABSENT",
+              "ATTENDANCE_MISSED",
+              "ATTENDANCE_LOW",
+              "RESULTS_PUBLISHED",
+              "ADMIT_CARD_ISSUED",
+              "INVOICE_ISSUED",
+              "PAYMENT_RECEIVED",
+              "REFUND_PROCESSED",
+              "REFUND_REQUESTED",
+              "REFUND_APPROVED",
+              "REFUND_REJECTED",
+              "PAYMENT_REVIEW",
+              "FEE_REMINDER",
+              "IMPORT_COMPLETED",
+              "SUBSTITUTION",
+              "HELPDESK",
+              "MESSAGING_LIMIT"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "description": "Links for the app: studentId, invoiceId, examId, announcementId, ticketId… Absent when there are none",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tenantId",
+          "userId",
+          "type",
+          "title",
+          "body",
+          "readAt",
+          "createdAt"
+        ]
+      },
+      "NotificationsMarkedRead": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated"
+        ]
+      },
+      "NotificationUnreadCount": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread"
         ]
       },
       "Parent": {
@@ -40142,7 +44273,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskRaisableCategory"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -40261,7 +44411,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskMyTicket"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -40306,7 +44478,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40423,7 +44611,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40480,7 +44684,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40552,12 +44772,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40629,12 +44865,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40710,12 +44962,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -40788,7 +45056,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachment"
+                    }
+                  }
                 }
               }
             }
@@ -40873,7 +45157,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachmentLink"
+                    }
+                  }
                 }
               }
             }
@@ -41662,7 +45962,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Notification"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -41720,7 +46042,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationUnreadCount"
+                    }
+                  }
                 }
               }
             }
@@ -41773,12 +46111,28 @@
         },
         "parameters": [],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationsMarkedRead"
+                    }
+                  }
                 }
               }
             }
@@ -41846,7 +46200,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Notification"
+                    }
+                  }
                 }
               }
             }
@@ -52463,7 +56833,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Announcement"
+                    }
+                  }
                 }
               }
             }
@@ -52634,7 +57020,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Announcement"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -52693,7 +57101,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AnnouncementDetail"
+                    }
+                  }
                 }
               }
             }
@@ -52749,7 +57173,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Announcement"
+                    }
+                  }
                 }
               }
             }
@@ -52886,7 +57326,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  }
                 }
               }
             }
@@ -52939,12 +57395,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Announcement"
+                    }
+                  }
                 }
               }
             }
@@ -53008,7 +57480,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CommunicationMessageSent"
+                    }
+                  }
                 }
               }
             }
@@ -60941,7 +65429,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanDetail"
+                    }
+                  }
                 }
               }
             }
@@ -61118,7 +65622,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LibraryLoan"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -61176,7 +65702,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanDetail"
+                    }
+                  }
                 }
               }
             }
@@ -61228,12 +65770,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanDetail"
+                    }
+                  }
                 }
               }
             }
@@ -61316,12 +65874,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanRecovery"
+                    }
+                  }
                 }
               }
             }
@@ -61389,12 +65963,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanDetail"
+                    }
+                  }
                 }
               }
             }
@@ -61451,7 +66041,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryFinePaymentResult"
+                    }
+                  }
                 }
               }
             }
@@ -61543,7 +66149,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryFineWaiverResult"
+                    }
+                  }
                 }
               }
             }
@@ -61989,7 +66611,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LibraryBorrower"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -62047,7 +66691,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryAccount"
+                    }
+                  }
                 }
               }
             }
@@ -63282,7 +67942,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LibraryLoan"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -63345,12 +68027,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LibraryLoanDetail"
+                    }
+                  }
                 }
               }
             }
@@ -63694,7 +68392,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LibraryAccount"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -71897,7 +76614,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskTicket"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/HelpdeskQueueMeta"
+                    }
+                  }
                 }
               }
             }
@@ -71963,7 +76702,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72027,7 +76782,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72124,7 +76895,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72211,12 +76998,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72305,7 +77108,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72399,7 +77218,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -72489,7 +77324,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachment"
+                    }
+                  }
                 }
               }
             }
@@ -72583,7 +77434,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachmentLink"
+                    }
+                  }
                 }
               }
             }
@@ -73131,7 +77998,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskRaisableCategory"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -73208,7 +78094,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskPickableStudent"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -73336,7 +78241,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HelpdeskMyTicket"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ListMeta"
+                    }
+                  }
                 }
               }
             }
@@ -73390,7 +78317,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73516,7 +78459,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73582,7 +78541,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73663,12 +78638,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73749,12 +78740,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73839,12 +78846,28 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskMyTicketDetail"
+                    }
+                  }
                 }
               }
             }
@@ -73926,7 +78949,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachment"
+                    }
+                  }
                 }
               }
             }
@@ -74020,7 +79059,23 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HelpdeskAttachmentLink"
+                    }
+                  }
                 }
               }
             }
