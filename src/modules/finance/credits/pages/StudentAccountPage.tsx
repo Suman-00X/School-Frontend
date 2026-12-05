@@ -1,7 +1,7 @@
 /* FI-11 · Student account: a year's statement (summary, invoices, payments, refunds) and the student's credit */
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { CalendarClock, HandCoins, PiggyBank, Plus, Trash2, Undo2, UserRound } from "lucide-react";
+import { CalendarClock, HandCoins, PiggyBank, Plus, SquarePlus, Trash2, Undo2, UserRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { api } from "@/common/api";
@@ -26,10 +26,11 @@ import {
 } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime } from "@/common/utils/format";
 import { useMoney } from "../../shared";
-import { Amount, InvoiceStatus, PaymentStatus, RefundStatus } from "../../shared/components/FinanceStatus";
+import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, PaymentStatus, RefundStatus } from "../../shared/components/FinanceStatus";
 import { methodLabel, type StudentBrief } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { isOpen, useStatement, type Statement } from "../../invoices/api/invoices";
+import { ChargeStudentsDialog } from "../../invoices/components/ChargeStudentsDialog";
 import { PaymentDrawer } from "../../payments/components/PaymentDrawer";
 import { RefundDrawer } from "../../payments/components/RefundDrawer";
 import { CREDIT_ENTRY_LABELS, useStudentCredit } from "../api/credits";
@@ -45,8 +46,9 @@ export default function StudentAccountPage() {
   const { studentId = "" } = useParams();
   const { can } = useAuth();
   const money = useMoney();
-  const { years, selected } = useAcademicYear();
+  const { years, selected, readOnly } = useAcademicYear();
   const [yearId, setYearId] = useState(selected?.id ?? "");
+  const [charging, setCharging] = useState(false);
   const statement = useStatement(studentId, yearId || selected?.id);
   const student = useApiGet<StudentRecord>(can("users.students.read") ? `/users/students/${studentId}` : null);
   const s = statement.data?.studentId === studentId ? statement.data : undefined;
@@ -60,6 +62,8 @@ export default function StudentAccountPage() {
     { id: "invoices", label: "Invoices" },
     { id: "payments", label: "Payments" },
     { id: "refunds", label: "Refunds" },
+    /* Brought in from the school's old system (AUD-031) */
+    { id: "past", label: "Before the move", hidden: !statement.data?.pastPayments?.length },
     { id: "credit", label: "Credit", hidden: !can("finance.credits.read") }
   ];
   const [tab, setTab] = useTabParam(tabs);
@@ -114,6 +118,11 @@ export default function StudentAccountPage() {
                 Profile
               </ButtonLink>
             )}
+            {can("finance.invoices.issue") && !readOnly && (
+              <Button icon={<SquarePlus />} onClick={() => setCharging(true)}>
+                Charge
+              </Button>
+            )}
             {can("finance.payments.collect") && (
               <ButtonLink variant="primary" icon={<HandCoins />} to={OPS_PATHS.collect(studentId)}>
                 Collect payment
@@ -125,8 +134,21 @@ export default function StudentAccountPage() {
       <div className="kpis">
         <Kpi label="Billed" value={s ? money(s.totals.billed) : <Skeleton width={90} height={22} />} />
         <Kpi label="Paid" value={s ? money(s.totals.paid) : <Skeleton width={90} height={22} />} />
-        <Kpi label="Balance" value={s ? money(s.totals.balance) : <Skeleton width={90} height={22} />} />
-        <Kpi label="Overdue" value={s ? <span className={s.totals.overdue > 0 ? "negative" : undefined}>{money(s.totals.overdue)}</span> : <Skeleton width={90} height={22} />} />
+        <Kpi
+          label="Balance"
+          value={s ? money(s.totals.balance) : <Skeleton width={90} height={22} />}
+          hint={s?.totals.carriedForward ? `${money(s.totals.carriedForward)} carried to a later year` : undefined}
+        />
+        <Kpi
+          label="Overdue"
+          value={
+            s ? (
+              <span className={s.totals.overdue > 0 ? "negative" : undefined}>{money(s.totals.overdue)}</span>
+            ) : (
+              <Skeleton width={90} height={22} />
+            )
+          }
+        />
         <Kpi label="Refunded" value={s ? money(s.totals.refunded) : <Skeleton width={90} height={22} />} />
         <Kpi label="Credit" value={s ? money(s.credit.balance) : <Skeleton width={90} height={22} />} />
       </div>
@@ -145,7 +167,11 @@ export default function StudentAccountPage() {
                 rowHref={i => OPS_PATHS.invoice(i.id)}
                 columns={[
                   { key: "invoiceNumber", header: "Invoice", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
-                  { key: "installment", header: "Installment", render: i => i.installment?.name ?? "—" },
+                  {
+                    key: "installment",
+                    header: "Installment",
+                    render: i => i.installment?.name ?? (i.kind && i.kind !== "STRUCTURE" ? INVOICE_KIND_LABELS[i.kind] : "—")
+                  },
                   { key: "dueDate", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
                   { key: "total", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
                   { key: "amountPaid", header: "Paid", align: "right", render: i => <Amount value={i.amountPaid} format={money} dashZero /> },
@@ -158,9 +184,11 @@ export default function StudentAccountPage() {
           )}
           {tab === "payments" && <PaymentsTab statement={s} />}
           {tab === "refunds" && <RefundsTab statement={s} />}
+          {tab === "past" && <PastPaymentsTab statement={s} />}
           {tab === "credit" && <CreditTab studentId={studentId} name={name} statement={s} />}
         </>
       )}
+      {charging && <ChargeStudentsDialog studentId={studentId} onClose={() => setCharging(false)} />}
     </Page>
   );
 }
@@ -288,6 +316,35 @@ function PaymentsTab({ statement: s }: { statement: Statement }) {
         empty={<EmptyState title="No payments this year." />}
       />
       <PaymentDrawer paymentId={open} onClose={() => setOpen(null)} />
+    </Card>
+  );
+}
+
+/* Payments made before the school moved in: for reference, not part of any total (AUD-031) */
+function PastPaymentsTab({ statement: s }: { statement: Statement }) {
+  const money = useMoney();
+  return (
+    <Card
+      flush
+      title="Paid before the school moved in"
+      subtitle="From the old system, for reference: what was still owed came in as an opening balance"
+    >
+      <DataTable
+        rows={s.pastPayments ?? []}
+        rowKey={p => p.id}
+        columns={[
+          { key: "paidOn", header: "Paid on", render: p => <span className="nowrap">{formatDate(p.paidOn)}</span> },
+          {
+            key: "receiptNumber",
+            header: "Old receipt",
+            render: p => (p.receiptNumber ? <span className="mono">{p.receiptNumber}</span> : <span className="muted">—</span>)
+          },
+          { key: "method", header: "Method", render: p => p.method ?? <span className="muted">—</span> },
+          { key: "description", header: "For", render: p => p.description ?? <span className="muted">—</span> },
+          { key: "amount", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> }
+        ]}
+        empty={<EmptyState title="No payments were brought in." />}
+      />
     </Card>
   );
 }

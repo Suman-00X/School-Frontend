@@ -187,3 +187,18 @@
 .negative {
   color: var(--danger-text);
 }
+
+/* Ad hoc charge lines: head, amount, description, remove (AUD-032) */
+.charge-line {
+  display: grid;
+  grid-template-columns:
+    minmax(160px, 1.2fr) minmax(120px, 0.8fr) minmax(160px, 1.5fr)
+    auto;
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .charge-line {
+    grid-template-columns: 1fr 1fr;
+  }
+}

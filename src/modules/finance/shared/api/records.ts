@@ -16,7 +16,7 @@ export const studentLabel = (s: StudentBrief | null | undefined) => (s ? `${s.us
 export const actorName = (a: ActorBrief | null | undefined) => (a ? `${a.firstName} ${a.lastName}`.trim() : "");
 
 /* The backend's enums (finance.constants.js) */
-export const INVOICE_STATUSES = ["ISSUED", "PARTIALLY_PAID", "PAID", "CANCELLED"] as const;
+export const INVOICE_STATUSES = ["ISSUED", "PARTIALLY_PAID", "PAID", "CANCELLED", "CARRIED_FORWARD"] as const;
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
 export const PAYMENT_METHODS = ["CASH", "CHEQUE", "UPI", "CARD", "BANK_TRANSFER", "ONLINE"] as const;

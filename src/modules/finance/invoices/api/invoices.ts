@@ -14,7 +14,13 @@ export type InvoiceLine = {
   netAmount: number;
   feeHead: { id: string; name: string; code: string } | null;
   concessions: { concessionId: string; name: string; amount: number }[];
+  /* FEE: a fee head's charge; OPENING_BALANCE / PREVIOUS_DUES: dues brought in or carried */
+  lineType?: InvoiceLineType;
+  carriedFromInvoiceId?: string | null;
 };
+
+export type InvoiceKind = "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+export type InvoiceLineType = "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
 
 /* GET /finance/invoices rows (lines included) */
 export type Invoice = {
@@ -22,7 +28,10 @@ export type Invoice = {
   invoiceNumber: string;
   studentId: string;
   academicYearId: string;
-  feeStructureId: string;
+  feeStructureId: string | null;
+  kind?: InvoiceKind;
+  /* CARRIED_FORWARD: the later year's invoice that took over the balance */
+  carriedForwardToInvoiceId?: string | null;
   installmentPlanId: string | null;
   planInstallmentId: string | null;
   issueDate: string;
@@ -84,6 +93,7 @@ export type InvoiceDetail = Invoice & { payments: InvoicePayment[]; creditApplic
 
 export type InvoiceFilters = {
   status?: string;
+  kind?: string;
   studentId?: string;
   feeStructureId?: string;
   installmentPlanId?: string;
@@ -157,6 +167,57 @@ export const useGenerationRun = (runId: string | null) =>
     refetchInterval: q => (q.state.data && RUNNING_GENERATION.includes(q.state.data.status) ? 2000 : false)
   });
 
+/* Ad hoc charges (AUD-032): one invoice per student with these lines */
+export type ChargeInput = {
+  studentIds: string[];
+  academicYearId?: string;
+  issueDate?: string;
+  dueDate: string;
+  lines: { feeHeadId: string; amount: number; description?: string }[];
+  notes?: string;
+};
+export type ChargeResult = {
+  created: number;
+  academicYearId: string;
+  invoices: { id: string; invoiceNumber: string; studentId: string; total: number }[];
+};
+/* The dialog's key: a retried or double-clicked submit issues the invoices once */
+const keyed = (idempotencyKey?: string) => (idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {});
+export const chargeStudents = ({ idempotencyKey, ...body }: ChargeInput & { idempotencyKey?: string }) =>
+  api.post<ChargeResult>(INVOICES_PATH, body, keyed(idempotencyKey));
+
+/* Year end (AUD-032): unpaid balances of one year into a later one */
+export type CarryForwardInput = {
+  fromAcademicYearId: string;
+  toAcademicYearId?: string;
+  dueDate?: string;
+  issueDate?: string;
+  studentIds?: string[];
+  dryRun?: boolean;
+};
+export type CarriedStudent = {
+  studentId: string;
+  studentName: string;
+  admissionNumber: string | null;
+  invoices: { id: string; invoiceNumber: string; dueDate: string; balance: number }[];
+  amount: number;
+  arrearsInvoice?: { id: string; invoiceNumber: string; dueDate: string };
+};
+export type CarryForwardResult = {
+  fromAcademicYearId: string;
+  toAcademicYearId: string;
+  students: number;
+  invoices: number;
+  total: number;
+  dryRun: boolean;
+  carried: CarriedStudent[];
+};
+export const carryForward = ({ idempotencyKey, ...body }: CarryForwardInput & { idempotencyKey?: string }) =>
+  api.post<CarryForwardResult>(`${INVOICES_PATH}/carry-forward`, body, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS,
+    ...keyed(body.dryRun ? undefined : idempotencyKey)
+  });
+
 export const cancelInvoice = ({ invoiceId, reason }: { invoiceId: string; reason: string }) =>
   api.post<Invoice>(`${INVOICES_PATH}/${invoiceId}/cancellation`, { reason });
 
@@ -206,12 +267,25 @@ export type Statement = {
     paid: number;
     refunded: number;
     balance: number;
+    /* Dues of this year moved into a later year (owed there) */
+    carriedForward?: number;
     overdue: number;
   };
   credit: { balance: number };
   invoices: Invoice[];
   payments: InvoicePayment[];
   refunds: StatementRefund[];
+  /* Paid before the school moved in (AUD-031): for reference, not in the totals */
+  pastPayments?: PastPayment[];
+};
+
+export type PastPayment = {
+  id: string;
+  paidOn: string;
+  amount: number;
+  receiptNumber: string | null;
+  method: string | null;
+  description: string | null;
 };
 
 /* The previous year's result stays on screen while another year loads */

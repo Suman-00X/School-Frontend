@@ -8,7 +8,17 @@ const INVOICE: Record<string, { label: string; tone: Tone }> = {
   ISSUED: { label: "Issued", tone: "info" },
   PARTIALLY_PAID: { label: "Part paid", tone: "warning" },
   PAID: { label: "Paid", tone: "success" },
-  CANCELLED: { label: "Cancelled", tone: "neutral" }
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+  /* Its balance moved to a later year's previous-dues invoice */
+  CARRIED_FORWARD: { label: "Carried forward", tone: "neutral" }
+};
+
+/* What an invoice is (AUD-031/032): a fee structure's installment, charges, or dues brought in */
+export const INVOICE_KIND_LABELS: Record<string, string> = {
+  STRUCTURE: "Fee installment",
+  AD_HOC: "Charges",
+  OPENING_BALANCE: "Opening balance",
+  ARREARS: "Previous dues"
 };
 
 /* An invoice's status, with a red "Overdue" tag next to it while it is open and past due */

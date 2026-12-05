@@ -8,7 +8,7 @@ import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Button, ButtonLink, Card, DataTable, DescriptionList, EmptyState, ErrorState, Page, SkeletonBlock, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import { UserName, useMoney } from "../../shared";
-import { Amount, InvoiceStatus, PaymentStatus } from "../../shared/components/FinanceStatus";
+import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, PaymentStatus } from "../../shared/components/FinanceStatus";
 import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { methodLabel, studentLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
@@ -87,7 +87,9 @@ function InvoiceHead({ invoice: inv }: { invoice: InvoiceDetail | undefined }) {
   const creditBalance = credit.data?.balance ?? 0;
   const canCollect = can("finance.payments.collect") && open;
   const canApply = can("finance.credits.apply") && open && creditBalance > 0;
-  const canCancel = can("finance.invoices.cancel") && !!inv && inv.status !== "CANCELLED" && inv.amountPaid === 0;
+  /* A carried invoice is undone by cancelling the previous-dues invoice that took it over */
+  const canCancel =
+    can("finance.invoices.cancel") && !!inv && inv.status !== "CANCELLED" && inv.status !== "CARRIED_FORWARD" && inv.amountPaid === 0;
 
   return (
     <Card>
@@ -131,7 +133,11 @@ function InvoiceHead({ invoice: inv }: { invoice: InvoiceDetail | undefined }) {
             open={cancelling}
             onClose={() => setCancelling(false)}
             title={`Cancel ${inv.invoiceNumber}?`}
-            message={`${studentLabel(inv.student)} will no longer owe ${money(inv.total)} on this invoice. A cancelled invoice can't be reopened; generate invoices again to re-issue it.`}
+            message={
+              inv.kind === "ARREARS"
+                ? `The dues it carried go back to their own invoices of the earlier year, open again. ${studentLabel(inv.student)} will owe them there.`
+                : `${studentLabel(inv.student)} will no longer owe ${money(inv.total)} on this invoice. A cancelled invoice can't be reopened; generate invoices again to re-issue it.`
+            }
             label="Why is it cancelled?"
             confirmLabel="Cancel invoice"
             onSubmit={async ({ reason }) => {
@@ -179,8 +185,12 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
                 header: "Fee",
                 render: l => (
                   <div>
-                    <div>{l.description}</div>
-                    {l.concessions.length > 0 && <div className="small muted">{l.concessions.map(c => `${c.name} −${money(c.amount)}`).join(" · ")}</div>}
+                    <div>
+                      {l.carriedFromInvoiceId ? <Link to={OPS_PATHS.invoice(l.carriedFromInvoiceId)}>{l.description}</Link> : l.description}
+                    </div>
+                    {l.concessions.length > 0 && (
+                      <div className="small muted">{l.concessions.map(c => `${c.name} −${money(c.amount)}`).join(" · ")}</div>
+                    )}
                   </div>
                 )
               },
@@ -210,7 +220,15 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
         <Card title="Details">
           <DescriptionList
             items={[
-              { label: "Fee structure", value: inv.structure?.name },
+              { label: "Kind", value: INVOICE_KIND_LABELS[inv.kind ?? "STRUCTURE"] },
+              {
+                label: "Carried forward to",
+                value: inv.carriedForwardToInvoiceId ? (
+                  <Link to={OPS_PATHS.invoice(inv.carriedForwardToInvoiceId)}>The later year's previous-dues invoice</Link>
+                ) : null,
+                hidden: !inv.carriedForwardToInvoiceId
+              },
+              { label: "Fee structure", value: inv.structure?.name, hidden: !inv.structure },
               { label: "Installment", value: inv.installment ? `${inv.installment.name}${inv.plan ? ` (${inv.plan.name})` : ""}` : null },
               { label: "Issued on", value: formatDate(inv.issueDate) },
               { label: "Due on", value: formatDate(inv.dueDate) },

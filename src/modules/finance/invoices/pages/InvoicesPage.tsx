@@ -1,7 +1,7 @@
 /* FI-07 · Invoices: the year's invoices with filters; generate invoices from a fee structure */
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FilePlus2, ReceiptText } from "lucide-react";
+import { ArrowRightLeft, FilePlus2, ReceiptText, SquarePlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useListParams } from "@/common/hooks";
@@ -10,25 +10,35 @@ import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMoney } from "../../shared";
 import { PageIntro } from "../../shared/components/PageIntro";
-import { Amount, InvoiceStatus, StudentCell } from "../../shared/components/FinanceStatus";
+import { Amount, INVOICE_KIND_LABELS, InvoiceStatus, StudentCell } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { useInvoices, type Invoice } from "../api/invoices";
 import { useStructureOptions } from "../api/pickers";
 import { usePlanOptions } from "../../installment-plans";
+import { CarryForwardDialog } from "../components/CarryForwardDialog";
+import { ChargeStudentsDialog } from "../components/ChargeStudentsDialog";
 import { GenerateInvoicesDialog } from "../components/GenerateInvoicesDialog";
 
 const STATUS_OPTIONS = [
   { value: "ISSUED", label: "Issued", description: "Nothing paid yet" },
   { value: "PARTIALLY_PAID", label: "Part paid" },
   { value: "PAID", label: "Paid" },
-  { value: "CANCELLED", label: "Cancelled" }
+  { value: "CANCELLED", label: "Cancelled" },
+  { value: "CARRIED_FORWARD", label: "Carried forward", description: "Owed on a later year's previous-dues invoice" }
+];
+
+const KIND_OPTIONS = [
+  { value: "STRUCTURE", label: "Fee installments", description: "Generated from fee structures" },
+  { value: "AD_HOC", label: "Charges", description: "Charged to chosen students" },
+  { value: "OPENING_BALANCE", label: "Opening balances", description: "Brought in from the old system" },
+  { value: "ARREARS", label: "Previous dues", description: "Carried from an earlier year" }
 ];
 
 export default function InvoicesPage() {
   const { can } = useAuth();
   const { readOnly, selected: year } = useAcademicYear();
   const money = useMoney();
-  const { params, setParam, setParams, setPage } = useListParams({ status: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "", sort: "" });
+  const { params, setParam, setParams, setPage } = useListParams({ status: "", kind: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "", sort: "" });
   const list = useInvoices(params);
   const structures = useStructureOptions();
   const plans = usePlanOptions();
@@ -36,6 +46,8 @@ export default function InvoicesPage() {
   /* ?generate=<feeStructureId> (from a fee structure's page) opens the wizard with it picked */
   const generateFor = search.get("generate");
   const [generating, setGenerating] = useState(false);
+  const [charging, setCharging] = useState(false);
+  const [carrying, setCarrying] = useState(false);
 
   const canIssue = can("finance.invoices.issue") && !readOnly;
   const closeWizard = () => {
@@ -50,12 +62,12 @@ export default function InvoicesPage() {
         { replace: true }
       );
   };
-  const filtered = !!(params.status || params.feeStructureId || params.installmentPlanId || params.overdue || params.studentId);
+  const filtered = !!(params.status || params.kind || params.feeStructureId || params.installmentPlanId || params.overdue || params.studentId);
 
   const columns: Column<Invoice>[] = [
     { key: "invoiceNumber", sortKey: "invoiceNumber", header: "Invoice no.", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
     { key: "student", sortKey: "student", header: "Student", render: i => <StudentCell student={i.student} /> },
-    { key: "structure", header: "Structure", render: i => i.structure?.name ?? <span className="muted">—</span> },
+    { key: "structure", header: "Structure", render: i => i.structure?.name ?? (i.kind && i.kind !== "STRUCTURE" ? INVOICE_KIND_LABELS[i.kind] : <span className="muted">—</span>) },
     { key: "installment", header: "Installment", render: i => (i.installment ? `${i.installment.name}${i.plan ? ` · ${i.plan.name}` : ""}` : <span className="muted">—</span>) },
     { key: "dueDate", sortKey: "dueDate", sortFirst: "desc", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
     { key: "total", sortKey: "total", sortFirst: "desc", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
@@ -69,9 +81,17 @@ export default function InvoicesPage() {
       <PageIntro
         actions={
           canIssue && (
-            <Button variant="primary" icon={<FilePlus2 />} onClick={() => setGenerating(true)}>
-              Generate invoices
-            </Button>
+            <>
+              <Button icon={<ArrowRightLeft />} onClick={() => setCarrying(true)} title="Year end: unpaid dues of one year into the next">
+                Carry dues forward
+              </Button>
+              <Button icon={<SquarePlus />} onClick={() => setCharging(true)}>
+                Charge students
+              </Button>
+              <Button variant="primary" icon={<FilePlus2 />} onClick={() => setGenerating(true)}>
+                Generate invoices
+              </Button>
+            </>
           )
         }
       >
@@ -79,8 +99,29 @@ export default function InvoicesPage() {
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
-          <StudentSelect label="Student" className="select-sm" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="Any student" />
-          <Select label="Status" className="select-sm" value={params.status} onChange={e => setParam("status", e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
+          <StudentSelect
+            label="Student"
+            className="select-sm"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            placeholder="Any student"
+          />
+          <Select
+            label="Status"
+            className="select-sm"
+            value={params.status}
+            onChange={e => setParam("status", e.target.value)}
+            placeholder="Any status"
+            options={STATUS_OPTIONS}
+          />
+          <Select
+            label="Kind"
+            className="select-sm"
+            value={params.kind}
+            onChange={e => setParam("kind", e.target.value)}
+            placeholder="Any kind"
+            options={KIND_OPTIONS}
+          />
           {structures.allowed && (
             <Select
               label="Fee structure"
@@ -125,7 +166,13 @@ export default function InvoicesPage() {
                 icon={<ReceiptText />}
                 title="No invoices match these filters."
                 actions={
-                  <Button onClick={() => setParams({ status: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "" })}>Clear filters</Button>
+                  <Button
+                    onClick={() =>
+                      setParams({ status: "", kind: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "" })
+                    }
+                  >
+                    Clear filters
+                  </Button>
                 }
               />
             ) : (
@@ -146,6 +193,8 @@ export default function InvoicesPage() {
         />
       </Card>
       {canIssue && (generating || !!generateFor) && <GenerateInvoicesDialog structureId={generateFor ?? undefined} onClose={closeWizard} />}
+      {canIssue && charging && <ChargeStudentsDialog onClose={() => setCharging(false)} />}
+      {canIssue && carrying && <CarryForwardDialog onClose={() => setCarrying(false)} />}
     </Page>
   );
 }
