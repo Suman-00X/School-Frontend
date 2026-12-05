@@ -110,14 +110,52 @@ export type GenerationInput = {
   notes?: string;
 };
 
+type PlanCount = { installmentPlanId?: string; name: string; invoices: number };
+
+/* 201: issued in the request (up to 200 students) */
 export type GenerationResult = {
+  runId: string;
   created: number;
   skipped: number;
   throughDate: string;
-  byPlan: { installmentPlanId?: string; name: string; invoices: number }[];
+  byPlan: PlanCount[];
 };
 
-export const generateInvoices = (body: GenerationInput) => api.post<GenerationResult>(`${INVOICES_PATH}/generation`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export type GenerationRunStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+export const RUNNING_GENERATION: GenerationRunStatus[] = ["QUEUED", "RUNNING"];
+
+/* 202: a larger generation, queued as a background run (GET /finance/invoices/generation-runs/:runId) */
+export type GenerationRun = {
+  id: string;
+  status: GenerationRunStatus;
+  feeStructureId: string;
+  throughDate: string;
+  issueDate: string;
+  studentsTotal: number;
+  studentsDone: number;
+  progress: number;
+  created: number;
+  skipped: number;
+  byPlan: PlanCount[] | null;
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+export const isGenerationRun = (data: GenerationResult | GenerationRun): data is GenerationRun => "status" in data;
+
+export const generateInvoices = (body: GenerationInput) =>
+  api.post<GenerationResult | GenerationRun>(`${INVOICES_PATH}/generation`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+
+/* Polls every 2 s while the run is queued or running */
+export const useGenerationRun = (runId: string | null) =>
+  useQuery({
+    queryKey: [`${INVOICES_PATH}/generation-runs/${runId}`],
+    enabled: !!runId,
+    queryFn: async ({ signal }) => (await api.get<GenerationRun>(`${INVOICES_PATH}/generation-runs/${runId}`, undefined, { signal })).data,
+    refetchInterval: q => (q.state.data && RUNNING_GENERATION.includes(q.state.data.status) ? 2000 : false)
+  });
 
 export const cancelInvoice = ({ invoiceId, reason }: { invoiceId: string; reason: string }) =>
   api.post<Invoice>(`${INVOICES_PATH}/${invoiceId}/cancellation`, { reason });

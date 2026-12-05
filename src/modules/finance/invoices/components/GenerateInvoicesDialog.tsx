@@ -1,14 +1,23 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
-import { Badge, Button, Checkbox, DescriptionList, Dialog, EmptyState, RadioGroup, Select, Skeleton, Stepper, TextInput, Textarea, useToast } from "@/common/ui";
+import { useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Badge, Button, Checkbox, DescriptionList, Dialog, EmptyState, RadioGroup, Select, Skeleton, Spinner, Stepper, TextInput, Textarea, useToast } from "@/common/ui";
 import { isApiError } from "@/common/api";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";
 import { useClassOptions } from "../../shared";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import "../../shared/operations.css";
-import { generateInvoices, useInvoiceMutation, type GenerationInput, type GenerationResult } from "../api/invoices";
+import {
+  FINANCE_READS,
+  generateInvoices,
+  isGenerationRun,
+  useGenerationRun,
+  useInvoiceMutation,
+  type GenerationInput,
+  type GenerationResult
+} from "../api/invoices";
 import { useSectionRoster, useStructureOptions } from "../api/pickers";
 
 type Scope = "CLASS" | "SECTION" | "STUDENTS";
@@ -16,7 +25,9 @@ type Scope = "CLASS" | "SECTION" | "STUDENTS";
 const STEPS = ["Fee structure", "Who", "Dates", "Confirm"];
 
 /* FI-07 generation wizard: structure → scope → dates → confirm → result. Running it again is
-   safe: invoices already issued for an installment are skipped. */
+   safe: invoices already issued for an installment are skipped. A large generation (more
+   than 200 students) is queued as a background run: the dialog follows its progress, and the
+   run goes on if the dialog is closed (AUD-021). */
 export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClose: () => void; structureId?: string }) {
   const toast = useToast();
   const navigate = useNavigate();
@@ -33,7 +44,25 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<GenerationResult | null>(null);
+  const [issued, setResult] = useState<GenerationResult | null>(null);
+  const [runId, setRunId] = useState<string | null>(null);
+  const run = useGenerationRun(runId);
+  const queryClient = useQueryClient();
+  const runStatus = run.data?.status;
+  /* Issued in the request, or by the background run once it completed */
+  const done = run.data?.status === "COMPLETED" ? run.data : null;
+  const result: GenerationResult | null =
+    issued ?? (done && { runId: done.id, created: done.created, skipped: done.skipped, throughDate: done.throughDate, byPlan: done.byPlan ?? [] });
+  const following = runId !== null && !result;
+
+  /* The background run finished: say so and refresh what shows invoices */
+  useEffect(() => {
+    if (runStatus !== "COMPLETED") return;
+    toast.success("Invoice generation finished");
+    void queryClient.invalidateQueries({
+      predicate: q => typeof q.queryKey[0] === "string" && FINANCE_READS.some(p => (q.queryKey[0] as string).startsWith(p))
+    });
+  }, [runStatus, queryClient, toast]);
 
   const structure = structures.byId.get(structureId);
   const className = structure ? classes.byId.get(structure.classId)?.className : undefined;
@@ -82,7 +111,8 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
     generate.mutate(body, {
       onSuccess: res => {
         toast.success(res.message);
-        setResult(res.data);
+        if (isGenerationRun(res.data)) setRunId(res.data.id);
+        else setResult(res.data);
       },
       onError: err => {
         if (isApiError(err) && err.isValidation) {
@@ -109,7 +139,12 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   const rosterRows = roster.data ?? [];
   const allPicked = rosterRows.length > 0 && rosterRows.every(r => studentIds.has(r.studentId));
 
-  const footer = result ? (
+  const progress = Math.round(run.data?.progress ?? 0);
+  const footer = following ? (
+    <Button variant="primary" onClick={onClose}>
+      {runStatus === "FAILED" ? "Close" : "Close (keeps running)"}
+    </Button>
+  ) : result ? (
     <>
       <Button
         onClick={() => {
@@ -139,8 +174,31 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   );
 
   return (
-    <Dialog open onClose={onClose} title="Generate invoices" wide footer={footer} footerStatus={result ? null : error}>
-      {result ? (
+    <Dialog open onClose={onClose} title="Generate invoices" wide footer={footer} footerStatus={result || following ? null : error}>
+      {following ? (
+        runStatus === "FAILED" ? (
+          <EmptyState
+            icon={<AlertTriangle />}
+            title="Invoice generation stopped"
+            message={`${run.data?.error ?? "Something went wrong."} ${run.data?.created ?? 0} invoice(s) were issued before it stopped; generating again skips them.`}
+          />
+        ) : (
+          <div className="stack" style={{ minHeight: 200 }}>
+            <div className="row-between">
+              <span className="row">
+                <Spinner /> {runStatus === "RUNNING" ? `${run.data?.studentsDone ?? 0} of ${run.data?.studentsTotal ?? 0} student(s) billed` : "Waiting to start"}
+              </span>
+              <strong>{progress}%</strong>
+            </div>
+            <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+              <div style={{ width: `${progress}%` }} />
+            </div>
+            <div className="small muted">
+              {run.data?.created ?? 0} invoice(s) issued so far. This runs in the background: you can close this dialog and the invoices keep being issued.
+            </div>
+          </div>
+        )
+      ) : result ? (
         <EmptyState
           icon={<CheckCircle2 />}
           title={`${result.created} invoice${result.created === 1 ? "" : "s"} issued`}
