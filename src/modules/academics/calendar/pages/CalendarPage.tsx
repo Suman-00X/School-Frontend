@@ -22,7 +22,8 @@ import {
 } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { categoryLabel, closedReason, EVENT_TYPES, EVENTS_PATH, eventTone, eventTypeLabel, useEventsBetween, useWorkingDays, type CalendarEvent } from "../api/calendar";
-import { EventDrawer, eventDates } from "../components/EventDrawer";
+import { EventDrawer } from "../components/EventDrawer";
+import { eventDates } from "../utils/eventForm";
 import "../../shared/components/setup.css";
 
 const typeOptions = EVENT_TYPES.map(t => ({ value: t.value, label: t.label }));
