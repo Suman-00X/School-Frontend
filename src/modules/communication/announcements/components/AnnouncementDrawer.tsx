@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
@@ -119,10 +119,9 @@ function Editor({
   const update = useApiMutation(updateAnnouncement, { invalidate });
   const [busy, setBusy] = useState<"save" | "publish" | null>(null);
 
-  useEffect(() => {
-    form.reset(announcement ? toValues(announcement) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [announcement?.id]);
+  /* Filled again when another announcement is shown */
+  const fill = useEffectEvent(() => form.reset(announcement ? toValues(announcement) : EMPTY));
+  useEffect(() => fill(), [announcement?.id]);
 
   const family = values.roles.includes("STUDENT") || values.roles.includes("PARENT");
   const input = toInput(values);

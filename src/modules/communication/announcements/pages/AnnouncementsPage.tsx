@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Megaphone, MoreHorizontal, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -41,9 +41,11 @@ export default function AnnouncementsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const wantsNew = canManage && search.get("new") === "1";
-  useEffect(() => {
+  const [sawWantsNew, setSawWantsNew] = useState(false);
+  if (wantsNew !== sawWantsNew) {
+    setSawWantsNew(wantsNew);
     if (wantsNew) setCreating(true);
-  }, [wantsNew]);
+  }
   const [publishing, setPublishing] = useState<Announcement | null>(null);
   const remove = useApiMutation(deleteAnnouncement, { invalidate: [ANNOUNCEMENTS_PATH, "/communication/activity"] });
 

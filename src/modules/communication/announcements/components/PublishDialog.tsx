@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, RadioGroup, TextInput, useToast } from "@/common/ui";
@@ -10,6 +10,8 @@ const localInput = (d: Date) => {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
+/* Now (plus an offset), as above: read when called, like todayIso() */
+const nowInput = (offsetMs = 0) => localInput(new Date(Date.now() + offsetMs));
 
 /* Publish now, or schedule (a scheduled one can be rescheduled the same way) */
 export function PublishDialog({ announcement, onClose, onDone }: { announcement: Announcement | null; onClose: () => void; onDone?: () => void }) {
@@ -20,14 +22,19 @@ export function PublishDialog({ announcement, onClose, onDone }: { announcement:
   const [fieldError, setFieldError] = useState<string | undefined>(undefined);
   const publish = useApiMutation(publishAnnouncement, { invalidate: [ANNOUNCEMENTS_PATH, "/communication/activity"] });
 
-  useEffect(() => {
-    if (!announcement) return;
-    const scheduled = announcement.status === "SCHEDULED" && announcement.publishAt;
-    setMode(scheduled ? "later" : "now");
-    setWhen(scheduled ? localInput(new Date(announcement.publishAt!)) : localInput(new Date(Date.now() + 60 * 60_000)));
-    setError(null);
-    setFieldError(undefined);
-  }, [announcement]);
+  /* Another announcement opened: start from its schedule, else an hour from now (adjusted while
+     rendering, not in an effect) */
+  const [seen, setSeen] = useState<Announcement | null>(null);
+  if (announcement !== seen) {
+    setSeen(announcement);
+    if (announcement) {
+      const scheduled = announcement.status === "SCHEDULED" && announcement.publishAt;
+      setMode(scheduled ? "later" : "now");
+      setWhen(scheduled ? localInput(new Date(announcement.publishAt!)) : nowInput(60 * 60_000));
+      setError(null);
+      setFieldError(undefined);
+    }
+  }
 
   if (!announcement) return null;
 
@@ -88,7 +95,7 @@ export function PublishDialog({ announcement, onClose, onDone }: { announcement:
           label="Send at"
           type="datetime-local"
           value={when}
-          min={localInput(new Date())}
+          min={nowInput()}
           disabled={mode !== "later"}
           onChange={e => {
             setWhen(e.target.value);
