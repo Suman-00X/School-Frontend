@@ -5,7 +5,8 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { EmptyState, Page, PageIntro, Select, TextInput } from "@/common/ui";
 import { SectionSelect } from "@/modules/academics";
 import { examOption, useExams } from "../../shared/api/exams";
-import { ExportCard, useExportDownload, type ExportFormat } from "../components/ExportCard";
+import { ExportCard, type ExportFormat } from "../components/ExportCard";
+import { useExportDownload } from "../hooks/useExportDownload";
 import "../components/exports.css";
 
 const MAX_DAYS = 62;
