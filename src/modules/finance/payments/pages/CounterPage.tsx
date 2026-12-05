@@ -348,8 +348,11 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
       title={invoice ? `Collect for ${invoice.invoiceNumber}` : "Collect"}
       subtitle={invoice ? `Balance ${money(invoice.balance)} · due ${formatDate(invoice.dueDate)}` : "Pick an open invoice first."}
     >
+      {/* The page checks the fields itself and names what is wrong (the browser's own bubbles would
+         stop the submit first, without the balance check) */}
       <form
         className="stack"
+        noValidate
         onSubmit={e => {
           e.preventDefault();
           submit();
