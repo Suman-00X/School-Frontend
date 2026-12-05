@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { FileDown } from "lucide-react";
 import { api, isApiError, type Query } from "@/common/api";
-import { useApiList, useListParams } from "@/common/hooks";
+import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { Button, Card, ErrorState, Select, TextInput, roleLabel, useToast } from "@/common/ui";
+import { addDays } from "@/common/utils/dates";
 import { todayIso } from "@/common/utils/format";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
-import { BORROWER_ROLES, addDaysIso, isWhole } from "../../shared/utils/labels";
+import { BORROWER_ROLES, isWhole } from "../../shared/utils/labels";
 import { PAGED, PERIOD, startOfMonth, startOfYear, type ReportId } from "../utils/reports";
 import { ReportBody } from "./ReportBody";
 
@@ -14,9 +14,9 @@ export function Report({ id, about }: { id: ReportId; about: string }) {
   const toast = useToast();
   const money = useMoney();
   const defaults = {
-    from: id === "acquisitions" ? startOfYear() : id === "most-borrowed" ? addDaysIso(-90) : startOfMonth(),
+    from: id === "acquisitions" ? startOfYear() : id === "most-borrowed" ? addDays(todayIso(), -90) : startOfMonth(),
     to: todayIso(),
-    since: addDaysIso(-90),
+    since: addDays(todayIso(), -90),
     role: "",
     /* "Top N": sent as the API's limit, but not named limit in the URL (that is the page size) */
     top: "20"

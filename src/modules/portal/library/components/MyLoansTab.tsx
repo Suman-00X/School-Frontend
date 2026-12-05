@@ -1,8 +1,7 @@
 import { BookOpen, RefreshCw } from "lucide-react";
-import { useApiMutation } from "@/common/hooks";
+import { useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { Badge, Button, DataTable, EmptyState, useToast, type Column } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import { LOAN_STATUS_LABELS, MY_FINES_PATH, MY_LOANS_PATH, renewLoan, type Loan } from "../api/library";
 import { useOwnList } from "../hooks/useOwnList";
 

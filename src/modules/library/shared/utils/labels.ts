@@ -1,6 +1,4 @@
 import type { Tone } from "@/common/ui";
-import { addDays } from "@/common/utils/dates";
-import { todayIso } from "@/common/utils/format";
 import type { CopyStatus, FineMethod, HoldStatus, ItemType, LoanStatus, ScanResult } from "../api/types";
 
 /* Words the desk uses for the library's enums (single place) */
@@ -84,9 +82,6 @@ export const STAFF_BORROWER_ROLES = [
 ];
 export const BORROWER_ROLES = ["STUDENT", ...STAFF_BORROWER_ROLES];
 
-/* Temporary re-export for pages not yet switched to "@/common/utils/format" (remove with the last importer) */
-export { plural } from "@/common/utils/format";
-
 /* Codes a scanner reads: an accession number (ACC-000001) or a barcode (3-64 letters, digits or -) */
 export const ACCESSION = /^ACC-\d{6,}$/i;
 export const SCAN_CODE = /^[A-Za-z0-9-]{3,64}$/;
@@ -98,9 +93,6 @@ export const codeQuery = (code: string) => {
 /* Whole days from a to b (YYYY-MM-DD), inclusive of both */
 export const daysInclusive = (from: string, to: string) =>
   Math.round((new Date(to + "T00:00:00").getTime() - new Date(from + "T00:00:00").getTime()) / 86_400_000) + 1;
-
-/* YYYY-MM-DD n days from a date (or today) */
-export const addDaysIso = (n: number, from?: string) => addDays(from ?? todayIso(), n);
 
 /* "" -> null, "12.5" -> 12.5 (NaN stays NaN, for the validator to catch) */
 export const numberOrNull = (v: string) => (v.trim() === "" ? null : Number(v));

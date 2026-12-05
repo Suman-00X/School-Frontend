@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Ban } from "lucide-react";
-import { useForm } from "@/common/hooks";
+import { useForm, useSchoolCurrency, useMoney } from "@/common/hooks";
 import { Button, Dialog, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { Loan } from "../../shared/api/types";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { isMoney } from "../../shared/utils/labels";
 import { useWaiveFine } from "../api/loans";
 

@@ -1,5 +1,5 @@
+import { useMoney } from "@/common/hooks";
 import type { Loan } from "../../shared/api/types";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 
 /* A fine that still grows says so */
 export function FineAmount({ loan, value }: { loan: Pick<Loan, "fineIsFinal" | "status">; value: number }) {

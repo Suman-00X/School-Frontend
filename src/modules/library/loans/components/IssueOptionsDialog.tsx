@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef, type FormEvent } from "react";
 import { useForm } from "@/common/hooks";
 import { Button, Dialog, TextInput, Textarea } from "@/common/ui";
+import { addDays } from "@/common/utils/dates";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { addDaysIso } from "../../shared/utils/labels";
 
 export type IssueOptions = { issuedOn: string; backdateReason: string; dueDate: string; overrideReason: string };
 export const NO_OPTIONS: IssueOptions = { issuedOn: "", backdateReason: "", dueDate: "", overrideReason: "" };
@@ -56,7 +56,7 @@ export function IssueOptionsDialog({
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (values.issuedOn && values.issuedOn > today) errs.issuedOn = "can't be in the future";
-    if (values.issuedOn && values.issuedOn < addDaysIso(-365)) errs.issuedOn = "must be within the last 365 days";
+    if (values.issuedOn && values.issuedOn < addDays(todayIso(), -365)) errs.issuedOn = "must be within the last 365 days";
     if (backdated && !values.backdateReason.trim()) errs.backdateReason = "Say why the loan is recorded late";
     if (values.dueDate && values.dueDate < today) errs.dueDate = "can't be in the past";
     if (values.dueDate && values.issuedOn && values.dueDate < values.issuedOn) errs.dueDate = "can't be before the issue date";
@@ -90,7 +90,7 @@ export function IssueOptionsDialog({
             label="Issued on"
             type="date"
             max={today}
-            min={addDaysIso(-365)}
+            min={addDays(todayIso(), -365)}
             {...form.text("issuedOn")}
             hint="Blank: today. Earlier dates record a loan after the fact"
           />

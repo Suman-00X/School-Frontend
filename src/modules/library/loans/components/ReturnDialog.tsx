@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { BookCheck } from "lucide-react";
-import { useForm } from "@/common/hooks";
+import { useForm, useMoney } from "@/common/hooks";
 import { Button, DescriptionList, Dialog, Textarea } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import type { Loan, ReturnCondition } from "../../shared/api/types";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
-import { isMoney, plural } from "../../shared/utils/labels";
+import { isMoney } from "../../shared/utils/labels";
 import { useReturn } from "../api/loans";
 import { useReturnToasts } from "../hooks/useReturnToasts";
 import { ConditionFields } from "./ConditionFields";

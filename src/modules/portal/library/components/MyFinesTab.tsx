@@ -1,7 +1,7 @@
 import { Wallet } from "lucide-react";
 import { Alert, DataTable, EmptyState, ErrorState, Kpi, SkeletonBlock } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import type { LibraryAccount } from "../api/library";
 
 /* PO-07 · Library · Fines: each borrower's account, fines due and payments (paid at the desk) */

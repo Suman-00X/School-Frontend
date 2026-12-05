@@ -1,11 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { HandCoins } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useForm } from "@/common/hooks";
+import { useForm, useSchoolCurrency, useMoney } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, TextInput, useToast } from "@/common/ui";
-import { useSchoolCurrency } from "@/modules/users/shared";
 import type { FineMethod, Loan } from "../../shared/api/types";
-import { useMoney } from "../../shared/hooks/useLibraryLookups";
 import { FINE_METHOD_LABELS, isMoney } from "../../shared/utils/labels";
 import { useAccount, usePayFine } from "../api/loans";
 

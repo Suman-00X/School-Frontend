@@ -1,5 +1,5 @@
 import { Field, RadioGroup, TextInput } from "@/common/ui";
-import { useSchoolCurrency } from "@/modules/users/shared";
+import { useSchoolCurrency } from "@/common/hooks";
 import type { ReturnCondition } from "../../shared/api/types";
 
 /* Return conditions, explained */

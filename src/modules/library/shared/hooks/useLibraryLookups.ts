@@ -8,9 +8,6 @@ import { useEmployees } from "@/modules/administration";
 import { useStudentSearch } from "@/modules/users";
 import type { Book, CatalogueEntry } from "../api/types";
 
-/* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
-export { useMoney } from "@/common/hooks";
-
 /* Someone who may borrow (a student or an employee) */
 export type Borrower = { userId: string; name: string; role: string; className?: string; admissionNumber?: string };
 
