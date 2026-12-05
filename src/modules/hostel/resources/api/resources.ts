@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { ResourceStatus, ResourceType } from "../../shared/utils/format";
 
 export const RESOURCES_PATH = "/hostel/resources";
@@ -21,19 +22,8 @@ export type Resource = {
   available: number;
 };
 
-export type ResourceInput = {
-  hostelId: string;
-  roomId?: string;
-  resourceType: ResourceType;
-  name: string;
-  capacity?: number;
-  customType?: string;
-  monthlyFee?: number;
-  status?: ResourceStatus;
-  description?: string;
-};
-
-export type ResourcePatch = Partial<Pick<ResourceInput, "name" | "capacity" | "customType" | "monthlyFee" | "status" | "description">>;
+export type ResourceInput = ApiBody<"/hostel/resources", "post">;
+export type ResourcePatch = ApiBody<"/hostel/resources/{resourceId}", "patch">;
 
 export const createResource = (body: ResourceInput) => api.post<Resource>(RESOURCES_PATH, body);
 export const updateResource = ({ id, ...body }: ResourcePatch & { id: string }) => api.patch<Resource>(`${RESOURCES_PATH}/${id}`, body);

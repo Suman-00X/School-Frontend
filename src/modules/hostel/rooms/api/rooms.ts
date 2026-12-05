@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { RoomStatus } from "../../shared/utils/format";
 
 export const ROOMS_PATH = "/hostel/rooms";
@@ -19,18 +20,9 @@ export type Room = {
   freeBeds: number[];
 };
 
-export type RoomInput = {
-  hostelId: string;
-  roomNumber: string;
-  /* null clears it */
-  floor?: number | null;
-  capacity: number;
-  roomType?: string;
-  monthlyFee?: number;
-  status?: RoomStatus;
-  description?: string;
-};
-
+/* floor: null clears it */
+export type RoomInput = ApiBody<"/hostel/rooms", "post">;
+export type RoomChanges = ApiBody<"/hostel/rooms/{roomId}", "patch">;
 export const createRoom = (body: RoomInput) => api.post<Room>(ROOMS_PATH, body);
-export const updateRoom = ({ id, ...body }: Partial<Omit<RoomInput, "hostelId">> & { id: string }) => api.patch<Room>(`${ROOMS_PATH}/${id}`, body);
+export const updateRoom = ({ id, ...body }: RoomChanges & { id: string }) => api.patch<Room>(`${ROOMS_PATH}/${id}`, body);
 export const removeRoom = (id: string) => api.delete<unknown>(`${ROOMS_PATH}/${id}`);

@@ -1,4 +1,5 @@
 import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { Phase } from "../../shared/utils/format";
 
 export const ALLOCATIONS_PATH = "/hostel/allocations";
@@ -74,26 +75,32 @@ export type RolloverResult = {
   } | null;
 };
 
-export type AllocateInput = { studentId: string; roomId: string; bedNumber?: number; fromDate?: string; toDate?: string | null; notes?: string };
+export type AllocateInput = ApiBody<"/hostel/allocations", "post">;
+type AllocationChanges = ApiBody<"/hostel/allocations/{allocationId}", "patch">;
+type TransferInput = ApiBody<"/hostel/allocations/{allocationId}/transfer", "post">;
+type VacateInput = ApiBody<"/hostel/allocations/{allocationId}/vacate", "post">;
+type CancelInput = ApiBody<"/hostel/allocations/{allocationId}/cancellation", "post">;
+/* The page always says whether to include resources and whether it is a dry run */
+type RolloverInput = Required<ApiBody<"/hostel/allocation-rollovers", "post">>;
 
 export const allocateBed = (body: AllocateInput) => api.post<Allocation>(ALLOCATIONS_PATH, body);
 
-export const updateAllocation = ({ id, ...body }: { id: string; fromDate?: string; toDate?: string | null; notes?: string }) =>
+export const updateAllocation = ({ id, ...body }: AllocationChanges & { id: string }) =>
   api.patch<Allocation>(`${ALLOCATIONS_PATH}/${id}`, body);
 
-export const transferBed = ({ id, ...body }: { id: string; roomId: string; bedNumber?: number; fromDate?: string; notes?: string }) =>
+export const transferBed = ({ id, ...body }: TransferInput & { id: string }) =>
   api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/transfer`, body);
 
-export const vacateBed = ({ id, ...body }: { id: string; vacatedOn?: string; notes?: string }) => api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
+export const vacateBed = ({ id, ...body }: VacateInput & { id: string }) => api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
 
 /* A transfer's booking gives back the bed the student moved from, unless restorePrevious is false */
-export const cancelAllocation = ({ id, reason, restorePrevious }: { id: string; reason?: string; restorePrevious?: boolean }) =>
+export const cancelAllocation = ({ id, reason, restorePrevious }: CancelInput & { id: string }) =>
   api.post<Allocation & { restoredAllocation: Allocation | null }>(`${ALLOCATIONS_PATH}/${id}/cancellation`, {
     ...(reason && { reason }),
     ...(restorePrevious === false && { restorePrevious })
   });
 
-export const runRollover = (body: { toAcademicYearId: string; includeResources: boolean; dryRun: boolean }) => api.post<RolloverResult>(ROLLOVERS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const runRollover = (body: RolloverInput) => api.post<RolloverResult>(ROLLOVERS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 /* "Bed 2, Room A-101, Aravali House" */
 export const bedLabel = (a: Pick<Allocation, "bedNumber" | "room" | "hostel">) => `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`;

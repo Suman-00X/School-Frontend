@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { Phase, ResourceType } from "../../shared/utils/format";
 
 export const RESOURCE_ASSIGNMENTS_PATH = "/hostel/resource-assignments";
@@ -26,15 +27,18 @@ export type ResourceAssignment = {
   createdAt: string;
 };
 
-export type GiveInput = { resourceId: string; studentId: string; allocationId?: string; fromDate?: string; toDate?: string | null; notes?: string };
+export type GiveInput = ApiBody<"/hostel/resource-assignments", "post">;
+type AssignmentChanges = ApiBody<"/hostel/resource-assignments/{assignmentId}", "patch">;
+type ReleaseInput = ApiBody<"/hostel/resource-assignments/{assignmentId}/release", "post">;
+type CancelInput = ApiBody<"/hostel/resource-assignments/{assignmentId}/cancellation", "post">;
 
 export const giveResource = (body: GiveInput) => api.post<ResourceAssignment>(RESOURCE_ASSIGNMENTS_PATH, body);
 
-export const updateResourceAssignment = ({ id, ...body }: { id: string; fromDate?: string; toDate?: string | null; notes?: string }) =>
+export const updateResourceAssignment = ({ id, ...body }: AssignmentChanges & { id: string }) =>
   api.patch<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}`, body);
 
-export const releaseResource = ({ id, ...body }: { id: string; releasedOn?: string; notes?: string }) =>
+export const releaseResource = ({ id, ...body }: ReleaseInput & { id: string }) =>
   api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}/release`, body);
 
-export const cancelResourceAssignment = ({ id, reason }: { id: string; reason?: string }) =>
+export const cancelResourceAssignment = ({ id, reason }: CancelInput & { id: string }) =>
   api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}/cancellation`, reason ? { reason } : {});
