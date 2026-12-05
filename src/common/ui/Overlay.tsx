@@ -171,6 +171,9 @@ type ConfirmOptions = {
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: "danger" | "primary";
+  /* Focus Cancel first although the action is not destructive (it repeats something, such as a
+     second payment): Enter alone never confirms it */
+  focusCancel?: boolean;
 };
 
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
@@ -188,10 +191,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     setPending(null);
   };
   const danger = pending?.tone !== "primary";
+  const cancelFirst = danger || !!pending?.focusCancel;
   return (
     <ConfirmCtx.Provider value={confirm}>
       {children}
-      {/* Focus starts on Cancel when the action is destructive, so a stray Enter doesn't confirm it */}
+      {/* Focus starts on Cancel when the action is destructive (or focusCancel), so a stray Enter doesn't confirm it */}
       <Dialog
         open={!!pending}
         alert
@@ -200,10 +204,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         title={pending?.title}
         footer={
           <>
-            <Button onClick={() => close(false)} data-autofocus={danger || undefined}>
+            <Button onClick={() => close(false)} data-autofocus={cancelFirst || undefined}>
               {pending?.cancelLabel ?? "Cancel"}
             </Button>
-            <Button variant={danger ? "danger" : "primary"} onClick={() => close(true)} data-autofocus={!danger || undefined}>
+            <Button variant={danger ? "danger" : "primary"} onClick={() => close(true)} data-autofocus={!cancelFirst || undefined}>
               {pending?.confirmLabel ?? "Confirm"}
             </Button>
           </>

@@ -297,7 +297,8 @@ function CollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p:
             title: "Record this payment again?",
             message: `${money(earlier.amount)} by ${METHOD_LABELS[earlier.method as OfflineMethod] ?? earlier.method} was already recorded on this invoice (receipt ${earlier.receiptNumber}). Record it only if the family really paid twice.`,
             confirmLabel: "Record another payment",
-            tone: "primary"
+            tone: "primary",
+            focusCancel: true
           });
           if (ok) send({ ...body, confirmDuplicate: true });
           else form.setFormError(err instanceof Error ? err.message : null);
