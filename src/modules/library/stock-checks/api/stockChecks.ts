@@ -10,7 +10,8 @@ const invalidate = [STOCK_CHECKS_PATH];
 export type StockCheckInput = ApiBody<"/library/stock-checks", "post">;
 type ScansInput = ApiBody<"/library/stock-checks/{stockCheckId}/scans", "post">;
 
-export const useStockCheck = (id: string) => useApiGet<StockCheck & { summary: StockCheckSummary }>(`${STOCK_CHECKS_PATH}/${id}`);
+export const useStockCheck = (id: string) =>
+  useApiGet<StockCheck & { summary: StockCheckSummary }>(`${STOCK_CHECKS_PATH}/${id}`);
 
 export const useStartStockCheck = () =>
   useApiMutation((body: StockCheckInput) => api.post<StockCheck>(STOCK_CHECKS_PATH, body), { invalidate });

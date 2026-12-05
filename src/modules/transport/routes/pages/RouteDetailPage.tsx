@@ -63,7 +63,20 @@ export default function RouteDetailPage() {
     <DrillHeader
       back="/transport/routes"
       backLabel="Back to routes"
-      title={<span style={{ display: "inline-block", width: "min(280px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>{r?.name ?? ""}</span>}
+      title={
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(280px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+        >
+          {r?.name ?? ""}
+        </span>
+      }
       tabs={tabs}
       value={tab}
       onChange={setTab}
@@ -111,7 +124,13 @@ export default function RouteDetailPage() {
                   r.vehicle ? (
                     <span>
                       <span className="mono">{r.vehicle.registrationNumber}</span>
-                      {r.vehicle.driverName && <span className="muted small"> · {r.vehicle.driverName}{r.vehicle.driverPhone ? `, ${r.vehicle.driverPhone}` : ""}</span>}
+                      {r.vehicle.driverName && (
+                        <span className="muted small">
+                          {" "}
+                          · {r.vehicle.driverName}
+                          {r.vehicle.driverPhone ? `, ${r.vehicle.driverPhone}` : ""}
+                        </span>
+                      )}
                     </span>
                   ) : (
                     <span style={{ color: "var(--warning-text)" }}>No vehicle: cannot take students</span>
@@ -145,12 +164,23 @@ export default function RouteDetailPage() {
                 <Button icon={<Pencil />} disabled={!r} onClick={() => setEditing(true)}>
                   Edit
                 </Button>
-                <Button icon={<Trash2 />} variant="ghost" disabled={!r} onClick={() => void askRemove()} aria-label="Remove route" title="Remove route" />
+                <Button
+                  icon={<Trash2 />}
+                  variant="ghost"
+                  disabled={!r}
+                  onClick={() => void askRemove()}
+                  aria-label="Remove route"
+                  title="Remove route"
+                />
               </>
             )}
           </div>
         </div>
-        {r?.description && <p className="muted small" style={{ marginTop: 10 }}>{r.description}</p>}
+        {r?.description && (
+          <p className="muted small" style={{ marginTop: 10 }}>
+            {r.description}
+          </p>
+        )}
       </Card>
 
       {!r ? (
@@ -173,7 +203,9 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="route-fact">
       <span className="route-fact-label">{label}</span>
-      <span style={{ minHeight: 22, display: "flex", alignItems: "center" }}>{value ?? <span className="skeleton" style={{ display: "inline-block", width: 110, height: 14 }} />}</span>
+      <span style={{ minHeight: 22, display: "flex", alignItems: "center" }}>
+        {value ?? <span className="skeleton" style={{ display: "inline-block", width: 110, height: 14 }} />}
+      </span>
     </div>
   );
 }
@@ -241,7 +273,10 @@ function StopsCard({ route, canManage }: { route: RouteDetail; canManage: boolea
 
   if (rows)
     return (
-      <Card title="Edit stops" subtitle="Drag the handle or use the arrows to reorder. Saving replaces the whole list; stops keep their students.">
+      <Card
+        title="Edit stops"
+        subtitle="Drag the handle or use the arrows to reorder. Saving replaces the whole list; stops keep their students."
+      >
         <div className="stack">
           <StopsEditor rows={rows} onChange={setRows} errors={errors} currency={currency} />
           <FormActions error={formError}>
@@ -278,13 +313,26 @@ function StopsCard({ route, canManage }: { route: RouteDetail; canManage: boolea
 }
 
 /* Students with an active seat on the route in the selected year */
-function StudentsCard({ route, canAssign, onAssign }: { route: RouteDetail; canAssign: boolean; onAssign: () => void }) {
+function StudentsCard({
+  route,
+  canAssign,
+  onAssign
+}: {
+  route: RouteDetail;
+  canAssign: boolean;
+  onAssign: () => void;
+}) {
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
   const list = useApiList<SeatAssignment>(ASSIGNMENTS_PATH, { routeId: route.id, status: "ACTIVE", page, limit: 20 });
 
   const columns: Column<SeatAssignment>[] = [
-    { key: "student", primary: true, header: "Student", render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} /> },
+    {
+      key: "student",
+      primary: true,
+      header: "Student",
+      render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} />
+    },
     { key: "stop", header: "Stop", render: a => `${a.stop.sequence}. ${a.stop.name}` },
     { key: "direction", header: "Direction", render: a => directionLabel(a.direction) },
     { key: "from", header: "From", render: a => <span className="nowrap">{formatDate(a.startDate)}</span> }
@@ -313,7 +361,13 @@ function StudentsCard({ route, canAssign, onAssign }: { route: RouteDetail; canA
         meta={list.meta}
         onPageChange={setPage}
         onRowClick={a => setOpenId(a.id)}
-        empty={<EmptyState icon={<Users />} title="No students on this route" message={route.vehicle ? undefined : "Give the route a vehicle before assigning students."} />}
+        empty={
+          <EmptyState
+            icon={<Users />}
+            title="No students on this route"
+            message={route.vehicle ? undefined : "Give the route a vehicle before assigning students."}
+          />
+        }
       />
       <AssignmentDrawer id={openId} onClose={() => setOpenId(null)} onOpen={setOpenId} />
     </Card>

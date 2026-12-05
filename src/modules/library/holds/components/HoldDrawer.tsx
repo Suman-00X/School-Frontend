@@ -68,8 +68,16 @@ export function HoldDrawer({ holdId, onClose }: { holdId: string | null; onClose
               { label: "Authors", value: h.book.authors.join(", ") },
               { label: "Requested", value: formatDateTime(h.requestedAt) },
               { label: "Not needed after", value: formatDate(h.notNeededAfter) },
-              { label: "Place in the queue", value: h.queuePosition ? ordinal(h.queuePosition) : null, hidden: h.status !== "WAITING" },
-              { label: "Copy kept", value: h.copy && <span className="mono">{h.copy.accessionNumber}</span>, hidden: !h.copy },
+              {
+                label: "Place in the queue",
+                value: h.queuePosition ? ordinal(h.queuePosition) : null,
+                hidden: h.status !== "WAITING"
+              },
+              {
+                label: "Copy kept",
+                value: h.copy && <span className="mono">{h.copy.accessionNumber}</span>,
+                hidden: !h.copy
+              },
               { label: "Ready since", value: formatDate(h.readyOn), hidden: !h.readyOn },
               { label: "Collect by", value: formatDate(h.pickupBy), hidden: !h.pickupBy },
               { label: "Closed", value: formatDateTime(h.closedAt), hidden: !h.closedAt },

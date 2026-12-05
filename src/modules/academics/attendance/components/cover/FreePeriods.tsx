@@ -22,15 +22,39 @@ export function FreePeriods() {
   const [removing, setRemoving] = useState<FreePeriod | null>(null);
   /* Past the edit window only the policy's override roles may change a date */
   const canFree = (f: FreePeriod) =>
-    can("academics.attendance.manageFreePeriods") && teaching.leads(f.section.id) && !readOnly && (!lock.isLocked(f.date, todayIso()) || lock.canOverride);
+    can("academics.attendance.manageFreePeriods") &&
+    teaching.leads(f.section.id) &&
+    !readOnly &&
+    (!lock.isLocked(f.date, todayIso()) || lock.canOverride);
   const filtered = !!(params.sectionId || params.from || params.to);
 
   return (
     <Card flush>
       <div className="filter-bar">
-        <Select label="Section" className="select-sm" value={params.sectionId} onChange={e => setParam("sectionId", e.target.value)} options={sections.options} placeholder="All sections" />
-        <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-        <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+        <Select
+          label="Section"
+          className="select-sm"
+          value={params.sectionId}
+          onChange={e => setParam("sectionId", e.target.value)}
+          options={sections.options}
+          placeholder="All sections"
+        />
+        <TextInput
+          label="From"
+          type="date"
+          className="input-sm"
+          value={params.from}
+          max={params.to || undefined}
+          onChange={e => setParam("from", e.target.value)}
+        />
+        <TextInput
+          label="To"
+          type="date"
+          className="input-sm"
+          value={params.to}
+          min={params.from || undefined}
+          onChange={e => setParam("to", e.target.value)}
+        />
       </div>
       <DataTable
         rows={list.rows}
@@ -44,7 +68,11 @@ export function FreePeriods() {
           <EmptyState
             icon={filtered ? <CalendarOff /> : <Coffee />}
             title={filtered ? "No free periods match" : "No free periods"}
-            message={filtered ? "Try another section or dates." : "A period is marked free from Cover a period, when nobody of the section can take it."}
+            message={
+              filtered
+                ? "Try another section or dates."
+                : "A period is marked free from Cover a period, when nobody of the section can take it."
+            }
           />
         }
         columns={[
@@ -59,7 +87,8 @@ export function FreePeriods() {
                 <div>{f.reason}</div>
                 {f.lockOverride && (
                   <div className="small muted">
-                    Changed after lock{f.lockOverride.byName ? ` by ${f.lockOverride.byName}` : ""}: {f.lockOverride.reason}
+                    Changed after lock{f.lockOverride.byName ? ` by ${f.lockOverride.byName}` : ""}:{" "}
+                    {f.lockOverride.reason}
                   </div>
                 )}
               </div>
@@ -91,7 +120,13 @@ export function FreePeriods() {
       {removing && (
         <RemoveFreeDialog
           key={removing.id}
-          target={{ id: removing.id, label: removing.label, sectionLabel: removing.section.label, date: removing.date, reason: removing.reason }}
+          target={{
+            id: removing.id,
+            label: removing.label,
+            sectionLabel: removing.section.label,
+            date: removing.date,
+            reason: removing.reason
+          }}
           locked={lock.isLocked(removing.date, todayIso())}
           onClose={() => setRemoving(null)}
         />

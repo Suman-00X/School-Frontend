@@ -20,8 +20,8 @@ export default function PeriodsPage() {
         title="Periods"
         subtitle={
           <>
-            The periods and breaks of the school day in {year?.yearName ?? "the year chosen in the header"}. Lessons are placed in them on{" "}
-            <Link to={SETUP_PATHS.timetable}>Timetables</Link>.
+            The periods and breaks of the school day in {year?.yearName ?? "the year chosen in the header"}. Lessons are
+            placed in them on <Link to={SETUP_PATHS.timetable}>Timetables</Link>.
           </>
         }
       />
@@ -45,7 +45,16 @@ function BellSchedule() {
   );
 
   return (
-    <Card flush title="Bell schedule" subtitle={list.rows ? `${rows.filter(p => !p.isBreak).length} lesson periods, ${rows.filter(p => p.isBreak).length} breaks` : " "} actions={addButton}>
+    <Card
+      flush
+      title="Bell schedule"
+      subtitle={
+        list.rows
+          ? `${rows.filter(p => !p.isBreak).length} lesson periods, ${rows.filter(p => p.isBreak).length} breaks`
+          : " "
+      }
+      actions={addButton}
+    >
       <DataTable
         rows={list.rows ? rows : undefined}
         rowKey={p => p.id}
@@ -53,9 +62,21 @@ function BellSchedule() {
         error={list.error}
         onRetry={() => void list.refetch()}
         onRowClick={p => setDrawer({ period: p })}
-        empty={<EmptyState icon={<Clock />} title="No periods yet" message="Add the periods and breaks of the school day; lessons are placed in them." actions={addButton} />}
+        empty={
+          <EmptyState
+            icon={<Clock />}
+            title="No periods yet"
+            message="Add the periods and breaks of the school day; lessons are placed in them."
+            actions={addButton}
+          />
+        }
         columns={[
-          { key: "periodNumber", header: "No.", width: 60, render: p => <span className="mono">{p.periodNumber}</span> },
+          {
+            key: "periodNumber",
+            header: "No.",
+            width: 60,
+            render: p => <span className="mono">{p.periodNumber}</span>
+          },
           {
             key: "name",
             header: "Name",
@@ -66,7 +87,15 @@ function BellSchedule() {
               </span>
             )
           },
-          { key: "time", header: "Time", render: p => <span className="nowrap">{hhmm(p.startTime)}–{hhmm(p.endTime)}</span> },
+          {
+            key: "time",
+            header: "Time",
+            render: p => (
+              <span className="nowrap">
+                {hhmm(p.startTime)}–{hhmm(p.endTime)}
+              </span>
+            )
+          },
           {
             key: "length",
             header: "Length",
@@ -79,7 +108,13 @@ function BellSchedule() {
           }
         ]}
       />
-      <PeriodDrawer open={!!drawer} period={drawer?.period ?? null} periods={list.rows ?? []} canEdit={canEdit} onClose={() => setDrawer(null)} />
+      <PeriodDrawer
+        open={!!drawer}
+        period={drawer?.period ?? null}
+        periods={list.rows ?? []}
+        canEdit={canEdit}
+        onClose={() => setDrawer(null)}
+      />
     </Card>
   );
 }

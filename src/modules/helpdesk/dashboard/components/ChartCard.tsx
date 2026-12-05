@@ -30,7 +30,13 @@ export function ChartCard({
       subtitle={subtitle}
       className="hd-chart-card"
       actions={
-        <Button size="sm" variant="ghost" icon={asTable ? <ChartColumn /> : <Table2 />} onClick={() => setAsTable(t => !t)} aria-pressed={asTable}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={asTable ? <ChartColumn /> : <Table2 />}
+          onClick={() => setAsTable(t => !t)}
+          aria-pressed={asTable}
+        >
           {asTable ? "Chart" : "Table"}
         </Button>
       }
@@ -69,7 +75,11 @@ export function MiniTable({ head, rows }: { head: ReactNode[]; rows: ReactNode[]
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, j) => (
-                <td key={j} className={j > 0 ? "align-right" : undefined} style={j > 0 ? { fontVariantNumeric: "tabular-nums" } : undefined}>
+                <td
+                  key={j}
+                  className={j > 0 ? "align-right" : undefined}
+                  style={j > 0 ? { fontVariantNumeric: "tabular-nums" } : undefined}
+                >
                   {c}
                 </td>
               ))}

@@ -59,7 +59,16 @@ export default function HomeworkDetailPage() {
   ];
   const [tab, setTab] = useTabParam(tabs);
   const h = q.data;
-  const header = <DrillHeader back={HOMEWORK_PATH} backLabel="Back to homework" title={h?.title ?? "Homework"} tabs={tabs} value={tab} onChange={setTab} />;
+  const header = (
+    <DrillHeader
+      back={HOMEWORK_PATH}
+      backLabel="Back to homework"
+      title={h?.title ?? "Homework"}
+      tabs={tabs}
+      value={tab}
+      onChange={setTab}
+    />
+  );
   const canManage = can("academics.homework.manage") && !readOnly;
 
   if (q.error)
@@ -127,9 +136,16 @@ function Details({ homework: h, canManage }: { homework: Homework; canManage: bo
   };
 
   const askRemoveFile = async (f: StoredFile) => {
-    const ok = await confirm({ title: `Remove ${f.fileName}?`, message: `Students no longer see it on “${h.title}”.`, confirmLabel: "Remove" });
+    const ok = await confirm({
+      title: `Remove ${f.fileName}?`,
+      message: `Students no longer see it on “${h.title}”.`,
+      confirmLabel: "Remove"
+    });
     if (!ok) return;
-    removeFile.mutate({ id: h.id, fileId: f.id }, { onSuccess: res => toast.success(res.message || `${f.fileName} removed`), onError: e => toast.error(e) });
+    removeFile.mutate(
+      { id: h.id, fileId: f.id },
+      { onSuccess: res => toast.success(res.message || `${f.fileName} removed`), onError: e => toast.error(e) }
+    );
   };
 
   const due = h.dueDate < todayIso() ? <Badge>Past due</Badge> : null;
@@ -144,7 +160,13 @@ function Details({ homework: h, canManage }: { homework: Homework; canManage: bo
               <Button size="sm" icon={<Pencil />} onClick={() => setEditing(true)}>
                 Edit
               </Button>
-              <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askDelete()} loading={remove.isPending}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Trash2 />}
+                onClick={() => void askDelete()}
+                loading={remove.isPending}
+              >
                 Delete
               </Button>
             </>
@@ -166,7 +188,11 @@ function Details({ homework: h, canManage }: { homework: Homework; canManage: bo
             { label: "Marks", value: h.maxMarks === null ? "Feedback only" : `Out of ${h.maxMarks}` },
             { label: "Late submissions", value: h.allowLateSubmission ? "Accepted" : "Not accepted" },
             { label: "Last changed", value: formatDateTime(h.updatedAt) },
-            { label: "Instructions", value: h.description ? <span style={{ whiteSpace: "pre-wrap" }}>{h.description}</span> : null, wide: true }
+            {
+              label: "Instructions",
+              value: h.description ? <span style={{ whiteSpace: "pre-wrap" }}>{h.description}</span> : null,
+              wide: true
+            }
           ]}
         />
       </Card>
@@ -204,13 +230,36 @@ function Details({ homework: h, canManage }: { homework: Homework; canManage: bo
               align: "right",
               render: f => (
                 <span className="row" style={{ justifyContent: "flex-end" }}>
-                  <Button size="sm" variant="ghost" icon={<Download />} loading={busyFile === f.id} onClick={() => void download(f)} aria-label={`Download ${f.fileName}`} title="Download" />
-                  {canManage && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemoveFile(f)} aria-label={`Remove ${f.fileName}`} title="Remove" />}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Download />}
+                    loading={busyFile === f.id}
+                    onClick={() => void download(f)}
+                    aria-label={`Download ${f.fileName}`}
+                    title="Download"
+                  />
+                  {canManage && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemoveFile(f)}
+                      aria-label={`Remove ${f.fileName}`}
+                      title="Remove"
+                    />
+                  )}
                 </span>
               )
             }
           ]}
-          empty={<EmptyState icon={<Paperclip />} title="No attachments" message={canManage ? "Attach a worksheet, a reading or an example." : undefined} />}
+          empty={
+            <EmptyState
+              icon={<Paperclip />}
+              title="No attachments"
+              message={canManage ? "Attach a worksheet, a reading or an example." : undefined}
+            />
+          }
         />
       </Card>
       <HomeworkDrawer open={editing} homework={h} onClose={() => setEditing(false)} />
@@ -277,12 +326,17 @@ function SubmissionsTab({ homework: h, canGrade }: { homework: Homework; canGrad
   const count = (f: string) => (f === "ALL" ? students.length : students.filter(s => s.status === f).length);
   const rows = q.data ? students.filter(s => filter === "ALL" || s.status === filter) : undefined;
   const open = students.find(s => s.studentId === openId) ?? null;
-  const name = (s: { firstName?: string; lastName?: string }) => [s.firstName, s.lastName].filter(Boolean).join(" ") || "Student";
+  const name = (s: { firstName?: string; lastName?: string }) =>
+    [s.firstName, s.lastName].filter(Boolean).join(" ") || "Student";
 
   return (
     <Card flush>
       <Tabs
-        tabs={FILTERS.map(f => ({ id: f, label: f === "ALL" ? "All" : SUBMISSION_LABELS[f], count: q.data ? count(f) : undefined }))}
+        tabs={FILTERS.map(f => ({
+          id: f,
+          label: f === "ALL" ? "All" : SUBMISSION_LABELS[f],
+          count: q.data ? count(f) : undefined
+        }))}
         value={filter}
         onChange={setFilter}
       />
@@ -294,21 +348,62 @@ function SubmissionsTab({ homework: h, canGrade }: { homework: Homework; canGrad
         onRetry={() => void q.refetch()}
         onRowClick={s => setOpenId(s.studentId)}
         columns={[
-          { key: "rollNumber", header: "Roll", width: 90, render: s => <span className="mono">{s.rollNumber ?? "—"}</span> },
+          {
+            key: "rollNumber",
+            header: "Roll",
+            width: 90,
+            render: s => <span className="mono">{s.rollNumber ?? "—"}</span>
+          },
           { key: "name", primary: true, header: "Student", render: s => <strong>{name(s)}</strong> },
           { key: "status", header: "Status", render: s => <SubmissionBadge status={s.status} /> },
-          { key: "submittedAt", header: "Handed in", render: s => (s.submission ? <span className="nowrap">{formatDateTime(s.submission.submittedAt)}</span> : <span className="muted">—</span>) },
+          {
+            key: "submittedAt",
+            header: "Handed in",
+            render: s =>
+              s.submission ? (
+                <span className="nowrap">{formatDateTime(s.submission.submittedAt)}</span>
+              ) : (
+                <span className="muted">—</span>
+              )
+          },
           {
             key: "marks",
             header: "Marks",
             align: "right",
-            render: s => (h.maxMarks === null ? <span className="muted">—</span> : s.submission?.marksAwarded !== null && s.submission?.marksAwarded !== undefined ? `${s.submission.marksAwarded} / ${h.maxMarks}` : <span className="muted">—</span>)
+            render: s =>
+              h.maxMarks === null ? (
+                <span className="muted">—</span>
+              ) : s.submission?.marksAwarded !== null && s.submission?.marksAwarded !== undefined ? (
+                `${s.submission.marksAwarded} / ${h.maxMarks}`
+              ) : (
+                <span className="muted">—</span>
+              )
           },
-          { key: "feedback", header: "Feedback", render: s => <span className="small muted">{s.submission?.feedback ?? ""}</span> }
+          {
+            key: "feedback",
+            header: "Feedback",
+            render: s => <span className="small muted">{s.submission?.feedback ?? ""}</span>
+          }
         ]}
-        empty={<EmptyState title={filter === "ALL" ? "No students in this section" : `Nobody is ${SUBMISSION_LABELS[filter as SubmissionStatus].toLowerCase()}`} />}
+        empty={
+          <EmptyState
+            title={
+              filter === "ALL"
+                ? "No students in this section"
+                : `Nobody is ${SUBMISSION_LABELS[filter as SubmissionStatus].toLowerCase()}`
+            }
+          />
+        }
       />
-      {open && <SubmissionDrawer homeworkId={h.id} maxMarks={h.maxMarks} student={open} canGrade={canGrade} onClose={() => setOpenId(null)} />}
+      {open && (
+        <SubmissionDrawer
+          homeworkId={h.id}
+          maxMarks={h.maxMarks}
+          student={open}
+          canGrade={canGrade}
+          onClose={() => setOpenId(null)}
+        />
+      )}
     </Card>
   );
 }

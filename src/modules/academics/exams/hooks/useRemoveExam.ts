@@ -19,8 +19,12 @@ export function useRemoveExam() {
     try {
       const res = await deleteExam(exam.id);
       onRemoved?.();
-      qc.removeQueries({ predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(examPath(exam.id)) });
-      await qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(EXAMS_PATH) });
+      qc.removeQueries({
+        predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(examPath(exam.id))
+      });
+      await qc.invalidateQueries({
+        predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(EXAMS_PATH)
+      });
       toast.success(res.message || `${exam.examName} removed`);
       return true;
     } catch (err) {

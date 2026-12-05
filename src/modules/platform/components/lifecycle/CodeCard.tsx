@@ -69,8 +69,8 @@ export function CodeCard({ school }: { school: SchoolDetail }) {
       >
         <div className="stack-sm">
           <p>
-            People sign in and links name the school with the new code. <span className="mono">{school.code}</span> keeps working as a former code and is never
-            given to another school.
+            People sign in and links name the school with the new code. <span className="mono">{school.code}</span>{" "}
+            keeps working as a former code and is never given to another school.
           </p>
           <TextInput
             label="New code"

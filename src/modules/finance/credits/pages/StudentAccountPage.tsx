@@ -48,7 +48,17 @@ export default function StudentAccountPage() {
       back={OPS_PATHS.invoices}
       backLabel="Back to invoices"
       title={
-        <span style={{ display: "inline-block", width: "min(240px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }} title={name}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(240px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+          title={name}
+        >
           {name || <Skeleton width={140} height={16} />}
         </span>
       }
@@ -69,14 +79,29 @@ export default function StudentAccountPage() {
   return (
     <Page>
       {header}
-      <AccountHead studentId={studentId} who={who} statement={s} yearId={yearId} onYearChange={setYearId} onCharge={() => setCharging(true)} />
+      <AccountHead
+        studentId={studentId}
+        who={who}
+        statement={s}
+        yearId={yearId}
+        onYearChange={setYearId}
+        onCharge={() => setCharging(true)}
+      />
       {!s ? (
         <Card>
           <Skeleton height={160} />
         </Card>
       ) : (
         <>
-          {tab === "summary" && <AccountSummaryTab statement={s} studentId={studentId} name={name} yearId={s.academicYearId} yearName={year?.yearName ?? "this year"} />}
+          {tab === "summary" && (
+            <AccountSummaryTab
+              statement={s}
+              studentId={studentId}
+              name={name}
+              yearId={s.academicYearId}
+              yearName={year?.yearName ?? "this year"}
+            />
+          )}
           {tab === "invoices" && <InvoicesTab statement={s} yearName={year?.yearName ?? "this year"} />}
           {tab === "payments" && <PaymentsTab statement={s} />}
           {tab === "refunds" && <RefundsTab statement={s} />}

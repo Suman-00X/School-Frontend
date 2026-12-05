@@ -1,6 +1,7 @@
 import type { NavModule, NavTab } from "./types";
 
-export const tabTarget = (tab: NavTab, can: (key: string) => boolean) => tab.opens?.find(o => can(o.permission))?.to ?? tab.to;
+export const tabTarget = (tab: NavTab, can: (key: string) => boolean) =>
+  tab.opens?.find(o => can(o.permission))?.to ?? tab.to;
 
 /* How well a path matches a tab (length of the matching prefix, -1 for none); the longest wins */
 export function tabMatches(tab: NavTab, pathname: string): number {

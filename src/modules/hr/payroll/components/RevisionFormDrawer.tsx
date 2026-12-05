@@ -7,7 +7,15 @@ import { monthLabel, todayIso } from "@/common/utils/format";
 import { addMonths, monthOf } from "@/common/utils/dates";
 import { EmployeeSelect, UUID } from "../../shared/components/EmployeeSelect";
 import { monthRange } from "../../shared/utils/format";
-import { createSalary, lineAmount, revisionTotals, SALARIES_PATH, useAllComponents, type SalaryInput, type SalaryRevision } from "../api/payroll";
+import {
+  createSalary,
+  lineAmount,
+  revisionTotals,
+  SALARIES_PATH,
+  useAllComponents,
+  type SalaryInput,
+  type SalaryRevision
+} from "../api/payroll";
 import { KindBadge } from "./SalaryBits";
 import "../../shared/hr.css";
 
@@ -82,7 +90,13 @@ export function RevisionFormDrawer({
     value: m,
     label: monthLabel(m),
     disabled: taken.has(m),
-    description: taken.has(m) ? "Already has a revision" : m === thisMonth ? "This month" : m > thisMonth ? "Upcoming" : undefined
+    description: taken.has(m)
+      ? "Already has a revision"
+      : m === thisMonth
+        ? "This month"
+        : m > thisMonth
+          ? "Upcoming"
+          : undefined
   }));
 
   const basic = Number(values.monthlyBasic) || 0;
@@ -173,8 +187,13 @@ export function RevisionFormDrawer({
   };
 
   /* Bank details not sent carry over from the employee's latest revision */
-  const previous = from ?? [...history].filter(h => h.userId === values.userId).sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
-  const keepHint = (masked: string | null | undefined) => (previous ? `Leave blank to keep ${masked ?? "the current value"}` : "Optional");
+  const previous =
+    from ??
+    [...history]
+      .filter(h => h.userId === values.userId)
+      .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0];
+  const keepHint = (masked: string | null | undefined) =>
+    previous ? `Leave blank to keep ${masked ?? "the current value"}` : "Optional";
 
   return (
     <Drawer
@@ -205,11 +224,32 @@ export function RevisionFormDrawer({
           />
         )}
         <div className="form-grid">
-          <Select label="Effective from" required value={values.month} error={errors.month} hint="Pay changes from the 1st of this month" options={months} onChange={e => form.set("month", e.target.value)} />
-          <TextInput label="Monthly basic" required type="number" inputMode="decimal" min={0} step={0.01} hint="Before allowances and deductions" {...form.text("monthlyBasic")} />
+          <Select
+            label="Effective from"
+            required
+            value={values.month}
+            error={errors.month}
+            hint="Pay changes from the 1st of this month"
+            options={months}
+            onChange={e => form.set("month", e.target.value)}
+          />
+          <TextInput
+            label="Monthly basic"
+            required
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step={0.01}
+            hint="Before allowances and deductions"
+            {...form.text("monthlyBasic")}
+          />
         </div>
 
-        <Field label="Components" hint="Values start from each component's default. Percentages are of the monthly basic." error={errors.lines}>
+        <Field
+          label="Components"
+          hint="Values start from each component's default. Percentages are of the monthly basic."
+          error={errors.lines}
+        >
           <div className="stack-sm">
             {values.lines.length > 0 && (
               <table className="hr-lines-editor">
@@ -248,12 +288,21 @@ export function RevisionFormDrawer({
                             onChange={e => setLine(i, { value: e.target.value })}
                           />
                         </td>
-                        <td className="amount" style={{ color: c?.kind === "DEDUCTION" ? "var(--danger-text)" : undefined }}>
+                        <td
+                          className="amount"
+                          style={{ color: c?.kind === "DEDUCTION" ? "var(--danger-text)" : undefined }}
+                        >
                           {c?.kind === "DEDUCTION" ? "−" : ""}
                           {money(amount)}
                         </td>
                         <td>
-                          <Button size="sm" variant="ghost" icon={<X />} aria-label={`Remove ${c?.name ?? "component"}`} onClick={() => removeLine(i)} />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            icon={<X />}
+                            aria-label={`Remove ${c?.name ?? "component"}`}
+                            onClick={() => removeLine(i)}
+                          />
                         </td>
                       </tr>
                     );
@@ -265,7 +314,13 @@ export function RevisionFormDrawer({
               aria-label="Add a component"
               className="select-sm"
               value=""
-              placeholder={components.isLoading ? "Loading components…" : unused.length ? "Add a component…" : "Every component is added"}
+              placeholder={
+                components.isLoading
+                  ? "Loading components…"
+                  : unused.length
+                    ? "Add a component…"
+                    : "Every component is added"
+              }
               disabled={!unused.length}
               required
               options={unused.map(c => ({
@@ -294,7 +349,13 @@ export function RevisionFormDrawer({
         </div>
 
         <div className="form-grid">
-          <TextInput label="Bank account number" inputMode="numeric" maxLength={20} hint={keepHint(previous?.bankAccountNumber)} {...form.text("bankAccountNumber")} />
+          <TextInput
+            label="Bank account number"
+            inputMode="numeric"
+            maxLength={20}
+            hint={keepHint(previous?.bankAccountNumber)}
+            {...form.text("bankAccountNumber")}
+          />
           <TextInput
             label="IFSC"
             maxLength={11}

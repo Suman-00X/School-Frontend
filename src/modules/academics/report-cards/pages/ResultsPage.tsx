@@ -95,7 +95,11 @@ export default function ResultsPage() {
   }, [kind, papers.data, allSections, teaching]);
   const sectionCount = kind === "exam" && papers.data ? new Set(papers.data.map(p => p.sectionId)).size : null;
 
-  const versions = useApiList<Publication>(source ? sourcePaths(source).versions : "", { limit: 100 }, { enabled: !!source && perms.versions });
+  const versions = useApiList<Publication>(
+    source ? sourcePaths(source).versions : "",
+    { limit: 100 },
+    { enabled: !!source && perms.versions }
+  );
   const latest = versions.rows?.[0];
 
   const tabs: TabItem[] = [
@@ -189,7 +193,13 @@ export default function ResultsPage() {
       );
     switch (tab) {
       case "sheet":
-        return <ClassSheet source={source} sectionId={sectionId} onOpenStudent={s => setQuery({ tab: "student", studentId: s.studentId })} />;
+        return (
+          <ClassSheet
+            source={source}
+            sectionId={sectionId}
+            onOpenStudent={s => setQuery({ tab: "student", studentId: s.studentId })}
+          />
+        );
       case "student":
         return (
           <StudentPanel
@@ -201,15 +211,34 @@ export default function ResultsPage() {
           />
         );
       case "publication":
-        return <PublicationPanel source={source} canPublish={perms.publish} sectionCount={sectionCount} versions={versions} />;
+        return (
+          <PublicationPanel
+            source={source}
+            canPublish={perms.publish}
+            sectionCount={sectionCount}
+            versions={versions}
+          />
+        );
       case "changes":
         return <ChangesPanel source={source} sectionId={sectionId} versions={versions.rows ?? []} />;
       case "preview":
         return (
-          <PreviewPanel key={`${source.id}:${sectionId}`} source={source} sectionId={sectionId} initialPolicyId={get("policyId") || undefined} />
+          <PreviewPanel
+            key={`${source.id}:${sectionId}`}
+            source={source}
+            sectionId={sectionId}
+            initialPolicyId={get("policyId") || undefined}
+          />
         );
       case "hpc":
-        return <HolisticProgressPanel examId={source.id} sectionId={sectionId} studentId={get("card")} onOpen={id => setQuery({ card: id })} />;
+        return (
+          <HolisticProgressPanel
+            examId={source.id}
+            sectionId={sectionId}
+            studentId={get("card")}
+            onOpen={id => setQuery({ card: id })}
+          />
+        );
       case "snapshots":
         return <SnapshotsPanel source={source} sectionId={sectionId} versions={versions.rows ?? []} />;
       default:
@@ -229,7 +258,12 @@ export default function ResultsPage() {
             <div className="field">
               <span className="field-label">Results of</span>
               <div className="rc-toggle" role="group" aria-label="Results of">
-                <Button size="sm" variant={kind === "exam" ? "primary" : "default"} aria-pressed={kind === "exam"} onClick={() => pickSource("exam")}>
+                <Button
+                  size="sm"
+                  variant={kind === "exam" ? "primary" : "default"}
+                  aria-pressed={kind === "exam"}
+                  onClick={() => pickSource("exam")}
+                >
                   An exam
                 </Button>
                 <Button
@@ -250,7 +284,11 @@ export default function ResultsPage() {
               value={examId}
               required
               placeholder={examsLoading ? "Loading exams…" : "Pick an exam"}
-              options={exams.map(e => ({ value: e.id, label: e.examName, description: e.resultsPublishedAt ? "Published" : undefined }))}
+              options={exams.map(e => ({
+                value: e.id,
+                label: e.examName,
+                description: e.resultsPublishedAt ? "Published" : undefined
+              }))}
               onChange={e => setQuery({ examId: e.target.value, studentId: "", version: "" })}
             />
           ) : (
@@ -263,7 +301,10 @@ export default function ResultsPage() {
               options={(schemes.data ?? []).map(s => ({
                 value: s.id,
                 label: s.name,
-                description: [...s.exams.map(x => `${x.exam?.examName ?? "Exam"} ${x.weight}%`), ...(s.buckets ?? []).map(b => `${b.name} ${b.weight}%`)].join(" + ")
+                description: [
+                  ...s.exams.map(x => `${x.exam?.examName ?? "Exam"} ${x.weight}%`),
+                  ...(s.buckets ?? []).map(b => `${b.name} ${b.weight}%`)
+                ].join(" + ")
               }))}
               onChange={e => setQuery({ schemeId: e.target.value, studentId: "", version: "" })}
             />
@@ -276,7 +317,12 @@ export default function ResultsPage() {
             options={
               sectionOptions.length || !sectionId
                 ? sectionOptions
-                : [{ value: sectionId, label: sectionsById.get(sectionId) ? sectionTitle(sectionsById.get(sectionId)!) : "Section" }]
+                : [
+                    {
+                      value: sectionId,
+                      label: sectionsById.get(sectionId) ? sectionTitle(sectionsById.get(sectionId)!) : "Section"
+                    }
+                  ]
             }
             onChange={e => setQuery({ sectionId: e.target.value, studentId: "" })}
           />

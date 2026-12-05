@@ -65,9 +65,13 @@ export function ReviewStep({
               <div key={c.key} className="row" style={{ gap: 8 }}>
                 <strong>{cardName(c)}</strong>
                 <span>{enumLabel(c.relation)}</span>
-                <Badge tone={c.mode === "new" ? "info" : "neutral"}>{c.mode === "new" ? "New account" : "Existing"}</Badge>
+                <Badge tone={c.mode === "new" ? "info" : "neutral"}>
+                  {c.mode === "new" ? "New account" : "Existing"}
+                </Badge>
                 {c.isPrimaryContact && <Badge tone="primary">Primary contact</Badge>}
-                <span className="muted small">{c.mode === "new" ? c.person.email || c.person.phone : (c.parent?.user.email ?? c.parent?.user.phone)}</span>
+                <span className="muted small">
+                  {c.mode === "new" ? c.person.email || c.person.phone : (c.parent?.user.email ?? c.parent?.user.phone)}
+                </span>
               </div>
             ))}
           </div>

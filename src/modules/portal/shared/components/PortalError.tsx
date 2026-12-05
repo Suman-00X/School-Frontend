@@ -7,13 +7,33 @@ import { studentFullName, studentPath, useMyStudents } from "../api/students";
 /* What a child page shows when its call fails. The portal's 404s mean different things:
    "Student not found" (not your child), or no enrollment this year; a 422 usually means the
    school has no current year yet. Nothing is retried automatically. */
-export function PortalError({ error, onRetry, notEnrolled = "Not enrolled this year" }: { error: unknown; onRetry?: () => void; notEnrolled?: string }) {
+export function PortalError({
+  error,
+  onRetry,
+  notEnrolled = "Not enrolled this year"
+}: {
+  error: unknown;
+  onRetry?: () => void;
+  notEnrolled?: string;
+}) {
   if (isApiError(error)) {
     if (error.status === 404 && /^student not found/i.test(error.message)) return <NotLinked />;
     if (error.status === 404 && /enrollment/i.test(error.message))
-      return <EmptyState icon={<School />} title={notEnrolled} message="This page fills in once the school enrolls the student in a section." />;
+      return (
+        <EmptyState
+          icon={<School />}
+          title={notEnrolled}
+          message="This page fills in once the school enrolls the student in a section."
+        />
+      );
     if (error.status === 422 && /academic year/i.test(error.message))
-      return <EmptyState icon={<CalendarX2 />} title="The school has not set up this year yet" message="Please check again later." />;
+      return (
+        <EmptyState
+          icon={<CalendarX2 />}
+          title="The school has not set up this year yet"
+          message="Please check again later."
+        />
+      );
   }
   return <ErrorState error={error} onRetry={onRetry} />;
 }

@@ -13,7 +13,14 @@ export function MarkFreeDialog({
   locked,
   onClose
 }: {
-  target: { sectionId: string; sectionLabel: string; date: string; periodNumber: number; periodName: string; reason?: string } | null;
+  target: {
+    sectionId: string;
+    sectionLabel: string;
+    date: string;
+    periodNumber: number;
+    periodName: string;
+    reason?: string;
+  } | null;
   locked: boolean;
   onClose: () => void;
 }) {
@@ -63,11 +70,28 @@ export function MarkFreeDialog({
     >
       <div className="stack">
         <p className="muted">
-          {formatDate(target.date)}. A free period has no register: it is never a missing register and counts in nobody's attendance.
+          {formatDate(target.date)}. A free period has no register: it is never a missing register and counts in
+          nobody's attendance.
         </p>
-        <Textarea label="Reason" required rows={2} maxLength={300} value={reason} onChange={e => setReason(e.target.value)} placeholder="Science teacher on leave" error={undefined} />
+        <Textarea
+          label="Reason"
+          required
+          rows={2}
+          maxLength={300}
+          value={reason}
+          onChange={e => setReason(e.target.value)}
+          placeholder="Science teacher on leave"
+          error={undefined}
+        />
         {locked && (
-          <TextInput label="Reason for changing a locked date" required maxLength={500} value={override} onChange={e => setOverride(e.target.value)} error={undefined} />
+          <TextInput
+            label="Reason for changing a locked date"
+            required
+            maxLength={500}
+            value={override}
+            onChange={e => setOverride(e.target.value)}
+            error={undefined}
+          />
         )}
       </div>
     </Dialog>
@@ -122,11 +146,18 @@ export function RemoveFreeDialog({
     >
       <div className="stack">
         <p>
-          {target.label} of {target.sectionLabel} on {formatDate(target.date)} is no longer free ({target.reason}). Its register can then be taken, and it counts as
-          missing until it is.
+          {target.label} of {target.sectionLabel} on {formatDate(target.date)} is no longer free ({target.reason}). Its
+          register can then be taken, and it counts as missing until it is.
         </p>
         {locked && (
-          <TextInput label="Reason for changing a locked date" required maxLength={500} value={override} onChange={e => setOverride(e.target.value)} error={undefined} />
+          <TextInput
+            label="Reason for changing a locked date"
+            required
+            maxLength={500}
+            value={override}
+            onChange={e => setOverride(e.target.value)}
+            error={undefined}
+          />
         )}
       </div>
     </Dialog>

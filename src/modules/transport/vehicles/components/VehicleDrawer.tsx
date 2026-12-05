@@ -4,7 +4,13 @@ import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, RadioGroup, Field, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES, VEHICLE_STATUSES, routeLabel, type VehicleStatus } from "../../shared/utils/format";
+import {
+  VEHICLE_STATUS_LABELS,
+  VEHICLE_STATUS_TONES,
+  VEHICLE_STATUSES,
+  routeLabel,
+  type VehicleStatus
+} from "../../shared/utils/format";
 import { createVehicle, updateVehicle, type Vehicle, type VehicleInput } from "../api/vehicles";
 import { DocumentBadges } from "./DocumentBadges";
 
@@ -75,7 +81,11 @@ const toValues = (v: Vehicle): Values => ({
 
 /* The whole body for a new vehicle (empty optional fields left out) */
 function createBody(v: Values): VehicleInput {
-  const body: VehicleInput = { registrationNumber: v.registrationNumber.trim(), capacity: Number(v.capacity), status: v.status };
+  const body: VehicleInput = {
+    registrationNumber: v.registrationNumber.trim(),
+    capacity: Number(v.capacity),
+    status: v.status
+  };
   for (const k of NULLABLE) if (v[k].trim()) body[k] = v[k].trim();
   if (v.notes.trim()) body.notes = v.notes.trim();
   return body;
@@ -84,7 +94,8 @@ function createBody(v: Values): VehicleInput {
 /* Only what changed; cleared optional fields become null (notes: "", the API refuses null there) */
 function patchBody(before: Values, now: Values): Partial<VehicleInput> {
   const out: Partial<VehicleInput> = {};
-  if (now.registrationNumber.trim() !== before.registrationNumber) out.registrationNumber = now.registrationNumber.trim();
+  if (now.registrationNumber.trim() !== before.registrationNumber)
+    out.registrationNumber = now.registrationNumber.trim();
   if (now.capacity.trim() !== before.capacity) out.capacity = Number(now.capacity);
   if (now.status !== before.status) out.status = now.status;
   for (const k of NULLABLE) if (now[k].trim() !== before[k]) out[k] = now[k].trim() || null;
@@ -106,7 +117,12 @@ function fieldOf(err: unknown): string | null {
 const STATUS_OPTIONS = VEHICLE_STATUSES.map(s => ({
   value: s,
   label: VEHICLE_STATUS_LABELS[s],
-  description: s === "ACTIVE" ? "On the road" : s === "IN_MAINTENANCE" ? "Off the road for now; keeps its route" : "No longer used; must not serve a route"
+  description:
+    s === "ACTIVE"
+      ? "On the road"
+      : s === "IN_MAINTENANCE"
+        ? "Off the road for now; keeps its route"
+        : "No longer used; must not serve a route"
 }));
 
 /* TR-01 drawer: add (vehicle = null), view, or edit one vehicle. Readers see it read-only. */
@@ -146,7 +162,8 @@ export function VehicleDrawer({
     const seats = Number(values.capacity);
     if (!values.capacity.trim()) e.capacity = "Enter the number of seats";
     else if (!Number.isInteger(seats) || seats < 1 || seats > 200) e.capacity = "A whole number from 1 to 200";
-    if (values.status === "RETIRED" && route) e.status = `Serves ${routeLabel(route)}: give the route another vehicle first`;
+    if (values.status === "RETIRED" && route)
+      e.status = `Serves ${routeLabel(route)}: give the route another vehicle first`;
     form.setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -168,7 +185,8 @@ export function VehicleDrawer({
       onClose();
     };
     if (!vehicle) create.mutate(createBody(values), { onSuccess: done, onError });
-    else if (changes && Object.keys(changes).length) update.mutate({ id: vehicle.id, ...changes }, { onSuccess: done, onError });
+    else if (changes && Object.keys(changes).length)
+      update.mutate({ id: vehicle.id, ...changes }, { onSuccess: done, onError });
   };
 
   const title = vehicle ? <span className="mono">{vehicle.registrationNumber}</span> : "New vehicle";
@@ -191,36 +209,40 @@ export function VehicleDrawer({
     return (
       <Drawer open={open} onClose={onClose} title={title} subtitle={subtitle}>
         <div className="stack">
-            <DescriptionList
-              items={[
-                { label: "Make", value: vehicle.make },
-                { label: "Model", value: vehicle.model },
-                { label: "Seats", value: vehicle.capacity }
-              ]}
-            />
-            <div className="section-title">Crew</div>
-            <DescriptionList
-              items={[
-                { label: "Driver", value: vehicle.driverName },
-                { label: "Driver phone", value: vehicle.driverPhone },
-                { label: "Driving licence", value: vehicle.driverLicenseNumber },
-                { label: "Attendant", value: vehicle.attendantName },
-                { label: "Attendant phone", value: vehicle.attendantPhone }
-              ]}
-            />
-            <div className="section-title">Compliance</div>
-            <DescriptionList
-              items={[
-                { label: "Insurance until", value: formatDate(vehicle.insuranceExpiresOn) },
-                { label: "Fitness certificate until", value: formatDate(vehicle.fitnessCertificateExpiresOn) },
-                { label: "Permit until", value: formatDate(vehicle.permitExpiresOn) },
-                {
-                  label: "Due soon",
-                  value: vehicle.expiringDocuments.length ? <DocumentBadges documents={vehicle.expiringDocuments} /> : "Nothing in the next 30 days"
-                }
-              ]}
-            />
-            <DescriptionList columns={1} items={[{ label: "Notes", value: vehicle.notes }]} />
+          <DescriptionList
+            items={[
+              { label: "Make", value: vehicle.make },
+              { label: "Model", value: vehicle.model },
+              { label: "Seats", value: vehicle.capacity }
+            ]}
+          />
+          <div className="section-title">Crew</div>
+          <DescriptionList
+            items={[
+              { label: "Driver", value: vehicle.driverName },
+              { label: "Driver phone", value: vehicle.driverPhone },
+              { label: "Driving licence", value: vehicle.driverLicenseNumber },
+              { label: "Attendant", value: vehicle.attendantName },
+              { label: "Attendant phone", value: vehicle.attendantPhone }
+            ]}
+          />
+          <div className="section-title">Compliance</div>
+          <DescriptionList
+            items={[
+              { label: "Insurance until", value: formatDate(vehicle.insuranceExpiresOn) },
+              { label: "Fitness certificate until", value: formatDate(vehicle.fitnessCertificateExpiresOn) },
+              { label: "Permit until", value: formatDate(vehicle.permitExpiresOn) },
+              {
+                label: "Due soon",
+                value: vehicle.expiringDocuments.length ? (
+                  <DocumentBadges documents={vehicle.expiringDocuments} />
+                ) : (
+                  "Nothing in the next 30 days"
+                )
+              }
+            ]}
+          />
+          <DescriptionList columns={1} items={[{ label: "Notes", value: vehicle.notes }]} />
         </div>
       </Drawer>
     );
@@ -255,19 +277,38 @@ export function VehicleDrawer({
             className="mono"
             {...form.text("registrationNumber")}
           />
-          <TextInput label="Seats" type="number" inputMode="numeric" min={1} max={200} required hint="Students it can carry" {...form.text("capacity")} />
+          <TextInput
+            label="Seats"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={200}
+            required
+            hint="Students it can carry"
+            {...form.text("capacity")}
+          />
           <TextInput label="Make" maxLength={100} placeholder="e.g. Tata" {...form.text("make")} />
           <TextInput label="Model" maxLength={100} placeholder="e.g. Starbus 41" {...form.text("model")} />
         </div>
         <Field label="Status" error={errors.status}>
-          <RadioGroup aria-label="Status" options={STATUS_OPTIONS} value={values.status} onChange={v => form.set("status", v)} />
+          <RadioGroup
+            aria-label="Status"
+            options={STATUS_OPTIONS}
+            value={values.status}
+            onChange={v => form.set("status", v)}
+          />
         </Field>
 
         <div className="section-title">Crew</div>
         <div className="form-grid">
           <TextInput label="Driver" maxLength={100} {...form.text("driverName")} />
           <TextInput label="Driver phone" type="tel" maxLength={20} {...form.text("driverPhone")} />
-          <TextInput label="Driving licence number" maxLength={50} {...form.text("driverLicenseNumber")} fieldClassName="span-2" />
+          <TextInput
+            label="Driving licence number"
+            maxLength={50}
+            {...form.text("driverLicenseNumber")}
+            fieldClassName="span-2"
+          />
           <TextInput label="Attendant" maxLength={100} {...form.text("attendantName")} />
           <TextInput label="Attendant phone" type="tel" maxLength={20} {...form.text("attendantPhone")} />
         </div>
@@ -275,7 +316,11 @@ export function VehicleDrawer({
         <div className="section-title">Compliance dates</div>
         <div className="form-grid">
           <TextInput label="Insurance valid until" type="date" {...form.text("insuranceExpiresOn")} />
-          <TextInput label="Fitness certificate valid until" type="date" {...form.text("fitnessCertificateExpiresOn")} />
+          <TextInput
+            label="Fitness certificate valid until"
+            type="date"
+            {...form.text("fitnessCertificateExpiresOn")}
+          />
           <TextInput label="Permit valid until" type="date" {...form.text("permitExpiresOn")} />
         </div>
 

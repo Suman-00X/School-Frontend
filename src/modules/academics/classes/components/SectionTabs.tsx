@@ -9,7 +9,11 @@ import { useApiGet, useApiList } from "@/common/hooks";
 import { Badge, DataTable, DescriptionList, EmptyState, PersonCell, SkeletonBlock, ErrorState } from "@/common/ui";
 import { plural } from "@/common/utils/format";
 import { useSectionSubjects, type SectionSubject } from "../../section-subjects/api/sectionSubjects";
-import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../../teacher-assignments/api/teacherAssignments";
+import {
+  TEACHER_ASSIGNMENTS_PATH,
+  teacherName,
+  type TeacherAssignment
+} from "../../teacher-assignments/api/teacherAssignments";
 import { admissionLabel, studentLabel, useRoster, type Enrollment } from "../../enrollments/api/enrollments";
 import { sectionGridPath, type SectionTimetable } from "../../timetable/api/timetable";
 import { TimetableGrid } from "../../timetable/components/TimetableGrid";
@@ -29,7 +33,10 @@ export function SectionSubjectsTab({ section }: { section: Section }) {
   const weekly = (rows ?? []).reduce((n, r) => n + (r.weeklyNoOfClasses ?? 0), 0);
   return (
     <div className="stack-sm">
-      <Summary>{rows && (rows.length ? `${plural(rows.length, "subject")} · ${plural(weekly, "class", "classes")} a week` : "")}</Summary>
+      <Summary>
+        {rows &&
+          (rows.length ? `${plural(rows.length, "subject")} · ${plural(weekly, "class", "classes")} a week` : "")}
+      </Summary>
       <div className="card card-flush">
         <DataTable<SectionSubject>
           rows={rows}
@@ -38,7 +45,11 @@ export function SectionSubjectsTab({ section }: { section: Section }) {
           error={list.error}
           onRetry={() => void list.refetch()}
           empty={
-            <EmptyState icon={<BookOpen />} title="No subjects yet" message="Add the subjects this section is taught under Setup › Curriculum." />
+            <EmptyState
+              icon={<BookOpen />}
+              title="No subjects yet"
+              message="Add the subjects this section is taught under Setup › Curriculum."
+            />
           }
           columns={[
             {
@@ -107,7 +118,11 @@ export function SectionTeachersTab({ section }: { section: Section }) {
         ]}
       />
       <Summary>
-        {rows && rows.length > 0 && (unassigned ? `${unassigned} of ${plural(rows.length, "subject")} have no teacher` : "Every subject has a teacher")}
+        {rows &&
+          rows.length > 0 &&
+          (unassigned
+            ? `${unassigned} of ${plural(rows.length, "subject")} have no teacher`
+            : "Every subject has a teacher")}
       </Summary>
       <div className="card card-flush">
         <DataTable<Row>
@@ -119,7 +134,13 @@ export function SectionTeachersTab({ section }: { section: Section }) {
             void subjects.refetch();
             void assignments.refetch();
           }}
-          empty={<EmptyState icon={<UserRound />} title="No subjects yet" message="Add this section's subjects first, then assign who teaches each one." />}
+          empty={
+            <EmptyState
+              icon={<UserRound />}
+              title="No subjects yet"
+              message="Add this section's subjects first, then assign who teaches each one."
+            />
+          }
           columns={[
             {
               key: "subject",
@@ -160,7 +181,9 @@ export function SectionStudentsTab({ section }: { section: Section }) {
 
   return (
     <div className="stack-sm">
-      <Summary>{active && (all!.length ? `${active.length}${capacity} active${left ? ` · ${left} left` : ""}` : "")}</Summary>
+      <Summary>
+        {active && (all!.length ? `${active.length}${capacity} active${left ? ` · ${left} left` : ""}` : "")}
+      </Summary>
       <div className="card card-flush">
         <DataTable<Enrollment>
           rows={active}
@@ -172,7 +195,11 @@ export function SectionStudentsTab({ section }: { section: Section }) {
             <EmptyState
               icon={<Users />}
               title={all?.length ? "No active students" : "No students yet"}
-              message={all?.length ? "Everyone enrolled has left this section." : "Admit or enroll students, or promote last year's section into this one."}
+              message={
+                all?.length
+                  ? "Everyone enrolled has left this section."
+                  : "Admit or enroll students, or promote last year's section into this one."
+              }
             />
           }
           columns={[
@@ -214,8 +241,21 @@ export function SectionTimetableTab({ section }: { section: Section }) {
   if (grid.isLoading) body = <SkeletonBlock lines={6} />;
   else if (grid.error) body = <ErrorState error={grid.error} onRetry={() => void grid.refetch()} />;
   else if (!g || !g.periods.length)
-    body = <EmptyState icon={<Clock />} title="No bell schedule yet" message="Add the periods of the school day under Setup › Periods." />;
-  else if (!lessons) body = <EmptyState icon={<CalendarDays />} title="No lessons yet" message="Place this section's lessons on the Timetable page." />;
+    body = (
+      <EmptyState
+        icon={<Clock />}
+        title="No bell schedule yet"
+        message="Add the periods of the school day under Setup › Periods."
+      />
+    );
+  else if (!lessons)
+    body = (
+      <EmptyState
+        icon={<CalendarDays />}
+        title="No lessons yet"
+        message="Place this section's lessons on the Timetable page."
+      />
+    );
   else body = <TimetableGrid grid={g} show="teacher" aria-label={`${g.section.name} timetable`} />;
   return (
     <div className="stack-sm">

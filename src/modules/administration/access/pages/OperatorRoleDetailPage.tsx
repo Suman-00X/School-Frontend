@@ -18,7 +18,13 @@ import {
   useToast
 } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { useDeleteOperatorRole, useGrantableCatalogue, useOperatorRole, type OperatorRole, type PermissionDetail } from "../api/access";
+import {
+  useDeleteOperatorRole,
+  useGrantableCatalogue,
+  useOperatorRole,
+  type OperatorRole,
+  type PermissionDetail
+} from "../api/access";
 import { ASSIGNMENTS_PATH, ROLES_PATH, rolePath } from "../utils/paths";
 import "../access.css";
 

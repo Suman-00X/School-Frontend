@@ -5,11 +5,19 @@ import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Button, Card, Select, useToast } from "@/common/ui";
 import { CHANNEL_META, OUTBOUND_CHANNELS, type OutboundChannel } from "../../shared/utils/channels";
-import { MESSAGING_PATH, ROUTABLE_META, ROUTABLE_TYPES, updateMessagingSettings, type MessagingSettings, type RoutableType } from "../api/messaging";
+import {
+  MESSAGING_PATH,
+  ROUTABLE_META,
+  ROUTABLE_TYPES,
+  updateMessagingSettings,
+  type MessagingSettings,
+  type RoutableType
+} from "../api/messaging";
 
 type Routes = Partial<Record<RoutableType, OutboundChannel[]>>;
 
-const same = (a: OutboundChannel[] = [], b: OutboundChannel[] = []) => a.length === b.length && a.every((c, i) => c === b[i]);
+const same = (a: OutboundChannel[] = [], b: OutboundChannel[] = []) =>
+  a.length === b.length && a.every((c, i) => c === b[i]);
 
 /* One alert or message type: its channels in order, moved with up/down, added from a dropdown */
 function OrderRow({
@@ -31,12 +39,20 @@ function OrderRow({
   };
   const meta = ROUTABLE_META[type];
   return (
-    <div className="row-between" style={{ padding: "12px 16px", borderTop: "1px solid var(--border)", alignItems: "center", gap: 16 }}>
+    <div
+      className="row-between"
+      style={{ padding: "12px 16px", borderTop: "1px solid var(--border)", alignItems: "center", gap: 16 }}
+    >
       <div style={{ minWidth: 200, flex: "1 1 200px" }}>
         <div>{meta.label}</div>
         <div className="small muted">{meta.hint}</div>
       </div>
-      <div className="row" style={{ gap: 6, flex: "2 1 360px", justifyContent: "flex-end" }} role="list" aria-label={`${meta.label}: channels in order`}>
+      <div
+        className="row"
+        style={{ gap: 6, flex: "2 1 360px", justifyContent: "flex-end" }}
+        role="list"
+        aria-label={`${meta.label}: channels in order`}
+      >
         {order.length === 0 && <span className="small muted">No order: the usual channels, all at once</span>}
         {order.map((c, i) => {
           const Icon = CHANNEL_META[c].icon;
@@ -49,7 +65,14 @@ function OrderRow({
                 {CHANNEL_META[c].label}
                 {editable && (
                   <>
-                    <Button size="sm" variant="ghost" icon={<ArrowUp />} disabled={i === 0} aria-label={`Move ${CHANNEL_META[c].label} earlier`} onClick={() => move(i, -1)} />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<ArrowUp />}
+                      disabled={i === 0}
+                      aria-label={`Move ${CHANNEL_META[c].label} earlier`}
+                      onClick={() => move(i, -1)}
+                    />
                     <Button
                       size="sm"
                       variant="ghost"
@@ -58,7 +81,13 @@ function OrderRow({
                       aria-label={`Move ${CHANNEL_META[c].label} later`}
                       onClick={() => move(i, 1)}
                     />
-                    <Button size="sm" variant="ghost" icon={<X />} aria-label={`Remove ${CHANNEL_META[c].label}`} onClick={() => onChange(order.filter(x => x !== c))} />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<X />}
+                      aria-label={`Remove ${CHANNEL_META[c].label}`}
+                      onClick={() => onChange(order.filter(x => x !== c))}
+                    />
                   </>
                 )}
               </span>
@@ -110,9 +139,9 @@ export function FallbackSection({ settings }: { settings: MessagingSettings }) {
   return (
     <div className="stack">
       <Alert tone="info">
-        An alert goes by the first channel; the next is tried when one is skipped (no consent or opt-in, no number, template not
-        registered, monthly limit) or reported failed. For announcements and staff messages the order only orders the channels the
-        sender picked. Every message is in the app inbox as well.
+        An alert goes by the first channel; the next is tried when one is skipped (no consent or opt-in, no number,
+        template not registered, monthly limit) or reported failed. For announcements and staff messages the order only
+        orders the channels the sender picked. Every message is in the app inbox as well.
       </Alert>
       <Card
         flush
@@ -136,7 +165,13 @@ export function FallbackSection({ settings }: { settings: MessagingSettings }) {
       >
         <div>
           {types.map(type => (
-            <OrderRow key={type} type={type} order={routes[type] ?? []} editable={editable} onChange={next => setRoutes(r => ({ ...r, [type]: next }))} />
+            <OrderRow
+              key={type}
+              type={type}
+              order={routes[type] ?? []}
+              editable={editable}
+              onChange={next => setRoutes(r => ({ ...r, [type]: next }))}
+            />
           ))}
         </div>
       </Card>

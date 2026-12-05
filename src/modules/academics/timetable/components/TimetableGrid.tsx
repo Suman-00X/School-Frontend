@@ -7,7 +7,10 @@ import "./timetable.css";
 /* ISO weekday (1 = Monday) and "HH:MM" on this device */
 const nowParts = () => {
   const d = new Date();
-  return { weekday: d.getDay() === 0 ? 7 : d.getDay(), time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` };
+  return {
+    weekday: d.getDay() === 0 ? 7 : d.getDay(),
+    time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+  };
 };
 
 /* A weekly timetable: periods (bell order) down, school days across. Breaks are thin grey rows.
@@ -36,7 +39,9 @@ export function TimetableGrid({
   "aria-label"?: string;
 }) {
   const now = highlightNow ? nowParts() : null;
-  const periods = [...grid.periods].sort((a, b) => a.startTime.localeCompare(b.startTime) || a.periodNumber - b.periodNumber);
+  const periods = [...grid.periods].sort(
+    (a, b) => a.startTime.localeCompare(b.startTime) || a.periodNumber - b.periodNumber
+  );
   const isNow = (day: GridDay, p: GridPeriod) =>
     !!now && day.weekday === now.weekday && hhmm(p.startTime) <= now.time && now.time < hhmm(p.endTime);
 
@@ -77,13 +82,26 @@ export function TimetableGrid({
                 {grid.days.map(d => {
                   const slot = d.slots.find(s => s.period.id === p.id) ?? null;
                   const error = errors?.[cellKey(d.weekday, p.id)];
-                  const second = slot ? [show === "teacher" ? slot.teacher?.name : slot.section?.name, slot.room].filter(Boolean).join(" · ") : "";
-                  const classes = ["tt-cell", slot ? "has-lesson" : "is-empty", error && "has-error", isNow(d, p) && "is-now", onCellClick && "is-clickable", slot && slotClassName?.(slot)]
+                  const second = slot
+                    ? [show === "teacher" ? slot.teacher?.name : slot.section?.name, slot.room]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "";
+                  const classes = [
+                    "tt-cell",
+                    slot ? "has-lesson" : "is-empty",
+                    error && "has-error",
+                    isNow(d, p) && "is-now",
+                    onCellClick && "is-clickable",
+                    slot && slotClassName?.(slot)
+                  ]
                     .filter(Boolean)
                     .join(" ");
                   const body = (
                     <>
-                      <span className="tt-subject">{slot ? (slot.subject?.subjectName ?? "Lesson") : onCellClick ? <Plus aria-hidden /> : ""}</span>
+                      <span className="tt-subject">
+                        {slot ? (slot.subject?.subjectName ?? "Lesson") : onCellClick ? <Plus aria-hidden /> : ""}
+                      </span>
                       <span className={`tt-sub${error ? " tt-error" : ""}`} title={error ?? second}>
                         {error ?? second}
                       </span>
@@ -96,7 +114,11 @@ export function TimetableGrid({
                           type="button"
                           className={classes}
                           onClick={() => onCellClick(d, p, slot)}
-                          aria-label={slot ? `${d.name} ${p.name}: ${slot.subject?.subjectName ?? "lesson"}${second ? `, ${second}` : ""}` : `Add a lesson on ${d.name} ${p.name}`}
+                          aria-label={
+                            slot
+                              ? `${d.name} ${p.name}: ${slot.subject?.subjectName ?? "lesson"}${second ? `, ${second}` : ""}`
+                              : `Add a lesson on ${d.name} ${p.name}`
+                          }
                         >
                           {body}
                         </button>

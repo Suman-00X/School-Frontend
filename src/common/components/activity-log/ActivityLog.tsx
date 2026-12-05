@@ -54,7 +54,8 @@ type Fixed = { userId?: string; entityId?: string };
 
 /* Sign-in events have no catalogue label */
 const EVENT_LABELS: Record<string, string> = { "auth.login": "Signed in", "auth.login.failed": "Failed sign-in" };
-const actionLabel = (e: AuditEntry) => e.action ?? EVENT_LABELS[e.permission] ?? <span className="mono">{e.permission}</span>;
+const actionLabel = (e: AuditEntry) =>
+  e.action ?? EVENT_LABELS[e.permission] ?? <span className="mono">{e.permission}</span>;
 
 export function ActivityLog({
   basePath,
@@ -156,7 +157,9 @@ export function ActivityLog({
         </div>
       )
     },
-    ...(showModuleFilter ? [{ key: "module", header: "Module", render: (e: AuditEntry) => <span className="badge">{e.module}</span> }] : []),
+    ...(showModuleFilter
+      ? [{ key: "module", header: "Module", render: (e: AuditEntry) => <span className="badge">{e.module}</span> }]
+      : []),
     { key: "action", header: "Action", render: e => actionLabel(e) },
     { key: "summary", header: "What happened", render: e => e.summary ?? <span className="muted">—</span> },
     { key: "method", header: "", width: 90, render: e => <MethodBadge method={e.method} /> }
@@ -164,7 +167,7 @@ export function ActivityLog({
 
   const personName = (id: string) => {
     const p = people.rows?.find(u => u.id === id);
-    return p ? `${p.firstName} ${p.lastName}` : list.rows?.find(e => e.userId === id)?.actor?.name ?? "this person";
+    return p ? `${p.firstName} ${p.lastName}` : (list.rows?.find(e => e.userId === id)?.actor?.name ?? "this person");
   };
 
   return (
@@ -193,7 +196,12 @@ export function ActivityLog({
               />
             )}
             {!fixed?.userId && !can("users.accounts.read") && (
-              <ClearableField label="Person" value={params.userId ? personName(params.userId) : ""} placeholder="Anyone" onClear={() => setParam("userId", "")} />
+              <ClearableField
+                label="Person"
+                value={params.userId ? personName(params.userId) : ""}
+                placeholder="Anyone"
+                onClear={() => setParam("userId", "")}
+              />
             )}
             {!fixed?.entityId && (
               <ClearableField
@@ -210,7 +218,9 @@ export function ActivityLog({
               fieldClassName="filter-wide"
               value={params.permission}
               onChange={e => setParam("permission", e.target.value)}
-              placeholder={catalogueModule ? (catalogue.isLoading ? "Loading actions…" : "Any action") : "Pick a module first"}
+              placeholder={
+                catalogueModule ? (catalogue.isLoading ? "Loading actions…" : "Any action") : "Pick a module first"
+              }
               disabled={actionOptions.length === 0}
               options={
                 /* A permission from a link that isn't in the catalogue still shows */
@@ -227,11 +237,27 @@ export function ActivityLog({
               placeholder="Any"
               options={KINDS}
             />
-            <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
-            <TextInput label="To" type="date" className="input-sm" value={params.to} onChange={e => setParam("to", e.target.value)} />
+            <TextInput
+              label="From"
+              type="date"
+              className="input-sm"
+              value={params.from}
+              onChange={e => setParam("from", e.target.value)}
+            />
+            <TextInput
+              label="To"
+              type="date"
+              className="input-sm"
+              value={params.to}
+              onChange={e => setParam("to", e.target.value)}
+            />
             <div className="field" style={{ flex: 1, minWidth: 200 }}>
               <span className="field-label">Search</span>
-              <SearchInput placeholder="Words in the summary" value={searchText} onChange={e => setSearchText(e.target.value)} />
+              <SearchInput
+                placeholder="Words in the summary"
+                value={searchText}
+                onChange={e => setSearchText(e.target.value)}
+              />
             </div>
           </div>
         </>
@@ -252,10 +278,14 @@ export function ActivityLog({
         basePath={basePath}
         id={openId}
         onClose={() => setOpenId(null)}
-        onFilter={compact ? undefined : f => {
-          setOpenId(null);
-          setParams(f);
-        }}
+        onFilter={
+          compact
+            ? undefined
+            : f => {
+                setOpenId(null);
+                setParams(f);
+              }
+        }
       />
     </Card>
   );
@@ -315,14 +345,27 @@ function EntryDrawer({
   const entry = useApiGet<AuditEntry>(id ? `${basePath}/${id}` : null);
   const e = entry.data;
   return (
-    <Drawer open={!!id} onClose={onClose} title={e?.summary ?? e?.action ?? "Activity entry"} subtitle={e ? formatDateTime(e.createdAt) : undefined} wide>
+    <Drawer
+      open={!!id}
+      onClose={onClose}
+      title={e?.summary ?? e?.action ?? "Activity entry"}
+      subtitle={e ? formatDateTime(e.createdAt) : undefined}
+      wide
+    >
       {entry.isLoading && <SkeletonBlock lines={8} />}
       {entry.error && <ErrorState error={entry.error} onRetry={() => void entry.refetch()} />}
       {e && (
         <div className="stack">
           <DescriptionList
             items={[
-              { label: "Who", value: e.actor?.name ? <span className="row">{e.actor.name} <RoleBadge role={e.actor.role ?? e.role} /></span> : null },
+              {
+                label: "Who",
+                value: e.actor?.name ? (
+                  <span className="row">
+                    {e.actor.name} <RoleBadge role={e.actor.role ?? e.role} />
+                  </span>
+                ) : null
+              },
               { label: "Module", value: e.module },
               { label: "Action", value: actionLabel(e) },
               { label: "Permission", value: <span className="mono">{e.permission}</span> },

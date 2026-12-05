@@ -34,18 +34,29 @@ const opts = { invalidate: CIRCULATION_INVALIDATES };
 
 export const useIssue = () => useApiMutation((body: IssueInput) => api.post<LoanDetail>(LOANS_PATH, body), opts);
 
-export const useReturn = () => useApiMutation(({ id, ...body }: ReturnInput) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/return`, body), opts);
+export const useReturn = () =>
+  useApiMutation(({ id, ...body }: ReturnInput) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/return`, body), opts);
 
 export const useRenew = () => useApiMutation((id: string) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/renewal`), opts);
 
 export const useRecordFound = () =>
-  useApiMutation(({ id, notes }: { id: string; notes?: string }) => api.post<LoanRecovery>(`${LOANS_PATH}/${id}/recovery`, notes ? { notes } : {}), opts);
+  useApiMutation(
+    ({ id, notes }: { id: string; notes?: string }) =>
+      api.post<LoanRecovery>(`${LOANS_PATH}/${id}/recovery`, notes ? { notes } : {}),
+    opts
+  );
 
 export const usePayFine = () =>
-  useApiMutation(({ id, ...body }: PayInput) => api.post<FinePaymentResult>(`${LOANS_PATH}/${id}/fine-payment`, body), opts);
+  useApiMutation(
+    ({ id, ...body }: PayInput) => api.post<FinePaymentResult>(`${LOANS_PATH}/${id}/fine-payment`, body),
+    opts
+  );
 
 export const useWaiveFine = () =>
-  useApiMutation(({ id, ...body }: WaiveInput) => api.post<FineWaiverResult>(`${LOANS_PATH}/${id}/fine-waiver`, body), opts);
+  useApiMutation(
+    ({ id, ...body }: WaiveInput) => api.post<FineWaiverResult>(`${LOANS_PATH}/${id}/fine-waiver`, body),
+    opts
+  );
 
 /* The open loan of a copy (return mode) */
 export async function findOpenLoan(copyId: string): Promise<Loan | null> {

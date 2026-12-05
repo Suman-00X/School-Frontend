@@ -8,7 +8,11 @@ import { sittingRow, valuesFor } from "../../utils/examTimetable";
 import { AgentBadge, RunStatusBadge } from "../RunBits";
 
 const ALIGN_OPTIONS: { value: ExamAlign; label: string; description: string }[] = [
-  { value: "CLASS", label: "By class", description: "Every section of a class sits a subject together: one question paper" },
+  {
+    value: "CLASS",
+    label: "By class",
+    description: "Every section of a class sits a subject together: one question paper"
+  },
   { value: "SCHOOL", label: "Whole school", description: "Every section sits a subject at the same time" },
   { value: "NONE", label: "Each section on its own", description: "Sections' papers are placed independently" }
 ];
@@ -69,8 +73,20 @@ function Sittings({ rules }: { rules: ExamRules }) {
               required
               error={errors[`sessions.${s.key}.name`]}
             />
-            <TextInput aria-label="Starts at" type="time" value={s.startTime} onChange={e => setSitting(s.key, { startTime: e.target.value })} error={errors[`sessions.${s.key}.startTime`]} />
-            <TextInput aria-label="Ends at" type="time" value={s.endTime} onChange={e => setSitting(s.key, { endTime: e.target.value })} error={errors[`sessions.${s.key}.endTime`]} />
+            <TextInput
+              aria-label="Starts at"
+              type="time"
+              value={s.startTime}
+              onChange={e => setSitting(s.key, { startTime: e.target.value })}
+              error={errors[`sessions.${s.key}.startTime`]}
+            />
+            <TextInput
+              aria-label="Ends at"
+              type="time"
+              value={s.endTime}
+              onChange={e => setSitting(s.key, { endTime: e.target.value })}
+              error={errors[`sessions.${s.key}.endTime`]}
+            />
             <Button
               variant="ghost"
               size="sm"
@@ -89,7 +105,12 @@ function Sittings({ rules }: { rules: ExamRules }) {
               size="sm"
               variant="ghost"
               icon={<Plus />}
-              onClick={() => set("sessions", [...values.sessions, sittingRow({ name: sittingCount === 1 ? "Afternoon" : "", startTime: "", endTime: "" })])}
+              onClick={() =>
+                set("sessions", [
+                  ...values.sessions,
+                  sittingRow({ name: sittingCount === 1 ? "Afternoon" : "", startTime: "", endTime: "" })
+                ])
+              }
             >
               Add a sitting
             </Button>
@@ -120,7 +141,13 @@ export function ExamRulesForm({
   const sittingCount = values.sessions.length;
   return (
     <form className="stack" onSubmit={e => e.preventDefault()} noValidate>
-      {last && <LastDraft last={last} onUseRules={() => setValues(valuesFor(exam, last.request))} onOpen={() => onOpenRun(last.id)} />}
+      {last && (
+        <LastDraft
+          last={last}
+          onUseRules={() => setValues(valuesFor(exam, last.request))}
+          onOpen={() => onOpenRun(last.id)}
+        />
+      )}
       <div className="form-grid">
         <TextInput
           label="First day"
@@ -151,17 +178,37 @@ export function ExamRulesForm({
           required
           value={values.maxPapersPerDay}
           onChange={e => set("maxPapersPerDay", e.target.value)}
-          options={Array.from({ length: sittingCount }, (_, i) => ({ value: String(i + 1), label: plural(i + 1, "paper") }))}
+          options={Array.from({ length: sittingCount }, (_, i) => ({
+            value: String(i + 1),
+            label: plural(i + 1, "paper")
+          }))}
           hint="For each section; at most one a sitting"
         />
-        <Select label="Free days between papers" required value={values.minGapDays} onChange={e => set("minGapDays", e.target.value)} options={GAP_OPTIONS} hint="For each section" />
+        <Select
+          label="Free days between papers"
+          required
+          value={values.minGapDays}
+          onChange={e => set("minGapDays", e.target.value)}
+          options={GAP_OPTIONS}
+          hint="For each section"
+        />
       </div>
 
       <Field label="Who sits a subject together">
-        <RadioGroup aria-label="Who sits a subject together" options={ALIGN_OPTIONS} value={values.align} onChange={v => set("align", v)} />
+        <RadioGroup
+          aria-label="Who sits a subject together"
+          options={ALIGN_OPTIONS}
+          value={values.align}
+          onChange={v => set("align", v)}
+        />
       </Field>
       <Field label="Over the window">
-        <RadioGroup aria-label="Over the window" options={SPREAD_OPTIONS} value={values.spread} onChange={v => set("spread", v)} />
+        <RadioGroup
+          aria-label="Over the window"
+          options={SPREAD_OPTIONS}
+          value={values.spread}
+          onChange={v => set("spread", v)}
+        />
       </Field>
 
       <MultiSelect
@@ -174,7 +221,11 @@ export function ExamRulesForm({
         hint="Subjects that should have a free school day before them, when possible"
       />
       <Checkbox
-        label={scheduled ? `Keep the ${plural(scheduled, "paper")} that already have a date and time` : "Keep papers that already have a date and time (none yet)"}
+        label={
+          scheduled
+            ? `Keep the ${plural(scheduled, "paper")} that already have a date and time`
+            : "Keep papers that already have a date and time (none yet)"
+        }
         checked={values.keepScheduled}
         disabled={!scheduled}
         onChange={e => set("keepScheduled", e.target.checked)}

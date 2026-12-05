@@ -116,7 +116,8 @@ export function validatePerson(v: PersonValues, contact: ContactRule = "email"):
   if (!v.lastName.trim()) e.lastName = "is required";
   if (!v.email.trim()) {
     if (contact === "email") e.email = "is required";
-    else if (contact === "emailOrPhone" && !v.phone.trim()) e.phone = "or email is required: the school needs a way to reach the parent";
+    else if (contact === "emailOrPhone" && !v.phone.trim())
+      e.phone = "or email is required: the school needs a way to reach the parent";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "must be a valid email";
   if (v.phone && !/^[+0-9 ()-]{5,20}$/.test(v.phone)) e.phone = "must be a valid phone number";
   /* The API refuses the same (AUD-059); a student's age is also checked against the class on admission */
@@ -127,8 +128,12 @@ export function validatePerson(v: PersonValues, contact: ContactRule = "email"):
 
 /* The account can sign in with a password: hasPassword comes from the API (seeded and imported
    accounts have one without a passwordChangedAt); older answers fall back to the date */
-export const hasPassword = (a: Pick<Account, "passwordChangedAt" | "hasPassword">) => a.hasPassword ?? !!a.passwordChangedAt;
+export const hasPassword = (a: Pick<Account, "passwordChangedAt" | "hasPassword">) =>
+  a.hasPassword ?? !!a.passwordChangedAt;
 
 /* "Password set" in account details: when it was set, "Yes" when the date was not recorded, or `notYet` */
-export const passwordSetText = (a: Pick<Account, "passwordChangedAt" | "hasPassword">, notYet: string, format: (iso: string) => string) =>
-  a.passwordChangedAt ? format(a.passwordChangedAt) : hasPassword(a) ? "Yes" : notYet;
+export const passwordSetText = (
+  a: Pick<Account, "passwordChangedAt" | "hasPassword">,
+  notYet: string,
+  format: (iso: string) => string
+) => (a.passwordChangedAt ? format(a.passwordChangedAt) : hasPassword(a) ? "Yes" : notYet);

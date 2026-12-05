@@ -45,7 +45,11 @@ export default function MyPrivacyPage() {
               p.published ? (
                 <>
                   Version {p.notice.version}, published {formatDate(p.notice.publishedAt)}{" "}
-                  {p.acknowledged ? <Badge tone="success">Read on {formatDate(p.acknowledgedAt)}</Badge> : <Badge tone="warning">Not acknowledged</Badge>}
+                  {p.acknowledged ? (
+                    <Badge tone="success">Read on {formatDate(p.acknowledgedAt)}</Badge>
+                  ) : (
+                    <Badge tone="warning">Not acknowledged</Badge>
+                  )}
                 </>
               ) : (
                 "The school has not published its own notice yet: this is the template it will adapt"
@@ -58,7 +62,12 @@ export default function MyPrivacyPage() {
                   size="sm"
                   variant="primary"
                   loading={ack.isPending}
-                  onClick={() => ack.mutate(p.notice.id!, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })}
+                  onClick={() =>
+                    ack.mutate(p.notice.id!, {
+                      onSuccess: res => toast.success(res.message),
+                      onError: e => toast.error(e)
+                    })
+                  }
                 >
                   I have read this notice
                 </Button>
@@ -69,7 +78,9 @@ export default function MyPrivacyPage() {
             <NoticeText body={p.notice.body} />
           </Card>
           <GrievanceContact contact={p.contact} />
-          {can("portal.privacy.readData") && <HeldData path={myDataPath} fileName="my-data" title="The data the school holds about me" />}
+          {can("portal.privacy.readData") && (
+            <HeldData path={myDataPath} fileName="my-data" title="The data the school holds about me" />
+          )}
         </div>
       )}
       {requesting && <PrivacyRequestDrawer onClose={() => setRequesting(false)} />}

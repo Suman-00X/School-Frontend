@@ -45,21 +45,38 @@ export default function DeskPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [setMode]);
 
-  const add = useCallback((entry: Omit<LogEntry, "id" | "at">) => setLog(l => [{ ...entry, id: `${Date.now()}-${l.length}`, at: new Date().toISOString() }, ...l].slice(0, 50)), []);
+  const add = useCallback(
+    (entry: Omit<LogEntry, "id" | "at">) =>
+      setLog(l => [{ ...entry, id: `${Date.now()}-${l.length}`, at: new Date().toISOString() }, ...l].slice(0, 50)),
+    []
+  );
 
   return (
     <Page>
       <div className="row-between" style={{ minHeight: 36, gap: 12 }}>
         <div className="segmented" role="tablist" aria-label="Desk mode">
-          <button type="button" role="tab" aria-selected={mode === "issue"} className={mode === "issue" ? "active" : undefined} onClick={() => setMode("issue")}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "issue"}
+            className={mode === "issue" ? "active" : undefined}
+            onClick={() => setMode("issue")}
+          >
             <BookUp /> Issue
           </button>
-          <button type="button" role="tab" aria-selected={mode === "return"} className={mode === "return" ? "active" : undefined} onClick={() => setMode("return")}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "return"}
+            className={mode === "return" ? "active" : undefined}
+            onClick={() => setMode("return")}
+          >
             <BookDown /> Return
           </button>
         </div>
         <div className="desk-keys">
-          Scan or type a code, then <kbd>Enter</kbd> · <kbd>Alt</kbd>+<kbd>1</kbd> issue · <kbd>Alt</kbd>+<kbd>2</kbd> return · <kbd>Esc</kbd> clears
+          Scan or type a code, then <kbd>Enter</kbd> · <kbd>Alt</kbd>+<kbd>1</kbd> issue · <kbd>Alt</kbd>+<kbd>2</kbd>{" "}
+          return · <kbd>Esc</kbd> clears
         </div>
       </div>
       {mode === "issue" ? <IssueDesk onLog={add} /> : <ReturnDesk onLog={add} />}

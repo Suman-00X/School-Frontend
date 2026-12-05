@@ -16,7 +16,11 @@ export function AttendanceLayout() {
           {
             items: [
               { label: "Register", to: P.register, end: true, hidden: !can("academics.attendance.read") },
-              { label: "Cover & substitute", to: P.cover, hidden: !canAny("academics.attendance.record", "academics.attendance.read") },
+              {
+                label: "Cover & substitute",
+                to: P.cover,
+                hidden: !canAny("academics.attendance.record", "academics.attendance.read")
+              },
               { label: "Missing registers", to: P.missing, hidden: !can("academics.attendance.readMissingRegisters") },
               { label: "Leave requests", to: P.leave, hidden: !can("academics.studentLeaves.read") }
             ]

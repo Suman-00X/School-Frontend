@@ -2,7 +2,22 @@ import { useState } from "react";
 import { FilePlus2, Send, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Alert, Badge, Button, Card, DataTable, ErrorState, Field, PageHeader, SkeletonBlock, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  ErrorState,
+  Field,
+  PageHeader,
+  SkeletonBlock,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import {
   NOTICES_PATH,
@@ -29,7 +44,10 @@ export default function PrivacyNoticePage() {
   const draft = list.find(n => n.status === "DRAFT") ?? null;
   const template = useNoticeTemplate(!!notices.data && !inForce);
   const manage = can("privacy.notices.manage");
-  const done = { onSuccess: (res: { message: string }) => toast.success(res.message), onError: (e: unknown) => toast.error(e) };
+  const done = {
+    onSuccess: (res: { message: string }) => toast.success(res.message),
+    onError: (e: unknown) => toast.error(e)
+  };
   const create = useApiMutation(createNoticeDraft, { invalidate: [NOTICES_PATH] });
   const publish = useApiMutation(publishNotice, { invalidate: [NOTICES_PATH, "/me/privacy"] });
   const remove = useApiMutation(deleteNoticeDraft, { invalidate: [NOTICES_PATH] });
@@ -39,10 +57,19 @@ export default function PrivacyNoticePage() {
 
   const shown = inForce ?? template.data;
   const versions: Column<PrivacyNotice>[] = [
-    { key: "version", header: "Version", render: n => (n.version ? `v${n.version}` : <Badge tone="warning">Draft</Badge>) },
+    {
+      key: "version",
+      header: "Version",
+      render: n => (n.version ? `v${n.version}` : <Badge tone="warning">Draft</Badge>)
+    },
     { key: "title", header: "Title", render: n => n.title },
     { key: "publishedAt", header: "Published", render: n => (n.publishedAt ? formatDate(n.publishedAt) : "—") },
-    { key: "acks", header: "Acknowledged by", align: "right", render: n => (n.status === "PUBLISHED" ? n.acknowledgements : "—") },
+    {
+      key: "acks",
+      header: "Acknowledged by",
+      align: "right",
+      render: n => (n.status === "PUBLISHED" ? n.acknowledgements : "—")
+    },
     { key: "inForce", header: "", render: n => n.inForce && <Badge tone="success">In force</Badge> }
   ];
 
@@ -54,11 +81,20 @@ export default function PrivacyNoticePage() {
           manage &&
           !draft && (
             <>
-              <Button icon={<FilePlus2 />} loading={create.isPending} onClick={() => create.mutate({ fromTemplate: true }, done)}>
+              <Button
+                icon={<FilePlus2 />}
+                loading={create.isPending}
+                onClick={() => create.mutate({ fromTemplate: true }, done)}
+              >
                 Draft from the template
               </Button>
               {inForce && (
-                <Button variant="primary" icon={<FilePlus2 />} loading={create.isPending} onClick={() => create.mutate({}, done)}>
+                <Button
+                  variant="primary"
+                  icon={<FilePlus2 />}
+                  loading={create.isPending}
+                  onClick={() => create.mutate({}, done)}
+                >
                   New version
                 </Button>
               )}
@@ -68,8 +104,8 @@ export default function PrivacyNoticePage() {
       />
       {!inForce && (
         <Alert tone="warning" title="No notice published yet">
-          Families and staff see the product's template below, marked as not yet published by the school. Review it with your
-          legal adviser, adapt it to your school, and publish it.
+          Families and staff see the product's template below, marked as not yet published by the school. Review it with
+          your legal adviser, adapt it to your school, and publish it.
         </Alert>
       )}
       {draft && manage && (
@@ -80,7 +116,8 @@ export default function PrivacyNoticePage() {
           onPublish={async () => {
             const ok = await confirm({
               title: "Publish this notice",
-              message: "It becomes the notice in force. Everyone is asked to acknowledge it at their next sign-in. A published version cannot be changed.",
+              message:
+                "It becomes the notice in force. Everyone is asked to acknowledge it at their next sign-in. A published version cannot be changed.",
               confirmLabel: "Publish"
             });
             if (ok) publish.mutate(draft.id!, done);
@@ -122,7 +159,11 @@ function DraftEditor({
   return (
     <Card
       title="Draft"
-      subtitle={draft.fromTemplate ? "Still the unchanged template: edit it for your school before publishing" : "Not published yet"}
+      subtitle={
+        draft.fromTemplate
+          ? "Still the unchanged template: edit it for your school before publishing"
+          : "Not published yet"
+      }
       footer={
         <div className="row">
           <Button icon={<Trash2 />} variant="ghost" onClick={onDelete}>
@@ -132,12 +173,21 @@ function DraftEditor({
             loading={save.isPending}
             disabled={!dirty}
             onClick={() =>
-              save.mutate({ id: draft.id!, title, body }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })
+              save.mutate(
+                { id: draft.id!, title, body },
+                { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+              )
             }
           >
             Save draft
           </Button>
-          <Button variant="primary" icon={<Send />} loading={publishing} disabled={dirty || draft.fromTemplate} onClick={onPublish}>
+          <Button
+            variant="primary"
+            icon={<Send />}
+            loading={publishing}
+            disabled={dirty || draft.fromTemplate}
+            onClick={onPublish}
+          >
             Publish
           </Button>
         </div>
@@ -147,7 +197,10 @@ function DraftEditor({
         <Field label="Title" required>
           <TextInput value={title} maxLength={150} onChange={e => setTitle(e.target.value)} />
         </Field>
-        <Field label="Text" hint="Plain text. Leave a blank line between paragraphs; a short line on its own above a paragraph is its heading.">
+        <Field
+          label="Text"
+          hint="Plain text. Leave a blank line between paragraphs; a short line on its own above a paragraph is its heading."
+        >
           <Textarea rows={18} value={body} onChange={e => setBody(e.target.value)} />
         </Field>
       </div>

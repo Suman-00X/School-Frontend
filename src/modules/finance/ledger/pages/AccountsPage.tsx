@@ -3,9 +3,30 @@ import { useState } from "react";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, PageHeader, Select, SkeletonBlock, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Select,
+  SkeletonBlock,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { ACCOUNT_TYPES, ACCOUNT_TYPE_HINTS, ACCOUNT_TYPE_LABELS, removeAccount, useAllAccounts, useLedgerMutation, type LedgerAccount } from "../api/ledger";
+import {
+  ACCOUNT_TYPES,
+  ACCOUNT_TYPE_HINTS,
+  ACCOUNT_TYPE_LABELS,
+  removeAccount,
+  useAllAccounts,
+  useLedgerMutation,
+  type LedgerAccount
+} from "../api/ledger";
 import { AccountDrawer } from "../components/AccountDrawer";
 
 export default function AccountsPage() {
@@ -25,7 +46,11 @@ export default function AccountsPage() {
       message: "It has no entries, so it can be removed. Its code becomes free again.",
       confirmLabel: "Remove account"
     });
-    if (ok) remove.mutate(a.id, { onSuccess: res => toast.success(res.message || `${a.code} ${a.name} removed`), onError: e => toast.error(e) });
+    if (ok)
+      remove.mutate(a.id, {
+        onSuccess: res => toast.success(res.message || `${a.code} ${a.name} removed`),
+        onError: e => toast.error(e)
+      });
   };
 
   const columns: Column<LedgerAccount>[] = [
@@ -45,7 +70,12 @@ export default function AccountsPage() {
         </div>
       )
     },
-    { key: "normalBalance", header: "Normal balance", width: 140, render: a => (a.normalBalance === "DEBIT" ? "Debit" : "Credit") },
+    {
+      key: "normalBalance",
+      header: "Normal balance",
+      width: 140,
+      render: a => (a.normalBalance === "DEBIT" ? "Debit" : "Credit")
+    },
     {
       key: "actions",
       header: "",
@@ -54,7 +84,14 @@ export default function AccountsPage() {
       render: a =>
         canManage ? (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            <Button size="sm" variant="ghost" icon={<Pencil />} title="Edit" aria-label={`Edit ${a.name}`} onClick={() => setDrawer({ account: a })} />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Pencil />}
+              title="Edit"
+              aria-label={`Edit ${a.name}`}
+              onClick={() => setDrawer({ account: a })}
+            />
             {!a.isSystem && (
               <Button
                 size="sm"
@@ -94,7 +131,11 @@ export default function AccountsPage() {
             value={params.accountType}
             placeholder="Every type"
             onChange={e => setParam("accountType", e.target.value)}
-            options={ACCOUNT_TYPES.map(t => ({ value: t, label: ACCOUNT_TYPE_LABELS[t], description: ACCOUNT_TYPE_HINTS[t] }))}
+            options={ACCOUNT_TYPES.map(t => ({
+              value: t,
+              label: ACCOUNT_TYPE_LABELS[t],
+              description: ACCOUNT_TYPE_HINTS[t]
+            }))}
           />
         </div>
         {all.error ? (
@@ -104,7 +145,11 @@ export default function AccountsPage() {
             <SkeletonBlock lines={8} />
           </div>
         ) : all.accounts.length === 0 ? (
-          <EmptyState icon={<BookOpen />} title="No accounts yet" message="The system accounts are created the first time money is posted." />
+          <EmptyState
+            icon={<BookOpen />}
+            title="No accounts yet"
+            message="The system accounts are created the first time money is posted."
+          />
         ) : (
           types.map(t => {
             const rows = all.accounts.filter(a => a.accountType === t);
@@ -128,7 +173,12 @@ export default function AccountsPage() {
           })
         )}
       </Card>
-      <AccountDrawer open={!!drawer} account={drawer?.account ?? null} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <AccountDrawer
+        open={!!drawer}
+        account={drawer?.account ?? null}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </>
   );
 }

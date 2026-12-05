@@ -3,7 +3,22 @@ import { MessageSquare, UserPlus } from "lucide-react";
 import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, Card, Field, FormActions, MultiSelect, Page, PageIntro, Select, Switch, TextInput, Textarea, useConfirm, useToast, type Option } from "@/common/ui";
+import {
+  Button,
+  Card,
+  Field,
+  FormActions,
+  MultiSelect,
+  Page,
+  PageIntro,
+  Select,
+  Switch,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast,
+  type Option
+} from "@/common/ui";
 import { plural } from "@/common/utils/format";
 import { useStudentSearch } from "@/modules/users";
 import { useSectionOptions } from "@/modules/academics";
@@ -18,12 +33,22 @@ const BODY_MAX = 2000;
 
 type Values = { title: string; body: string };
 
-const sendMessage = (body: { userIds: string[]; studentIds: string[]; includeParents: boolean; title: string; body: string; channels: Channel[] }) =>
-  api.post<{ recipients: number }>("/communication/messages", body);
+const sendMessage = (body: {
+  userIds: string[];
+  studentIds: string[];
+  includeParents: boolean;
+  title: string;
+  body: string;
+  channels: Channel[];
+}) => api.post<{ recipients: number }>("/communication/messages", body);
 
 /* Every active student enrolled in a section (the roster), for "Add a whole section" */
 async function sectionStudentIds(sectionId: string) {
-  const rows = await fetchAll<{ studentId: string; status: string }>("/academics/enrollments", { sectionId }, { maxPages: 20 });
+  const rows = await fetchAll<{ studentId: string; status: string }>(
+    "/academics/enrollments",
+    { sectionId },
+    { maxPages: 20 }
+  );
   return rows.filter(e => e.status === "ACTIVE").map(e => e.studentId);
 }
 
@@ -47,7 +72,10 @@ export default function SendMessagePage() {
   const [ticked, setTicked] = useState<Map<string, Option>>(new Map());
   const studentOptions = useMemo(() => {
     const shown = new Set(students.options.map(o => o.value));
-    return [...studentIds.filter(id => !shown.has(id) && ticked.has(id)).map(id => ticked.get(id)!), ...students.options];
+    return [
+      ...studentIds.filter(id => !shown.has(id) && ticked.has(id)).map(id => ticked.get(id)!),
+      ...students.options
+    ];
   }, [students.options, studentIds, ticked]);
   const sections = useSectionOptions(can("academics.enrollments.read"));
   const employees = useEmployees();
@@ -128,11 +156,21 @@ export default function SendMessagePage() {
 
   return (
     <Page>
-      <PageIntro>A direct message to chosen students, their parents and staff. For the whole school or a class, write an announcement.</PageIntro>
+      <PageIntro>
+        A direct message to chosen students, their parents and staff. For the whole school or a class, write an
+        announcement.
+      </PageIntro>
       <form onSubmit={e => void submit(e)} noValidate>
         <div className="message-layout">
           <div className="stack">
-            <Card title="Recipients" subtitle={picked ? `${plural(studentIds.length, "student")} · ${plural(userIds.length, "staff member", "staff members")}` : "Nobody picked yet"}>
+            <Card
+              title="Recipients"
+              subtitle={
+                picked
+                  ? `${plural(studentIds.length, "student")} · ${plural(userIds.length, "staff member", "staff members")}`
+                  : "Nobody picked yet"
+              }
+            >
               <div className="stack">
                 <MultiSelect
                   label="Students (and their parents)"
@@ -140,14 +178,26 @@ export default function SendMessagePage() {
                   onSearch={students.onSearch}
                   value={studentIds}
                   onChange={next => {
-                    setTicked(t => new Map([...t, ...students.options.filter(o => next.includes(o.value)).map(o => [o.value, o] as const)]));
+                    setTicked(
+                      t =>
+                        new Map([
+                          ...t,
+                          ...students.options.filter(o => next.includes(o.value)).map(o => [o.value, o] as const)
+                        ])
+                    );
                     setStudentIds(next);
                     form.setErrors(e => ({ ...e, recipients: "" }));
                   }}
                   max={MAX_RECIPIENTS}
                   noun="students"
                   disabled={!students.allowed}
-                  placeholder={!students.allowed ? "You can't list students" : students.isLoading ? "Loading students…" : "Search by name or admission number"}
+                  placeholder={
+                    !students.allowed
+                      ? "You can't list students"
+                      : students.isLoading
+                        ? "Loading students…"
+                        : "Search by name or admission number"
+                  }
                   hint={`Up to ${MAX_RECIPIENTS} students`}
                   error={errors.recipients || undefined}
                 />
@@ -163,13 +213,20 @@ export default function SendMessagePage() {
                           onChange={e => setSectionId(e.target.value)}
                         />
                       </div>
-                      <Button icon={<UserPlus />} loading={adding} disabled={!sectionId} onClick={() => void addSection()}>
+                      <Button
+                        icon={<UserPlus />}
+                        loading={adding}
+                        disabled={!sectionId}
+                        onClick={() => void addSection()}
+                      >
                         Add
                       </Button>
                     </div>
                   </Field>
                 )}
-                <Field hint={includeParents ? "Each student's linked parents get it too." : "Only the students get it."}>
+                <Field
+                  hint={includeParents ? "Each student's linked parents get it too." : "Only the students get it."}
+                >
                   <Switch label="Also send to their parents" checked={includeParents} onChange={setIncludeParents} />
                 </Field>
                 <MultiSelect
@@ -184,14 +241,26 @@ export default function SendMessagePage() {
                   max={MAX_RECIPIENTS}
                   noun="people"
                   disabled={!employees.canList}
-                  placeholder={!employees.canList ? "Not available for your role" : employees.isLoading ? "Loading staff and teachers…" : "Search by name or email"}
+                  placeholder={
+                    !employees.canList
+                      ? "Not available for your role"
+                      : employees.isLoading
+                        ? "Loading staff and teachers…"
+                        : "Search by name or email"
+                  }
                   hint={peopleHint}
                 />
               </div>
             </Card>
             <Card title="Message">
               <div className="stack">
-                <TextInput label="Title" required maxLength={TITLE_MAX} placeholder="e.g. Parent-teacher meeting on Saturday" {...form.text("title")} />
+                <TextInput
+                  label="Title"
+                  required
+                  maxLength={TITLE_MAX}
+                  placeholder="e.g. Parent-teacher meeting on Saturday"
+                  {...form.text("title")}
+                />
                 <Textarea
                   label="Message"
                   required
@@ -205,7 +274,9 @@ export default function SendMessagePage() {
             </Card>
             <FormActions error={form.formError}>
               <Button type="submit" variant="primary" loading={send.isPending} disabled={!picked}>
-                {picked ? `Send to ${plural(picked, "recipient")}${studentIds.length && includeParents ? " + parents" : ""}` : "Send"}
+                {picked
+                  ? `Send to ${plural(picked, "recipient")}${studentIds.length && includeParents ? " + parents" : ""}`
+                  : "Send"}
               </Button>
             </FormActions>
           </div>
@@ -248,7 +319,11 @@ function MessagePreview({ title, body }: { title: string; body: string }) {
 
 /* ", by email, SMS and WhatsApp" for the confirmation */
 function byChannels(channels: string[]) {
-  const names = [channels.includes("EMAIL") && "email", channels.includes("SMS") && "SMS", channels.includes("WHATSAPP") && "WhatsApp"].filter(Boolean) as string[];
+  const names = [
+    channels.includes("EMAIL") && "email",
+    channels.includes("SMS") && "SMS",
+    channels.includes("WHATSAPP") && "WhatsApp"
+  ].filter(Boolean) as string[];
   if (!names.length) return "";
   return `, by ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}`;
 }

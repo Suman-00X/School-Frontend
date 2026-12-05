@@ -44,6 +44,9 @@ export function useSectionRoster(sectionId: string | null) {
     queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
     staleTime: 60_000,
-    queryFn: async () => (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(r => r.status === "ACTIVE")
+    queryFn: async () =>
+      (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(
+        r => r.status === "ACTIVE"
+      )
   });
 }

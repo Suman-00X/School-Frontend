@@ -7,7 +7,19 @@ import { CalendarRange, CheckCircle2, ChevronDown, ChevronRight, Lock } from "lu
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Kpi, PageIntro, roleLabel, Select, TextInput, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Kpi,
+  PageIntro,
+  roleLabel,
+  Select,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { useTeacherOptions } from "../../classes/api/sections";
@@ -17,15 +29,24 @@ import { registerKey, useLockRules, type MissingRegister, type MissingRegisters 
 import { registerLink } from "../api/paths";
 
 const MAX_DAYS = 92;
-const AS_LABEL: Record<string, string> = { CLASS_TEACHER: "Class teacher", TIMETABLED_TEACHER: "Timetabled", SUBJECT_TEACHER: "Subject teacher" };
+const AS_LABEL: Record<string, string> = {
+  CLASS_TEACHER: "Class teacher",
+  TIMETABLED_TEACHER: "Timetabled",
+  SUBJECT_TEACHER: "Subject teacher"
+};
 
-const daysBetween = (from: string, to: string) => Math.round((new Date(to + "T00:00:00").getTime() - new Date(from + "T00:00:00").getTime()) / 86_400_000);
+const daysBetween = (from: string, to: string) =>
+  Math.round((new Date(to + "T00:00:00").getTime() - new Date(from + "T00:00:00").getTime()) / 86_400_000);
 
 type Row = MissingRegister & { first: boolean; rowId: string };
 
 /* Rows grouped by date: the date shows on the first row of each day */
 const grouped = (rows: MissingRegister[]): Row[] =>
-  rows.map((r, i) => ({ ...r, first: i === 0 || rows[i - 1]!.date !== r.date, rowId: `${r.date}|${r.section.id}|${registerKey(r.kind, r.periodNumber)}` }));
+  rows.map((r, i) => ({
+    ...r,
+    first: i === 0 || rows[i - 1]!.date !== r.date,
+    rowId: `${r.date}|${r.section.id}|${registerKey(r.kind, r.periodNumber)}`
+  }));
 
 export default function MissingRegistersPage() {
   const { can } = useAuth();
@@ -54,7 +75,9 @@ export default function MissingRegistersPage() {
   const takeNow = (r: Row) => {
     const locked = r.locked;
     const blocked = locked && !lock.canOverride;
-    const title = blocked ? `Locked after ${formatDate(r.editableUntil)}: only ${lock.policy?.overrideRoles.map(roleLabel).join(" or ")} can take it now` : undefined;
+    const title = blocked
+      ? `Locked after ${formatDate(r.editableUntil)}: only ${lock.policy?.overrideRoles.map(roleLabel).join(" or ")} can take it now`
+      : undefined;
     if (!canRecord) return null;
     return blocked ? (
       <span title={title}>
@@ -63,14 +86,22 @@ export default function MissingRegistersPage() {
         </Button>
       </span>
     ) : (
-      <Link className="btn btn-sm" to={registerLink(r.section.id, r.date, registerKey(r.kind, r.periodNumber))} title={locked ? "Locked: you'll be asked for the reason" : undefined}>
+      <Link
+        className="btn btn-sm"
+        to={registerLink(r.section.id, r.date, registerKey(r.kind, r.periodNumber))}
+        title={locked ? "Locked: you'll be asked for the reason" : undefined}
+      >
         Take now
       </Link>
     );
   };
 
   const columns: Column<Row>[] = [
-    { key: "date", header: "Date", render: r => (r.first ? <span className="mr-date">{formatDate(r.date)}</span> : "") },
+    {
+      key: "date",
+      header: "Date",
+      render: r => (r.first ? <span className="mr-date">{formatDate(r.date)}</span> : "")
+    },
     { key: "section", header: "Section", render: r => r.section.name },
     {
       key: "label",
@@ -100,17 +131,50 @@ export default function MissingRegistersPage() {
           <Badge tone="warning">Unassigned</Badge>
         )
     },
-    { key: "reason", header: "Why", render: r => <span className="small">{r.free ? `Free: ${r.free.reason}` : r.reason}</span> },
+    {
+      key: "reason",
+      header: "Why",
+      render: r => <span className="small">{r.free ? `Free: ${r.free.reason}` : r.reason}</span>
+    },
     { key: "actions", header: "", align: "right", render: r => (r.free ? null : takeNow(r)) }
   ];
 
   const filtersBar = (
     <div className="filter-bar">
-      <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || today} onChange={e => setParams({ from: e.target.value })} />
-      <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from} max={today} onChange={e => setParams({ to: e.target.value })} />
-      <Select label="Section" className="select-sm" value={params.sectionId} onChange={e => setParams({ sectionId: e.target.value })} options={sections.options} placeholder="All sections" />
+      <TextInput
+        label="From"
+        type="date"
+        className="input-sm"
+        value={params.from}
+        max={params.to || today}
+        onChange={e => setParams({ from: e.target.value })}
+      />
+      <TextInput
+        label="To"
+        type="date"
+        className="input-sm"
+        value={params.to}
+        min={params.from}
+        max={today}
+        onChange={e => setParams({ to: e.target.value })}
+      />
+      <Select
+        label="Section"
+        className="select-sm"
+        value={params.sectionId}
+        onChange={e => setParams({ sectionId: e.target.value })}
+        options={sections.options}
+        placeholder="All sections"
+      />
       {allTeachers && teachers.enabled && (
-        <Select label="Teacher" className="select-sm" value={params.teacherId} onChange={e => setParams({ teacherId: e.target.value })} options={teachers.options} placeholder="All teachers" />
+        <Select
+          label="Teacher"
+          className="select-sm"
+          value={params.teacherId}
+          onChange={e => setParams({ teacherId: e.target.value })}
+          options={teachers.options}
+          placeholder="All teachers"
+        />
       )}
     </div>
   );
@@ -152,7 +216,11 @@ export default function MissingRegistersPage() {
           : "Registers nobody took, and who answers for each. They count against the students until taken."}
       </PageIntro>
       <div className="kpis">
-        <Kpi label={teaching.scoped ? "Registers you have not taken" : "Missing registers"} value={d ? d.total : "–"} hint={d ? `${formatDate(d.from)} – ${formatDate(d.to)}` : "In the range"} />
+        <Kpi
+          label={teaching.scoped ? "Registers you have not taken" : "Missing registers"}
+          value={d ? d.total : "–"}
+          hint={d ? `${formatDate(d.from)} – ${formatDate(d.to)}` : "In the range"}
+        />
         <Kpi label="Unassigned" value={d ? d.unassigned : "–"} hint="Nobody with an active account answers for them" />
         <Kpi label="Marked free" value={d ? d.freePeriods.length : "–"} hint="Expected periods with no register due" />
       </div>
@@ -168,12 +236,20 @@ export default function MissingRegistersPage() {
             columns={columns}
             empty={
               !valid ? (
-                <EmptyState icon={<CalendarRange />} title="Pick a range of up to 92 days" message="From must be on or before To, and To no later than today." />
+                <EmptyState
+                  icon={<CalendarRange />}
+                  title="Pick a range of up to 92 days"
+                  message="From must be on or before To, and To no later than today."
+                />
               ) : (
                 <EmptyState
                   icon={<CheckCircle2 />}
                   title="Every register was taken"
-                  message={d ? `Nothing is missing from ${formatDate(d.from)} to ${formatDate(d.to)}${params.sectionId || params.teacherId ? " for this filter" : ""}.` : undefined}
+                  message={
+                    d
+                      ? `Nothing is missing from ${formatDate(d.from)} to ${formatDate(d.to)}${params.sectionId || params.teacherId ? " for this filter" : ""}.`
+                      : undefined
+                  }
                 />
               )
             }
@@ -183,14 +259,26 @@ export default function MissingRegistersPage() {
       </div>
       {d && d.freePeriods.length > 0 && (
         <Card flush>
-          <button type="button" className="mr-teacher" style={{ width: "100%" }} onClick={() => setShowFree(v => !v)} aria-expanded={showFree}>
+          <button
+            type="button"
+            className="mr-teacher"
+            style={{ width: "100%" }}
+            onClick={() => setShowFree(v => !v)}
+            aria-expanded={showFree}
+          >
             {showFree ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
             <span className="mr-teacher-name">
               <strong>Marked free</strong> <span className="muted small">· expected periods with no register due</span>
             </span>
             <Badge>{d.freePeriods.length}</Badge>
           </button>
-          {showFree && <DataTable rows={grouped(d.freePeriods)} rowKey={r => r.rowId} columns={columns.filter(c => c.key !== "actions")} />}
+          {showFree && (
+            <DataTable
+              rows={grouped(d.freePeriods)}
+              rowKey={r => r.rowId}
+              columns={columns.filter(c => c.key !== "actions")}
+            />
+          )}
         </Card>
       )}
     </div>

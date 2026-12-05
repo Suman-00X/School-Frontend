@@ -4,7 +4,13 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import { Button, Card, RadioGroup, useConfirm, useToast } from "@/common/ui";
 import { SECTIONS_PATH } from "../api/sections";
-import { ROLL_NUMBER_ORDERS, ROLL_POLICY_PATH, updateRollPolicy, type RollNumberOrder, type RollNumberPolicy } from "../api/rollNumbers";
+import {
+  ROLL_NUMBER_ORDERS,
+  ROLL_POLICY_PATH,
+  updateRollPolicy,
+  type RollNumberOrder,
+  type RollNumberPolicy
+} from "../api/rollNumbers";
 
 /* The school-wide roll-number rule, and renumbering the whole year by it. Always the same size:
    the choices are disabled (not swapped for text) for those who can't change it, and the
@@ -51,13 +57,23 @@ export function RollNumberRuleCard({ onAssignAll }: { onAssignAll: () => void })
           title={canManage ? undefined : "Only an administrator or the principal can change the rule"}
           onChange={next => void change(next)}
         />
-        {policy.error && <div className="small" style={{ color: "var(--danger)" }}>Couldn't load the rule.</div>}
+        {policy.error && (
+          <div className="small" style={{ color: "var(--danger)" }}>
+            Couldn't load the rule.
+          </div>
+        )}
         {canAssign && (
           <Button
             size="sm"
             icon={<ListOrdered />}
             disabled={readOnly || !hasSections}
-            title={readOnly ? `${year?.yearName ?? "This year"} is archived` : !hasSections ? "No sections in this year" : undefined}
+            title={
+              readOnly
+                ? `${year?.yearName ?? "This year"} is archived`
+                : !hasSections
+                  ? "No sections in this year"
+                  : undefined
+            }
             onClick={onAssignAll}
           >
             Assign for all of {year?.yearName ?? "the year"}

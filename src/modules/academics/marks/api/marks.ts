@@ -45,7 +45,8 @@ export const recordMarks = (marks: MarkEntry[]) =>
 export const clearMark = (id: string) => api.delete<SavedMark>(`${MARKS_PATH}/${id}`);
 
 /* Every mark of a section in one exam (the marks grid) */
-export const fetchSectionMarks = (sectionId: string, examId: string) => fetchAll<MarkRecord>(MARKS_PATH, { sectionId, examId }, { max: 10_000 });
+export const fetchSectionMarks = (sectionId: string, examId: string) =>
+  fetchAll<MarkRecord>(MARKS_PATH, { sectionId, examId }, { max: 10_000 });
 
 /* One student's marks in one exam */
 export const fetchStudentMarks = async (studentId: string, examId: string) =>

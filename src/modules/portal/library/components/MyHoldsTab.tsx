@@ -3,7 +3,14 @@ import { BookMarked, Plus } from "lucide-react";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DataTable, EmptyState, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatDate, ordinal } from "@/common/utils/format";
-import { HOLD_STATUS_LABELS, HOLD_STATUS_TONES, MY_FINES_PATH, MY_HOLDS_PATH, cancelHold, type Hold } from "../api/library";
+import {
+  HOLD_STATUS_LABELS,
+  HOLD_STATUS_TONES,
+  MY_FINES_PATH,
+  MY_HOLDS_PATH,
+  cancelHold,
+  type Hold
+} from "../api/library";
 import { useOwnList } from "../hooks/useOwnList";
 import { ReserveDrawer } from "./ReserveDrawer";
 
@@ -41,9 +48,18 @@ export function MyHoldsTab({
   };
 
   const queue = (h: Hold) => {
-    if (h.status === "READY") return h.pickupBy ? <span className="po-success">Collect by {formatDate(h.pickupBy)}</span> : <span className="po-success">Ready</span>;
+    if (h.status === "READY")
+      return h.pickupBy ? (
+        <span className="po-success">Collect by {formatDate(h.pickupBy)}</span>
+      ) : (
+        <span className="po-success">Ready</span>
+      );
     if (h.status !== "WAITING" || !h.queuePosition) return <span className="muted">—</span>;
-    return forFamily ? `${ordinal(h.queuePosition)} in line` : h.queuePosition === 1 ? "You are next in line" : `You are ${ordinal(h.queuePosition)} in line`;
+    return forFamily
+      ? `${ordinal(h.queuePosition)} in line`
+      : h.queuePosition === 1
+        ? "You are next in line"
+        : `You are ${ordinal(h.queuePosition)} in line`;
   };
 
   const columns: Column<Hold>[] = [
@@ -68,7 +84,11 @@ export function MyHoldsTab({
       )
     },
     { key: "queue", header: "Queue", render: queue },
-    { key: "requestedAt", header: "Reserved", render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span> },
+    {
+      key: "requestedAt",
+      header: "Reserved",
+      render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span>
+    },
     {
       key: "actions",
       header: "",
@@ -76,7 +96,12 @@ export function MyHoldsTab({
       width: 90,
       render: h =>
         canReserve && (h.status === "WAITING" || h.status === "READY") ? (
-          <Button size="sm" variant="ghost" onClick={() => void askCancel(h)} loading={cancel.isPending && cancel.variables === h.id}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => void askCancel(h)}
+            loading={cancel.isPending && cancel.variables === h.id}
+          >
             Cancel
           </Button>
         ) : null
@@ -102,9 +127,16 @@ export function MyHoldsTab({
         columns={columns}
         meta={list.meta}
         onPageChange={onPage}
-        empty={<EmptyState icon={<BookMarked />} title={view === "open" ? "No open reservations" : "No reservations yet"} />}
+        empty={
+          <EmptyState icon={<BookMarked />} title={view === "open" ? "No open reservations" : "No reservations yet"} />
+        }
       />
-      <ReserveDrawer open={reserving} onClose={() => setReserving(false)} kids={forFamily ? kids : []} defaultBorrower={who || undefined} />
+      <ReserveDrawer
+        open={reserving}
+        onClose={() => setReserving(false)}
+        kids={forFamily ? kids : []}
+        defaultBorrower={who || undefined}
+      />
     </>
   );
 }

@@ -11,5 +11,4 @@ export const resetPassword = (body: ApiBody<"/auth/password-resets", "post">) =>
   api.post<null>("/auth/password-resets", body, { auth: false });
 
 /* Signed in: other devices are signed out */
-export const changePassword = (body: ApiBody<"/auth/password", "patch">) =>
-  api.patch<null>("/auth/password", body);
+export const changePassword = (body: ApiBody<"/auth/password", "patch">) => api.patch<null>("/auth/password", body);

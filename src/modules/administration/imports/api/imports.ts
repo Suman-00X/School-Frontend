@@ -31,7 +31,14 @@ export type ImportSummary = {
   openingStock?: { items: number; value: number; asOfDate: string };
 };
 
-export type DryRun = { checkedAt: string; totalRows: number; wouldCreate: number; wouldSkip: number; failed: number; rowErrors?: RowError[] };
+export type DryRun = {
+  checkedAt: string;
+  totalRows: number;
+  wouldCreate: number;
+  wouldSkip: number;
+  failed: number;
+  rowErrors?: RowError[];
+};
 
 /* A row of GET /administration/imports */
 export type ImportJob = {
@@ -106,7 +113,8 @@ export const IMPORT_TYPE_LABELS: Record<ImportType, string> = {
   INVENTORY_STOCK: "Stock items"
 };
 
-export const downloadTemplate = (slug = "students") => api.download(`${BASE}/${slug}/template`, undefined, `${slug}-import-template.csv`);
+export const downloadTemplate = (slug = "students") =>
+  api.download(`${BASE}/${slug}/template`, undefined, `${slug}-import-template.csv`);
 
 export type UploadOptions = Record<string, string | boolean | undefined>;
 
@@ -132,17 +140,22 @@ function useImportWrite<TVars>(importId: string, fn: (vars: TVars) => Promise<{ 
 }
 
 export const useUpdateMapping = (importId: string) =>
-  useImportWrite(importId, (mapping: MappingBody["mapping"]) => api.patch<ImportView>(`${BASE}/${importId}`, { mapping }));
+  useImportWrite(importId, (mapping: MappingBody["mapping"]) =>
+    api.patch<ImportView>(`${BASE}/${importId}`, { mapping })
+  );
 
 export const useStartImport = (importId: string) =>
   useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/start`));
 
 /* Every row checked as starting would; nothing saved */
-export const useDryRun = (importId: string) => useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/dry-run`));
+export const useDryRun = (importId: string) =>
+  useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/dry-run`));
 
 /* Set-password invitations for the accounts a finished staff import created */
 export const useSendInvitations = (importId: string) =>
-  useApiMutation(() => api.post<{ invited: number; skipped: unknown[] }>(`${BASE}/${importId}/invitations`), { invalidate: [BASE] });
+  useApiMutation(() => api.post<{ invited: number; skipped: unknown[] }>(`${BASE}/${importId}/invitations`), {
+    invalidate: [BASE]
+  });
 
 export const useCancelImport = (importId: string) =>
   useImportWrite(importId, () => api.delete<ImportView>(`${BASE}/${importId}`));

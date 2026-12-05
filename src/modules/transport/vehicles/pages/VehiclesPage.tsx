@@ -3,7 +3,21 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, Bus, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, Select, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageIntro,
+  Select,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { routeLabel, VEHICLE_STATUS_LABELS, VEHICLE_STATUS_TONES, VEHICLE_STATUSES } from "../../shared/utils/format";
 import { removeVehicle, VEHICLES_PATH, type Vehicle } from "../api/vehicles";
 import { DocumentBadges } from "../components/DocumentBadges";
@@ -36,7 +50,11 @@ export default function VehiclesPage() {
       message: `${v.registrationNumber} is taken off the vehicle list. A vehicle that serves a route can't be removed: give the route another vehicle first.`,
       confirmLabel: "Remove vehicle"
     });
-    if (ok) remove.mutate(v.id, { onSuccess: res => toast.success(res.message || `${v.registrationNumber} removed`), onError: e => toast.error(e) });
+    if (ok)
+      remove.mutate(v.id, {
+        onSuccess: res => toast.success(res.message || `${v.registrationNumber} removed`),
+        onError: e => toast.error(e)
+      });
   };
 
   const filtered = !!(params.status || params.expiringWithinDays);
@@ -47,7 +65,12 @@ export default function VehiclesPage() {
   );
 
   const columns: Column<Vehicle>[] = [
-    { key: "registrationNumber", header: "Registration", width: 140, render: v => <strong className="mono">{v.registrationNumber}</strong> },
+    {
+      key: "registrationNumber",
+      header: "Registration",
+      width: 140,
+      render: v => <strong className="mono">{v.registrationNumber}</strong>
+    },
     {
       key: "makeModel",
       header: "Make / model",
@@ -67,7 +90,11 @@ export default function VehiclesPage() {
         )
     },
     { key: "driverName", header: "Driver", render: v => v.driverName || <span className="muted">—</span> },
-    { key: "driverPhone", header: "Driver phone", render: v => (v.driverPhone ? <span className="nowrap">{v.driverPhone}</span> : <span className="muted">—</span>) },
+    {
+      key: "driverPhone",
+      header: "Driver phone",
+      render: v => (v.driverPhone ? <span className="nowrap">{v.driverPhone}</span> : <span className="muted">—</span>)
+    },
     {
       key: "status",
       header: "Status",
@@ -86,8 +113,26 @@ export default function VehiclesPage() {
       render: v =>
         canManage && (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ vehicle: v })} aria-label={`Edit ${v.registrationNumber}`} title="Edit" />
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${v.registrationNumber}`} title="More" />}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Pencil />}
+              onClick={() => setDrawer({ vehicle: v })}
+              aria-label={`Edit ${v.registrationNumber}`}
+              title="Edit"
+            />
+            <Menu
+              trigger={toggle => (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<MoreHorizontal />}
+                  onClick={toggle}
+                  aria-label={`More actions for ${v.registrationNumber}`}
+                  title="More"
+                />
+              )}
+            >
               {close => (
                 <MenuItem
                   icon={<Trash2 />}
@@ -157,17 +202,35 @@ export default function VehiclesPage() {
             filtered ? (
               <EmptyState
                 icon={<Bus />}
-                title={params.expiringWithinDays ? "No documents due in this window" : "No vehicles match these filters"}
-                message={params.expiringWithinDays && !params.status ? "Retired vehicles are left out of the compliance view unless you pick Retired." : undefined}
-                actions={<Button onClick={() => setParams({ status: "", expiringWithinDays: "" })}>Clear filters</Button>}
+                title={
+                  params.expiringWithinDays ? "No documents due in this window" : "No vehicles match these filters"
+                }
+                message={
+                  params.expiringWithinDays && !params.status
+                    ? "Retired vehicles are left out of the compliance view unless you pick Retired."
+                    : undefined
+                }
+                actions={
+                  <Button onClick={() => setParams({ status: "", expiringWithinDays: "" })}>Clear filters</Button>
+                }
               />
             ) : (
-              <EmptyState icon={<Bus />} title="No vehicles yet" message="Add the school's buses and vans, then give each route a vehicle." actions={addButton} />
+              <EmptyState
+                icon={<Bus />}
+                title="No vehicles yet"
+                message="Add the school's buses and vans, then give each route a vehicle."
+                actions={addButton}
+              />
             )
           }
         />
       </Card>
-      <VehicleDrawer open={!!drawer} vehicle={drawer?.vehicle ?? null} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <VehicleDrawer
+        open={!!drawer}
+        vehicle={drawer?.vehicle ?? null}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </Page>
   );
 }

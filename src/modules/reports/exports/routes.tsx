@@ -7,7 +7,14 @@ export const routes: RouteObject[] = [
   {
     path: "/reports/exports",
     element: (
-      <RequirePermission permission={["reports.exports.students", "reports.exports.attendance", "reports.exports.fees", "reports.exports.results"]}>
+      <RequirePermission
+        permission={[
+          "reports.exports.students",
+          "reports.exports.attendance",
+          "reports.exports.fees",
+          "reports.exports.results"
+        ]}
+      >
         <ExportsPage />
       </RequirePermission>
     )

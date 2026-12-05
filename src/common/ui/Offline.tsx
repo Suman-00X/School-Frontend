@@ -30,7 +30,8 @@ export function OfflineNotice() {
         <div className="offline-notice">
           <WifiOff />
           <span>
-            You're offline.<span className="offline-notice-more"> Lists load and saves work again when you reconnect.</span>
+            You're offline.
+            <span className="offline-notice-more"> Lists load and saves work again when you reconnect.</span>
           </span>
         </div>
       ) : (
@@ -48,5 +49,7 @@ export function OfflineNotice() {
 /* In place of a list or card that could not load because the device is offline (never its
    "nothing here" state: there may well be something) */
 export function OfflineState({ what = "This" }: { what?: string }) {
-  return <EmptyState icon={<WifiOff />} title="You're offline" message={`${what} will load by itself when you reconnect.`} />;
+  return (
+    <EmptyState icon={<WifiOff />} title="You're offline" message={`${what} will load by itself when you reconnect.`} />
+  );
 }

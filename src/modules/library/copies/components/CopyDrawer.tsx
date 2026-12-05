@@ -3,14 +3,39 @@ import { isApiError } from "@/common/api";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useForm, useMoney, useSchoolCurrency } from "@/common/hooks";
-import { Button, DescriptionList, Drawer, ErrorState, Select, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  DescriptionList,
+  Drawer,
+  ErrorState,
+  Select,
+  SkeletonBlock,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import type { Copy, CopyStatus, ItemType } from "../../shared/api/types";
 import { CopyStatusBadge } from "../../shared/components/LibraryBits";
-import { COPY_STATUS_LABELS, ITEM_TYPE_LABELS, MANUAL_COPY_STATUSES, SCAN_CODE, isMoney, itemTypeOptions } from "../../shared/utils/labels";
+import {
+  COPY_STATUS_LABELS,
+  ITEM_TYPE_LABELS,
+  MANUAL_COPY_STATUSES,
+  SCAN_CODE,
+  isMoney,
+  itemTypeOptions
+} from "../../shared/utils/labels";
 import { COPIES_PATH, useUpdateCopy, type CopyChanges } from "../api/copies";
 
-type Values = { status: string; barcode: string; itemType: string; price: string; acquiredOn: string; source: string; conditionNotes: string };
+type Values = {
+  status: string;
+  barcode: string;
+  itemType: string;
+  price: string;
+  acquiredOn: string;
+  source: string;
+  conditionNotes: string;
+};
 
 const toValues = (c: Copy): Values => ({
   status: c.status,
@@ -22,12 +47,21 @@ const toValues = (c: Copy): Values => ({
   conditionNotes: c.conditionNotes ?? ""
 });
 
-const EMPTY: Values = { status: "", barcode: "", itemType: "", price: "", acquiredOn: "", source: "", conditionNotes: "" };
+const EMPTY: Values = {
+  status: "",
+  barcode: "",
+  itemType: "",
+  price: "",
+  acquiredOn: "",
+  source: "",
+  conditionNotes: ""
+};
 
 /* What a status change does to holds (said in the drawer before saving) */
 const statusNote = (from: CopyStatus, to: string) => {
   if (from === to) return null;
-  if (from === "ON_HOLD") return "This copy is held for a reader: taking it off the shelf sends their hold back to the queue.";
+  if (from === "ON_HOLD")
+    return "This copy is held for a reader: taking it off the shelf sends their hold back to the queue.";
   if (to === "AVAILABLE") return "Back on the shelf: if someone is waiting for this book, the copy is held for them.";
   if (to === "WITHDRAWN") return "Withdrawn copies leave the collection; there is no delete.";
   return null;
@@ -42,7 +76,15 @@ const STATUS_HINTS: Partial<Record<CopyStatus, string>> = {
 };
 
 /* LB-03 copy drawer (from the Copies tab or a scan). On loan or held copies change only through circulation. */
-export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: string | null; onClose: () => void; showBook?: boolean }) {
+export function CopyDrawer({
+  copyId,
+  onClose,
+  showBook = true
+}: {
+  copyId: string | null;
+  onClose: () => void;
+  showBook?: boolean;
+}) {
   const { can } = useAuth();
   const canEdit = can("library.copies.manage");
   const toast = useToast();
@@ -68,7 +110,8 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
     e.preventDefault();
     if (!copy) return;
     const errs: Record<string, string> = {};
-    if (values.barcode.trim() && !SCAN_CODE.test(values.barcode.trim())) errs.barcode = "must be 3-64 letters, digits or -";
+    if (values.barcode.trim() && !SCAN_CODE.test(values.barcode.trim()))
+      errs.barcode = "must be 3-64 letters, digits or -";
     if (values.price.trim() && !isMoney(values.price)) errs.price = "must be an amount with at most 2 decimals";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -102,10 +145,13 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
   };
 
   const title = copy ? copy.accessionNumber : "Copy";
-  const subtitle = copy?.book && (showBook ? <Link to={`/library/books/${copy.book.id}`}>{copy.book.title}</Link> : copy.book.title);
+  const subtitle =
+    copy?.book && (showBook ? <Link to={`/library/books/${copy.book.id}`}>{copy.book.title}</Link> : copy.book.title);
 
   const statusOptions = [
-    ...(copy && !MANUAL_COPY_STATUSES.includes(copy.status) ? [{ value: copy.status, label: COPY_STATUS_LABELS[copy.status], disabled: true }] : []),
+    ...(copy && !MANUAL_COPY_STATUSES.includes(copy.status)
+      ? [{ value: copy.status, label: COPY_STATUS_LABELS[copy.status], disabled: true }]
+      : []),
     ...MANUAL_COPY_STATUSES.map(s => ({ value: s, label: COPY_STATUS_LABELS[s], description: STATUS_HINTS[s] }))
   ];
 
@@ -164,7 +210,14 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
             }
           />
           <div className="form-grid">
-            <TextInput label="Barcode" maxLength={64} className="mono" placeholder="Scan or type" {...form.text("barcode")} hint="Optional; scans find the copy by it" />
+            <TextInput
+              label="Barcode"
+              maxLength={64}
+              className="mono"
+              placeholder="Scan or type"
+              {...form.text("barcode")}
+              hint="Optional; scans find the copy by it"
+            />
             <Select
               label="Item type"
               {...form.text("itemType")}
@@ -172,9 +225,20 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
               options={itemTypeOptions()}
               hint="e.g. one reference copy of a lending book"
             />
-            <TextInput label={`Price (${currency})`} inputMode="decimal" {...form.text("price")} hint="Caps late fines; the lost charge starts here" />
+            <TextInput
+              label={`Price (${currency})`}
+              inputMode="decimal"
+              {...form.text("price")}
+              hint="Caps late fines; the lost charge starts here"
+            />
             <TextInput label="Acquired on" type="date" {...form.text("acquiredOn")} />
-            <TextInput label="Source" maxLength={200} placeholder="Vendor or donor" fieldClassName="span-2" {...form.text("source")} />
+            <TextInput
+              label="Source"
+              maxLength={200}
+              placeholder="Vendor or donor"
+              fieldClassName="span-2"
+              {...form.text("source")}
+            />
           </div>
           <Textarea label="Condition notes" rows={2} maxLength={500} {...form.text("conditionNotes")} />
         </form>

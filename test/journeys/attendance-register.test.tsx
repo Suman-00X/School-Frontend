@@ -32,8 +32,21 @@ const POLICY = { editWindowDays: 2, overrideRoles: ["ADMIN"], mode: "DAILY" };
 const RESULT = {
   created: true,
   overridden: false,
-  session: { id: "r1", label: "Day", kind: "DAY", periodNumber: 0, substitute: false, takenBy: "user-teacher", takenByName: "Teacher Tester" },
-  summary: { rosterSize: 2, marked: 2, unmarked: 0, counts: { PRESENT: 1, ABSENT: 1, LATE: 0, HALF_DAY: 0, EXCUSED: 0 } }
+  session: {
+    id: "r1",
+    label: "Day",
+    kind: "DAY",
+    periodNumber: 0,
+    substitute: false,
+    takenBy: "user-teacher",
+    takenByName: "Teacher Tester"
+  },
+  summary: {
+    rosterSize: 2,
+    marked: 2,
+    unmarked: 0,
+    counts: { PRESENT: 1, ABSENT: 1, LATE: 0, HALF_DAY: 0, EXCUSED: 0 }
+  }
 };
 
 function registerApi() {

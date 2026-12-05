@@ -16,11 +16,26 @@ export default function TimetablePage() {
 
   return (
     <Page>
-      <PageHeader title="Timetable" subtitle={data ? [data.section.name, studentFullName(student), readOnly && year?.yearName].filter(Boolean).join(" · ") : year?.section ?? studentFullName(student)} />
+      <PageHeader
+        title="Timetable"
+        subtitle={
+          data
+            ? [data.section.name, studentFullName(student), readOnly && year?.yearName].filter(Boolean).join(" · ")
+            : (year?.section ?? studentFullName(student))
+        }
+      />
       {!year ? (
-        <EmptyState icon={<CalendarOff />} title="Not enrolled in a section this year" message="The timetable appears once the school enrolls the student in a section." />
+        <EmptyState
+          icon={<CalendarOff />}
+          title="Not enrolled in a section this year"
+          message="The timetable appears once the school enrolls the student in a section."
+        />
       ) : tt.error ? (
-        <PortalError error={tt.error} onRetry={() => void tt.refetch()} notEnrolled="Not enrolled in a section this year" />
+        <PortalError
+          error={tt.error}
+          onRetry={() => void tt.refetch()}
+          notEnrolled="Not enrolled in a section this year"
+        />
       ) : (
         <Card flush>
           {!data ? (
@@ -28,7 +43,11 @@ export default function TimetablePage() {
               <SkeletonBlock lines={8} />
             </div>
           ) : empty ? (
-            <EmptyState icon={<CalendarOff />} title="No timetable yet" message="The school has not published this section's timetable." />
+            <EmptyState
+              icon={<CalendarOff />}
+              title="No timetable yet"
+              message="The school has not published this section's timetable."
+            />
           ) : (
             <WeekTimetable grid={data} show="teacher" />
           )}

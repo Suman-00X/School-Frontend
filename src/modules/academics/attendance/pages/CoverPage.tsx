@@ -15,7 +15,8 @@ export default function CoverPage() {
     { id: "free", label: "Free periods", hidden: !can("academics.attendance.read") }
   ];
   const [tab] = useTabParam(tabs);
-  const switchTab = (id: string) => setSearch(id === tabs.find(t => !t.hidden)?.id ? {} : { tab: id }, { replace: true });
+  const switchTab = (id: string) =>
+    setSearch(id === tabs.find(t => !t.hidden)?.id ? {} : { tab: id }, { replace: true });
   return (
     <div className="stack">
       <PageIntro>

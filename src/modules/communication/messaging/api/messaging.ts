@@ -11,7 +11,14 @@ export const TEMPLATES_PATH = `${MESSAGING_PATH}/templates`;
 export const USAGE_PATH = `${MESSAGING_PATH}/usage`;
 
 /* The alerts and messages a fallback order can be set for */
-export const ROUTABLE_TYPES = ["ATTENDANCE_ABSENT", "ATTENDANCE_LOW", "FEE_REMINDER", "PAYMENT_RECEIVED", "ANNOUNCEMENT", "MESSAGE"] as const;
+export const ROUTABLE_TYPES = [
+  "ATTENDANCE_ABSENT",
+  "ATTENDANCE_LOW",
+  "FEE_REMINDER",
+  "PAYMENT_RECEIVED",
+  "ANNOUNCEMENT",
+  "MESSAGE"
+] as const;
 export type RoutableType = (typeof ROUTABLE_TYPES)[number];
 
 export const ROUTABLE_META: Record<RoutableType, { label: string; hint: string }> = {
@@ -89,12 +96,18 @@ export const useMessagingSettings = () => useApiGet<MessagingSettings>(SETTINGS_
 export const useMessageTemplates = () => useApiGet<MessageTemplate[]>(TEMPLATES_PATH);
 export const useMessagingUsage = (months = 6) => useApiGet<MessagingUsage>(USAGE_PATH, { months });
 
-export const updateMessagingSettings = (changes: MessagingSettingsChanges) => api.patch<MessagingSettings>(SETTINGS_PATH, changes);
+export const updateMessagingSettings = (changes: MessagingSettingsChanges) =>
+  api.patch<MessagingSettings>(SETTINGS_PATH, changes);
 
-export const saveTemplate = ({ channel, key, ...body }: TemplateRegistration & { channel: TemplateChannel; key: string }) =>
+export const saveTemplate = ({
+  channel,
+  key,
+  ...body
+}: TemplateRegistration & { channel: TemplateChannel; key: string }) =>
   api.put<MessageTemplate>(`${TEMPLATES_PATH}/${channel}/${key}`, body);
 
-export const removeTemplate = ({ channel, key }: { channel: TemplateChannel; key: string }) => api.delete<null>(`${TEMPLATES_PATH}/${channel}/${key}`);
+export const removeTemplate = ({ channel, key }: { channel: TemplateChannel; key: string }) =>
+  api.delete<null>(`${TEMPLATES_PATH}/${channel}/${key}`);
 
 /* A driver that sends nothing on this server: "off" (channel not offered), "console"/"memory" (logged only) */
 export const driverNote = (driver: string, channel: string) =>

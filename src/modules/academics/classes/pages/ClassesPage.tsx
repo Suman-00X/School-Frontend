@@ -4,7 +4,18 @@ import { ListPlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, Page, PageHeader, Skeleton, SkeletonBlock, Tabs } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Page,
+  PageHeader,
+  Skeleton,
+  SkeletonBlock,
+  Tabs
+} from "@/common/ui";
 import { byClassOrder, CLASSES_PATH, useClassLevels, type SchoolClass } from "../api/classes";
 import { BulkClassesDialog } from "../components/BulkClassesDialog";
 import { ClassDrawer } from "../components/ClassDrawer";
@@ -43,7 +54,13 @@ export default function ClassesPage() {
 
   /* One way in: tick one level or several */
   const actions = canCreate && (
-    <Button variant="primary" icon={<ListPlus />} onClick={() => setBulkOpen(true)} disabled={allCreated} title={createTitle}>
+    <Button
+      variant="primary"
+      icon={<ListPlus />}
+      onClick={() => setBulkOpen(true)}
+      disabled={allCreated}
+      title={createTitle}
+    >
       Add classes
     </Button>
   );
@@ -117,7 +134,15 @@ export default function ClassesPage() {
         actions={actions}
       />
       {body}
-      {editing && <ClassDrawer open klass={editing} levels={levels.data} onClose={() => setEditing(null)} onSaved={c => select(c.id)} />}
+      {editing && (
+        <ClassDrawer
+          open
+          klass={editing}
+          levels={levels.data}
+          onClose={() => setEditing(null)}
+          onSaved={c => select(c.id)}
+        />
+      )}
       {bulkOpen && <BulkClassesDialog open onClose={() => setBulkOpen(false)} levels={levels.data} />}
     </Page>
   );

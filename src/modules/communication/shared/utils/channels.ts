@@ -15,10 +15,20 @@ export const CHANNEL_META: Record<Channel, { label: string; icon: LucideIcon }> 
 
 export const SMS_COST_NOTE = "SMS is charged per message by your SMS provider; a long text counts as several messages.";
 /* SMS and WhatsApp carry a fixed registered text ("New message: <title>"), pointing to the app */
-export const TEMPLATE_NOTE = "SMS and WhatsApp send a short registered notice with the title; the message itself is read in the app.";
+export const TEMPLATE_NOTE =
+  "SMS and WhatsApp send a short registered notice with the title; the message itself is read in the app.";
 
 /* A delivery's state per channel (AUD-033), as the delivery reports count them */
-export const DELIVERY_STATUSES = ["PENDING", "QUEUED", "SENT", "DELIVERED", "FAILED", "SKIPPED", "STANDBY", "NOT_NEEDED"] as const;
+export const DELIVERY_STATUSES = [
+  "PENDING",
+  "QUEUED",
+  "SENT",
+  "DELIVERED",
+  "FAILED",
+  "SKIPPED",
+  "STANDBY",
+  "NOT_NEEDED"
+] as const;
 export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
 
 export const DELIVERY_META: Record<DeliveryStatus, { label: string; color: string; hint: string }> = {
@@ -26,9 +36,21 @@ export const DELIVERY_META: Record<DeliveryStatus, { label: string; color: strin
   SENT: { label: "Sent", color: "var(--primary)", hint: "Handed to the mail server or the operator" },
   QUEUED: { label: "Queued", color: "var(--info-text)", hint: "Accepted by the provider, waiting for its report" },
   PENDING: { label: "Pending", color: "var(--warning)", hint: "Waiting to be sent" },
-  STANDBY: { label: "Waiting (fallback)", color: "var(--border-strong)", hint: "A later channel of the fallback order, tried if the earlier ones fail" },
-  NOT_NEEDED: { label: "Not needed", color: "var(--border)", hint: "An earlier channel of the fallback order got through" },
-  SKIPPED: { label: "Skipped", color: "var(--text-3)", hint: "Not sent: no number, no consent, template not registered, monthly limit or channel off" },
+  STANDBY: {
+    label: "Waiting (fallback)",
+    color: "var(--border-strong)",
+    hint: "A later channel of the fallback order, tried if the earlier ones fail"
+  },
+  NOT_NEEDED: {
+    label: "Not needed",
+    color: "var(--border)",
+    hint: "An earlier channel of the fallback order got through"
+  },
+  SKIPPED: {
+    label: "Skipped",
+    color: "var(--text-3)",
+    hint: "Not sent: no number, no consent, template not registered, monthly limit or channel off"
+  },
   FAILED: { label: "Failed", color: "var(--danger)", hint: "Refused or undeliverable" }
 };
 
@@ -38,7 +60,22 @@ export type OutboundChannel = (typeof OUTBOUND_CHANNELS)[number];
 
 /* Who an announcement can go to (the API's audience roles): the school's roles, and the
    managers of the add-on modules, listed apart */
-export const CORE_AUDIENCE_ROLES = ["ADMIN", "PRINCIPAL", "ACCOUNTANT", "STAFF", "TEACHER", "STUDENT", "PARENT"] as const;
-export const MANAGER_AUDIENCE_ROLES = ["HR_MANAGER", "LIBRARIAN", "TRANSPORT_MANAGER", "HOSTEL_MANAGER", "INVENTORY_MANAGER", "HELPDESK_MANAGER"] as const;
+export const CORE_AUDIENCE_ROLES = [
+  "ADMIN",
+  "PRINCIPAL",
+  "ACCOUNTANT",
+  "STAFF",
+  "TEACHER",
+  "STUDENT",
+  "PARENT"
+] as const;
+export const MANAGER_AUDIENCE_ROLES = [
+  "HR_MANAGER",
+  "LIBRARIAN",
+  "TRANSPORT_MANAGER",
+  "HOSTEL_MANAGER",
+  "INVENTORY_MANAGER",
+  "HELPDESK_MANAGER"
+] as const;
 export const AUDIENCE_ROLES = [...CORE_AUDIENCE_ROLES, ...MANAGER_AUDIENCE_ROLES] as const;
 export type AudienceRole = (typeof AUDIENCE_ROLES)[number];

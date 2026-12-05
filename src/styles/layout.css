@@ -343,7 +343,9 @@ button.rail-item {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 .shortcut svg {
   width: 18px;
@@ -721,8 +723,7 @@ html[data-text-size="large"] .dialog {
   padding: 24px 16px;
   background:
     radial-gradient(1200px 500px at 10% -10%, var(--primary-soft), transparent 60%),
-    radial-gradient(900px 400px at 110% 110%, var(--info-soft), transparent 60%),
-    var(--bg);
+    radial-gradient(900px 400px at 110% 110%, var(--info-soft), transparent 60%), var(--bg);
 }
 .auth-card {
   width: min(420px, 100%);
@@ -776,7 +777,9 @@ html[data-text-size="large"] .dialog {
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 .school-option:hover:not(:disabled) {
   border-color: var(--primary);

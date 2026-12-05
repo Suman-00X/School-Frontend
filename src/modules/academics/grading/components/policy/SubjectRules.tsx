@@ -18,10 +18,16 @@ export function SubjectRules({
   error?: string;
   onChange: (rows: SubjectRow[]) => void;
 }) {
-  const set = (key: number, patch: Partial<SubjectRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
+  const set = (key: number, patch: Partial<SubjectRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
   const used = rows.map(r => r.subjectId);
   return (
-    <Field error={error} hint={rows.length ? undefined : "No subject rules: every subject counts, 1 credit each, with the policy's minimum."}>
+    <Field
+      error={error}
+      hint={
+        rows.length ? undefined : "No subject rules: every subject counts, 1 credit each, with the policy's minimum."
+      }
+    >
       <div className="stack-sm">
         {rows.length > 0 && (
           <div className="rules">
@@ -50,9 +56,24 @@ export function SubjectRules({
                   value={r.category}
                   required
                   disabled={disabled}
-                  onChange={e => set(r.key, { category: e.target.value as SubjectCategory, ...(e.target.value === "CO_SCHOLASTIC" ? { isMandatory: false } : {}) })}
+                  onChange={e =>
+                    set(r.key, {
+                      category: e.target.value as SubjectCategory,
+                      ...(e.target.value === "CO_SCHOLASTIC" ? { isMandatory: false } : {})
+                    })
+                  }
                 />
-                <input className="input" type="number" min={0} max={99} step="any" aria-label={`Rule ${i + 1} credits`} value={r.credits} disabled={disabled} onChange={e => set(r.key, { credits: e.target.value })} />
+                <input
+                  className="input"
+                  type="number"
+                  min={0}
+                  max={99}
+                  step="any"
+                  aria-label={`Rule ${i + 1} credits`}
+                  value={r.credits}
+                  disabled={disabled}
+                  onChange={e => set(r.key, { credits: e.target.value })}
+                />
                 <Checkbox
                   aria-label={`Rule ${i + 1} always counts`}
                   checked={r.isMandatory}
@@ -71,7 +92,14 @@ export function SubjectRules({
                   disabled={disabled}
                   onChange={e => set(r.key, { minPercent: e.target.value })}
                 />
-                <Button size="sm" variant="ghost" icon={<X />} aria-label={`Remove rule ${i + 1}`} disabled={disabled} onClick={() => onChange(rows.filter(x => x.key !== r.key))} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<X />}
+                  aria-label={`Remove rule ${i + 1}`}
+                  disabled={disabled}
+                  onClick={() => onChange(rows.filter(x => x.key !== r.key))}
+                />
               </div>
             ))}
           </div>
@@ -82,7 +110,19 @@ export function SubjectRules({
               size="sm"
               icon={<Plus />}
               disabled={rows.length >= 60}
-              onClick={() => onChange([...rows, { key: nextRowKey(), subjectId: "", category: "SCHOLASTIC", credits: "1", isMandatory: false, minPercent: "" }])}
+              onClick={() =>
+                onChange([
+                  ...rows,
+                  {
+                    key: nextRowKey(),
+                    subjectId: "",
+                    category: "SCHOLASTIC",
+                    credits: "1",
+                    isMandatory: false,
+                    minPercent: ""
+                  }
+                ])
+              }
             >
               Add a subject rule
             </Button>

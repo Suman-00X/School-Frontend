@@ -1,7 +1,18 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { useApiList, useApiMutation, useDebounce, useForm } from "@/common/hooks";
-import { Badge, Button, Drawer, EmptyState, Field, SearchInput, Select, Skeleton, TextInput, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Drawer,
+  EmptyState,
+  Field,
+  SearchInput,
+  Select,
+  Skeleton,
+  TextInput,
+  useToast
+} from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { CATALOGUE_PATH, MY_FINES_PATH, MY_HOLDS_PATH, placeHold, type CatalogueBook } from "../api/library";
 import "../../shared/portal.css";
@@ -39,9 +50,14 @@ export function ReserveDrawer({
   const submit = () => {
     form.setFormError(null);
     if (!book) return form.setFormError("Pick a book first.");
-    if (forChild && !form.values.borrowerUserId) return form.setErrors({ borrowerUserId: "Choose who the book is for" });
+    if (forChild && !form.values.borrowerUserId)
+      return form.setErrors({ borrowerUserId: "Choose who the book is for" });
     place.mutate(
-      { bookId: book.id, notNeededAfter: form.values.notNeededAfter || undefined, borrowerUserId: forChild ? form.values.borrowerUserId : undefined },
+      {
+        bookId: book.id,
+        notNeededAfter: form.values.notNeededAfter || undefined,
+        borrowerUserId: forChild ? form.values.borrowerUserId : undefined
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -79,7 +95,12 @@ export function ReserveDrawer({
           />
         )}
         <Field label="Book" error={form.errors.bookId}>
-          <SearchInput placeholder="Search by title, author or ISBN" value={q} onChange={e => setQ(e.target.value)} aria-label="Search the catalogue" />
+          <SearchInput
+            placeholder="Search by title, author or ISBN"
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            aria-label="Search the catalogue"
+          />
         </Field>
         <div className="po-book-results">
           {books.isLoading && !books.rows ? (
@@ -105,7 +126,9 @@ export function ReserveDrawer({
                 ) : b.availability.available > 0 ? (
                   <Badge tone="success">{b.availability.available} on the shelf</Badge>
                 ) : (
-                  <Badge tone="warning">{b.availability.holdsWaiting ? `${b.availability.holdsWaiting} waiting` : "All out"}</Badge>
+                  <Badge tone="warning">
+                    {b.availability.holdsWaiting ? `${b.availability.holdsWaiting} waiting` : "All out"}
+                  </Badge>
                 )}
               </button>
             ))

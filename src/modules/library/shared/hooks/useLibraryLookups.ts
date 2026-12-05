@@ -12,7 +12,13 @@ import type { Book, CatalogueEntry } from "../api/types";
 export type Borrower = { userId: string; name: string; role: string; className?: string; admissionNumber?: string };
 
 /* GET /library/borrowers rows */
-type DirectoryRow = { userId: string; name: string; role: string; className: string | null; admissionNumber: string | null };
+type DirectoryRow = {
+  userId: string;
+  name: string;
+  role: string;
+  className: string | null;
+  admissionNumber: string | null;
+};
 
 export const BORROWERS_PATH = "/library/borrowers";
 
@@ -45,13 +51,25 @@ export function useBorrowers(known: Borrower[] = []) {
     const byId = new Map<string, Borrower>();
     if (viaDesk)
       for (const r of desk.matches)
-        byId.set(r.userId, { userId: r.userId, name: r.name, role: r.role, className: r.className ?? undefined, admissionNumber: r.admissionNumber ?? undefined });
+        byId.set(r.userId, {
+          userId: r.userId,
+          name: r.name,
+          role: r.role,
+          className: r.className ?? undefined,
+          admissionNumber: r.admissionNumber ?? undefined
+        });
     else {
       const q = query.trim().toLowerCase();
       for (const s of students.matches)
-        byId.set(s.userId, { userId: s.userId, name: `${s.user.firstName} ${s.user.lastName}`.trim(), role: "STUDENT", admissionNumber: s.admissionNumber });
+        byId.set(s.userId, {
+          userId: s.userId,
+          name: `${s.user.firstName} ${s.user.lastName}`.trim(),
+          role: "STUDENT",
+          admissionNumber: s.admissionNumber
+        });
       for (const p of employees.people)
-        if (p.role !== "PARENT" && (!q || p.name.toLowerCase().includes(q))) byId.set(p.id, { userId: p.id, name: p.name, role: p.role ?? "" });
+        if (p.role !== "PARENT" && (!q || p.name.toLowerCase().includes(q)))
+          byId.set(p.id, { userId: p.id, name: p.name, role: p.role ?? "" });
     }
     for (const k of stableKnown.known) if (!byId.has(k.userId)) byId.set(k.userId, k);
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -88,14 +106,21 @@ export function useBookOptions(enabled = true) {
   const options = useMemo<Option[]>(
     () =>
       (books ?? [])
-        .map(b => ({ value: b.id, label: b.title, description: [b.authors.join(", "), b.isbn].filter(Boolean).join(" · ") }))
+        .map(b => ({
+          value: b.id,
+          label: b.title,
+          description: [b.authors.join(", "), b.isbn].filter(Boolean).join(" · ")
+        }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [books]
   );
   const byId = useMemo(() => new Map((books ?? []).map(b => [b.id, b])), [books]);
   /* Categories already used, for the category picker and filter */
   const categories = useMemo(
-    () => [...new Set((books ?? []).map(b => b.category).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b)),
+    () =>
+      [...new Set((books ?? []).map(b => b.category).filter((c): c is string => !!c))].sort((a, b) =>
+        a.localeCompare(b)
+      ),
     [books]
   );
   return { books: books ?? [], options, byId, categories, isLoading: q.isLoading };
@@ -108,10 +133,14 @@ export function useSubjectOptions() {
     queryKey: ["/academics/subjects", "all"],
     enabled: can("academics.subjects.read"),
     staleTime: 5 * 60_000,
-    queryFn: () => fetchAll<{ id: string; subjectName: string; subjectCode: string }>("/academics/subjects", {}, { maxRows: 500 })
+    queryFn: () =>
+      fetchAll<{ id: string; subjectName: string; subjectCode: string }>("/academics/subjects", {}, { maxRows: 500 })
   });
   return useMemo<Option[]>(
-    () => (q.data ?? []).map(s => ({ value: s.id, label: s.subjectName, description: s.subjectCode })).sort((a, b) => a.label.localeCompare(b.label)),
+    () =>
+      (q.data ?? [])
+        .map(s => ({ value: s.id, label: s.subjectName, description: s.subjectCode }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     [q.data]
   );
 }
@@ -123,10 +152,12 @@ export function useClassOptions() {
     queryKey: ["/academics/classes", "all"],
     enabled: can("academics.classes.read"),
     staleTime: 5 * 60_000,
-    queryFn: () => fetchAll<{ id: string; className: string; classOrder: number }>("/academics/classes", {}, { maxRows: 500 })
+    queryFn: () =>
+      fetchAll<{ id: string; className: string; classOrder: number }>("/academics/classes", {}, { maxRows: 500 })
   });
   return useMemo<Option[]>(
-    () => [...(q.data ?? [])].sort((a, b) => a.classOrder - b.classOrder).map(c => ({ value: c.id, label: c.className })),
+    () =>
+      [...(q.data ?? [])].sort((a, b) => a.classOrder - b.classOrder).map(c => ({ value: c.id, label: c.className })),
     [q.data]
   );
 }

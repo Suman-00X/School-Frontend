@@ -12,7 +12,14 @@ import {
 } from "../api/resultPolicies";
 
 /* Numbers are kept as typed; "" is "not set" (null) for the optional ones */
-export type SubjectRow = { key: number; subjectId: string; category: SubjectCategory; credits: string; isMandatory: boolean; minPercent: string };
+export type SubjectRow = {
+  key: number;
+  subjectId: string;
+  category: SubjectCategory;
+  credits: string;
+  isMandatory: boolean;
+  minPercent: string;
+};
 
 export type PolicyValues = {
   name: string;
@@ -127,28 +134,41 @@ export const toBody = (v: PolicyValues): ResultPolicyInput => {
     roundingMode: v.roundingMode,
     subjects: v.subjects
       .filter(r => r.subjectId)
-      .map(r => ({ subjectId: r.subjectId, category: r.category, credits: num(r.credits) ?? 1, isMandatory: r.category === "CO_SCHOLASTIC" ? false : r.isMandatory, minPercent: num(r.minPercent) }))
+      .map(r => ({
+        subjectId: r.subjectId,
+        category: r.category,
+        credits: num(r.credits) ?? 1,
+        isMandatory: r.category === "CO_SCHOLASTIC" ? false : r.isMandatory,
+        minPercent: num(r.minPercent)
+      }))
   };
 };
 
 /* Only what changed, for PATCH */
 export const diff = (before: ResultPolicyInput, now: ResultPolicyInput): ResultPolicyInput => {
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(now)) if (JSON.stringify(v) !== JSON.stringify((before as Record<string, unknown>)[k])) out[k] = v;
+  for (const [k, v] of Object.entries(now))
+    if (JSON.stringify(v) !== JSON.stringify((before as Record<string, unknown>)[k])) out[k] = v;
   return out as ResultPolicyInput;
 };
 
 /* The field errors of the form, keyed by field ("subjects" for the subject rules) */
 export const validatePolicy = (values: PolicyValues): Record<string, string> => {
   const e: Record<string, string> = {};
-  const range = (k: keyof PolicyValues & string, min: number, max: number, opts: { int?: boolean; required?: boolean } = {}) => {
+  const range = (
+    k: keyof PolicyValues & string,
+    min: number,
+    max: number,
+    opts: { int?: boolean; required?: boolean } = {}
+  ) => {
     const raw = (values[k] as string).trim();
     if (raw === "") {
       if (opts.required) e[k] = "is required";
       return;
     }
     const n = Number(raw);
-    if (!Number.isFinite(n) || n < min || n > max || (opts.int && !Number.isInteger(n))) e[k] = `${opts.int ? "A whole number" : "A number"} from ${min} to ${max}`;
+    if (!Number.isFinite(n) || n < min || n > max || (opts.int && !Number.isInteger(n)))
+      e[k] = `${opts.int ? "A whole number" : "A number"} from ${min} to ${max}`;
   };
   if (!values.name.trim()) e.name = "Give the policy a name";
   if (values.gradingMode === "GPA") range("gpaScale", 0.5, 10, { required: true });
@@ -157,15 +177,27 @@ export const validatePolicy = (values: PolicyValues): Record<string, string> => 
   range("maxCompartmentSubjects", 0, 20, { int: true });
   range("graceMaxPerSubject", 0, 100);
   range("graceMaxTotal", 0, 100);
-  if (!e.graceMaxPerSubject && !e.graceMaxTotal && (num(values.graceMaxPerSubject) ?? 0) > (num(values.graceMaxTotal) ?? 0))
+  if (
+    !e.graceMaxPerSubject &&
+    !e.graceMaxTotal &&
+    (num(values.graceMaxPerSubject) ?? 0) > (num(values.graceMaxTotal) ?? 0)
+  )
     e.graceMaxPerSubject = "Can't be more than the total grace";
   range("bestOfSubjects", 1, 30, { int: true });
   range("percentageDecimals", 0, 4, { int: true });
   range("gpaDecimals", 0, 4, { int: true });
   const ids = values.subjects.map(r => r.subjectId).filter(Boolean);
   if (new Set(ids).size !== ids.length) e.subjects = "Each subject can have only one rule";
-  else if (values.subjects.some(r => r.subjectId && r.credits.trim() !== "" && !(Number(r.credits) > 0 && Number(r.credits) <= 99))) e.subjects = "Credits are a number above 0, up to 99";
-  else if (values.subjects.some(r => r.minPercent.trim() !== "" && !(Number(r.minPercent) >= 0 && Number(r.minPercent) <= 100))) e.subjects = "A subject's own minimum is a % from 0 to 100";
+  else if (
+    values.subjects.some(
+      r => r.subjectId && r.credits.trim() !== "" && !(Number(r.credits) > 0 && Number(r.credits) <= 99)
+    )
+  )
+    e.subjects = "Credits are a number above 0, up to 99";
+  else if (
+    values.subjects.some(r => r.minPercent.trim() !== "" && !(Number(r.minPercent) >= 0 && Number(r.minPercent) <= 100))
+  )
+    e.subjects = "A subject's own minimum is a % from 0 to 100";
   return e;
 };
 
@@ -175,6 +207,14 @@ export const TAB_KEYS = {
   pass: ["usePaperPassMarks", "subjectMinPercent", "requirePassingGrade", "requireComponentPass", "overallMinPercent"],
   grace: ["maxCompartmentSubjects", "graceMaxPerSubject", "graceMaxTotal", "graceCountsInTotal"],
   absences: ["bestOfSubjects", "absentTreatment", "medicalTreatment", "exemptTreatment"],
-  ranking: ["rankingMethod", "rankScope", "rankFailedStudents", "showRankToStudents", "percentageDecimals", "gpaDecimals", "roundingMode"],
+  ranking: [
+    "rankingMethod",
+    "rankScope",
+    "rankFailedStudents",
+    "showRankToStudents",
+    "percentageDecimals",
+    "gpaDecimals",
+    "roundingMode"
+  ],
   subjects: ["subjects"]
 } as const;

@@ -45,4 +45,5 @@ export const CLOSURE_LABELS: Record<string, string> = {
 };
 
 /* "19 Oct 2026" or "19 Oct 2026 – 23 Oct 2026" */
-export const dateSpan = (from: string, to: string) => (from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`);
+export const dateSpan = (from: string, to: string) =>
+  from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`;

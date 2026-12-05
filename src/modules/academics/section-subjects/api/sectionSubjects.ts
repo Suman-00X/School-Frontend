@@ -24,7 +24,13 @@ export const removeSectionSubject = (id: string) => api.delete<SectionSubject>(`
 
 /* A section's subjects (a section has a handful, so one page holds them), by name */
 export function useSectionSubjects(sectionId: string | null | undefined) {
-  const list = useApiList<SectionSubject>(SECTION_SUBJECTS_PATH, { sectionId: sectionId ?? "", limit: 100 }, { enabled: !!sectionId });
-  const rows = list.rows ? [...list.rows].sort((a, b) => a.subject.subjectName.localeCompare(b.subject.subjectName)) : undefined;
+  const list = useApiList<SectionSubject>(
+    SECTION_SUBJECTS_PATH,
+    { sectionId: sectionId ?? "", limit: 100 },
+    { enabled: !!sectionId }
+  );
+  const rows = list.rows
+    ? [...list.rows].sort((a, b) => a.subject.subjectName.localeCompare(b.subject.subjectName))
+    : undefined;
   return { ...list, rows };
 }

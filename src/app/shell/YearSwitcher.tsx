@@ -11,7 +11,10 @@ export function YearSwitcher() {
         className="select-sm"
         aria-label="Academic year"
         value={selected?.id ?? ""}
-        options={years.map(y => ({ value: y.id, label: y.yearName + (y.isCurrent ? " (current)" : y.archivedAt ? " (archived)" : "") }))}
+        options={years.map(y => ({
+          value: y.id,
+          label: y.yearName + (y.isCurrent ? " (current)" : y.archivedAt ? " (archived)" : "")
+        }))}
         onChange={e => {
           const y = years.find(x => x.id === e.target.value);
           select(y && !y.isCurrent ? y.id : null);

@@ -36,7 +36,13 @@ export function StudentSelect({
       onChange={onChange}
       options={shown}
       onSearch={onSearch}
-      placeholder={!allowed ? "You can't list students" : isLoading && !value ? "Loading students…" : (placeholder ?? "Search by name or admission number")}
+      placeholder={
+        !allowed
+          ? "You can't list students"
+          : isLoading && !value
+            ? "Loading students…"
+            : (placeholder ?? "Search by name or admission number")
+      }
       required={required}
       error={error}
       hint={hint}

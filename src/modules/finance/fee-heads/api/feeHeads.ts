@@ -24,7 +24,8 @@ export type FeeHeadChanges = ApiBody<"/finance/fee-heads/{feeHeadId}", "patch">;
 export const FEE_HEADS_PATH = "/finance/fee-heads";
 
 export const createFeeHead = (body: FeeHeadInput) => api.post<FeeHead>(FEE_HEADS_PATH, body);
-export const updateFeeHead = ({ id, ...body }: FeeHeadChanges & { id: string }) => api.patch<FeeHead>(`${FEE_HEADS_PATH}/${id}`, body);
+export const updateFeeHead = ({ id, ...body }: FeeHeadChanges & { id: string }) =>
+  api.patch<FeeHead>(`${FEE_HEADS_PATH}/${id}`, body);
 export const removeFeeHead = (id: string) => api.delete<unknown>(`${FEE_HEADS_PATH}/${id}`);
 
 /* Every fee head, for pickers (a school has a handful) */
@@ -37,7 +38,10 @@ export function useFeeHeadOptions(enabled = true) {
     staleTime: 60_000,
     queryFn: () => fetchAll<FeeHead>(FEE_HEADS_PATH, {}, { maxPages: 5 })
   });
-  const options = useMemo<Option[]>(() => (q.data ?? []).map(h => ({ value: h.id, label: h.name, description: h.code })), [q.data]);
+  const options = useMemo<Option[]>(
+    () => (q.data ?? []).map(h => ({ value: h.id, label: h.name, description: h.code })),
+    [q.data]
+  );
   const byId = useMemo(() => new Map((q.data ?? []).map(h => [h.id, h])), [q.data]);
   return { allowed, heads: q.data ?? [], options, byId, isLoading: q.isLoading };
 }

@@ -26,7 +26,18 @@ export const routes: RouteObject[] = [
         <PortalLayout />
       </RequirePermission>
     ),
-    children: [...learningChildren, ...homeworkChildren, ...diaryChildren, ...behaviourChildren, ...certificateChildren, ...leaveChildren, ...helpdeskChildren, ...feesChildren, ...transportHostelChildren, ...privacyChildren]
+    children: [
+      ...learningChildren,
+      ...homeworkChildren,
+      ...diaryChildren,
+      ...behaviourChildren,
+      ...certificateChildren,
+      ...leaveChildren,
+      ...helpdeskChildren,
+      ...feesChildren,
+      ...transportHostelChildren,
+      ...privacyChildren
+    ]
   },
   ...homeworkRoutes,
   ...feesRoutes,

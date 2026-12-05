@@ -53,7 +53,7 @@ export default function NewJournalEntryPage() {
       if (!l.accountId) errs[`lines.${i}.accountId`] = "Pick an account";
       if (hasTooManyDecimals(l.debit)) errs[`lines.${i}.debit`] = "At most 2 decimals";
       if (hasTooManyDecimals(l.credit)) errs[`lines.${i}.credit`] = "At most 2 decimals";
-      if ((d > 0) === (c > 0)) errs[`lines.${i}.debit`] ??= "A debit or a credit";
+      if (d > 0 === c > 0) errs[`lines.${i}.debit`] ??= "A debit or a credit";
     });
     const fieldErrs: Record<string, string> = {};
     if (!form.values.narration.trim()) fieldErrs.narration = "Say what the entry is for";
@@ -73,7 +73,11 @@ export default function NewJournalEntryPage() {
       lines: lines.map(l => {
         const d = parseAmount(l.debit) ?? 0;
         const c = parseAmount(l.credit) ?? 0;
-        return { accountId: l.accountId, ...(d > 0 ? { debit: d } : { credit: c }), ...(l.memo.trim() ? { memo: l.memo.trim() } : {}) };
+        return {
+          accountId: l.accountId,
+          ...(d > 0 ? { debit: d } : { credit: c }),
+          ...(l.memo.trim() ? { memo: l.memo.trim() } : {})
+        };
       })
     };
     post.mutate(body, {
@@ -122,7 +126,15 @@ export default function NewJournalEntryPage() {
         <Card>
           <div className="form-grid">
             <TextInput type="date" label="Date" max={todayIso()} hint="Not in the future" {...form.text("date")} />
-            <Textarea label="Narration" required rows={1} maxLength={500} fieldClassName="span-2" placeholder="Electricity bill for September" {...form.text("narration")} />
+            <Textarea
+              label="Narration"
+              required
+              rows={1}
+              maxLength={500}
+              fieldClassName="span-2"
+              placeholder="Electricity bill for September"
+              {...form.text("narration")}
+            />
           </div>
         </Card>
         <Card title="Lines">
@@ -154,7 +166,12 @@ export default function NewJournalEntryPage() {
                   aria-label={`Debit of line ${i + 1}`}
                   placeholder="0.00"
                   value={l.debit}
-                  onChange={e => set(l.key, { debit: e.target.value.replace(/[^\d.,]/g, ""), ...(e.target.value ? { credit: "" } : {}) })}
+                  onChange={e =>
+                    set(l.key, {
+                      debit: e.target.value.replace(/[^\d.,]/g, ""),
+                      ...(e.target.value ? { credit: "" } : {})
+                    })
+                  }
                   error={lineErrors[`lines.${i}.debit`]}
                 />
                 <MoneyInput
@@ -162,7 +179,12 @@ export default function NewJournalEntryPage() {
                   aria-label={`Credit of line ${i + 1}`}
                   placeholder="0.00"
                   value={l.credit}
-                  onChange={e => set(l.key, { credit: e.target.value.replace(/[^\d.,]/g, ""), ...(e.target.value ? { debit: "" } : {}) })}
+                  onChange={e =>
+                    set(l.key, {
+                      credit: e.target.value.replace(/[^\d.,]/g, ""),
+                      ...(e.target.value ? { debit: "" } : {})
+                    })
+                  }
                   error={lineErrors[`lines.${i}.credit`]}
                 />
                 <TextInput
@@ -189,14 +211,23 @@ export default function NewJournalEntryPage() {
               </div>
             ))}
             <div className="grid-editor-foot">
-              <Button size="sm" icon={<Plus />} disabled={lines.length >= MAX_LINES} onClick={() => setLines(ls => [...ls, newLine()])}>
+              <Button
+                size="sm"
+                icon={<Plus />}
+                disabled={lines.length >= MAX_LINES}
+                onClick={() => setLines(ls => [...ls, newLine()])}
+              >
                 Add line
               </Button>
               <span className={`grid-editor-total${balanced || (debits === 0 && credits === 0) ? "" : " off"}`}>
                 Debits {money(debits)} · Credits {money(credits)}
               </span>
             </div>
-            <div className={`grid-editor-message${gridMessage || (!balanced && (debits || credits)) ? " field-error" : ""}`} role={gridMessage ? "alert" : undefined} title={status}>
+            <div
+              className={`grid-editor-message${gridMessage || (!balanced && (debits || credits)) ? " field-error" : ""}`}
+              role={gridMessage ? "alert" : undefined}
+              title={status}
+            >
               {status}
             </div>
           </div>

@@ -2,7 +2,18 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/common/api";
 import { useApiGet, useDebounce, useForm } from "@/common/hooks";
-import { Button, Checkbox, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast, type Option } from "@/common/ui";
+import {
+  Button,
+  Checkbox,
+  Drawer,
+  Field,
+  RadioGroup,
+  Select,
+  TextInput,
+  Textarea,
+  useToast,
+  type Option
+} from "@/common/ui";
 import {
   MAX_TICKET_FILES,
   TICKET_PRIORITIES,
@@ -20,9 +31,25 @@ import { FaqSuggestions } from "./FaqViews";
 import { FilePicker } from "./TicketFiles";
 import "./helpdesk.css";
 
-type Values = { type: TicketType; categoryId: string; priority: TicketPriority; subject: string; description: string; studentId: string; isAnonymous: boolean };
+type Values = {
+  type: TicketType;
+  categoryId: string;
+  priority: TicketPriority;
+  subject: string;
+  description: string;
+  studentId: string;
+  isAnonymous: boolean;
+};
 
-const EMPTY: Values = { type: "QUERY", categoryId: "", priority: "MEDIUM", subject: "", description: "", studentId: "", isAnonymous: false };
+const EMPTY: Values = {
+  type: "QUERY",
+  categoryId: "",
+  priority: "MEDIUM",
+  subject: "",
+  description: "",
+  studentId: "",
+  isAnonymous: false
+};
 
 /* HD-01 / PO-16 · Raise a ticket: the type (segmented), the category (only those the person's
    role may use), priority, subject, description, the student it is about, files, and "stay
@@ -63,9 +90,19 @@ export function RaiseTicketDrawer({
   const [studentQuery, setStudentQuery] = useState("");
   const [picked, setPicked] = useState<PickableStudent | null>(null);
   const studentQ = useDebounce(studentQuery.trim());
-  const found = useApiGet<PickableStudent[]>(open && studentSearch ? rapi.studentsPath : null, { q: studentQ || undefined, limit: 20 });
-  const studentOption = (s: PickableStudent): Option => ({ value: s.id, label: personName(s), description: `${s.admissionNumber} · ${s.section}` });
-  const staffStudentOptions = [...(picked && !found.data?.some(s => s.id === picked.id) ? [picked] : []), ...(found.data ?? [])].map(studentOption);
+  const found = useApiGet<PickableStudent[]>(open && studentSearch ? rapi.studentsPath : null, {
+    q: studentQ || undefined,
+    limit: 20
+  });
+  const studentOption = (s: PickableStudent): Option => ({
+    value: s.id,
+    label: personName(s),
+    description: `${s.admissionNumber} · ${s.section}`
+  });
+  const staffStudentOptions = [
+    ...(picked && !found.data?.some(s => s.id === picked.id) ? [picked] : []),
+    ...(found.data ?? [])
+  ].map(studentOption);
 
   /* Start afresh when the drawer opens or is given another student (while rendering, so the first
      frame already shows it) */
@@ -110,7 +147,9 @@ export function RaiseTicketDrawer({
           toast.error(`${file.name}: ${errorMessage(e)}`);
         }
       }
-      await qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(rapi.ticketsPath) });
+      await qc.invalidateQueries({
+        predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(rapi.ticketsPath)
+      });
       toast.success(res.message);
       onClose();
       onRaised?.(res.data);
@@ -121,7 +160,11 @@ export function RaiseTicketDrawer({
     }
   };
 
-  const categoryOptions: Option[] = (categories.data ?? []).map(c => ({ value: c.id, label: c.name, description: c.description ?? undefined }));
+  const categoryOptions: Option[] = (categories.data ?? []).map(c => ({
+    value: c.id,
+    label: c.name,
+    description: c.description ?? undefined
+  }));
 
   return (
     <Drawer
@@ -146,7 +189,14 @@ export function RaiseTicketDrawer({
         <Field label="Type" hint={TICKET_TYPES.find(t => t.value === v.type)?.description}>
           <div className="hd-segmented" role="radiogroup" aria-label="Type">
             {TICKET_TYPES.map(t => (
-              <button key={t.value} type="button" role="radio" aria-checked={v.type === t.value} title={t.description} onClick={() => form.set("type", t.value)}>
+              <button
+                key={t.value}
+                type="button"
+                role="radio"
+                aria-checked={v.type === t.value}
+                title={t.description}
+                onClick={() => form.set("type", t.value)}
+              >
                 {t.label}
               </button>
             ))}
@@ -171,14 +221,23 @@ export function RaiseTicketDrawer({
           }}
         />
         <Field label="Priority">
-          <RadioGroup aria-label="Priority" options={TICKET_PRIORITIES} value={v.priority} onChange={p => form.set("priority", p)} />
+          <RadioGroup
+            aria-label="Priority"
+            options={TICKET_PRIORITIES}
+            value={v.priority}
+            onChange={p => form.set("priority", p)}
+          />
         </Field>
         <TextInput
           label="Subject"
           required
           maxLength={150}
           placeholder="In a few words"
-          hint={suggestions.length ? `${suggestions.length} FAQ${suggestions.length === 1 ? "" : "s"} may answer this: see below` : undefined}
+          hint={
+            suggestions.length
+              ? `${suggestions.length} FAQ${suggestions.length === 1 ? "" : "s"} may answer this: see below`
+              : undefined
+          }
           {...form.text("subject")}
         />
         <Textarea
@@ -207,7 +266,11 @@ export function RaiseTicketDrawer({
             options={staffStudentOptions}
             onSearch={setStudentQuery}
             disabled={v.isAnonymous}
-            hint={v.isAnonymous ? "An anonymous ticket can't name a student" : "Optional. Search by name or admission number"}
+            hint={
+              v.isAnonymous
+                ? "An anonymous ticket can't name a student"
+                : "Optional. Search by name or admission number"
+            }
             {...form.text("studentId")}
             onChange={e => {
               form.set("studentId", e.target.value);
@@ -230,10 +293,14 @@ export function RaiseTicketDrawer({
                   if (e.target.checked) form.set("studentId", "");
                 }}
               />
-              <span className="small muted">The people handling it never see who raised it. You still follow and answer it here.</span>
+              <span className="small muted">
+                The people handling it never see who raised it. You still follow and answer it here.
+              </span>
             </div>
           ) : (
-            <span className="small muted">{category ? `${category.name} tickets are not anonymous: the people handling it see who raised it.` : ""}</span>
+            <span className="small muted">
+              {category ? `${category.name} tickets are not anonymous: the people handling it see who raised it.` : ""}
+            </span>
           )}
         </div>
         <FaqSuggestions rapi={rapi} faqs={suggestions} />

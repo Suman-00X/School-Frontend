@@ -1,7 +1,14 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { RequirePermission } from "@/common/auth";
 import { LedgerLayout } from "./components/LedgerLayout";
-import { AccountsPage, AccountLedgerPage, JournalPage, NewJournalEntryPage, TrialBalancePage, IncomeSummaryPage } from "./pages/lazy";
+import {
+  AccountsPage,
+  AccountLedgerPage,
+  JournalPage,
+  NewJournalEntryPage,
+  TrialBalancePage,
+  IncomeSummaryPage
+} from "./pages/lazy";
 
 /* Finance › Ledger (FI-13): accounts, journal, trial balance and income summary in one side list.
    A journal entry opens as a drawer over the journal. */
@@ -18,7 +25,14 @@ export const routes: RouteObject[] = [
       { path: "accounts", element: <AccountsPage /> },
       { path: "accounts/:accountId", element: <AccountLedgerPage /> },
       { path: "journal-entries", element: <JournalPage /> },
-      { path: "journal-entries/new", element: <RequirePermission permission="finance.ledger.post"><NewJournalEntryPage /></RequirePermission> },
+      {
+        path: "journal-entries/new",
+        element: (
+          <RequirePermission permission="finance.ledger.post">
+            <NewJournalEntryPage />
+          </RequirePermission>
+        )
+      },
       { path: "journal-entries/:entryId", element: <JournalPage /> },
       { path: "trial-balance", element: <TrialBalancePage /> },
       { path: "income-summary", element: <IncomeSummaryPage /> }

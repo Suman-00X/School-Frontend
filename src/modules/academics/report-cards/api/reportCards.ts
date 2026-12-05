@@ -7,7 +7,12 @@ import type { PolicySettings, ResultPolicy } from "../../exams/api/grading";
    the same set of endpoints, so the page works on a "source" of either kind. */
 
 export type ResultStatus = "PASS" | "FAIL" | "COMPARTMENT" | "INCOMPLETE";
-export const RESULT_LABELS: Record<ResultStatus, string> = { PASS: "Pass", FAIL: "Fail", COMPARTMENT: "Compartment", INCOMPLETE: "Incomplete" };
+export const RESULT_LABELS: Record<ResultStatus, string> = {
+  PASS: "Pass",
+  FAIL: "Fail",
+  COMPARTMENT: "Compartment",
+  INCOMPLETE: "Incomplete"
+};
 export const RESULT_TONES = { PASS: "success", FAIL: "danger", COMPARTMENT: "warning", INCOMPLETE: "neutral" } as const;
 
 export type SubjectRef = { id: string; subjectName: string; subjectCode: string };
@@ -47,7 +52,14 @@ export type SubjectLine = {
   passed?: boolean | null;
   counted: boolean;
   components?: ComponentLine[];
-  exams?: { examId: string; examName: string; weight: number; status: string; percentage: number | null; grade: string | null }[];
+  exams?: {
+    examId: string;
+    examName: string;
+    weight: number;
+    status: string;
+    percentage: number | null;
+    grade: string | null;
+  }[];
 };
 
 export type Display = {
@@ -99,7 +111,14 @@ export type Statistics = {
   averagePercentage: number | null;
   highestPercentage: number | null;
   averageGpa: number | null;
-  subjects: { paperId?: string; subject: SubjectRef; average: number | null; highest: number | null; lowest: number | null; passed: number }[];
+  subjects: {
+    paperId?: string;
+    subject: SubjectRef;
+    average: number | null;
+    highest: number | null;
+    lowest: number | null;
+    passed: number;
+  }[];
 };
 
 export type SheetPolicy = ResultPolicy & { source: string; assignmentId: string | null };
@@ -125,7 +144,12 @@ export type ResultSheet = {
     endDate: string | null;
     resultsPublishedAt: string | null;
   };
-  scheme?: { id: string; name: string; resultsPublishedAt: string | null; exams: { examId: string; examName: string; weight: number; kind?: "BUCKET" }[] };
+  scheme?: {
+    id: string;
+    name: string;
+    resultsPublishedAt: string | null;
+    exams: { examId: string; examName: string; weight: number; kind?: "BUCKET" }[];
+  };
   section: { id: string; name: string; classId: string };
   policy: SheetPolicy;
   gradeScale: { id: string; name: string } | null;
@@ -140,7 +164,11 @@ export type ResultSheet = {
 export type StudentReport = Figures & {
   kind: "EXAM" | "SCHEME";
   exam?: { id: string; examName: string; examType?: string | null; startDate?: string | null; endDate?: string | null };
-  scheme?: { id: string; name: string; exams?: { examId: string; examName: string; weight: number; kind?: "BUCKET" }[] };
+  scheme?: {
+    id: string;
+    name: string;
+    exams?: { examId: string; examName: string; weight: number; kind?: "BUCKET" }[];
+  };
   policy: SheetPolicy | null;
   gradeScale: { id: string; name: string } | null;
   display: Display;
@@ -221,7 +249,14 @@ export type Preview = {
     current: Record<ResultStatus, number>;
     preview: Record<ResultStatus, number>;
   };
-  changes: { studentId: string; firstName: string; lastName: string; section: string; current: PreviewFigures; preview: PreviewFigures }[];
+  changes: {
+    studentId: string;
+    firstName: string;
+    lastName: string;
+    section: string;
+    current: PreviewFigures;
+    preview: PreviewFigures;
+  }[];
 };
 
 export type Snapshot = {
@@ -262,7 +297,10 @@ export type Source = {
 export const SNAPSHOTS_PATH = "/academics/report-cards/snapshots";
 
 export const sourcePaths = ({ kind, id }: Pick<Source, "kind" | "id">) => {
-  const publication = kind === "exam" ? `/academics/exams/${id}/result-publication` : `/academics/assessment-schemes/${id}/result-publication`;
+  const publication =
+    kind === "exam"
+      ? `/academics/exams/${id}/result-publication`
+      : `/academics/assessment-schemes/${id}/result-publication`;
   return {
     /* Query keys start with these, so invalidating them refreshes the page */
     sheet: (sectionId: string) =>
@@ -304,8 +342,10 @@ export const sourcePerms = (kind: SourceKind, can: (key: string) => boolean) =>
         snapshots: can("academics.reportCards.read")
       };
 
-export const publish = (s: Source) => api.post<unknown>(sourcePaths(s).publication, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
-export const publishVersion = (s: Source) => api.post<Publication>(sourcePaths(s).versions, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const publish = (s: Source) =>
+  api.post<unknown>(sourcePaths(s).publication, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const publishVersion = (s: Source) =>
+  api.post<Publication>(sourcePaths(s).versions, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const withdraw = (s: Source) => api.delete<unknown>(sourcePaths(s).publication);
 export const checkIntegrity = (s: Source, version: number) => api.get<Integrity>(sourcePaths(s).integrity(version));
 
@@ -318,7 +358,8 @@ export const downloadPdf = (s: Source, studentId: string) => {
   const { path, query } = sourcePaths(s).pdf(studentId);
   return api.download(path, query, "report-card.pdf");
 };
-export const downloadSnapshotPdf = (snapshotId: string) => api.download(`${SNAPSHOTS_PATH}/${snapshotId}/pdf`, undefined, "report-card.pdf");
+export const downloadSnapshotPdf = (snapshotId: string) =>
+  api.download(`${SNAPSHOTS_PATH}/${snapshotId}/pdf`, undefined, "report-card.pdf");
 
 /* Every key of the policy settings (an inline preview sends a full copy of the policy in force) */
 export const POLICY_SETTING_KEYS: (keyof PolicySettings)[] = [
@@ -350,11 +391,20 @@ export const POLICY_SETTING_KEYS: (keyof PolicySettings)[] = [
 ];
 
 /* A published report card's status on the portal */
-export const PUBLICATION_STATUS_LABELS = { CURRENT: "On the portal", SUPERSEDED: "Replaced", WITHDRAWN: "Withdrawn" } as const;
+export const PUBLICATION_STATUS_LABELS = {
+  CURRENT: "On the portal",
+  SUPERSEDED: "Replaced",
+  WITHDRAWN: "Withdrawn"
+} as const;
 export const PUBLICATION_STATUS_TONES = { CURRENT: "success", SUPERSEDED: "neutral", WITHDRAWN: "warning" } as const;
 
-const LINE_LABELS: Partial<Record<LineStatus, string>> = { NOT_RECORDED: "Not entered", ABSENT: "Absent", EXEMPT: "Exempt" };
+const LINE_LABELS: Partial<Record<LineStatus, string>> = {
+  NOT_RECORDED: "Not entered",
+  ABSENT: "Absent",
+  EXEMPT: "Exempt"
+};
 
 /* "Passed", "Absent"… for a subject line */
 export const lineStatusLabel = (line: SubjectLine) =>
-  LINE_LABELS[line.status] ?? (line.passed === false ? "Failed" : line.passed === true ? "Passed" : line.counted === false ? "Not counted" : "");
+  LINE_LABELS[line.status] ??
+  (line.passed === false ? "Failed" : line.passed === true ? "Passed" : line.counted === false ? "Not counted" : "");

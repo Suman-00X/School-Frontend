@@ -4,5 +4,12 @@ import { FinanceActivityPage } from "./pages/lazy";
 
 /* Finance › Activity (header tab) */
 export const routes: RouteObject[] = [
-  { path: "/finance/activity", element: <RequirePermission permission="finance.activity.read"><FinanceActivityPage /></RequirePermission> }
+  {
+    path: "/finance/activity",
+    element: (
+      <RequirePermission permission="finance.activity.read">
+        <FinanceActivityPage />
+      </RequirePermission>
+    )
+  }
 ];

@@ -7,7 +7,14 @@ import { newIdempotencyKey } from "@/common/hooks";
 import { Button, Dialog, RadioGroup, TextInput, useToast } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
 import { studentPath } from "../../shared/api/students";
-import { MIN_ONLINE_PAYMENT, confirmPayment, downloadReceipt, startPayment, type Invoice, type Payment } from "../api/fees";
+import {
+  MIN_ONLINE_PAYMENT,
+  confirmPayment,
+  downloadReceipt,
+  startPayment,
+  type Invoice,
+  type Payment
+} from "../api/fees";
 import { openCheckout } from "../api/razorpay";
 import { UNAVAILABLE_KEY } from "../hooks/useOnlinePaymentsUnavailable";
 
@@ -15,7 +22,19 @@ const NOT_COMPLETED = "The payment was not completed. If money was deducted, it 
 
 /* PO-06 · Pay online: full balance or another amount (at least 100.00, or the whole balance
    when smaller), then the gateway's checkout, then the confirmation and the receipt. */
-export function PayDialog({ open, onClose, studentId, invoice, currency }: { open: boolean; onClose: () => void; studentId: string; invoice: Invoice | null; currency: string }) {
+export function PayDialog({
+  open,
+  onClose,
+  studentId,
+  invoice,
+  currency
+}: {
+  open: boolean;
+  onClose: () => void;
+  studentId: string;
+  invoice: Invoice | null;
+  currency: string;
+}) {
   const { me, session } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -41,7 +60,10 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
     onClose();
   };
 
-  const refresh = () => qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(studentPath(studentId)) });
+  const refresh = () =>
+    qc.invalidateQueries({
+      predicate: q => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(studentPath(studentId))
+    });
 
   const pay = async () => {
     if (!invoice) return;
@@ -73,7 +95,11 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
         currency: order.currency,
         name: session?.school.name,
         description: `Invoice ${order.invoiceNumber}`,
-        prefill: { name: [me?.account.firstName, me?.account.lastName].filter(Boolean).join(" "), email: me?.account.email ?? undefined, contact: me?.account.phone ?? undefined }
+        prefill: {
+          name: [me?.account.firstName, me?.account.lastName].filter(Boolean).join(" "),
+          email: me?.account.email ?? undefined,
+          contact: me?.account.phone ?? undefined
+        }
       });
       if (!result) {
         setError(NOT_COMPLETED);
@@ -93,9 +119,11 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
     } catch (e) {
       if (isApiError(e)) {
         if (e.status === 422 && /not set up/i.test(e.message)) qc.setQueryData(UNAVAILABLE_KEY, true);
-        if (e.isValidation && e.details.some(d => d.field === "amount")) setFieldError(e.details.find(d => d.field === "amount")!.message);
+        if (e.isValidation && e.details.some(d => d.field === "amount"))
+          setFieldError(e.details.find(d => d.field === "amount")!.message);
         setError(e.message);
-      } else if (e instanceof Error && e.message === "checkout") setError("The payment page could not be opened. Check your connection and try again.");
+      } else if (e instanceof Error && e.message === "checkout")
+        setError("The payment page could not be opened. Check your connection and try again.");
       else setError(NOT_COMPLETED);
       void refresh();
     } finally {
@@ -149,7 +177,9 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
           <div style={{ fontWeight: 600 }}>
             {money(paid.amount)} paid · receipt {paid.receiptNumber}
           </div>
-          {paid.excessAmount > 0 && <div className="small muted">{money(paid.excessAmount)} more than the balance is kept as credit.</div>}
+          {paid.excessAmount > 0 && (
+            <div className="small muted">{money(paid.excessAmount)} more than the balance is kept as credit.</div>
+          )}
         </div>
       ) : (
         invoice && (
@@ -163,7 +193,14 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
               disabled={!!busy}
               options={[
                 { value: "full", label: "Full balance", description: money(balance) },
-                { value: "part", label: "Another amount", description: balance > minimum ? `From ${money(minimum)} to ${money(balance)}` : "Only the full balance can be paid" }
+                {
+                  value: "part",
+                  label: "Another amount",
+                  description:
+                    balance > minimum
+                      ? `From ${money(minimum)} to ${money(balance)}`
+                      : "Only the full balance can be paid"
+                }
               ]}
             />
             <TextInput
@@ -177,7 +214,13 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
               disabled={choice === "full" || !!busy || balance <= minimum}
               onChange={e => setAmount(e.target.value)}
               error={fieldError}
-              hint={busy === "checkout" ? "Complete the payment in the window that opened" : busy === "confirm" ? "Confirming the payment…" : "You pay on the gateway's secure page"}
+              hint={
+                busy === "checkout"
+                  ? "Complete the payment in the window that opened"
+                  : busy === "confirm"
+                    ? "Confirming the payment…"
+                    : "You pay on the gateway's secure page"
+              }
             />
           </div>
         )

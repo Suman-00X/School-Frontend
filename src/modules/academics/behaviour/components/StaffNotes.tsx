@@ -35,8 +35,17 @@ export function StaffNotes({ remark }: { remark: RemarkDetail }) {
   };
 
   const drop = async (noteId: string) => {
-    if (await confirm({ title: "Remove this note?", message: "Other staff won't see it any more.", confirmLabel: "Remove" }))
-      remove.mutate({ remarkId: remark.id, noteId }, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    if (
+      await confirm({
+        title: "Remove this note?",
+        message: "Other staff won't see it any more.",
+        confirmLabel: "Remove"
+      })
+    )
+      remove.mutate(
+        { remarkId: remark.id, noteId },
+        { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) }
+      );
   };
 
   return (
@@ -55,9 +64,18 @@ export function StaffNotes({ remark }: { remark: RemarkDetail }) {
               <li key={n.id}>
                 <div className="bh-thread-head small muted">
                   <span>
-                    <strong style={{ color: "var(--text)" }}>{personName(n.writer)}</strong> · {formatDateTime(n.createdAt)}
+                    <strong style={{ color: "var(--text)" }}>{personName(n.writer)}</strong> ·{" "}
+                    {formatDateTime(n.createdAt)}
                   </span>
-                  {n.canRemove && !readOnly && <Button size="sm" variant="ghost" icon={<Trash2 />} aria-label="Remove note" onClick={() => void drop(n.id)} />}
+                  {n.canRemove && !readOnly && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      aria-label="Remove note"
+                      onClick={() => void drop(n.id)}
+                    />
+                  )}
                 </div>
                 <p className="bh-remark">{n.body}</p>
               </li>
@@ -68,7 +86,14 @@ export function StaffNotes({ remark }: { remark: RemarkDetail }) {
         )}
         {canWrite && (
           <form className="stack-sm" onSubmit={submit}>
-            <Textarea label="Add a note" rows={2} maxLength={2000} value={body} onChange={e => setBody(e.target.value)} placeholder="What you found out, who you spoke to…" />
+            <Textarea
+              label="Add a note"
+              rows={2}
+              maxLength={2000}
+              value={body}
+              onChange={e => setBody(e.target.value)}
+              placeholder="What you found out, who you spoke to…"
+            />
             <div className="row" style={{ justifyContent: "flex-end" }}>
               <Button type="submit" disabled={!body.trim()} loading={add.isPending}>
                 Add note

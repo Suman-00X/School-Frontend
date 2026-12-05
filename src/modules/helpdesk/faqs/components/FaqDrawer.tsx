@@ -6,9 +6,23 @@ import { CATEGORIES_PATH, type HelpdeskCategory } from "../../categories/api/cat
 import { RAISER_GROUPS, type RaiserGroup } from "../../shared/api/helpdesk";
 import { FAQ_INVALIDATE, createFaq, updateFaq, type FaqInput, type ManagedFaq } from "../api/faqs";
 
-type Values = { question: string; answer: string; categoryId: string; audience: RaiserGroup[]; isPublished: boolean; sortOrder: string };
+type Values = {
+  question: string;
+  answer: string;
+  categoryId: string;
+  audience: RaiserGroup[];
+  isPublished: boolean;
+  sortOrder: string;
+};
 
-const EMPTY: Values = { question: "", answer: "", categoryId: "", audience: ["PARENT", "STUDENT", "TEACHER", "STAFF"], isPublished: true, sortOrder: "0" };
+const EMPTY: Values = {
+  question: "",
+  answer: "",
+  categoryId: "",
+  audience: ["PARENT", "STUDENT", "TEACHER", "STAFF"],
+  isPublished: true,
+  sortOrder: "0"
+};
 
 const toValues = (f: ManagedFaq): Values => ({
   question: f.question,
@@ -98,7 +112,12 @@ export function FaqDrawer({ open, faq, onClose }: { open: boolean; faq: ManagedF
   };
 
   const toggleGroup = (g: RaiserGroup, on: boolean) =>
-    form.set("audience", on ? RAISER_GROUPS.map(o => o.value).filter(x => x === g || v.audience.includes(x)) : v.audience.filter(x => x !== g));
+    form.set(
+      "audience",
+      on
+        ? RAISER_GROUPS.map(o => o.value).filter(x => x === g || v.audience.includes(x))
+        : v.audience.filter(x => x !== g)
+    );
 
   return (
     <Drawer
@@ -118,21 +137,56 @@ export function FaqDrawer({ open, faq, onClose }: { open: boolean; faq: ManagedF
       }
     >
       <form noValidate className="stack" onSubmit={submit}>
-        <TextInput label="Question" required maxLength={200} placeholder="For example: How do I pay fees online?" {...form.text("question")} />
-        <Textarea label="Answer" required rows={8} maxLength={5000} hint="Plain text. Leave a blank line between paragraphs" {...form.text("answer")} />
-        <Select label="Category" options={categoryOptions} required hint="Shown when someone raises a ticket in it" {...form.text("categoryId")} />
+        <TextInput
+          label="Question"
+          required
+          maxLength={200}
+          placeholder="For example: How do I pay fees online?"
+          {...form.text("question")}
+        />
+        <Textarea
+          label="Answer"
+          required
+          rows={8}
+          maxLength={5000}
+          hint="Plain text. Leave a blank line between paragraphs"
+          {...form.text("answer")}
+        />
+        <Select
+          label="Category"
+          options={categoryOptions}
+          required
+          hint="Shown when someone raises a ticket in it"
+          {...form.text("categoryId")}
+        />
         <Field label="Who reads it" required error={form.errors.audience}>
           <div className="grid-2">
             {RAISER_GROUPS.map(g => (
-              <Checkbox key={g.value} label={g.label} checked={v.audience.includes(g.value)} onChange={e => toggleGroup(g.value, e.target.checked)} />
+              <Checkbox
+                key={g.value}
+                label={g.label}
+                checked={v.audience.includes(g.value)}
+                onChange={e => toggleGroup(g.value, e.target.checked)}
+              />
             ))}
           </div>
         </Field>
         <div className="grid-2">
           <Field label="Status" hint="A draft is seen only by helpdesk managers and admins">
-            <Switch label={v.isPublished ? "Published" : "Draft"} checked={v.isPublished} onChange={on => form.set("isPublished", on)} />
+            <Switch
+              label={v.isPublished ? "Published" : "Draft"}
+              checked={v.isPublished}
+              onChange={on => form.set("isPublished", on)}
+            />
           </Field>
-          <TextInput label="Order" type="number" min={0} max={10000} hint="Lower numbers come first" {...form.text("sortOrder")} />
+          <TextInput
+            label="Order"
+            type="number"
+            min={0}
+            max={10000}
+            hint="Lower numbers come first"
+            {...form.text("sortOrder")}
+          />
         </div>
       </form>
     </Drawer>

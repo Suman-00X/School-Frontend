@@ -54,8 +54,21 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
     <div className="stack">
       <Card flush>
         <div className="filter-bar" style={{ borderBottom: 0 }}>
-          <TextInput label="Free from" type="date" className="input-sm" value={from} onChange={e => setParam("freeFrom", e.target.value === today ? "" : e.target.value)} />
-          <TextInput label="Until" type="date" className="input-sm" min={from} value={params.freeTo} onChange={e => setParam("freeTo", e.target.value)} />
+          <TextInput
+            label="Free from"
+            type="date"
+            className="input-sm"
+            value={from}
+            onChange={e => setParam("freeFrom", e.target.value === today ? "" : e.target.value)}
+          />
+          <TextInput
+            label="Until"
+            type="date"
+            className="input-sm"
+            min={from}
+            value={params.freeTo}
+            onChange={e => setParam("freeTo", e.target.value)}
+          />
           {can("hostel.hostels.read") && (
             <Select
               label="Hostel"
@@ -78,7 +91,11 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
       </Card>
 
       {!valid ? (
-        <EmptyState icon={<BedDouble />} title="The end is before the start" actions={<Button onClick={() => setParams({ freeTo: "" })}>Clear the end date</Button>} />
+        <EmptyState
+          icon={<BedDouble />}
+          title="The end is before the start"
+          actions={<Button onClick={() => setParams({ freeTo: "" })}>Clear the end date</Button>}
+        />
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : !d ? (
@@ -89,7 +106,8 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
         <>
           <p className="small muted">
             {d.totals.free} of {d.totals.capacity} beds free for the whole stay from {formatDate(d.fromDate)}
-            {d.toDate ? ` to ${formatDate(d.toDate)}` : " with no end date"}, in {d.totals.rooms} rooms that take residents.
+            {d.toDate ? ` to ${formatDate(d.toDate)}` : " with no end date"}, in {d.totals.rooms} rooms that take
+            residents.
           </p>
           {!d.hostels.length && <EmptyState icon={<BedDouble />} title="No rooms take residents for these filters" />}
           {d.hostels.map(h => (
@@ -127,7 +145,12 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
                                 <td />
                                 <td colSpan={2}>
                                   Room {r.roomNumber} <span className="muted small">· {floorLabel(r.floor)}</span>
-                                  {r.monthlyFee ? <span className="muted small"> · {formatMoney(r.monthlyFee, currency)} a month</span> : null}
+                                  {r.monthlyFee ? (
+                                    <span className="muted small">
+                                      {" "}
+                                      · {formatMoney(r.monthlyFee, currency)} a month
+                                    </span>
+                                  ) : null}
                                 </td>
                                 <td className="align-right">
                                   {r.freeBeds.length ? (
@@ -140,7 +163,12 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
                                 </td>
                                 <td className="align-right">
                                   {canBook && r.freeBeds.length > 0 && (
-                                    <Button size="sm" onClick={() => onBook({ roomId: r.id, fromDate: from, toDate: params.freeTo || undefined })}>
+                                    <Button
+                                      size="sm"
+                                      onClick={() =>
+                                        onBook({ roomId: r.id, fromDate: from, toDate: params.freeTo || undefined })
+                                      }
+                                    >
                                       Book
                                     </Button>
                                   )}

@@ -37,7 +37,12 @@ export const latestEndFor = (startDate: string) => {
 };
 
 /* Why these dates can't make a year (the server's rules, worded for the form), or null */
-export function yearDatesProblem(startDate: string, endDate: string, others: AcademicYear[], exceptId?: string): string | null {
+export function yearDatesProblem(
+  startDate: string,
+  endDate: string,
+  others: AcademicYear[],
+  exceptId?: string
+): string | null {
   if (!isDate(startDate) || !isDate(endDate) || endDate <= startDate) return null;
   if (Number(endDate.slice(0, 4)) > Number(startDate.slice(0, 4)) + 1)
     return `An academic year spans at most two calendar years: starting ${formatDate(startDate)}, it must end by ${formatDate(latestEndFor(startDate))}`;

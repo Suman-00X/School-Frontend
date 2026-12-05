@@ -19,12 +19,15 @@ export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "
   const form = useForm({ password: "", confirm: "" });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
-  const [linkInvalid, setLinkInvalid] = useState<string | null>(token ? null : "This link is incomplete. Open it again from the email.");
+  const [linkInvalid, setLinkInvalid] = useState<string | null>(
+    token ? null : "This link is incomplete. Open it again from the email."
+  );
   const cooldown = useCooldown();
   const { password, confirm } = form.values;
   const mismatch = confirm.length > 0 && confirm !== password;
 
-  const title = mode === "invite" ? (school ? `Set your password for ${school}` : "Set your password") : "Choose a new password";
+  const title =
+    mode === "invite" ? (school ? `Set your password for ${school}` : "Set your password") : "Choose a new password";
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +38,10 @@ export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "
       /* Every device of the account was signed out: drop any tokens kept here */
       if (sessionStore.get()) endSession();
       if (school) sessionStore.lastSchoolCode = school;
-      setDone(res.message || (mode === "invite" ? "Password set. You can now sign in." : "Password changed. Please sign in again."));
+      setDone(
+        res.message ||
+          (mode === "invite" ? "Password set. You can now sign in." : "Password changed. Please sign in again.")
+      );
     } catch (err) {
       if (isApiError(err) && err.status === 422) setLinkInvalid(err.message);
       else if (isApiError(err) && err.status === 429) {
@@ -87,7 +93,14 @@ export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "
     >
       <form className="stack" onSubmit={e => void submit(e)} noValidate>
         <div className="stack-sm">
-          <PasswordInput label="New password" required maxLength={128} autoComplete="new-password" autoFocus {...form.text("password")} />
+          <PasswordInput
+            label="New password"
+            required
+            maxLength={128}
+            autoComplete="new-password"
+            autoFocus
+            {...form.text("password")}
+          />
           <PasswordChecklist password={password} />
         </div>
         <PasswordInput
@@ -98,8 +111,18 @@ export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "
           {...form.text("confirm")}
           error={mismatch ? "The passwords don't match" : form.errors.confirm}
         />
-        <Button type="submit" variant="primary" block loading={busy} disabled={waiting || !passwordOk(password) || confirm !== password}>
-          {waiting ? `Try again in ${formatWait(cooldown.secondsLeft)}` : mode === "invite" ? "Set my password" : "Set the new password"}
+        <Button
+          type="submit"
+          variant="primary"
+          block
+          loading={busy}
+          disabled={waiting || !passwordOk(password) || confirm !== password}
+        >
+          {waiting
+            ? `Try again in ${formatWait(cooldown.secondsLeft)}`
+            : mode === "invite"
+              ? "Set my password"
+              : "Set the new password"}
         </Button>
       </form>
       <AuthStatus problem={form.formError ? { message: form.formError } : null} />

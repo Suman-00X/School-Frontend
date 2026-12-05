@@ -5,7 +5,17 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PenLine, Save, Undo2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
-import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, PageHeader, SkeletonBlock, useConfirm } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  PageHeader,
+  SkeletonBlock,
+  useConfirm
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { paperTitle, timeRange } from "../../exams/api/exams";
 import { MarksGrid, type GridPaper, type GridStudent } from "../components/MarksGrid";
@@ -38,9 +48,31 @@ export default function MarksEntryPage() {
     );
 
   const data = useMarksData(examId, sectionId, search.get("paperId"));
-  const { exams, examsLoading, exam, papers, teaching, sectionChoices, sectionPapers, paperId, paper, roster, students, saved, originals, gradeList } = data;
+  const {
+    exams,
+    examsLoading,
+    exam,
+    papers,
+    teaching,
+    sectionChoices,
+    sectionPapers,
+    paperId,
+    paper,
+    roster,
+    students,
+    saved,
+    originals,
+    gradeList
+  } = data;
   const [studentView, setStudentView] = useState<GridStudent | null>(null);
-  const edits = useMarkEdits({ originals, saved: saved.data, paperById: data.paperById, gradeList, allPapers: view === "all", students });
+  const edits = useMarkEdits({
+    originals,
+    saved: saved.data,
+    paperById: data.paperById,
+    gradeList,
+    allPapers: view === "all",
+    students
+  });
   const { cells, dirtyKeys, problems, rowErrors, formError, saving, change } = edits;
 
   /* Leaving the exam or section drops unsaved edits: ask first */
@@ -96,7 +128,9 @@ export default function MarksEntryPage() {
       : view === "paper" && paper
         ? [
             paper.displayCode,
-            paper.gradingType === "GRADE" ? "graded" : `out of ${paper.maxMarks}${paper.passMarks !== null ? `, pass ${paper.passMarks}` : ""}`,
+            paper.gradingType === "GRADE"
+              ? "graded"
+              : `out of ${paper.maxMarks}${paper.passMarks !== null ? `, pass ${paper.passMarks}` : ""}`,
             paper.examDate && formatDate(paper.examDate),
             timeRange(paper)
           ]
@@ -126,7 +160,11 @@ export default function MarksEntryPage() {
         <EmptyState
           icon={<PenLine />}
           title="No papers to mark in this exam"
-          message={teaching.teacher ? "None of the subjects you teach has a paper in this exam yet." : "Add papers to the exam first."}
+          message={
+            teaching.teacher
+              ? "None of the subjects you teach has a paper in this exam yet."
+              : "Add papers to the exam first."
+          }
           actions={<ButtonLink to={`/academics/exams/${examId}`}>Open the exam</ButtonLink>}
         />
       );
@@ -141,7 +179,8 @@ export default function MarksEntryPage() {
     if (roster.error) return <ErrorState error={roster.error} onRetry={() => void roster.refetch()} />;
     if (saved.error) return <ErrorState error={saved.error} onRetry={() => void saved.refetch()} />;
     if (roster.isLoading || (students.length > 0 && saved.isLoading)) return <SkeletonBlock lines={8} />;
-    if (!students.length) return <EmptyState title="No students in this section" message="Enroll students in the section first." />;
+    if (!students.length)
+      return <EmptyState title="No students in this section" message="Enroll students in the section first." />;
     if (!gridPapers.length) return <EmptyState title="No paper picked" />;
     return (
       <MarksGrid
@@ -160,7 +199,8 @@ export default function MarksEntryPage() {
   };
 
   const showActions = !!examId && !!sectionId && students.length > 0 && !readOnly;
-  const status = formError ?? (dirtyKeys.length ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}` : null);
+  const status =
+    formError ?? (dirtyKeys.length ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}` : null);
 
   return (
     <div className="stack">
@@ -208,7 +248,13 @@ export default function MarksEntryPage() {
               <Button icon={<Undo2 />} disabled={!dirtyKeys.length || saving} onClick={() => void discard()}>
                 Discard
               </Button>
-              <Button variant="primary" icon={<Save />} loading={saving} disabled={!dirtyKeys.length} onClick={() => void edits.save()}>
+              <Button
+                variant="primary"
+                icon={<Save />}
+                loading={saving}
+                disabled={!dirtyKeys.length}
+                onClick={() => void edits.save()}
+              >
                 Save marks
               </Button>
             </FormActions>
@@ -216,8 +262,8 @@ export default function MarksEntryPage() {
         )}
         {!readOnly && examId && sectionId && students.length > 0 && (
           <div className="mg-legend small muted">
-            In a marks cell: <kbd>A</kbd> absent · <kbd>M</kbd> medical · <kbd>E</kbd> exempt · <kbd>Delete</kbd> clears it · <kbd>Enter</kbd> next
-            student
+            In a marks cell: <kbd>A</kbd> absent · <kbd>M</kbd> medical · <kbd>E</kbd> exempt · <kbd>Delete</kbd> clears
+            it · <kbd>Enter</kbd> next student
           </div>
         )}
       </Card>

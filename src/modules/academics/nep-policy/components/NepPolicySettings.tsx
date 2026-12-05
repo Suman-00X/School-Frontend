@@ -1,12 +1,31 @@
 import { useState } from "react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Alert, Button, Card, Checkbox, ErrorState, SkeletonBlock, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  ErrorState,
+  SkeletonBlock,
+  Switch,
+  TextInput,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import "../../holistic-progress/holistic.css";
-import { NEP_POLICY_PATH, updateNepPolicy, type NepPolicy, type NepPolicyChanges, type NepStage } from "../api/nepPolicy";
+import {
+  NEP_POLICY_PATH,
+  updateNepPolicy,
+  type NepPolicy,
+  type NepPolicyChanges,
+  type NepStage
+} from "../api/nepPolicy";
 
-type Draft = Required<Pick<NepPolicy, "holisticProgressCard" | "hpcStages" | "udiseExport" | "apaarExport">> & { udiseCode: string };
+type Draft = Required<Pick<NepPolicy, "holisticProgressCard" | "hpcStages" | "udiseExport" | "apaarExport">> & {
+  udiseCode: string;
+};
 
 const draftOf = (p: NepPolicy): Draft => ({
   holisticProgressCard: p.holisticProgressCard,
@@ -30,7 +49,9 @@ function NepPolicyForm({ policy }: { policy: NepPolicy }) {
   const { can } = useAuth();
   const toast = useToast();
   const canManage = can("academics.nepPolicy.manage");
-  const save = useApiMutation(updateNepPolicy, { invalidate: [NEP_POLICY_PATH, "/academics/holistic-progress", "/reports/government-exports"] });
+  const save = useApiMutation(updateNepPolicy, {
+    invalidate: [NEP_POLICY_PATH, "/academics/holistic-progress", "/reports/government-exports"]
+  });
   const [draft, setDraft] = useState<Draft>(() => draftOf(policy));
 
   const set = (patch: Partial<Draft>) => setDraft(d => ({ ...d, ...patch }));
@@ -38,12 +59,18 @@ function NepPolicyForm({ policy }: { policy: NepPolicy }) {
     set({ hpcStages: on ? [...draft.hpcStages, stage] : draft.hpcStages.filter(s => s !== stage) });
 
   const code = draft.udiseCode.trim();
-  const codeError = code && !/^\d{11}$/.test(code) ? "The UDISE code has 11 digits" : draft.udiseExport && !code ? "Needed for the UDISE+ export" : null;
+  const codeError =
+    code && !/^\d{11}$/.test(code)
+      ? "The UDISE code has 11 digits"
+      : draft.udiseExport && !code
+        ? "Needed for the UDISE+ export"
+        : null;
   const stageError = draft.holisticProgressCard && !draft.hpcStages.length ? "Pick at least one stage" : null;
 
   const saved = draftOf(policy);
   const changes: NepPolicyChanges = {};
-  if (draft.holisticProgressCard !== saved.holisticProgressCard) changes.holisticProgressCard = draft.holisticProgressCard;
+  if (draft.holisticProgressCard !== saved.holisticProgressCard)
+    changes.holisticProgressCard = draft.holisticProgressCard;
   if ([...draft.hpcStages].sort().join() !== [...saved.hpcStages].sort().join()) changes.hpcStages = draft.hpcStages;
   if (draft.udiseExport !== saved.udiseExport) changes.udiseExport = draft.udiseExport;
   if (draft.apaarExport !== saved.apaarExport) changes.apaarExport = draft.apaarExport;
@@ -91,13 +118,17 @@ function NepPolicyForm({ policy }: { policy: NepPolicy }) {
               ))}
             </div>
             <div className={`field-message${stageError ? " field-error" : " field-hint"}`}>
-              {stageError ?? "Classes in other stages keep the usual report card only. A class without a grade level has no stage."}
+              {stageError ??
+                "Classes in other stages keep the usual report card only. A class without a grade level has no stage."}
             </div>
           </div>
         </div>
       </Card>
 
-      <Card title="UDISE+ and APAAR" subtitle="Student files for the government portals, downloaded from Exams & results › Report cards.">
+      <Card
+        title="UDISE+ and APAAR"
+        subtitle="Student files for the government portals, downloaded from Exams & results › Report cards."
+      >
         <div className="stack">
           <TextInput
             label="School UDISE code"
@@ -136,7 +167,12 @@ function NepPolicyForm({ policy }: { policy: NepPolicy }) {
             <Button disabled={!dirty || save.isPending} onClick={() => setDraft(saved)}>
               Discard
             </Button>
-            <Button variant="primary" disabled={!dirty || !!codeError || !!stageError} loading={save.isPending} onClick={submit}>
+            <Button
+              variant="primary"
+              disabled={!dirty || !!codeError || !!stageError}
+              loading={save.isPending}
+              onClick={submit}
+            >
               Save
             </Button>
           </div>

@@ -58,14 +58,16 @@ export const ADMISSION_TYPES: { value: AdmissionType; label: string; description
   { value: "REPEAT", label: "Repeat", description: "Repeating the class" }
 ];
 /* null: an enrollment from before admission types were kept */
-export const admissionLabel = (t: AdmissionType | null) => (t ? (ADMISSION_TYPES.find(a => a.value === t)?.label ?? t) : "—");
+export const admissionLabel = (t: AdmissionType | null) =>
+  t ? (ADMISSION_TYPES.find(a => a.value === t)?.label ?? t) : "—";
 
 /* The whole roster of a section (a section has at most a few dozen students) */
 export function useRoster(sectionId: string, academicYearId?: string | null) {
   return useQuery({
     queryKey: [ENROLLMENTS_PATH, { sectionId, all: true, academicYearId: academicYearId ?? "header" }],
     enabled: !!sectionId,
-    queryFn: () => fetchAll<Enrollment>(ENROLLMENTS_PATH, { sectionId }, academicYearId !== undefined ? { academicYearId } : {})
+    queryFn: () =>
+      fetchAll<Enrollment>(ENROLLMENTS_PATH, { sectionId }, academicYearId !== undefined ? { academicYearId } : {})
   });
 }
 
@@ -81,7 +83,10 @@ export function useYearSections(yearId: string) {
       )
   });
   const sections = q.data;
-  const options = useMemo<Option[]>(() => (sections ?? []).map(s => ({ value: s.id, label: sectionTitle(s) })), [sections]);
+  const options = useMemo<Option[]>(
+    () => (sections ?? []).map(s => ({ value: s.id, label: sectionTitle(s) })),
+    [sections]
+  );
   const byId = useMemo(() => new Map((sections ?? []).map(s => [s.id, s])), [sections]);
   return { sections: sections ?? [], options, byId, isLoading: q.isLoading && !!yearId, error: q.error };
 }

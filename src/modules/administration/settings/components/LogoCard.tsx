@@ -65,7 +65,11 @@ export function LogoCard({
           }}
         >
           {preview && (
-            <span className="badge badge-info" style={{ position: "absolute", top: 8, left: 8 }} title="It replaces the current logo when you upload it">
+            <span
+              className="badge badge-info"
+              style={{ position: "absolute", top: 8, left: 8 }}
+              title="It replaces the current logo when you upload it"
+            >
               Preview
             </span>
           )}

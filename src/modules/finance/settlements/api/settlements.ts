@@ -36,4 +36,5 @@ export type ImportResult = {
 };
 
 /* Both optional: the last 7 days */
-export const importSettlements = (body: ImportInput) => api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const importSettlements = (body: ImportInput) =>
+  api.post<ImportResult>(`${SETTLEMENTS_PATH}/imports`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });

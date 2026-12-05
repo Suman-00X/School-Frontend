@@ -2,9 +2,30 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Plus } from "lucide-react";
 import { useDebounce, useListParams } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, SearchInput, Select, StatusBadge, Tabs, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageHeader,
+  SearchInput,
+  Select,
+  StatusBadge,
+  Tabs,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useModuleCatalogue, useSchools, type SchoolFilters, type SchoolSort, type SchoolStatus, type SchoolSummary } from "../api/schools";
+import {
+  useModuleCatalogue,
+  useSchools,
+  type SchoolFilters,
+  type SchoolSort,
+  type SchoolStatus,
+  type SchoolSummary
+} from "../api/schools";
 
 const SORTS: { value: SchoolSort; label: string }[] = [
   { value: "newest", label: "Newest first" },
@@ -120,7 +141,12 @@ export default function SchoolsPage() {
             onChange={status => setParams({ status })}
           />
           <div className="platform-filters">
-            <SearchInput placeholder="Search by name or code" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search tenants" />
+            <SearchInput
+              placeholder="Search by name or code"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search tenants"
+            />
             <Select
               aria-label="Module"
               placeholder="Any module"
@@ -128,7 +154,13 @@ export default function SchoolsPage() {
               value={params.module}
               onChange={e => setParams({ module: e.target.value })}
             />
-            <Select aria-label="Sort" required options={SORTS} value={params.sort} onChange={e => setParams({ sort: e.target.value })} />
+            <Select
+              aria-label="Sort"
+              required
+              options={SORTS}
+              value={params.sort}
+              onChange={e => setParams({ sort: e.target.value })}
+            />
             {filtered && (
               <Button variant="ghost" size="sm" onClick={clear}>
                 Clear filters
@@ -148,7 +180,11 @@ export default function SchoolsPage() {
           onPageChange={setPage}
           empty={
             filtered ? (
-              <EmptyState title="No tenants match" message="Try another name or code, or clear the filters." actions={<Button onClick={clear}>Clear filters</Button>} />
+              <EmptyState
+                title="No tenants match"
+                message="Try another name or code, or clear the filters."
+                actions={<Button onClick={clear}>Clear filters</Button>}
+              />
             ) : (
               <EmptyState
                 icon={<Building2 />}

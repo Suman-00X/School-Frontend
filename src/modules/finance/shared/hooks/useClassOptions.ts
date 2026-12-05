@@ -14,7 +14,10 @@ export function useClassOptions(enabled = true) {
     queryKey: ["/academics/classes", { all: true }],
     enabled: allowed,
     staleTime: 5 * 60_000,
-    queryFn: async () => (await fetchAll<ClassRow>("/academics/classes", {}, { maxPages: 5, academicYearId: null })).sort((a, b) => a.classOrder - b.classOrder)
+    queryFn: async () =>
+      (await fetchAll<ClassRow>("/academics/classes", {}, { maxPages: 5, academicYearId: null })).sort(
+        (a, b) => a.classOrder - b.classOrder
+      )
   });
   const options = useMemo<Option[]>(() => (q.data ?? []).map(c => ({ value: c.id, label: c.className })), [q.data]);
   const byId = useMemo(() => new Map((q.data ?? []).map(c => [c.id, c])), [q.data]);

@@ -37,7 +37,11 @@ export default function FeeHeadsPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Fee heads" subtitle="What the school charges for. Fee structures set the amount of each head per class." actions={newButton} />
+      <PageHeader
+        title="Fee heads"
+        subtitle="What the school charges for. Fee structures set the amount of each head per class."
+        actions={newButton}
+      />
       <Card flush>
         <DataTable
           rows={list.rows}
@@ -48,11 +52,22 @@ export default function FeeHeadsPage() {
           meta={list.meta}
           onPageChange={setPage}
           onRowClick={h => setDrawer({ head: h })}
-          empty={<EmptyState icon={<Tags />} title="No fee heads yet" message="Add fee heads such as Tuition, Transport, Exam" actions={newButton} />}
+          empty={
+            <EmptyState
+              icon={<Tags />}
+              title="No fee heads yet"
+              message="Add fee heads such as Tuition, Transport, Exam"
+              actions={newButton}
+            />
+          }
           columns={[
             { key: "name", header: "Name", render: h => <strong style={{ fontWeight: 550 }}>{h.name}</strong> },
             { key: "code", header: "Code", width: 120, render: h => <span className="mono">{h.code}</span> },
-            { key: "description", header: "Description", render: h => <span className="muted">{h.description || "—"}</span> },
+            {
+              key: "description",
+              header: "Description",
+              render: h => <span className="muted">{h.description || "—"}</span>
+            },
             {
               key: "inUse",
               header: "",
@@ -72,7 +87,14 @@ export default function FeeHeadsPage() {
               render: h =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ head: h })} aria-label={`Edit ${h.name}`} title="Edit" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Pencil />}
+                      onClick={() => setDrawer({ head: h })}
+                      aria-label={`Edit ${h.name}`}
+                      title="Edit"
+                    />
                     <Button
                       size="sm"
                       variant="ghost"

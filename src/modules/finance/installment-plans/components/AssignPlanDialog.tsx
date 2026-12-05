@@ -4,11 +4,30 @@ import { AlertTriangle } from "lucide-react";
 import { errorMessage, fetchAll } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Checkbox, DescriptionList, Dialog, Field, RadioGroup, Select, SkeletonBlock, Stepper, useToast, type Option } from "@/common/ui";
+import {
+  Button,
+  Checkbox,
+  DescriptionList,
+  Dialog,
+  Field,
+  RadioGroup,
+  Select,
+  SkeletonBlock,
+  Stepper,
+  useToast,
+  type Option
+} from "@/common/ui";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";
 import { StudentSelect, useStudentRecord } from "@/modules/users";
 import { useClassOptions } from "../../shared";
-import { ASSIGNMENTS_PATH, assignPlan, assignPlanBulk, installmentsLabel, usePlanOptions, type AssignResult } from "../api/installmentPlans";
+import {
+  ASSIGNMENTS_PATH,
+  assignPlan,
+  assignPlanBulk,
+  installmentsLabel,
+  usePlanOptions,
+  type AssignResult
+} from "../api/installmentPlans";
 
 import "./installmentPlans.css";
 
@@ -24,19 +43,35 @@ const SCOPES: { value: Scope; label: string; description: string }[] = [
 /* "" in the plan picker: back to each fee structure's default plan */
 const DEFAULT = "default";
 
-type RosterRow = { studentId: string; status: string; rollNumber: string | null; student: { admissionNumber: string; user: { firstName: string; lastName: string } } };
+type RosterRow = {
+  studentId: string;
+  status: string;
+  rollNumber: string | null;
+  student: { admissionNumber: string; user: { firstName: string; lastName: string } };
+};
 
 function useRoster(sectionId: string) {
   return useQuery({
     queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
-    queryFn: async () => (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(r => r.status === "ACTIVE")
+    queryFn: async () =>
+      (await fetchAll<RosterRow>("/academics/enrollments", { sectionId }, { maxPages: 10 })).filter(
+        r => r.status === "ACTIVE"
+      )
   });
 }
 
 /* FI-02 "Assign plan": who (one student, a section, a class or some students), which plan, confirm.
    One student goes to POST /plan-assignments, the rest to /plan-assignments/bulk. */
-export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onClose: () => void; preset?: { studentId: string; planId: string | null } }) {
+export function AssignPlanDialog({
+  open,
+  onClose,
+  preset
+}: {
+  open: boolean;
+  onClose: () => void;
+  preset?: { studentId: string; planId: string | null };
+}) {
   const toast = useToast();
   const { selected: year } = useAcademicYear();
   const [step, setStep] = useState(0);
@@ -73,7 +108,10 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
   }
 
   const planOptions = useMemo<Option[]>(
-    () => [{ value: DEFAULT, label: "Structure default", description: "Each fee structure's own default plan" }, ...plans.options.filter(o => o.value !== preset?.planId)],
+    () => [
+      { value: DEFAULT, label: "Structure default", description: "Each fee structure's own default plan" },
+      ...plans.options.filter(o => o.value !== preset?.planId)
+    ],
     [plans.options, preset?.planId]
   );
 
@@ -85,15 +123,23 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
     if (scope === "section") return sections.byId.get(sectionId) ? sectionTitle(sections.byId.get(sectionId)!) : "";
     if (scope === "class") return classes.byId.get(classId)?.className ?? "";
     const section = sections.byId.get(sectionId);
-    return picked.size ? `${picked.size} student${picked.size === 1 ? "" : "s"}${section ? ` of ${sectionTitle(section)}` : ""}` : "";
+    return picked.size
+      ? `${picked.size} student${picked.size === 1 ? "" : "s"}${section ? ` of ${sectionTitle(section)}` : ""}`
+      : "";
   })();
   const plan = planId && planId !== DEFAULT ? plans.byId.get(planId) : null;
-  const planLabel = planId === DEFAULT ? "Each fee structure's default plan" : plan ? `${plan.name} (${installmentsLabel(plan.installmentCount)})` : "";
+  const planLabel =
+    planId === DEFAULT
+      ? "Each fee structure's default plan"
+      : plan
+        ? `${plan.name} (${installmentsLabel(plan.installmentCount)})`
+        : "";
 
   const whoReady = !!who;
   const next = () => {
     setError(null);
-    if (step === 0 && !whoReady) return setError(scope === "students" ? "Tick at least one student" : "Choose who the plan is for");
+    if (step === 0 && !whoReady)
+      return setError(scope === "students" ? "Tick at least one student" : "Choose who the plan is for");
     if (step === 1 && !planId) return setError("Choose a plan");
     setStep(s => s + 1);
   };
@@ -126,7 +172,11 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
       footerStatus={error}
       footer={
         <>
-          {step > (preset ? 1 : 0) ? <Button onClick={() => setStep(s => s - 1)}>Back</Button> : <Button onClick={onClose}>Cancel</Button>}
+          {step > (preset ? 1 : 0) ? (
+            <Button onClick={() => setStep(s => s - 1)}>Back</Button>
+          ) : (
+            <Button onClick={onClose}>Cancel</Button>
+          )}
           {step < 2 ? (
             <Button variant="primary" onClick={next}>
               Next
@@ -140,7 +190,11 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
       }
     >
       <div className="stack">
-        <Stepper steps={["Who", "Plan", "Confirm"]} current={step} onStepClick={i => i >= (preset ? 1 : 0) && setStep(i)} />
+        <Stepper
+          steps={["Who", "Plan", "Confirm"]}
+          current={step}
+          onStepClick={i => i >= (preset ? 1 : 0) && setStep(i)}
+        />
         {step === 0 && (
           <div className="stack">
             <RadioGroup
@@ -152,8 +206,22 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
                 setError(null);
               }}
             />
-            {scope === "student" && <StudentSelect value={studentId} onChange={e => setStudentId(e.target.value)} required hint="Only students active in the selected year can change plan" />}
-            {scope === "section" && <SectionSelect value={sectionId} onChange={e => setSectionId(e.target.value)} required hint={`Sections of ${year?.yearName ?? "the selected year"}`} />}
+            {scope === "student" && (
+              <StudentSelect
+                value={studentId}
+                onChange={e => setStudentId(e.target.value)}
+                required
+                hint="Only students active in the selected year can change plan"
+              />
+            )}
+            {scope === "section" && (
+              <SectionSelect
+                value={sectionId}
+                onChange={e => setSectionId(e.target.value)}
+                required
+                hint={`Sections of ${year?.yearName ?? "the selected year"}`}
+              />
+            )}
             {scope === "class" && (
               <Select
                 label="Class"
@@ -196,7 +264,8 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
                             key={r.studentId}
                             label={
                               <span>
-                                {r.student.user.firstName} {r.student.user.lastName} <span className="muted small">{r.student.admissionNumber}</span>
+                                {r.student.user.firstName} {r.student.user.lastName}{" "}
+                                <span className="muted small">{r.student.admissionNumber}</span>
                               </span>
                             }
                             checked={picked.has(r.studentId)}
@@ -223,10 +292,18 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
             {planOptions.length <= 4 ? (
               <RadioGroup aria-label="Plan" options={planOptions} value={planId} onChange={setPlanId} />
             ) : (
-              <Select label="Plan" required options={planOptions} value={planId} onChange={e => setPlanId(e.target.value)} placeholder="Pick a plan" />
+              <Select
+                label="Plan"
+                required
+                options={planOptions}
+                value={planId}
+                onChange={e => setPlanId(e.target.value)}
+                placeholder="Pick a plan"
+              />
             )}
             <p className="small muted">
-              A plan can only be assigned where a fee structure of the student's class offers it. Students on the structure default pay by each structure's own default plan.
+              A plan can only be assigned where a fee structure of the student's class offers it. Students on the
+              structure default pay by each structure's own default plan.
             </p>
           </div>
         )}
@@ -243,7 +320,8 @@ export function AssignPlanDialog({ open, onClose, preset }: { open: boolean; onC
             <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
               <AlertTriangle size={16} style={{ color: "var(--warning-text)", flexShrink: 0, marginTop: 2 }} />
               <p className="small">
-                Unpaid invoices under the old plan will be cancelled and re-issued. A student who has already paid towards this year's invoices can't change plan.
+                Unpaid invoices under the old plan will be cancelled and re-issued. A student who has already paid
+                towards this year's invoices can't change plan.
               </p>
             </div>
           </div>

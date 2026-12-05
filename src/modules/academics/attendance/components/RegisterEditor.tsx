@@ -4,7 +4,22 @@ import { CheckCheck, Coffee, Lock } from "lucide-react";
 import { isApiError, isVersionConflict } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, FooterStatus, GridEditor, roleLabel, Select, SkeletonBlock, TextInput, useToast, type GridRow, useUnsavedGuard } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  FooterStatus,
+  GridEditor,
+  roleLabel,
+  Select,
+  SkeletonBlock,
+  TextInput,
+  useToast,
+  type GridRow,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
   ATTENDANCE_INVALIDATE,
@@ -88,9 +103,12 @@ export function RegisterEditor({
   const query = { sectionId, date, kind, ...(kind === "PERIOD" && { periodNumber }) };
   const reg = useApiGet<RegisterDay>(REGISTER_PATH, query);
   const leaves = useOnLeave(sectionId, date, can("academics.studentLeaves.read"));
-  const save = useApiMutation<SaveInput, { recorded: RecordResult | null; removed: number; registerRemoved: boolean }>(saveRegister, {
-    invalidate: [...ATTENDANCE_INVALIDATE, "/academics/attendance/cover"]
-  });
+  const save = useApiMutation<SaveInput, { recorded: RecordResult | null; removed: number; registerRemoved: boolean }>(
+    saveRegister,
+    {
+      invalidate: [...ATTENDANCE_INVALIDATE, "/academics/attendance/cover"]
+    }
+  );
   const [marks, setMarks] = useState<Record<string, Mark>>({});
   const [dirty, setDirty] = useState(false);
   /* Another day, section, tab or page would drop the marks: ask first */
@@ -114,7 +132,9 @@ export function RegisterEditor({
     setSeen({ data, registerId });
     if (data && !(loadedId === registerId && dirty)) {
       setLoadedId(registerId);
-      setMarks(Object.fromEntries(data.students.map(s => [s.studentId, { status: s.status, remarks: s.remarks ?? "" }])));
+      setMarks(
+        Object.fromEntries(data.students.map(s => [s.studentId, { status: s.status, remarks: s.remarks ?? "" }]))
+      );
       setDirty(false);
       setRowErrors({});
       setError(null);
@@ -150,7 +170,10 @@ export function RegisterEditor({
   const cleared = students.filter(s => s.status && !marks[s.studentId]?.status).map(s => s.studentId);
 
   const set = (studentId: string, status: string | null) => {
-    setMarks(m => ({ ...m, [studentId]: { status: status as AttendanceStatus | null, remarks: m[studentId]?.remarks ?? "" } }));
+    setMarks(m => ({
+      ...m,
+      [studentId]: { status: status as AttendanceStatus | null, remarks: m[studentId]?.remarks ?? "" }
+    }));
     setDirty(true);
     setRowErrors(e => (e[studentId] ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== studentId)) : e));
   };
@@ -158,7 +181,10 @@ export function RegisterEditor({
     setMarks(m => ({ ...m, [studentId]: { status: m[studentId]?.status ?? null, remarks } }));
     setDirty(true);
   };
-  const leaveOf = useMemo(() => new Map((leaves.data ?? []).filter(l => leaveCovers(l, kind)).map(l => [l.studentId, l])), [leaves.data, kind]);
+  const leaveOf = useMemo(
+    () => new Map((leaves.data ?? []).filter(l => leaveCovers(l, kind)).map(l => [l.studentId, l])),
+    [leaves.data, kind]
+  );
   const markRestPresent = () => {
     setMarks(m =>
       Object.fromEntries(
@@ -166,7 +192,10 @@ export function RegisterEditor({
           const own = m[s.studentId];
           if (own?.status) return [s.studentId, own];
           const excused = leaveOf.get(s.studentId)?.status === "APPROVED";
-          return [s.studentId, { status: excused ? "EXCUSED" : "PRESENT", remarks: own?.remarks || (excused ? "On approved leave" : "") }];
+          return [
+            s.studentId,
+            { status: excused ? "EXCUSED" : "PRESENT", remarks: own?.remarks || (excused ? "On approved leave" : "") }
+          ];
         })
       )
     );
@@ -185,7 +214,11 @@ export function RegisterEditor({
       version: data?.version ?? null,
       records: students
         .filter(s => marks[s.studentId]?.status)
-        .map(s => ({ studentId: s.studentId, status: marks[s.studentId]!.status!, ...(marks[s.studentId]!.remarks.trim() && { remarks: marks[s.studentId]!.remarks.trim() }) }))
+        .map(s => ({
+          studentId: s.studentId,
+          status: marks[s.studentId]!.status!,
+          ...(marks[s.studentId]!.remarks.trim() && { remarks: marks[s.studentId]!.remarks.trim() })
+        }))
     };
     if (kind === "PERIOD") {
       body.periodNumber = periodNumber;
@@ -195,40 +228,51 @@ export function RegisterEditor({
     }
     if (note.trim()) body.remarks = note.trim();
     if (locked) body.overrideReason = overrideReason.trim();
-    save.mutate({ body, cleared }, {
-      onSuccess: res => {
-        toast.success(res.message);
-        const unmarked = res.data.recorded?.summary.unmarked ?? 0;
-        if (unmarked > 0 && !res.data.registerRemoved) toast.warning(`${unmarked} student(s) not marked in this register.`);
-        setDirty(false);
-        onSaved?.();
-      },
-      onError: err => {
-        /* Some changes may have been saved before the failure: show what is stored now */
-        void reg.refetch();
-        if (isApiError(err) && err.isValidation) {
-          /* records.3.status → that student's row */
-          const byRow: Record<string, string> = {};
-          const rest: string[] = [];
-          const sent = body.records;
-          for (const d of err.details) {
-            const m = /^records\.(\d+)\./.exec(d.field);
-            const row = m ? sent[Number(m[1])] : undefined;
-            if (row) byRow[row.studentId] ??= d.message;
-            else rest.push(d.field ? `${d.field} ${d.message}` : d.message);
-          }
-          setRowErrors(byRow);
-          setError(rest.join("; ") || "Some rows need a look.");
-        } else if (isVersionConflict(err)) {
-          /* The register was reloaded above; the marks set here stay on screen */
-          setConflict(true);
-          setError(`${err.message.replace(/ Reload it.*$/, "")} Your marks are still on screen: save again to replace theirs, or show theirs.`);
-        } else setError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
+    save.mutate(
+      { body, cleared },
+      {
+        onSuccess: res => {
+          toast.success(res.message);
+          const unmarked = res.data.recorded?.summary.unmarked ?? 0;
+          if (unmarked > 0 && !res.data.registerRemoved)
+            toast.warning(`${unmarked} student(s) not marked in this register.`);
+          setDirty(false);
+          onSaved?.();
+        },
+        onError: err => {
+          /* Some changes may have been saved before the failure: show what is stored now */
+          void reg.refetch();
+          if (isApiError(err) && err.isValidation) {
+            /* records.3.status → that student's row */
+            const byRow: Record<string, string> = {};
+            const rest: string[] = [];
+            const sent = body.records;
+            for (const d of err.details) {
+              const m = /^records\.(\d+)\./.exec(d.field);
+              const row = m ? sent[Number(m[1])] : undefined;
+              if (row) byRow[row.studentId] ??= d.message;
+              else rest.push(d.field ? `${d.field} ${d.message}` : d.message);
+            }
+            setRowErrors(byRow);
+            setError(rest.join("; ") || "Some rows need a look.");
+          } else if (isVersionConflict(err)) {
+            /* The register was reloaded above; the marks set here stay on screen */
+            setConflict(true);
+            setError(
+              `${err.message.replace(/ Reload it.*$/, "")} Your marks are still on screen: save again to replace theirs, or show theirs.`
+            );
+          } else setError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
+        }
       }
-    });
+    );
   };
 
-  if (reg.error) return <Card><ErrorState error={reg.error} onRetry={() => void reg.refetch()} /></Card>;
+  if (reg.error)
+    return (
+      <Card>
+        <ErrorState error={reg.error} onRetry={() => void reg.refetch()} />
+      </Card>
+    );
 
   const status = !data ? (
     " "
@@ -239,7 +283,11 @@ export function RegisterEditor({
       {data.taken ? (
         <span>
           Taken {formatDateTime(data.takenAt)}
-          {data.takenBy && data.takenBy === session?.user.id ? " by you" : data.takenByName ? ` by ${data.takenByName}` : ""}
+          {data.takenBy && data.takenBy === session?.user.id
+            ? " by you"
+            : data.takenByName
+              ? ` by ${data.takenByName}`
+              : ""}
         </span>
       ) : (
         <span>Not taken yet</span>
@@ -252,7 +300,8 @@ export function RegisterEditor({
       )}
       {data.lockOverride && (
         <Badge>
-          Changed after lock{data.lockOverride.byName ? ` by ${data.lockOverride.byName}` : ""}: {data.lockOverride.reason}
+          Changed after lock{data.lockOverride.byName ? ` by ${data.lockOverride.byName}` : ""}:{" "}
+          {data.lockOverride.reason}
         </Badge>
       )}
     </span>
@@ -302,7 +351,11 @@ export function RegisterEditor({
           icon={<Coffee />}
           title="Free period"
           message={`${data.free.reason}${data.free.markedByName ? ` (marked by ${data.free.markedByName})` : ""}. A free period has no register and counts in nobody's attendance.`}
-          actions={<Link to="/academics/attendance/cover?tab=free" className="btn btn-sm">See free periods</Link>}
+          actions={
+            <Link to="/academics/attendance/cover?tab=free" className="btn btn-sm">
+              See free periods
+            </Link>
+          }
         />
       ) : students.length === 0 ? (
         <EmptyState title="No students in this section" message="Students appear here once they are enrolled." />
@@ -352,11 +405,23 @@ export function RegisterEditor({
                     options={(subjects ?? []).map(s => ({ value: s.id, label: s.subjectName }))}
                     placeholder="Pick the subject"
                     required={!defaultSubjectId}
-                    hint={defaultSubjectId ? "From the timetable; change it if another subject was taught" : "Nothing is timetabled then: pick the subject"}
+                    hint={
+                      defaultSubjectId
+                        ? "From the timetable; change it if another subject was taught"
+                        : "Nothing is timetabled then: pick the subject"
+                    }
                     error={undefined}
                   />
                 )}
-                <TextInput label="Note for this register" className="input-sm" value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder="Optional" error={undefined} />
+                <TextInput
+                  label="Note for this register"
+                  className="input-sm"
+                  value={note}
+                  onChange={e => setNote(e.target.value)}
+                  maxLength={500}
+                  placeholder="Optional"
+                  error={undefined}
+                />
                 {locked && (
                   <TextInput
                     label="Reason for change"
@@ -392,7 +457,8 @@ export function RegisterEditor({
           )}
           {!editable && canRecord && locked && (
             <div className="reg-note small muted">
-              <Lock size={13} /> Locked after {formatDate(data.editableUntil)}. Only {lock.policy?.overrideRoles.map(roleLabel).join(" or ") || "an administrator"} can change it now.
+              <Lock size={13} /> Locked after {formatDate(data.editableUntil)}. Only{" "}
+              {lock.policy?.overrideRoles.map(roleLabel).join(" or ") || "an administrator"} can change it now.
             </div>
           )}
         </>

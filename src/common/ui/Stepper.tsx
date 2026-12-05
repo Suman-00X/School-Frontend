@@ -1,7 +1,15 @@
 import { Check } from "lucide-react";
 
 /* Numbered steps for wizards. Steps before the current one can be clicked to go back. */
-export function Stepper({ steps, current, onStepClick }: { steps: string[]; current: number; onStepClick?: (index: number) => void }) {
+export function Stepper({
+  steps,
+  current,
+  onStepClick
+}: {
+  steps: string[];
+  current: number;
+  onStepClick?: (index: number) => void;
+}) {
   return (
     <ol className="stepper" style={{ listStyle: "none", padding: 0, margin: 0 }}>
       {steps.map((label, i) => {

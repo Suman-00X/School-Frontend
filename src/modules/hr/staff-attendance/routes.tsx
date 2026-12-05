@@ -4,5 +4,12 @@ import { StaffAttendancePage } from "./pages/lazy";
 
 /* hr/staff-attendance: the daily register and the summary (HR-03) */
 export const routes: RouteObject[] = [
-  { path: "/hr/staff-attendance", element: <RequirePermission permission="hr.staffAttendance.read"><StaffAttendancePage /></RequirePermission> }
+  {
+    path: "/hr/staff-attendance",
+    element: (
+      <RequirePermission permission="hr.staffAttendance.read">
+        <StaffAttendancePage />
+      </RequirePermission>
+    )
+  }
 ];

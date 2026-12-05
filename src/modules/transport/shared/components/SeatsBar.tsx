@@ -6,7 +6,10 @@ export function SeatsBar({ assigned, capacity, wide }: { assigned: number; capac
   const pct = capacity > 0 ? Math.min(100, Math.round((assigned / capacity) * 100)) : 0;
   const tone = assigned >= capacity ? " is-full" : pct >= 90 ? " is-near" : "";
   return (
-    <div className={`seats-bar${wide ? " seats-bar-wide" : ""}${tone}`} title={`${assigned} of ${capacity} seats taken`}>
+    <div
+      className={`seats-bar${wide ? " seats-bar-wide" : ""}${tone}`}
+      title={`${assigned} of ${capacity} seats taken`}
+    >
       <span className="seats-bar-text">
         {assigned} / {capacity}
       </span>

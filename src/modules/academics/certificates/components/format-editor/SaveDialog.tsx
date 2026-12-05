@@ -3,7 +3,13 @@ import { Save } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Button, Dialog, TextInput, Textarea, useToast } from "@/common/ui";
-import { FORMATS_PATH, saveFormat, type FormatDraft, type FormatType, type FormatVersion } from "../../api/certificates";
+import {
+  FORMATS_PATH,
+  saveFormat,
+  type FormatDraft,
+  type FormatType,
+  type FormatVersion
+} from "../../api/certificates";
 
 /* Save the draft as the format's next version, with a name and what changed */
 export function SaveDialog({
@@ -60,7 +66,15 @@ export function SaveDialog({
             icon={<Save />}
             loading={save.isPending}
             disabled={conflict || !name.trim()}
-            onClick={() => save.mutate({ type, ...draft, name: name.trim(), note: note.trim() || undefined, baseVersion: base.version })}
+            onClick={() =>
+              save.mutate({
+                type,
+                ...draft,
+                name: name.trim(),
+                note: note.trim() || undefined,
+                baseVersion: base.version
+              })
+            }
           >
             Save
           </Button>
@@ -68,9 +82,31 @@ export function SaveDialog({
       }
     >
       <div className="stack">
-        {conflict && <Alert tone="warning" title="Someone saved this format meanwhile">{errorMessage(save.error)}. Copy your changes, then discard to load the newest version.</Alert>}
-        <TextInput label="Name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} hint={type === "REPORT_CARD" ? "Shown in the version history" : "Shown in the version history and on issued certificates' details"} />
-        <Textarea label="What changed" rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)} placeholder="For example: new principal's name, bigger logo" />
+        {conflict && (
+          <Alert tone="warning" title="Someone saved this format meanwhile">
+            {errorMessage(save.error)}. Copy your changes, then discard to load the newest version.
+          </Alert>
+        )}
+        <TextInput
+          label="Name"
+          required
+          maxLength={100}
+          value={name}
+          onChange={e => setName(e.target.value)}
+          hint={
+            type === "REPORT_CARD"
+              ? "Shown in the version history"
+              : "Shown in the version history and on issued certificates' details"
+          }
+        />
+        <Textarea
+          label="What changed"
+          rows={2}
+          maxLength={300}
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="For example: new principal's name, bigger logo"
+        />
         <p className="small muted">
           {type === "REPORT_CARD"
             ? "Report cards print with this version from now on. A published report card keeps the version that was in use when it was published."

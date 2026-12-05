@@ -32,7 +32,11 @@ describe("query keys", () => {
 /* The Classes page's read, then the Students page's class picker, in one session */
 function ClassesThenStudents() {
   const [page, setPage] = useState<"classes" | "students">("classes");
-  return page === "classes" ? <ClassesList onDone={() => setPage("students")} /> : <SectionPickers visible classId="" sectionId="" onChange={() => undefined} />;
+  return page === "classes" ? (
+    <ClassesList onDone={() => setPage("students")} />
+  ) : (
+    <SectionPickers visible classId="" sectionId="" onChange={() => undefined} />
+  );
 }
 
 function ClassesList({ onDone }: { onDone: () => void }) {
@@ -45,7 +49,8 @@ function ClassesList({ onDone }: { onDone: () => void }) {
       {classes.rows && raw.data && (
         <>
           <p>
-            {classes.rows.length} classes, meta total {classes.meta?.total}; raw is an array: {String(Array.isArray(raw.data))}
+            {classes.rows.length} classes, meta total {classes.meta?.total}; raw is an array:{" "}
+            {String(Array.isArray(raw.data))}
           </p>
           <button onClick={onDone}>Go to students</button>
         </>
@@ -60,7 +65,9 @@ describe("Users › Students after Academics › Classes (BUG-1)", () => {
       http.get(url("/academics/classes"), () => list(CLASSES)),
       http.get(url("/academics/sections"), () => list([]))
     );
-    const { user } = renderScreen(<ClassesThenStudents />, { permissions: ["academics.classes.read", "academics.academicYears.read"] });
+    const { user } = renderScreen(<ClassesThenStudents />, {
+      permissions: ["academics.classes.read", "academics.academicYears.read"]
+    });
 
     expect(await screen.findByText("2 classes, meta total 2; raw is an array: true")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Go to students" }));

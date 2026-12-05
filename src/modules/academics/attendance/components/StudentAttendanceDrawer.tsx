@@ -17,12 +17,19 @@ export function StudentAttendanceDrawer({
   to?: string;
   onClose: () => void;
 }) {
-  const q = useApiGet<StudentAttendance>(student ? `/academics/attendance/students/${student.studentId}` : null, { from, to });
+  const q = useApiGet<StudentAttendance>(student ? `/academics/attendance/students/${student.studentId}` : null, {
+    from,
+    to
+  });
   const d = q.data;
   const days = d ? [...d.days].reverse() : [];
   /* Every register seen in the range, in bell order, as the day grid's columns */
   const keys = d
-    ? [...new Map(d.days.flatMap(day => day.breakdown).map(b => [b.kind === "PERIOD" ? `P${b.periodNumber}` : b.kind, b])).entries()]
+    ? [
+        ...new Map(
+          d.days.flatMap(day => day.breakdown).map(b => [b.kind === "PERIOD" ? `P${b.periodNumber}` : b.kind, b])
+        ).entries()
+      ]
         .sort((a, b) => a[1].periodNumber - b[1].periodNumber)
         .map(([key, b]) => ({ key, label: b.kind === "PERIOD" ? `P${b.periodNumber}` : b.label }))
     : [];
@@ -37,7 +44,11 @@ export function StudentAttendanceDrawer({
       onClose={onClose}
       wide
       title={student?.name ?? ""}
-      subtitle={d ? `${student?.rollNumber ? `Roll ${student.rollNumber} · ` : ""}${formatDate(d.from)} – ${formatDate(d.to)}` : " "}
+      subtitle={
+        d
+          ? `${student?.rollNumber ? `Roll ${student.rollNumber} · ` : ""}${formatDate(d.from)} – ${formatDate(d.to)}`
+          : " "
+      }
     >
       {q.error ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
@@ -46,8 +57,15 @@ export function StudentAttendanceDrawer({
       ) : (
         <div className="stack">
           <div className="kpis">
-            <Kpi label={d.basis === "PERIODS" ? "Attendance (periods)" : "Attendance"} value={<Percent value={d.percentage} />} />
-            <Kpi label="Days attended" value={`${d.attendedDays} / ${d.countableDays}`} hint={`${d.workingDays} working days`} />
+            <Kpi
+              label={d.basis === "PERIODS" ? "Attendance (periods)" : "Attendance"}
+              value={<Percent value={d.percentage} />}
+            />
+            <Kpi
+              label="Days attended"
+              value={`${d.attendedDays} / ${d.countableDays}`}
+              hint={`${d.workingDays} working days`}
+            />
             <Kpi label="Not marked" value={d.unmarked} hint="Days with no register" />
           </div>
           <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
@@ -92,13 +110,23 @@ export function StudentAttendanceDrawer({
             <GridEditor
               aria-label="Days"
               rowHeader="Date"
-              rows={days.map(day => ({ id: day.date, label: formatDate(day.date), sub: day.remarks ?? STATUS_LABELS[day.status] }))}
+              rows={days.map(day => ({
+                id: day.date,
+                label: formatDate(day.date),
+                sub: day.remarks ?? STATUS_LABELS[day.status]
+              }))}
               columns={keys}
               choices={STATUS_CHOICES}
               value={(date, key) => mark(date, key)}
               mode="codes"
               legend={false}
-              extraColumns={[{ key: "day", header: "Day", render: row => <AttendanceBadge status={d.days.find(x => x.date === row.id)?.status} /> }]}
+              extraColumns={[
+                {
+                  key: "day",
+                  header: "Day",
+                  render: row => <AttendanceBadge status={d.days.find(x => x.date === row.id)?.status} />
+                }
+              ]}
             />
           )}
         </div>

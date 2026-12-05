@@ -4,11 +4,25 @@ import { isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatBytes, formatDateTime } from "@/common/utils/format";
-import { gradeSubmission, HOMEWORK_PATH, openSigned, submissionAttachmentUrl, SUBMISSION_LABELS, type StoredFile, type Submissions } from "../api/homework";
+import {
+  gradeSubmission,
+  HOMEWORK_PATH,
+  openSigned,
+  submissionAttachmentUrl,
+  SUBMISSION_LABELS,
+  type StoredFile,
+  type Submissions
+} from "../api/homework";
 
 type Student = Submissions["students"][number];
 
-const TONES = { NOT_SUBMITTED: "neutral", SUBMITTED: "info", LATE: "warning", GRADED: "success", RETURNED: "danger" } as const;
+const TONES = {
+  NOT_SUBMITTED: "neutral",
+  SUBMITTED: "info",
+  LATE: "warning",
+  GRADED: "success",
+  RETURNED: "danger"
+} as const;
 
 export function SubmissionBadge({ status }: { status: Student["status"] }) {
   return (
@@ -62,9 +76,11 @@ export function SubmissionDrawer({
       if (!(n >= 0) || n > maxMarks) return setErrors({ marks: `From 0 to ${maxMarks}` });
       body.marksAwarded = n;
     }
-    if (status === "GRADED" && maxMarks !== null && marks === "") return setErrors({ marks: "Give the marks, or return it for resubmission" });
+    if (status === "GRADED" && maxMarks !== null && marks === "")
+      return setErrors({ marks: "Give the marks, or return it for resubmission" });
     if (feedback.trim()) body.feedback = feedback.trim();
-    if (status === "RETURNED" && !feedback.trim()) return setErrors({ form: "Say what to fix in the feedback before returning it." });
+    if (status === "RETURNED" && !feedback.trim())
+      return setErrors({ form: "Say what to fix in the feedback before returning it." });
     grade.mutate(body, {
       onSuccess: res => {
         toast.success(`${res.message}: ${name}`);
@@ -131,7 +147,11 @@ export function SubmissionDrawer({
             <div className="section-title" style={{ marginBottom: 6 }}>
               Answer
             </div>
-            {s.content ? <p style={{ whiteSpace: "pre-wrap" }}>{s.content}</p> : <p className="muted">No text: the student attached a file.</p>}
+            {s.content ? (
+              <p style={{ whiteSpace: "pre-wrap" }}>{s.content}</p>
+            ) : (
+              <p className="muted">No text: the student attached a file.</p>
+            )}
           </div>
           {(s.attachments ?? []).length > 0 && (
             <div>
@@ -146,7 +166,15 @@ export function SubmissionDrawer({
                       <strong>{f.fileName}</strong>
                       <span className="small muted nowrap">{formatBytes(f.size)}</span>
                     </span>
-                    <Button size="sm" variant="ghost" icon={<Download />} loading={opening === f.id} onClick={() => void openFile(f)} aria-label={`Open ${f.fileName}`} title="Open" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Download />}
+                      loading={opening === f.id}
+                      onClick={() => void openFile(f)}
+                      aria-label={`Open ${f.fileName}`}
+                      title="Open"
+                    />
                   </div>
                 ))}
               </div>
@@ -167,13 +195,26 @@ export function SubmissionDrawer({
                   hint="Optional when returning it"
                 />
               )}
-              <Textarea label="Feedback" rows={4} maxLength={2000} value={feedback} onChange={e => setFeedback(e.target.value)} placeholder="What went well, what to fix" error={undefined} />
+              <Textarea
+                label="Feedback"
+                rows={4}
+                maxLength={2000}
+                value={feedback}
+                onChange={e => setFeedback(e.target.value)}
+                placeholder="What went well, what to fix"
+                error={undefined}
+              />
             </>
           ) : (
             <DescriptionList
               columns={1}
               items={[
-                { label: "Marks", value: s.marksAwarded !== null ? `${s.marksAwarded}${maxMarks !== null ? ` / ${maxMarks}` : ""}` : null, hidden: maxMarks === null },
+                {
+                  label: "Marks",
+                  value:
+                    s.marksAwarded !== null ? `${s.marksAwarded}${maxMarks !== null ? ` / ${maxMarks}` : ""}` : null,
+                  hidden: maxMarks === null
+                },
                 { label: "Feedback", value: s.feedback }
               ]}
             />

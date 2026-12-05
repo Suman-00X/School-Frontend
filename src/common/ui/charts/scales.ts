@@ -33,4 +33,5 @@ export const AXIS_FONT = 11;
 export const tickWidth = (labels: string[]) => Math.max(...labels.map(l => l.length), 1) * 6.5 + 10;
 
 /* Every n-th x label so they don't collide */
-export const labelEvery = (count: number, plotWidth: number, longest: number) => Math.max(1, Math.ceil((count * (longest * 6.5 + 12)) / Math.max(plotWidth, 1)));
+export const labelEvery = (count: number, plotWidth: number, longest: number) =>
+  Math.max(1, Math.ceil((count * (longest * 6.5 + 12)) / Math.max(plotWidth, 1)));

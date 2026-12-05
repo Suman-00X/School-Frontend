@@ -3,11 +3,19 @@ import { Trash2, Undo2 } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { Alert, Button, Card, Checkbox, Dialog, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
-import { useCancelDeletion, useExports, useRequestDeletion, type SchoolDetail, type SchoolExport } from "../../api/schools";
+import {
+  useCancelDeletion,
+  useExports,
+  useRequestDeletion,
+  type SchoolDetail,
+  type SchoolExport
+} from "../../api/schools";
 
 /* An export made since the suspension: what deleting the school needs */
 const usableExport = (school: SchoolDetail, exports: SchoolExport[] | undefined) =>
-  exports?.find(e => e.status === "READY" && school.suspendedAt && new Date(e.createdAt) >= new Date(school.suspendedAt)) ?? null;
+  exports?.find(
+    e => e.status === "READY" && school.suspendedAt && new Date(e.createdAt) >= new Date(school.suspendedAt)
+  ) ?? null;
 
 /* Delete the school after a grace period (typed code, an export first or a reason), or cancel the deletion */
 export function DeletionCard({ school }: { school: SchoolDetail }) {
@@ -40,7 +48,8 @@ export function DeletionCard({ school }: { school: SchoolDetail }) {
       confirmLabel: "Cancel deletion",
       tone: "primary"
     });
-    if (ok) cancel.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    if (ok)
+      cancel.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
   };
 
   return (
@@ -108,8 +117,8 @@ export function DeletionCard({ school }: { school: SchoolDetail }) {
       >
         <div className="stack-sm">
           <p>
-            After a grace period the school's databases, uploaded files and every record (consents included) are removed and cannot be brought back. Only
-            its code, name and dates are kept. Until then you can cancel.
+            After a grace period the school's databases, uploaded files and every record (consents included) are removed
+            and cannot be brought back. Only its code, name and dates are kept. Until then you can cancel.
           </p>
           {exported ? (
             <Alert tone="success">Exported on {formatDateTime(exported.createdAt)}, after it was suspended.</Alert>
@@ -120,7 +129,11 @@ export function DeletionCard({ school }: { school: SchoolDetail }) {
           )}
           {!exported && (
             <>
-              <Checkbox label="Delete without an export" checked={override} onChange={e => setOverride(e.target.checked)} />
+              <Checkbox
+                label="Delete without an export"
+                checked={override}
+                onChange={e => setOverride(e.target.checked)}
+              />
               {override && (
                 <Textarea
                   label="Why there is no export"
@@ -133,7 +146,13 @@ export function DeletionCard({ school }: { school: SchoolDetail }) {
               )}
             </>
           )}
-          <Textarea label="Reason (optional)" rows={2} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} />
+          <Textarea
+            label="Reason (optional)"
+            rows={2}
+            maxLength={500}
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+          />
           <TextInput
             label={
               <>

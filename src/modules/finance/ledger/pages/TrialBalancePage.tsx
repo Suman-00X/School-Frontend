@@ -15,10 +15,20 @@ export default function TrialBalancePage() {
 
   return (
     <>
-      <PageHeader title="Trial balance" subtitle="Each account's balance on a date. Total debits must equal total credits." />
+      <PageHeader
+        title="Trial balance"
+        subtitle="Each account's balance on a date. Total debits must equal total credits."
+      />
       <Card flush>
         <div className="filter-bar" style={{ justifyContent: "space-between" }}>
-          <TextInput label="As of" type="date" className="input-sm" max={todayIso()} value={params.asOf} onChange={e => setParam("asOf", e.target.value)} />
+          <TextInput
+            label="As of"
+            type="date"
+            className="input-sm"
+            max={todayIso()}
+            value={params.asOf}
+            onChange={e => setParam("asOf", e.target.value)}
+          />
           <div style={{ minHeight: 26, display: "flex", alignItems: "center", paddingBottom: 4 }}>
             {d ? (
               d.balanced ? (
@@ -45,11 +55,31 @@ export default function TrialBalancePage() {
           columns={[
             { key: "code", header: "Code", width: 90, render: a => <span className="mono">{a.code}</span> },
             { key: "name", primary: true, header: "Account", render: a => a.name },
-            { key: "accountType", header: "Type", render: a => <span className="muted">{ACCOUNT_TYPE_LABELS[a.accountType]}</span> },
-            { key: "debit", header: "Debit", align: "right", render: a => <Amount value={a.debit} format={money} dashZero /> },
-            { key: "credit", header: "Credit", align: "right", render: a => <Amount value={a.credit} format={money} dashZero /> }
+            {
+              key: "accountType",
+              header: "Type",
+              render: a => <span className="muted">{ACCOUNT_TYPE_LABELS[a.accountType]}</span>
+            },
+            {
+              key: "debit",
+              header: "Debit",
+              align: "right",
+              render: a => <Amount value={a.debit} format={money} dashZero />
+            },
+            {
+              key: "credit",
+              header: "Credit",
+              align: "right",
+              render: a => <Amount value={a.credit} format={money} dashZero />
+            }
           ]}
-          empty={<EmptyState icon={<Scale />} title="Nothing posted by this date" message="The books start on the day the school starts using the system." />}
+          empty={
+            <EmptyState
+              icon={<Scale />}
+              title="Nothing posted by this date"
+              message="The books start on the day the school starts using the system."
+            />
+          }
         />
         {d && d.accounts.length > 0 && (
           <div className="card-body" style={{ borderTop: "1px solid var(--border)" }}>

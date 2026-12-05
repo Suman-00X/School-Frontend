@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import { notifyEdit } from "./edits";
@@ -53,7 +63,13 @@ export function MultiSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [place, setPlace] = useState<{ left: number; width: number; top?: number; bottom?: number; maxHeight: number } | null>(null);
+  const [place, setPlace] = useState<{
+    left: number;
+    width: number;
+    top?: number;
+    bottom?: number;
+    maxHeight: number;
+  } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -63,7 +79,9 @@ export function MultiSelect({
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q && !onSearch ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : options;
+    return q && !onSearch
+      ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q))
+      : options;
   }, [options, query, onSearch]);
 
   const position = useCallback(() => {
@@ -73,7 +91,8 @@ export function MultiSelect({
     const above = r.top - 8;
     const width = Math.max(r.width, 220);
     const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
-    if (below < 220 && above > below) setPlace({ left, width, bottom: window.innerHeight - r.top + 4, maxHeight: Math.min(360, above) });
+    if (below < 220 && above > below)
+      setPlace({ left, width, bottom: window.innerHeight - r.top + 4, maxHeight: Math.min(360, above) });
     else setPlace({ left, width, top: r.bottom + 4, maxHeight: Math.min(360, below) });
   }, []);
 
@@ -143,7 +162,12 @@ export function MultiSelect({
   };
 
   const labels = options.filter(o => chosen.has(o.value)).map(o => o.label);
-  const summary = value.length === 0 ? placeholder : value.length <= 3 && labels.length === value.length ? labels.join(", ") : `${value.length} ${noun}`;
+  const summary =
+    value.length === 0
+      ? placeholder
+      : value.length <= 3 && labels.length === value.length
+        ? labels.join(", ")
+        : `${value.length} ${noun}`;
 
   const trigger = (
     <button
@@ -155,7 +179,9 @@ export function MultiSelect({
       title={labels.join(", ") || undefined}
       aria-label={ariaLabel}
       aria-labelledby={label !== undefined && !ariaLabel ? `${fieldLabelId(auto)} ${auto}-value` : undefined}
-      aria-describedby={label !== undefined || hint !== undefined || error !== undefined ? fieldMessageId(auto) : undefined}
+      aria-describedby={
+        label !== undefined || hint !== undefined || error !== undefined ? fieldMessageId(auto) : undefined
+      }
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={open ? listId : undefined}
@@ -207,7 +233,15 @@ export function MultiSelect({
             />
           </div>
         )}
-        <div ref={listRef} id={listId} role="listbox" aria-multiselectable="true" tabIndex={-1} className="select-list" aria-labelledby={auto}>
+        <div
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-multiselectable="true"
+          tabIndex={-1}
+          className="select-list"
+          aria-labelledby={auto}
+        >
           {rows.length === 0 && <div className="select-empty">No matches</div>}
           {rows.map((o, i) => {
             const on = chosen.has(o.value);
@@ -224,7 +258,14 @@ export function MultiSelect({
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => toggle(o)}
               >
-                <input type="checkbox" checked={on} readOnly tabIndex={-1} disabled={blocked} style={{ pointerEvents: "none" }} />
+                <input
+                  type="checkbox"
+                  checked={on}
+                  readOnly
+                  tabIndex={-1}
+                  disabled={blocked}
+                  style={{ pointerEvents: "none" }}
+                />
                 <span className="select-option-text">
                   <span>{o.label}</span>
                   {o.description && <span className="select-option-desc">{o.description}</span>}
@@ -240,12 +281,22 @@ export function MultiSelect({
           </span>
           <span className="row" style={{ gap: 4 }}>
             {!allShownChosen && shown.length > 0 && (
-              <button type="button" className="btn btn-ghost btn-sm" onMouseDown={e => e.preventDefault()} onClick={selectShown}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onMouseDown={e => e.preventDefault()}
+                onClick={selectShown}
+              >
                 {query.trim() ? "Select matches" : "Select all"}
               </button>
             )}
             {value.length > 0 && (
-              <button type="button" className="btn btn-ghost btn-sm" onMouseDown={e => e.preventDefault()} onClick={() => change([])}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => change([])}
+              >
                 Clear
               </button>
             )}

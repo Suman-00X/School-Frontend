@@ -3,10 +3,37 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, FileDown } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Badge, Button, DescriptionList, Drawer, ErrorState, SkeletonBlock, Textarea, TextInput, useToast } from "@/common/ui";
-import { HPC_PATH, downloadHpcPdf, hpcStudentPath, saveHpc, type HpcCard, type HpcEntry, type HpcLevel, type HpcStage, type ReflectionKey } from "../api/holisticProgress";
+import {
+  Badge,
+  Button,
+  DescriptionList,
+  Drawer,
+  ErrorState,
+  SkeletonBlock,
+  Textarea,
+  TextInput,
+  useToast
+} from "@/common/ui";
+import {
+  HPC_PATH,
+  downloadHpcPdf,
+  hpcStudentPath,
+  saveHpc,
+  type HpcCard,
+  type HpcEntry,
+  type HpcLevel,
+  type HpcStage,
+  type ReflectionKey
+} from "../api/holisticProgress";
 
-const EMPTY_ENTRY = { awareness: null, sensitivity: null, creativity: null, selfAssessment: null, peerAssessment: null, remark: null };
+const EMPTY_ENTRY = {
+  awareness: null,
+  sensitivity: null,
+  creativity: null,
+  selfAssessment: null,
+  peerAssessment: null,
+  remark: null
+};
 
 /* Three levels as one segmented control; clicking the chosen level clears it */
 function LevelPicker({
@@ -44,8 +71,13 @@ function LevelPicker({
 type Draft = { entries: Record<string, HpcEntry>; reflections: Record<ReflectionKey, string> };
 
 const draftOf = (card: HpcCard): Draft => ({
-  entries: Object.fromEntries(card.subjects.map(({ subject, entry }) => [subject.id, entry ?? { subjectId: subject.id, ...EMPTY_ENTRY }])),
-  reflections: Object.fromEntries(card.reflections.map(r => [r.key, card[r.key] ?? ""])) as Record<ReflectionKey, string>
+  entries: Object.fromEntries(
+    card.subjects.map(({ subject, entry }) => [subject.id, entry ?? { subjectId: subject.id, ...EMPTY_ENTRY }])
+  ),
+  reflections: Object.fromEntries(card.reflections.map(r => [r.key, card[r.key] ?? ""])) as Record<
+    ReflectionKey,
+    string
+  >
 });
 
 const GENDER: Record<string, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
@@ -81,7 +113,8 @@ export function HpcDrawer({
   };
   const setEntry = (subjectId: string, patch: Partial<HpcEntry>) =>
     edit(d => ({ ...d, entries: { ...d.entries, [subjectId]: { ...d.entries[subjectId], ...patch } } }));
-  const setReflection = (key: ReflectionKey, value: string) => edit(d => ({ ...d, reflections: { ...d.reflections, [key]: value } }));
+  const setReflection = (key: ReflectionKey, value: string) =>
+    edit(d => ({ ...d, reflections: { ...d.reflections, [key]: value } }));
 
   const dirty = !!data && !!edits && JSON.stringify(edits) !== JSON.stringify(draftOf(data));
 
@@ -92,7 +125,10 @@ export function HpcDrawer({
         examId,
         studentId,
         body: {
-          subjects: data.subjects.map(({ subject }) => ({ ...draft.entries[subject.id], remark: draft.entries[subject.id].remark?.trim() || null })),
+          subjects: data.subjects.map(({ subject }) => ({
+            ...draft.entries[subject.id],
+            remark: draft.entries[subject.id].remark?.trim() || null
+          })),
           ...Object.fromEntries(Object.entries(draft.reflections).map(([k, v]) => [k, v.trim() || null]))
         }
       },
@@ -120,7 +156,9 @@ export function HpcDrawer({
     }
   };
 
-  const name = data ? [data.student.firstName, data.student.middleName, data.student.lastName].filter(Boolean).join(" ") : "Holistic Progress Card";
+  const name = data
+    ? [data.student.firstName, data.student.middleName, data.student.lastName].filter(Boolean).join(" ")
+    : "Holistic Progress Card";
 
   return (
     <Drawer
@@ -128,15 +166,29 @@ export function HpcDrawer({
       wide
       onClose={onClose}
       title={name}
-      subtitle={data ? `${data.stage.label} stage · ${data.exam.examName} · ${data.student.section.name}${data.student.rollNumber ? ` · Roll ${data.student.rollNumber}` : ""}` : undefined}
+      subtitle={
+        data
+          ? `${data.stage.label} stage · ${data.exam.examName} · ${data.student.section.name}${data.student.rollNumber ? ` · Roll ${data.student.rollNumber}` : ""}`
+          : undefined
+      }
       footerStatus={dirty ? "Unsaved changes" : undefined}
       footer={
         <>
-          <Button icon={<FileDown />} loading={downloading} disabled={!data || dirty} title={dirty ? "Save first" : undefined} onClick={() => void pdf()}>
+          <Button
+            icon={<FileDown />}
+            loading={downloading}
+            disabled={!data || dirty}
+            title={dirty ? "Save first" : undefined}
+            onClick={() => void pdf()}
+          >
             PDF
           </Button>
           {canRecord && onNext && (
-            <Button icon={<ChevronRight />} disabled={!data || save.isPending} onClick={() => (dirty ? submit(onNext) : onNext())}>
+            <Button
+              icon={<ChevronRight />}
+              disabled={!data || save.isPending}
+              onClick={() => (dirty ? submit(onNext) : onNext())}
+            >
               {dirty ? "Save and next" : "Next student"}
             </Button>
           )}
@@ -234,7 +286,9 @@ export function HpcDrawer({
                 })}
               </div>
             ) : (
-              <p className="muted">This section sits no papers in {data.exam.examName}, so there are no subjects to assess.</p>
+              <p className="muted">
+                This section sits no papers in {data.exam.examName}, so there are no subjects to assess.
+              </p>
             )}
           </section>
 
@@ -243,7 +297,15 @@ export function HpcDrawer({
             {data.reflections
               .filter(r => r.key !== "interests")
               .map(r => (
-                <Textarea key={r.key} label={r.label} rows={2} maxLength={2000} value={draft.reflections[r.key]} disabled={!canRecord} onChange={e => setReflection(r.key, e.target.value)} />
+                <Textarea
+                  key={r.key}
+                  label={r.label}
+                  rows={2}
+                  maxLength={2000}
+                  value={draft.reflections[r.key]}
+                  disabled={!canRecord}
+                  onChange={e => setReflection(r.key, e.target.value)}
+                />
               ))}
           </section>
 
@@ -252,7 +314,9 @@ export function HpcDrawer({
               <h3 className="section-title">Result of {data.exam.examName}</h3>
               <DescriptionList
                 items={[
-                  ...(data.academic.percentage !== null ? [{ label: "Percentage", value: `${data.academic.percentage}%` }] : []),
+                  ...(data.academic.percentage !== null
+                    ? [{ label: "Percentage", value: `${data.academic.percentage}%` }]
+                    : []),
                   ...(data.academic.grade ? [{ label: "Grade", value: data.academic.grade }] : []),
                   { label: "Result", value: data.academic.result },
                   ...data.academic.subjects.filter(s => s.grade).map(s => ({ label: s.subjectName, value: s.grade }))

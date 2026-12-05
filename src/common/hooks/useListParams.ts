@@ -7,7 +7,10 @@ import { useSearchParams } from "react-router-dom";
    `page` and `limit` are the hook's own numbers (pagination), so no filter may use those names:
    a string filter called `limit` would be replaced by the page size (a "Top N" filter is `top`). */
 type Reserved = { page?: never; limit?: never };
-export function useListParams<F extends Record<string, string> & Reserved>(filterDefaults: F, opts: { limit?: number } = {}) {
+export function useListParams<F extends Record<string, string> & Reserved>(
+  filterDefaults: F,
+  opts: { limit?: number } = {}
+) {
   const [search, setSearch] = useSearchParams();
   const defaultsKey = JSON.stringify(filterDefaults);
   const defaultLimit = opts.limit;

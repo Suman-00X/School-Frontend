@@ -58,8 +58,17 @@ export default function CounterPage() {
 
   return (
     <Page>
-      <PageIntro>Take a payment against a student's invoice and print the receipt. Fees of {year?.yearName ?? "the selected year"}.</PageIntro>
-      <CounterStudentPanel studentId={studentId} name={student ? studentName(student) : ""} admissionNumber={student?.admissionNumber} statement={statement} onPick={pickStudent} />
+      <PageIntro>
+        Take a payment against a student's invoice and print the receipt. Fees of{" "}
+        {year?.yearName ?? "the selected year"}.
+      </PageIntro>
+      <CounterStudentPanel
+        studentId={studentId}
+        name={student ? studentName(student) : ""}
+        admissionNumber={student?.admissionNumber}
+        statement={statement}
+        onPick={pickStudent}
+      />
       {studentId && (
         <div className="split">
           <CounterOpenInvoices
@@ -89,7 +98,11 @@ export default function CounterPage() {
               }}
             />
           ) : (
-            <CounterCollectCard key={picked?.id ?? "none"} invoice={picked} onDone={(payment, message) => setDone({ payment, message })} />
+            <CounterCollectCard
+              key={picked?.id ?? "none"}
+              invoice={picked}
+              onDone={(payment, message) => setDone({ payment, message })}
+            />
           )}
         </div>
       )}

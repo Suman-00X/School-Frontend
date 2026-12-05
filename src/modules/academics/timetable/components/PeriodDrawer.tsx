@@ -3,7 +3,14 @@ import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Switch, TextInput, useConfirm, useToast } from "@/common/ui";
 import { hhmm } from "@/common/utils/format";
-import { createPeriod, deletePeriod, TIMETABLE_INVALIDATE, updatePeriod, type Period, type PeriodInput } from "../api/timetable";
+import {
+  createPeriod,
+  deletePeriod,
+  TIMETABLE_INVALIDATE,
+  updatePeriod,
+  type Period,
+  type PeriodInput
+} from "../api/timetable";
 
 type Values = { periodNumber: string; name: string; startTime: string; endTime: string; isBreak: boolean };
 
@@ -48,7 +55,13 @@ export function PeriodDrawer({
     if (period) return form.reset(toValues(period));
     const last = [...periods].sort((a, b) => a.endTime.localeCompare(b.endTime)).at(-1);
     const next = Math.max(0, ...periods.map(p => p.periodNumber)) + 1;
-    form.reset({ periodNumber: String(next), name: defaultName(String(next)), startTime: last ? hhmm(last.endTime) : "", endTime: "", isBreak: false });
+    form.reset({
+      periodNumber: String(next),
+      name: defaultName(String(next)),
+      startTime: last ? hhmm(last.endTime) : "",
+      endTime: "",
+      isBreak: false
+    });
   });
   useEffect(() => {
     if (open) fill();
@@ -58,7 +71,8 @@ export function PeriodDrawer({
     const e: Record<string, string> = {};
     const n = Number(values.periodNumber);
     if (!values.periodNumber || !Number.isInteger(n) || n < 1 || n > 20) e.periodNumber = "A whole number from 1 to 20";
-    else if (periods.some(p => p.periodNumber === n && p.id !== period?.id)) e.periodNumber = `Number ${n} is already used`;
+    else if (periods.some(p => p.periodNumber === n && p.id !== period?.id))
+      e.periodNumber = `Number ${n} is already used`;
     if (!values.startTime) e.startTime = "Pick the start time";
     if (!values.endTime) e.endTime = "Pick the end time";
     else if (values.startTime && values.endTime <= values.startTime) e.endTime = "Must be after the start";
@@ -69,7 +83,11 @@ export function PeriodDrawer({
   const onError = (err: unknown) => {
     /* Overlaps and order problems belong to the times */
     if (isApiError(err) && err.status === 409) {
-      form.setErrors(/periodNumber/.test(err.message) ? { periodNumber: "This number is already used in the year" } : { endTime: err.message });
+      form.setErrors(
+        /periodNumber/.test(err.message)
+          ? { periodNumber: "This number is already used in the year" }
+          : { endTime: err.message }
+      );
       form.setFormError(null);
     } else form.setServerErrors(err);
   };
@@ -166,7 +184,16 @@ export function PeriodDrawer({
     >
       <form id="period-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Number" required type="number" min={1} max={20} {...form.text("periodNumber")} onChange={e => setNumber(e.target.value)} hint="Bell order, 1 to 20" />
+          <TextInput
+            label="Number"
+            required
+            type="number"
+            min={1}
+            max={20}
+            {...form.text("periodNumber")}
+            onChange={e => setNumber(e.target.value)}
+            hint="Bell order, 1 to 20"
+          />
           <TextInput
             label="Name"
             required
@@ -178,7 +205,11 @@ export function PeriodDrawer({
           <TextInput label="Starts" required type="time" {...form.text("startTime")} />
           <TextInput label="Ends" required type="time" {...form.text("endTime")} error={errors.endTime} />
         </div>
-        <Switch label="Break (recess, lunch): no lessons or registers" checked={values.isBreak} onChange={v => form.set("isBreak", v)} />
+        <Switch
+          label="Break (recess, lunch): no lessons or registers"
+          checked={values.isBreak}
+          onChange={v => form.set("isBreak", v)}
+        />
       </form>
     </Drawer>
   );

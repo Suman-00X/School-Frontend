@@ -46,7 +46,10 @@ export default function SecurityPage() {
               { label: "Recovery codes left", value: left === undefined ? "—" : `${left} of 10` }
             ]}
           />
-          <p className="small muted">Lost the app? Sign in with a recovery code, or ask another system admin to run the reset from the command line.</p>
+          <p className="small muted">
+            Lost the app? Sign in with a recovery code, or ask another system admin to run the reset from the command
+            line.
+          </p>
         </Card>
         <Card title="New recovery codes" subtitle="The old codes stop working. The new ones are shown once.">
           {codes ? (
@@ -73,7 +76,13 @@ export default function SecurityPage() {
                 error={problem ?? undefined}
               />
               <div>
-                <Button type="submit" variant="primary" icon={<KeyRound size={15} />} loading={busy} disabled={code.length !== 6}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  icon={<KeyRound size={15} />}
+                  loading={busy}
+                  disabled={code.length !== 6}
+                >
                   Make new recovery codes
                 </Button>
               </div>

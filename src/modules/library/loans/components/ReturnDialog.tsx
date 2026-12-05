@@ -33,7 +33,15 @@ function LoanSummary({ loan }: { loan: Loan }) {
 }
 
 /* Return a loan: its condition (fine, damaged, lost), a damage charge and notes */
-export function ReturnDialog({ loan, onClose, onDone }: { loan: Loan | null; onClose: () => void; onDone: (l: Loan, message: string) => void }) {
+export function ReturnDialog({
+  loan,
+  onClose,
+  onDone
+}: {
+  loan: Loan | null;
+  onClose: () => void;
+  onDone: (l: Loan, message: string) => void;
+}) {
   const ret = useReturn();
   const say = useReturnToasts();
   const [condition, setCondition] = useState<ReturnCondition>("OK");
@@ -54,7 +62,8 @@ export function ReturnDialog({ loan, onClose, onDone }: { loan: Loan | null; onC
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const charge = form.values.damageCharge.trim();
-    if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0)) return form.setErrors({ damageCharge: "must be an amount above 0" });
+    if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0))
+      return form.setErrors({ damageCharge: "must be an amount above 0" });
     form.setFormError(null);
     ret.mutate(
       {
@@ -81,7 +90,13 @@ export function ReturnDialog({ loan, onClose, onDone }: { loan: Loan | null; onC
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="return-form" variant={condition === "LOST" ? "danger" : "primary"} loading={ret.isPending} icon={<BookCheck />}>
+          <Button
+            type="submit"
+            form="return-form"
+            variant={condition === "LOST" ? "danger" : "primary"}
+            loading={ret.isPending}
+            icon={<BookCheck />}
+          >
             {condition === "LOST" ? "Record as lost" : "Return"}
           </Button>
         </>

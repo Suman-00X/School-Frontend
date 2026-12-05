@@ -25,7 +25,13 @@ import {
 } from "@/common/ui";
 import { formatDate, ordinal } from "@/common/utils/format";
 import type { Book, Copy, Hold, Loan } from "../../shared/api/types";
-import { CopyStatusBadge, HoldStatusBadge, ItemTypeBadge, LoanStatusBadge, StatChips } from "../../shared/components/LibraryBits";
+import {
+  CopyStatusBadge,
+  HoldStatusBadge,
+  ItemTypeBadge,
+  LoanStatusBadge,
+  StatChips
+} from "../../shared/components/LibraryBits";
 import { COPY_STATUS_LABELS, COPY_STATUSES, ITEM_TYPE_LABELS } from "../../shared/utils/labels";
 import { AddCopiesDialog } from "../../copies/components/AddCopiesDialog";
 import { CopyDrawer } from "../../copies/components/CopyDrawer";
@@ -62,7 +68,17 @@ export default function BookDetailPage() {
       back="/library/books"
       backLabel="Back to the catalogue"
       title={
-        <span style={{ display: "inline-block", width: "min(280px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }} title={b?.title}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(280px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+          title={b?.title}
+        >
           {b?.title ?? "Book"}
         </span>
       }
@@ -108,7 +124,15 @@ export default function BookDetailPage() {
               <Button icon={<Pencil />} onClick={() => setEditing(true)} disabled={!b}>
                 Edit
               </Button>
-              <Button variant="ghost" icon={<Trash2 />} onClick={() => void askRemove()} loading={remove.isPending} disabled={!b} aria-label="Remove book" title="Remove book" />
+              <Button
+                variant="ghost"
+                icon={<Trash2 />}
+                onClick={() => void askRemove()}
+                loading={remove.isPending}
+                disabled={!b}
+                aria-label="Remove book"
+                title="Remove book"
+              />
             </>
           )
         }
@@ -121,7 +145,15 @@ export default function BookDetailPage() {
           {tab === "loans" && <LoansTab bookId={b.id} />}
           {tab === "holds" && <HoldsTab book={b} />}
           {tab === "details" && <DetailsCard book={b} />}
-          {tab === "history" && <ActivityLog basePath="/library/activity" module="library" fixed={{ entityId: b.id }} compact title="History" />}
+          {tab === "history" && (
+            <ActivityLog
+              basePath="/library/activity"
+              module="library"
+              fixed={{ entityId: b.id }}
+              compact
+              title="History"
+            />
+          )}
         </>
       )}
       {b && <BookDrawer open={editing} book={b} onClose={() => setEditing(false)} />}
@@ -144,7 +176,11 @@ function BookHeader({ book: b, actions }: { book: Book | undefined; actions?: Re
       <div className="lib-header">
         <div className="lib-header-main">
           <div className="lib-header-sub" title={sub}>
-            {b ? sub || <span className="muted">No author recorded</span> : <span className="skeleton" style={{ display: "inline-block", width: 220, height: 14 }} />}
+            {b ? (
+              sub || <span className="muted">No author recorded</span>
+            ) : (
+              <span className="skeleton" style={{ display: "inline-block", width: 220, height: 14 }} />
+            )}
           </div>
           <div className="row" style={{ gap: 8, minHeight: 24 }}>
             {b && (
@@ -159,7 +195,11 @@ function BookHeader({ book: b, actions }: { book: Book | undefined; actions?: Re
           <StatChips
             items={[
               { label: "Copies", value: b ? b.copies.total : "–" },
-              { label: "Available", value: b ? b.copies.available : "–", tone: b && b.copies.total && !b.copies.available ? "warning" : undefined },
+              {
+                label: "Available",
+                value: b ? b.copies.available : "–",
+                tone: b && b.copies.total && !b.copies.available ? "warning" : undefined
+              },
               { label: "On loan", value: b ? b.copies.issued : "–" },
               { label: "Held", value: b ? b.copies.onHold : "–" },
               { label: "Waiting", value: b ? b.holdsWaiting : "–" },
@@ -212,7 +252,12 @@ function CopiesTab({ book }: { book: Book }) {
     </Button>
   );
   return (
-    <Card flush title="Copies" subtitle="A copy leaves the collection as Withdrawn; none is ever deleted" actions={addButton}>
+    <Card
+      flush
+      title="Copies"
+      subtitle="A copy leaves the collection as Withdrawn; none is ever deleted"
+      actions={addButton}
+    >
       <div className="filter-bar">
         <Select
           label="Status"
@@ -232,16 +277,55 @@ function CopiesTab({ book }: { book: Book }) {
         meta={list.meta}
         onPageChange={setPage}
         onRowClick={c => setCopyId(c.id)}
-        empty={params.status ? <EmptyState title="No copy has this status" /> : <EmptyState title="No copies yet" message="Add copies to lend this title." actions={addButton} />}
+        empty={
+          params.status ? (
+            <EmptyState title="No copy has this status" />
+          ) : (
+            <EmptyState title="No copies yet" message="Add copies to lend this title." actions={addButton} />
+          )
+        }
         columns={[
-          { key: "accessionNumber", header: "Accession no.", render: c => <span className="mono">{c.accessionNumber}</span> },
-          { key: "barcode", header: "Barcode", render: c => (c.barcode ? <span className="mono small">{c.barcode}</span> : <span className="muted">—</span>) },
+          {
+            key: "accessionNumber",
+            header: "Accession no.",
+            render: c => <span className="mono">{c.accessionNumber}</span>
+          },
+          {
+            key: "barcode",
+            header: "Barcode",
+            render: c =>
+              c.barcode ? <span className="mono small">{c.barcode}</span> : <span className="muted">—</span>
+          },
           { key: "status", header: "Status", render: c => <CopyStatusBadge status={c.status} /> },
-          { key: "itemType", header: "Type", render: c => (c.itemType ? <ItemTypeBadge type={c.itemType} /> : <span className="muted">As the book</span>) },
-          { key: "price", header: "Price", align: "right", render: c => (c.price === null ? <span className="muted">—</span> : <span className="num">{money(c.price)}</span>) },
-          { key: "acquiredOn", header: "Acquired", render: c => (c.acquiredOn ? <span className="nowrap">{formatDate(c.acquiredOn)}</span> : <span className="muted">—</span>) },
+          {
+            key: "itemType",
+            header: "Type",
+            render: c => (c.itemType ? <ItemTypeBadge type={c.itemType} /> : <span className="muted">As the book</span>)
+          },
+          {
+            key: "price",
+            header: "Price",
+            align: "right",
+            render: c =>
+              c.price === null ? <span className="muted">—</span> : <span className="num">{money(c.price)}</span>
+          },
+          {
+            key: "acquiredOn",
+            header: "Acquired",
+            render: c =>
+              c.acquiredOn ? (
+                <span className="nowrap">{formatDate(c.acquiredOn)}</span>
+              ) : (
+                <span className="muted">—</span>
+              )
+          },
           { key: "source", header: "Source", render: c => c.source || <span className="muted">—</span> },
-          { key: "conditionNotes", header: "Condition", render: c => (c.conditionNotes ? <span className="small">{c.conditionNotes}</span> : <span className="muted">—</span>) }
+          {
+            key: "conditionNotes",
+            header: "Condition",
+            render: c =>
+              c.conditionNotes ? <span className="small">{c.conditionNotes}</span> : <span className="muted">—</span>
+          }
         ]}
       />
       <AddCopiesDialog open={adding} book={book} onClose={() => setAdding(false)} />
@@ -278,10 +362,28 @@ function LoansTab({ bookId }: { bookId: string }) {
             )
           },
           { key: "issuedOn", header: "Issued", render: l => <span className="nowrap">{formatDate(l.issuedOn)}</span> },
-          { key: "dueDate", header: "Due", render: l => <span className={`nowrap${l.isOverdue ? " text-danger" : ""}`}>{formatDate(l.dueDate)}</span> },
-          { key: "returnedOn", header: "Returned", render: l => (l.returnedOn ? <span className="nowrap">{formatDate(l.returnedOn)}</span> : <span className="muted">—</span>) },
+          {
+            key: "dueDate",
+            header: "Due",
+            render: l => <span className={`nowrap${l.isOverdue ? " text-danger" : ""}`}>{formatDate(l.dueDate)}</span>
+          },
+          {
+            key: "returnedOn",
+            header: "Returned",
+            render: l =>
+              l.returnedOn ? (
+                <span className="nowrap">{formatDate(l.returnedOn)}</span>
+              ) : (
+                <span className="muted">—</span>
+              )
+          },
           { key: "status", header: "Status", render: l => <LoanStatusBadge status={l.status} overdue={l.isOverdue} /> },
-          { key: "fineOutstanding", header: "Outstanding", align: "right", render: l => <FineAmount loan={l} value={l.fineOutstanding} /> }
+          {
+            key: "fineOutstanding",
+            header: "Outstanding",
+            align: "right",
+            render: l => <FineAmount loan={l} value={l.fineOutstanding} />
+          }
         ]}
       />
       <LoanDrawer loanId={loanId} onClose={() => setLoanId(null)} />
@@ -332,7 +434,11 @@ function HoldsTab({ book }: { book: Book }) {
                 `${ordinal(h.queuePosition)} in line`
               ) : null
           },
-          { key: "requestedAt", header: "Requested", render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span> }
+          {
+            key: "requestedAt",
+            header: "Requested",
+            render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span>
+          }
         ]}
       />
       <HoldDrawer holdId={holdId} onClose={() => setHoldId(null)} />

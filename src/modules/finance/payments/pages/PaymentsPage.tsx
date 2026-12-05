@@ -5,7 +5,18 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Banknote } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams, useMoney } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column, type Option } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Select,
+  TextInput,
+  type Column,
+  type Option
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
 import { StudentSelect } from "@/modules/users";
@@ -69,14 +80,37 @@ export default function PaymentsPage() {
   const invoiceNumber = list.rows?.find(p => p.invoiceId === invoiceId)?.invoice?.invoiceNumber;
 
   /* The drawer keeps the list's filters in the URL */
-  const open = (id: string | null) => navigate({ pathname: id ? OPS_PATHS.payment(id) : OPS_PATHS.payments, search: location.search });
+  const open = (id: string | null) =>
+    navigate({ pathname: id ? OPS_PATHS.payment(id) : OPS_PATHS.payments, search: location.search });
 
   const columns: Column<Payment>[] = [
-    { key: "receiptNumber", sortKey: "receiptNumber", header: "Receipt no.", render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span> },
-    { key: "paidAt", sortKey: "paidAt", sortFirst: "desc", header: "Date", render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span> },
+    {
+      key: "receiptNumber",
+      sortKey: "receiptNumber",
+      header: "Receipt no.",
+      render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span>
+    },
+    {
+      key: "paidAt",
+      sortKey: "paidAt",
+      sortFirst: "desc",
+      header: "Date",
+      render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span>
+    },
     { key: "student", sortKey: "student", header: "Student", render: p => <StudentCell student={p.student} /> },
-    { key: "invoice", header: "Invoice", render: p => <span className="mono nowrap">{p.invoice?.invoiceNumber ?? "—"}</span> },
-    { key: "amount", sortKey: "amount", sortFirst: "desc", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
+    {
+      key: "invoice",
+      header: "Invoice",
+      render: p => <span className="mono nowrap">{p.invoice?.invoiceNumber ?? "—"}</span>
+    },
+    {
+      key: "amount",
+      sortKey: "amount",
+      sortFirst: "desc",
+      header: "Amount",
+      align: "right",
+      render: p => <Amount value={p.amount} format={money} />
+    },
     /* Who received it sits under the method, and the status chips may wrap, so all eleven
        figures fit a laptop screen without scrolling sideways to Refunded */
     {
@@ -101,13 +135,26 @@ export default function PaymentsPage() {
         </span>
       )
     },
-    { key: "excessAmount", header: "Credit kept", align: "right", render: p => <Amount value={p.excessAmount} format={money} dashZero /> },
-    { key: "refundedAmount", header: "Refunded", align: "right", render: p => <Amount value={p.refundedAmount} format={money} dashZero /> }
+    {
+      key: "excessAmount",
+      header: "Credit kept",
+      align: "right",
+      render: p => <Amount value={p.excessAmount} format={money} dashZero />
+    },
+    {
+      key: "refundedAmount",
+      header: "Refunded",
+      align: "right",
+      render: p => <Amount value={p.refundedAmount} format={money} dashZero />
+    }
   ];
 
   return (
     <>
-      <PageHeader title="Payments" subtitle="Money received at the counter and online. Open one for its receipt and refunds." />
+      <PageHeader
+        title="Payments"
+        subtitle="Money received at the counter and online. Open one for its receipt and refunds."
+      />
       <Card flush>
         <div className="filter-bar">
           {invoiceId && (
@@ -120,7 +167,13 @@ export default function PaymentsPage() {
               options={[{ value: invoiceId, label: invoiceNumber ?? "This invoice" }]}
             />
           )}
-          <StudentSelect label="Student" className="select-sm" value={studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="Any student" />
+          <StudentSelect
+            label="Student"
+            className="select-sm"
+            value={studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            placeholder="Any student"
+          />
           <Select
             label="Method"
             className="select-sm"
@@ -129,7 +182,14 @@ export default function PaymentsPage() {
             placeholder="Any method"
             options={PAYMENT_METHODS.map(m => ({ value: m, label: METHOD_LABELS[m] }))}
           />
-          <Select label="Status" className="select-sm" value={status} onChange={e => setParam("status", e.target.value)} placeholder="Any status" options={STATUS_OPTIONS} />
+          <Select
+            label="Status"
+            className="select-sm"
+            value={status}
+            onChange={e => setParam("status", e.target.value)}
+            placeholder="Any status"
+            options={STATUS_OPTIONS}
+          />
           <Select
             label="Received by"
             className="select-sm"
@@ -139,8 +199,22 @@ export default function PaymentsPage() {
             searchable
             options={receivers}
           />
-          <TextInput label="From" type="date" className="input-sm" value={from} max={to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={to} min={from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={from}
+            max={to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={to}
+            min={from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <DataTable
           columns={columns}

@@ -7,7 +7,15 @@ import { seconds } from "../../utils/links";
 import { AgentBadge, IssueList, Reasons, RunStatusBadge } from "../RunBits";
 
 /* The draft by date → sitting → subject → sections */
-export function ExamDraft({ run, paperById, sectionName }: { run: ExamRun; paperById: Map<string, ExamPaper>; sectionName: (p: ExamPaper) => string }) {
+export function ExamDraft({
+  run,
+  paperById,
+  sectionName
+}: {
+  run: ExamRun;
+  paperById: Map<string, ExamPaper>;
+  sectionName: (p: ExamPaper) => string;
+}) {
   const { score, issues, unplaced, changes, stats, window: span } = run.report;
 
   const days = useMemo(() => {
@@ -28,10 +36,18 @@ export function ExamDraft({ run, paperById, sectionName }: { run: ExamRun; paper
           subjects: new Map()
         });
       const sitting = sittings.get(sittingKey)!;
-      const title = paper ? `${paper.subject.subjectName}${paper.component ? ` · ${componentLabel(paper.component)}` : ""}` : "Paper";
+      const title = paper
+        ? `${paper.subject.subjectName}${paper.component ? ` · ${componentLabel(paper.component)}` : ""}`
+        : "Paper";
       const time = `${hhmm(row.startTime)}–${hhmm(row.endTime)}`;
       const key = `${paper?.subjectId ?? row.paperId}|${paper?.component ?? ""}|${time}|${row.kept ? 1 : 0}`;
-      const subject = sitting.subjects.get(key) ?? { key, title, time: time === sitting.time ? "" : time, sections: [], kept: !!row.kept };
+      const subject = sitting.subjects.get(key) ?? {
+        key,
+        title,
+        time: time === sitting.time ? "" : time,
+        sections: [],
+        kept: !!row.kept
+      };
       subject.sections.push(paper ? sectionName(paper) : "A section");
       sitting.subjects.set(key, subject);
     }
@@ -55,14 +71,26 @@ export function ExamDraft({ run, paperById, sectionName }: { run: ExamRun; paper
         <AgentBadge run={run} />
       </div>
       <div className="kpis">
-        <Kpi label="Papers placed" value={`${score.placedPapers} / ${score.requiredPapers}`} hint={score.complete ? "Complete" : `${score.requiredPapers - score.placedPapers} without a date`} />
+        <Kpi
+          label="Papers placed"
+          value={`${score.placedPapers} / ${score.requiredPapers}`}
+          hint={score.complete ? "Complete" : `${score.requiredPapers - score.placedPapers} without a date`}
+        />
         <Kpi
           label="Dates"
           value={score.firstDate ? `${days.length} day${days.length === 1 ? "" : "s"}` : "—"}
           hint={score.firstDate ? `${formatDate(score.firstDate)} – ${formatDate(score.lastDate)}` : undefined}
         />
-        <Kpi label="Window" value={span ? `${span.schoolDays} school days` : "—"} hint={span?.closedDays ? `${span.closedDays} closed days skipped` : undefined} />
-        <Kpi label="Search" value={seconds(stats.elapsedMs)} hint={changes.keep ? `${changes.keep} papers kept` : `${stats.attempts} fresh starts`} />
+        <Kpi
+          label="Window"
+          value={span ? `${span.schoolDays} school days` : "—"}
+          hint={span?.closedDays ? `${span.closedDays} closed days skipped` : undefined}
+        />
+        <Kpi
+          label="Search"
+          value={seconds(stats.elapsedMs)}
+          hint={changes.keep ? `${changes.keep} papers kept` : `${stats.attempts} fresh starts`}
+        />
       </div>
 
       {(issues.length > 0 || unplaced.length > 0) && (

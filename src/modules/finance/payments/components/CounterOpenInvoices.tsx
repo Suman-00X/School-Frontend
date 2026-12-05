@@ -76,7 +76,11 @@ export function CounterOpenInvoices({
           </div>
           {!loading && invoices.length === 0 && (
             <div className="table-empty">
-              <EmptyState icon={<CheckCircle2 />} title="Nothing due" message="This student has no open invoices this year." />
+              <EmptyState
+                icon={<CheckCircle2 />}
+                title="Nothing due"
+                message="This student has no open invoices this year."
+              />
             </div>
           )}
         </div>

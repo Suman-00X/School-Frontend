@@ -27,7 +27,10 @@ export default function AssessmentsPage() {
   const [creating, setCreating] = useState(false);
 
   const canCreate =
-    can("academics.assessments.manage") && !readOnly && (!teaching.scoped || teaching.sections.length > 0) && buckets.options.some(o => !o.disabled);
+    can("academics.assessments.manage") &&
+    !readOnly &&
+    (!teaching.scoped || teaching.sections.length > 0) &&
+    buckets.options.some(o => !o.disabled);
   const sectionOptions = teaching.scoped ? sections.options.filter(o => teaching.teaches(o.value)) : sections.options;
   const subjectOptions = (sectionSubjects.data ?? []).map(s => ({ value: s.subjectId, label: s.subject.subjectName }));
   const filtered = !!(params.sectionId || params.subjectId || params.bucketId);
@@ -40,7 +43,9 @@ export default function AssessmentsPage() {
         <div style={{ minWidth: 180 }}>
           <div className="row" style={{ gap: 8 }}>
             <strong>{a.title}</strong>
-            <Badge tone={a.assessmentType === "HOMEWORK" ? "primary" : "neutral"}>{TYPE_LABELS[a.assessmentType]}</Badge>
+            <Badge tone={a.assessmentType === "HOMEWORK" ? "primary" : "neutral"}>
+              {TYPE_LABELS[a.assessmentType]}
+            </Badge>
             {!a.counts && <Badge tone="warning">Not counted</Badge>}
           </div>
           {a.assessedOn && <div className="small muted">{formatDate(a.assessedOn)}</div>}
@@ -62,7 +67,10 @@ export default function AssessmentsPage() {
       render: a =>
         a.bucket ? (
           <span className="nowrap">
-            {a.bucket.name} <span className="muted small">({a.bucket.weight}% of {a.bucket.scheme.name})</span>
+            {a.bucket.name}{" "}
+            <span className="muted small">
+              ({a.bucket.weight}% of {a.bucket.scheme.name})
+            </span>
             {a.bucket.locked && (
               <>
                 {" "}
@@ -79,7 +87,8 @@ export default function AssessmentsPage() {
       key: "entries",
       header: "Entered",
       align: "right",
-      render: a => (a.assessmentType === "HOMEWORK" ? <span className="muted small">By grading</span> : (a.entries ?? 0))
+      render: a =>
+        a.assessmentType === "HOMEWORK" ? <span className="muted small">By grading</span> : (a.entries ?? 0)
     }
   ];
 
@@ -119,7 +128,14 @@ export default function AssessmentsPage() {
             disabled={!params.sectionId}
             placeholder={params.sectionId ? "All subjects" : "Pick a section"}
           />
-          <Select label="Bucket" className="select-sm" value={params.bucketId} onChange={e => setParam("bucketId", e.target.value)} options={buckets.options.map(o => ({ ...o, disabled: false }))} placeholder="All buckets" />
+          <Select
+            label="Bucket"
+            className="select-sm"
+            value={params.bucketId}
+            onChange={e => setParam("bucketId", e.target.value)}
+            options={buckets.options.map(o => ({ ...o, disabled: false }))}
+            placeholder="All buckets"
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -133,7 +149,11 @@ export default function AssessmentsPage() {
           columns={columns}
           empty={
             filtered ? (
-              <EmptyState icon={<ClipboardCheck />} title="Nothing matches" message="Try another section, subject or bucket." />
+              <EmptyState
+                icon={<ClipboardCheck />}
+                title="Nothing matches"
+                message="Try another section, subject or bucket."
+              />
             ) : !buckets.isLoading && !buckets.options.length ? (
               <EmptyState
                 icon={<ClipboardCheck />}
@@ -151,7 +171,12 @@ export default function AssessmentsPage() {
           }
         />
       </Card>
-      <AssessmentDrawer open={creating} assessment={null} onClose={() => setCreating(false)} defaults={{ sectionId: params.sectionId, subjectId: params.subjectId, bucketId: params.bucketId }} />
+      <AssessmentDrawer
+        open={creating}
+        assessment={null}
+        onClose={() => setCreating(false)}
+        defaults={{ sectionId: params.sectionId, subjectId: params.subjectId, bucketId: params.bucketId }}
+      />
     </div>
   );
 }

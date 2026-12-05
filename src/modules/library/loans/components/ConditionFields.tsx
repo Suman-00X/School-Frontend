@@ -42,7 +42,13 @@ export function ConditionFields({
         onChange={e => onDamageCharge(e.target.value)}
         disabled={disabled || condition !== "DAMAGED"}
         error={damageError}
-        hint={condition === "DAMAGED" ? "Optional; blank charges nothing" : condition === "LOST" ? "The lost charge follows the library policy" : "Only for a damaged return"}
+        hint={
+          condition === "DAMAGED"
+            ? "Optional; blank charges nothing"
+            : condition === "LOST"
+              ? "The lost charge follows the library policy"
+              : "Only for a damaged return"
+        }
       />
     </>
   );

@@ -5,7 +5,15 @@ import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import { Button, Drawer, Field, Switch, Textarea, useToast } from "@/common/ui";
-import { CLASSES_PATH, deleteClass, updateClass, type ClassInput, type ClassLevel, type LevelRow, type SchoolClass } from "../api/classes";
+import {
+  CLASSES_PATH,
+  deleteClass,
+  updateClass,
+  type ClassInput,
+  type ClassLevel,
+  type LevelRow,
+  type SchoolClass
+} from "../api/classes";
 import { SECTIONS_PATH } from "../api/sections";
 import { LevelPicker } from "./LevelPicker";
 
@@ -42,7 +50,11 @@ export function ClassDrawer({
 
   /* Filled from the class when the drawer opens or shows another class */
   const fill = useEffectEvent(() =>
-    form.reset({ level: klass.level ?? "", description: klass.description ?? "", studentLogin: klass.studentLogin ?? true })
+    form.reset({
+      level: klass.level ?? "",
+      description: klass.description ?? "",
+      studentLogin: klass.studentLogin ?? true
+    })
   );
   useEffect(() => {
     if (open) fill();
@@ -103,12 +115,7 @@ export function ClassDrawer({
             />
           )}
           <Button onClick={onClose}>Cancel</Button>
-          <Button
-            type="submit"
-            form="class-form"
-            variant="primary"
-            loading={update.isPending}
-          >
+          <Button type="submit" form="class-form" variant="primary" loading={update.isPending}>
             Save changes
           </Button>
         </>
@@ -127,8 +134,15 @@ export function ClassDrawer({
           />
         </Field>
         <Textarea label="Description" hint="Optional" rows={2} maxLength={1000} {...form.text("description")} />
-        <Field label="Sign-in" hint="Off for young children: their parents follow them through their own account. A student's own setting wins.">
-          <Switch label="Students have their own sign-in" checked={values.studentLogin} onChange={v => form.set("studentLogin", v)} />
+        <Field
+          label="Sign-in"
+          hint="Off for young children: their parents follow them through their own account. A student's own setting wins."
+        >
+          <Switch
+            label="Students have their own sign-in"
+            checked={values.studentLogin}
+            onChange={v => form.set("studentLogin", v)}
+          />
         </Field>
       </form>
     </Drawer>

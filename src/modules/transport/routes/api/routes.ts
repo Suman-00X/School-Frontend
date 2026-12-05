@@ -66,7 +66,8 @@ export type RouteChanges = ApiBody<"/transport/routes/{routeId}", "patch">;
 
 export const createRoute = (body: RouteInput) => api.post<RouteDetail>(ROUTES_PATH, body);
 
-export const updateRoute = ({ id, ...body }: RouteChanges & { id: string }) => api.patch<RouteDetail>(`${ROUTES_PATH}/${id}`, body);
+export const updateRoute = ({ id, ...body }: RouteChanges & { id: string }) =>
+  api.patch<RouteDetail>(`${ROUTES_PATH}/${id}`, body);
 
 export const removeRoute = (id: string) => api.delete<unknown>(`${ROUTES_PATH}/${id}`);
 

@@ -12,5 +12,9 @@ export function useSchoolBrand() {
     staleTime: 30 * 60_000,
     queryFn: async () => (await api.get<{ name: string; logoUrl: string | null }>("/administration/settings")).data
   });
-  return { name: settings.data?.name ?? session?.school.name ?? "", code: session?.school.code ?? "", logoUrl: settings.data?.logoUrl ?? null };
+  return {
+    name: settings.data?.name ?? session?.school.name ?? "",
+    code: session?.school.code ?? "",
+    logoUrl: settings.data?.logoUrl ?? null
+  };
 }

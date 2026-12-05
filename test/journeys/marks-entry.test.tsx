@@ -46,7 +46,12 @@ const enrollment = (studentId: string, rollNumber: string, firstName: string, la
   sectionId: "sec-8b",
   rollNumber,
   status: "ACTIVE",
-  student: { id: studentId, studentCode: `STU-${studentId}`, admissionNumber: `ADM-${studentId}`, user: { firstName, lastName } }
+  student: {
+    id: studentId,
+    studentCode: `STU-${studentId}`,
+    admissionNumber: `ADM-${studentId}`,
+    user: { firstName, lastName }
+  }
 });
 const ROSTER = [enrollment("s1", "1", "Tara", "Iyer"), enrollment("s2", "2", "Arjun", "Rao")];
 /* Tara's Mathematics marks were saved earlier */
@@ -73,8 +78,14 @@ function marksApi(onSave: (body: { marks: Record<string, unknown>[] }) => Respon
     http.get(url("/academics/exams"), () => list([EXAM])),
     http.get(url("/academics/exams/e1/papers"), () => list(PAPERS)),
     /* The teacher teaches Mathematics in 8-B, and isn't its class teacher */
-    http.get(url("/me/teaching/sections"), () => ok([{ sectionId: "sec-8b", isClassTeacher: false, subjectIds: ["sub-math"] }])),
-    http.get(url("/academics/sections"), () => list([{ id: "sec-8b", sectionName: "B", classId: "c8", class: { id: "c8", className: "Class 8", classOrder: 8 } }])),
+    http.get(url("/me/teaching/sections"), () =>
+      ok([{ sectionId: "sec-8b", isClassTeacher: false, subjectIds: ["sub-math"] }])
+    ),
+    http.get(url("/academics/sections"), () =>
+      list([
+        { id: "sec-8b", sectionName: "B", classId: "c8", class: { id: "c8", className: "Class 8", classOrder: 8 } }
+      ])
+    ),
     http.get(url("/academics/grade-scales"), () => list([])),
     http.get(url("/academics/enrollments"), () => list(ROSTER)),
     http.get(url("/academics/marks"), () => list(SAVED)),
@@ -87,7 +98,15 @@ function marksApi(onSave: (body: { marks: Record<string, unknown>[] }) => Respon
   return posts;
 }
 
-const PERMISSIONS = ["portal.learning.teaching", "academics.exams.read", "academics.marks.read", "academics.marks.record", "academics.sections.read", "academics.gradeScales.read", "academics.academicYears.read"];
+const PERMISSIONS = [
+  "portal.learning.teaching",
+  "academics.exams.read",
+  "academics.marks.read",
+  "academics.marks.record",
+  "academics.sections.read",
+  "academics.gradeScales.read",
+  "academics.academicYears.read"
+];
 
 async function openGrid() {
   const view = renderScreen(<MarksEntryPage />, {
@@ -123,7 +142,13 @@ describe("marks entry", () => {
     expect(posts).toEqual([
       {
         marks: [
-          { studentId: "s1", examPaperId: "p-math", isAbsent: false, marksObtained: 42, version: "2026-11-25T10:00:00.000Z" },
+          {
+            studentId: "s1",
+            examPaperId: "p-math",
+            isAbsent: false,
+            marksObtained: 42,
+            version: "2026-11-25T10:00:00.000Z"
+          },
           { studentId: "s2", examPaperId: "p-math", isAbsent: false, marksObtained: 45.5, version: null }
         ]
       }
@@ -143,7 +168,10 @@ describe("marks entry", () => {
 
   it("shows the server's refusal on the student's row", async () => {
     marksApi(() =>
-      fail(422, "1 mark was refused", { code: "VALIDATION_ERROR", details: [{ field: "marks.0", message: "Arjun Rao left the section on 2026-11-01" }] })
+      fail(422, "1 mark was refused", {
+        code: "VALIDATION_ERROR",
+        details: [{ field: "marks.0", message: "Arjun Rao left the section on 2026-11-01" }]
+      })
     );
     const { user, arjun } = await openGrid();
     await user.type(arjun, "30");

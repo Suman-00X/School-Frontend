@@ -33,7 +33,11 @@ export function CarryForwardDialog({ onClose }: { onClose: () => void }) {
   const yearOptions = (filter: (startDate: string) => boolean) =>
     sorted
       .filter(y => filter(y.startDate))
-      .map(y => ({ value: y.id, label: y.yearName, description: y.archivedAt ? "Archived" : y.isCurrent ? "Current" : undefined }));
+      .map(y => ({
+        value: y.id,
+        label: y.yearName,
+        description: y.archivedAt ? "Archived" : y.isCurrent ? "Current" : undefined
+      }));
 
   const fail = (err: unknown) => setError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
 
@@ -81,7 +85,13 @@ export function CarryForwardDialog({ onClose }: { onClose: () => void }) {
         Cancel
       </Button>
       {preview ? (
-        <Button variant="primary" icon={<ArrowRightLeft />} loading={run.isPending} disabled={!preview.students} onClick={commit}>
+        <Button
+          variant="primary"
+          icon={<ArrowRightLeft />}
+          loading={run.isPending}
+          disabled={!preview.students}
+          onClick={commit}
+        >
           Carry {money(preview.total)} forward
         </Button>
       ) : (
@@ -122,7 +132,9 @@ export function CarryForwardDialog({ onClose }: { onClose: () => void }) {
                 setToId(e.target.value);
                 setPreview(null);
               }}
-              options={yearOptions(start => !from || start > from.startDate).filter(o => !years.find(y => y.id === o.value)?.archivedAt)}
+              options={yearOptions(start => !from || start > from.startDate).filter(
+                o => !years.find(y => y.id === o.value)?.archivedAt
+              )}
               placeholder="Pick a later year"
               required
               hint="Not an archived year"
@@ -172,8 +184,8 @@ export function CarryForwardDialog({ onClose }: { onClose: () => void }) {
                 </Alert>
               )}
               <div className="small muted">
-                The old invoices stay in {from?.yearName} as "Carried forward" and take no more payments. Cancelling a previous-dues invoice
-                (while nothing is paid on it) reopens them.
+                The old invoices stay in {from?.yearName} as "Carried forward" and take no more payments. Cancelling a
+                previous-dues invoice (while nothing is paid on it) reopens them.
               </div>
             </>
           )}

@@ -9,7 +9,17 @@ import { formatDateTime, plural } from "@/common/utils/format";
 import { EXAMS_PATH, useExamPapers, type Exam, type ExamPaper } from "../../exams/api/exams";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
-import { applyRun, discardRun, generateExamTimetable, runPath, SCHEDULING_PATH, useRuns, withoutSeed, type ExamRequest, type ExamRun } from "../api/scheduling";
+import {
+  applyRun,
+  discardRun,
+  generateExamTimetable,
+  runPath,
+  SCHEDULING_PATH,
+  useRuns,
+  withoutSeed,
+  type ExamRequest,
+  type ExamRun
+} from "../api/scheduling";
 import { useExamRules } from "../hooks/useExamRules";
 import { examRequestOf, isScheduled, valuesFor } from "../utils/examTimetable";
 import { ExamDraft } from "./exam-timetable/ExamDraft";
@@ -26,7 +36,10 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
   const confirm = useConfirm();
   const papers = useExamPapers(open ? exam.id : null);
   const { byId: sectionsById } = useSectionOptions(open);
-  const latest = useRuns({ kind: "EXAM_TIMETABLE", examId: exam.id, limit: 1 }, { enabled: open, academicYearId: exam.academicYearId });
+  const latest = useRuns(
+    { kind: "EXAM_TIMETABLE", examId: exam.id, limit: 1 },
+    { enabled: open, academicYearId: exam.academicYearId }
+  );
   const rules = useExamRules(exam);
   const { setValues, setErrors } = rules;
   const [status, setStatus] = useState<string | null>(null);
@@ -56,7 +69,9 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
   const subjectOptions = useMemo(() => {
     const names = new Map<string, string>();
     for (const p of papers.data ?? []) names.set(p.subjectId, p.subject.subjectName);
-    return [...names.entries()].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+    return [...names.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }, [papers.data]);
   const scheduled = (papers.data ?? []).filter(isScheduled).length;
   const sectionName = useCallback(
@@ -113,7 +128,11 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
   const askDiscard = async () => {
     if (!r) return;
     setStatus(null);
-    const ok = await confirm({ title: "Discard this draft?", message: `${r.summary}. The exam's papers don't change.`, confirmLabel: "Discard draft" });
+    const ok = await confirm({
+      title: "Discard this draft?",
+      message: `${r.summary}. The exam's papers don't change.`,
+      confirmLabel: "Discard draft"
+    });
     if (!ok) return;
     discard.mutate(r.id, {
       onSuccess: res => {
@@ -131,7 +150,11 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
   if (runId) {
     const incomplete = r && !r.report.score.complete;
     const isDraft = r?.status === "DRAFT";
-    const footerStatus = status ?? (incomplete && isDraft ? `Only a complete draft can be applied: ${r.report.score.requiredPapers - r.report.score.placedPapers} papers have no date.` : null);
+    const footerStatus =
+      status ??
+      (incomplete && isDraft
+        ? `Only a complete draft can be applied: ${r.report.score.requiredPapers - r.report.score.placedPapers} papers have no date.`
+        : null);
     return (
       <Drawer
         open={open}
@@ -156,17 +179,35 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
               </Button>
             )}
             {canApply && isDraft && (
-              <Button variant="ghost" icon={<Trash2 />} onClick={() => void askDiscard()} loading={discard.isPending} disabled={busy && !discard.isPending}>
+              <Button
+                variant="ghost"
+                icon={<Trash2 />}
+                onClick={() => void askDiscard()}
+                loading={discard.isPending}
+                disabled={busy && !discard.isPending}
+              >
                 Discard
               </Button>
             )}
             {canGenerate && (
-              <Button icon={<RefreshCw />} disabled={!r || (busy && !generate.isPending)} loading={generate.isPending} onClick={() => r && send(withoutSeed(r.request))} title="Same rules, a new search">
+              <Button
+                icon={<RefreshCw />}
+                disabled={!r || (busy && !generate.isPending)}
+                loading={generate.isPending}
+                onClick={() => r && send(withoutSeed(r.request))}
+                title="Same rules, a new search"
+              >
                 Try another
               </Button>
             )}
             {canApply && (
-              <Button variant="primary" icon={<Check />} disabled={!r || !isDraft || !!incomplete || (busy && !apply.isPending)} loading={apply.isPending} onClick={() => void askApply()}>
+              <Button
+                variant="primary"
+                icon={<Check />}
+                disabled={!r || !isDraft || !!incomplete || (busy && !apply.isPending)}
+                loading={apply.isPending}
+                onClick={() => void askApply()}
+              >
                 Apply
               </Button>
             )}
@@ -211,7 +252,14 @@ export function ExamTimetableDrawer({ open, exam, onClose }: { open: boolean; ex
         </>
       }
     >
-      <ExamRulesForm exam={exam} rules={rules} last={last} subjectOptions={subjectOptions} scheduled={scheduled} onOpenRun={setRunId} />
+      <ExamRulesForm
+        exam={exam}
+        rules={rules}
+        last={last}
+        subjectOptions={subjectOptions}
+        scheduled={scheduled}
+        onOpenRun={setRunId}
+      />
     </Drawer>
   );
 }
@@ -226,7 +274,12 @@ export function GenerateExamTimetableButton({ exam }: { exam: Exam }) {
   const none = !!papers.data && papers.data.length === 0;
   return (
     <>
-      <Button icon={<CalendarClock />} onClick={() => setOpen(true)} disabled={none} title={none ? "Add the exam's papers first" : "Plan every paper's date and time"}>
+      <Button
+        icon={<CalendarClock />}
+        onClick={() => setOpen(true)}
+        disabled={none}
+        title={none ? "Add the exam's papers first" : "Plan every paper's date and time"}
+      >
         Generate timetable
       </Button>
       <ExamTimetableDrawer open={open} exam={exam} onClose={() => setOpen(false)} />

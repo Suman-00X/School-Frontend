@@ -62,7 +62,8 @@ export default function AllocationsPage() {
 
   return (
     <Page>
-      <PageIntro as="div"
+      <PageIntro
+        as="div"
         actions={
           canManage && (
             <>
@@ -88,7 +89,12 @@ export default function AllocationsPage() {
         </Card>
       )}
       {view === "availability" && <AvailabilityView onBook={setAllocating} />}
-      <AllocateDrawer open={allocating} prefill={prefill} onClose={() => setAllocating(null)} onDone={a => openAllocation(a.id)} />
+      <AllocateDrawer
+        open={allocating}
+        prefill={prefill}
+        onClose={() => setAllocating(null)}
+        onDone={a => openAllocation(a.id)}
+      />
       <AllocationDrawer id={allocationId ?? null} onClose={() => openAllocation(null)} onOpen={openAllocation} />
     </Page>
   );

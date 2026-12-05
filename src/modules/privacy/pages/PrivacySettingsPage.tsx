@@ -2,7 +2,20 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation } from "@/common/hooks";
-import { Alert, Button, Card, DataTable, ErrorState, Field, PageHeader, SkeletonBlock, Switch, TextInput, useToast, type Column } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  DataTable,
+  ErrorState,
+  Field,
+  PageHeader,
+  SkeletonBlock,
+  Switch,
+  TextInput,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import {
   PURGE_RUNS_PATH,
@@ -42,13 +55,18 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
   const { can } = useAuth();
   const toast = useToast();
   const editable = can("privacy.settings.update");
-  const [days, setDays] = useState<Record<string, string>>(() => Object.fromEntries(s.retention.map(r => [r.key, String(r.days)])));
+  const [days, setDays] = useState<Record<string, string>>(() =>
+    Object.fromEntries(s.retention.map(r => [r.key, String(r.days)]))
+  );
   const [contact, setContact] = useState<Partial<GrievanceContact>>(() => s.grievanceOfficer ?? {});
   const save = useApiMutation(updatePrivacySettings, { invalidate: ["/privacy/settings"] });
   const runs = useApiList<PurgeRun>(PURGE_RUNS_PATH, { limit: 30 });
   const run = useApiMutation(() => runPurge(), { invalidate: [PURGE_RUNS_PATH] });
 
-  const done = { onSuccess: (res: { message: string }) => toast.success(res.message), onError: (e: unknown) => toast.error(e) };
+  const done = {
+    onSuccess: (res: { message: string }) => toast.success(res.message),
+    onError: (e: unknown) => toast.error(e)
+  };
   const saveRetention = () => {
     const retention: Record<string, number | null> = {};
     for (const r of s.retention.filter(c => c.configurable)) {
@@ -93,7 +111,12 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
       render: r => (
         <span className="nowrap">
           {years(r.defaultDays)}
-          {r.min !== null && <span className="muted small"> ({years(r.min)} to {years(r.max!)})</span>}
+          {r.min !== null && (
+            <span className="muted small">
+              {" "}
+              ({years(r.min)} to {years(r.max!)})
+            </span>
+          )}
         </span>
       )
     }
@@ -101,7 +124,11 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
 
   const runColumns: Column<PurgeRun>[] = [
     { key: "createdAt", header: "When", render: r => formatDateTime(r.createdAt) },
-    { key: "dataClass", header: "Data", render: r => s.retention.find(c => c.key === r.dataClass)?.label ?? r.dataClass },
+    {
+      key: "dataClass",
+      header: "Data",
+      render: r => s.retention.find(c => c.key === r.dataClass)?.label ?? r.dataClass
+    },
     { key: "removed", header: "Removed", align: "right", render: r => r.removed },
     { key: "trigger", header: "Run", render: r => (r.trigger === "MANUAL" ? "By hand" : "Nightly") },
     { key: "error", header: "", render: r => r.error && <span className="field-error">{r.error}</span> }
@@ -129,7 +156,9 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
             disabled={!editable || save.isPending}
             onChange={value => save.mutate({ governmentExportRequiresConsent: value }, done)}
           />
-          <p className="muted small">A refused or withdrawn APAAR consent always keeps the student out of the APAAR file.</p>
+          <p className="muted small">
+            A refused or withdrawn APAAR consent always keeps the student out of the APAAR file.
+          </p>
           <Switch
             label="A student's own sign-in needs a parent's consent"
             checked={s.studentLoginNeedsConsent ?? false}
@@ -137,8 +166,8 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
             onChange={value => save.mutate({ studentLoginNeedsConsent: value }, done)}
           />
           <p className="muted small">
-            Off: a refused or withdrawn consent still turns the child's own sign-in off. On: it stays off until a parent gives the consent.
-            Parents always follow the child through their own account.
+            Off: a refused or withdrawn consent still turns the child's own sign-in off. On: it stays off until a parent
+            gives the consent. Parents always follow the child through their own account.
           </p>
         </div>
       </Card>
@@ -148,7 +177,11 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
         subtitle="Shown to families and staff under My privacy, with the time the school commits to answer in"
         footer={
           editable && (
-            <Button variant="primary" loading={save.isPending} onClick={() => save.mutate({ grievanceOfficer: officerBody(contact) }, done)}>
+            <Button
+              variant="primary"
+              loading={save.isPending}
+              onClick={() => save.mutate({ grievanceOfficer: officerBody(contact) }, done)}
+            >
               Save contact
             </Button>
           )
@@ -164,7 +197,11 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
             ] as const
           ).map(([key, label]) => (
             <Field key={key} label={label}>
-              <TextInput value={(contact[key] as string | null) ?? ""} disabled={!editable} onChange={e => setContact(c => ({ ...c, [key]: e.target.value }))} />
+              <TextInput
+                value={(contact[key] as string | null) ?? ""}
+                disabled={!editable}
+                onChange={e => setContact(c => ({ ...c, [key]: e.target.value }))}
+              />
             </Field>
           ))}
           <Field label="Answers within (days)">
@@ -206,7 +243,13 @@ function SettingsBody({ s }: { s: PrivacySettings }) {
           )
         }
       >
-        <DataTable columns={runColumns} rows={runs.rows} rowKey={r => r.id} loading={runs.isLoading} error={runs.error} />
+        <DataTable
+          columns={runColumns}
+          rows={runs.rows}
+          rowKey={r => r.id}
+          loading={runs.isLoading}
+          error={runs.error}
+        />
       </Card>
     </div>
   );

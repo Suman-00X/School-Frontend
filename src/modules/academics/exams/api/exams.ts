@@ -82,15 +82,24 @@ export const papersPath = (examId: string) => `${EXAMS_PATH}/${examId}/papers`;
 
 export const createExam = (body: ExamInput) => api.post<Exam>(EXAMS_PATH, body);
 /* All or nothing, at most 200; names must not repeat */
-export const createExams = (exams: ApiBody<"/academics/exams/bulk", "post">["exams"]) => api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
-export const updateExam = ({ id, version, ...body }: ExamPatch & { id: string; version?: string }) => api.patch<Exam>(examPath(id), body, { version });
+export const createExams = (exams: ApiBody<"/academics/exams/bulk", "post">["exams"]) =>
+  api.post<Exam[]>(`${EXAMS_PATH}/bulk`, { exams });
+export const updateExam = ({ id, version, ...body }: ExamPatch & { id: string; version?: string }) =>
+  api.patch<Exam>(examPath(id), body, { version });
 /* Refused (409) once results are published, marks are recorded or a scheme combines the exam; its papers go with it */
 export const deleteExam = (examId: string) => api.delete<null>(examPath(examId));
 
-export const createPaper = ({ examId, ...body }: PaperInput & { examId: string }) => api.post<ExamPaper>(papersPath(examId), body);
-export const updatePaper = ({ examId, paperId, version, ...body }: PaperPatch & { examId: string; paperId: string; version?: string }) =>
+export const createPaper = ({ examId, ...body }: PaperInput & { examId: string }) =>
+  api.post<ExamPaper>(papersPath(examId), body);
+export const updatePaper = ({
+  examId,
+  paperId,
+  version,
+  ...body
+}: PaperPatch & { examId: string; paperId: string; version?: string }) =>
   api.patch<ExamPaper>(`${papersPath(examId)}/${paperId}`, body, { version });
-export const deletePaper = ({ examId, paperId }: { examId: string; paperId: string }) => api.delete<null>(`${papersPath(examId)}/${paperId}`);
+export const deletePaper = ({ examId, paperId }: { examId: string; paperId: string }) =>
+  api.delete<null>(`${papersPath(examId)}/${paperId}`);
 
 export const useExam = (examId: string | null | undefined) => useApiGet<Exam>(examId ? examPath(examId) : null);
 
@@ -104,7 +113,9 @@ export function useAllExams(enabled = true) {
     staleTime: 30_000,
     queryFn: async () =>
       (await fetchAll<Exam>(EXAMS_PATH)).sort(
-        (a, b) => String(a.startDate ?? "9999").localeCompare(String(b.startDate ?? "9999")) || a.examName.localeCompare(b.examName)
+        (a, b) =>
+          String(a.startDate ?? "9999").localeCompare(String(b.startDate ?? "9999")) ||
+          a.examName.localeCompare(b.examName)
       )
   });
   return { ...q, exams: q.data ?? [] };
@@ -133,4 +144,6 @@ export const paperTitle = (p: Pick<ExamPaper, "subject" | "component">) =>
   p.component ? `${p.subject.subjectName} · ${componentLabel(p.component)}` : p.subject.subjectName;
 
 export const marksLabel = (p: Pick<ExamPaper, "gradingType" | "maxMarks" | "passMarks">) =>
-  p.gradingType === "GRADE" ? "Graded" : `${p.maxMarks ?? "—"}${p.passMarks !== null && p.passMarks !== undefined ? ` (pass ${p.passMarks})` : ""}`;
+  p.gradingType === "GRADE"
+    ? "Graded"
+    : `${p.maxMarks ?? "—"}${p.passMarks !== null && p.passMarks !== undefined ? ` (pass ${p.passMarks})` : ""}`;

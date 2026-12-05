@@ -29,18 +29,27 @@ export function InstallmentGrid({
   note?: string;
 }) {
   const total = shareTotal(rows);
-  const set = (key: string, patch: Partial<InstallmentRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
+  const set = (key: string, patch: Partial<InstallmentRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
 
   /* Equal shares, the last absorbing the rounding (25 / 25 / 25 / 25, 33.33 / 33.33 / 33.34) */
   const splitEqually = () => {
     const n = rows.length;
     const each = Math.floor(10000 / n) / 100;
-    onChange(rows.map((r, i) => ({ ...r, share: String(i === n - 1 ? Math.round((100 - each * (n - 1)) * 100) / 100 : each) })));
+    onChange(
+      rows.map((r, i) => ({ ...r, share: String(i === n - 1 ? Math.round((100 - each * (n - 1)) * 100) / 100 : each) }))
+    );
   };
 
   const add = () => {
     const last = rows.at(-1);
-    onChange([...rows, newRow({ name: `Installment ${rows.length + 1}`, share: last && total < 100 ? String(Math.round((100 - total) * 100) / 100) : "" })]);
+    onChange([
+      ...rows,
+      newRow({
+        name: `Installment ${rows.length + 1}`,
+        share: last && total < 100 ? String(Math.round((100 - total) * 100) / 100) : ""
+      })
+    ]);
   };
 
   if (locked)
@@ -53,7 +62,15 @@ export function InstallmentGrid({
           <span style={{ textAlign: "right" }}>Share</span>
         </div>
         {rows.map((r, i) => (
-          <div key={r.key} className="grid-editor-row" style={{ gridTemplateColumns: "28px minmax(0, 1fr) 150px 96px", padding: "6px 0", borderTop: "1px solid var(--border)" }}>
+          <div
+            key={r.key}
+            className="grid-editor-row"
+            style={{
+              gridTemplateColumns: "28px minmax(0, 1fr) 150px 96px",
+              padding: "6px 0",
+              borderTop: "1px solid var(--border)"
+            }}
+          >
             <span className="muted small">{i + 1}</span>
             <span>{r.name}</span>
             <span className="nowrap">{formatDate(r.dueDate)}</span>
@@ -123,7 +140,13 @@ export function InstallmentGrid({
       ))}
       <div className="grid-editor-foot">
         <div className="row">
-          <Button size="sm" icon={<Plus />} onClick={add} disabled={rows.length >= MAX_INSTALLMENTS} title={rows.length >= MAX_INSTALLMENTS ? `At most ${MAX_INSTALLMENTS} installments` : undefined}>
+          <Button
+            size="sm"
+            icon={<Plus />}
+            onClick={add}
+            disabled={rows.length >= MAX_INSTALLMENTS}
+            title={rows.length >= MAX_INSTALLMENTS ? `At most ${MAX_INSTALLMENTS} installments` : undefined}
+          >
             Add installment
           </Button>
           <Button size="sm" variant="ghost" icon={<Divide />} onClick={splitEqually} disabled={rows.length < 2}>
@@ -131,11 +154,25 @@ export function InstallmentGrid({
           </Button>
         </div>
         <span className={`grid-editor-total${total === 100 ? "" : " off"}`} aria-live="polite">
-          Total {total}%{total !== 100 && <span className="small" style={{ fontWeight: 400 }}> · {total < 100 ? `${Math.round((100 - total) * 100) / 100}% to go` : `${Math.round((total - 100) * 100) / 100}% too much`}</span>}
+          Total {total}%
+          {total !== 100 && (
+            <span className="small" style={{ fontWeight: 400 }}>
+              {" "}
+              ·{" "}
+              {total < 100
+                ? `${Math.round((100 - total) * 100) / 100}% to go`
+                : `${Math.round((total - 100) * 100) / 100}% too much`}
+            </span>
+          )}
         </span>
       </div>
-      <div className={`grid-editor-message${message ? " field-error" : ""}`} role={message ? "alert" : undefined} title={message ?? undefined}>
-        {message ?? "Due dates in order, inside the year. Shares must add up to 100%; the last installment absorbs rounding."}
+      <div
+        className={`grid-editor-message${message ? " field-error" : ""}`}
+        role={message ? "alert" : undefined}
+        title={message ?? undefined}
+      >
+        {message ??
+          "Due dates in order, inside the year. Shares must add up to 100%; the last installment absorbs rounding."}
       </div>
     </div>
   );

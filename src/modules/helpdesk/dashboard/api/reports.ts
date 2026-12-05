@@ -16,7 +16,15 @@ export type HelpdeskSummary = {
   };
   volume: { raised: number; resolved: number; closed: number; withdrawn: number; anonymous: number };
   satisfaction: { average: number | null; ratings: number; distribution: { stars: number; count: number }[] };
-  byCategory: { categoryId: string; name: string; isEnabled: boolean; isActive: boolean; raised: number; openNow: number; averageRating: number | null }[];
+  byCategory: {
+    categoryId: string;
+    name: string;
+    isEnabled: boolean;
+    isActive: boolean;
+    raised: number;
+    openNow: number;
+    averageRating: number | null;
+  }[];
   byType: { key: string; raised: number }[];
   byPriority: { key: string; raised: number }[];
   monthly: { month: string; raised: number; resolved: number }[];

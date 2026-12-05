@@ -52,7 +52,8 @@ export default function AttendancePage() {
 
   const query = useMemo(() => {
     if (params.range === "month") return monthRange(month);
-    if (params.range === "custom" && params.from && params.to && params.from <= params.to) return { from: params.from, to: params.to };
+    if (params.range === "custom" && params.from && params.to && params.from <= params.to)
+      return { from: params.from, to: params.to };
     return {};
   }, [params.range, params.from, params.to, month]);
   const waitingForDates = params.range === "custom" && !("from" in query);
@@ -65,7 +66,14 @@ export default function AttendancePage() {
 
   const byDate = useMemo(() => new Map((a?.days ?? []).map(d => [d.date, d])), [a]);
   const events: CalendarItem[] = useMemo(
-    () => (a?.days ?? []).map(d => ({ id: d.date, title: ATTENDANCE_LABELS[d.status] ?? d.status, short: ATTENDANCE_SHORT[d.status], startDate: d.date, tone: ATTENDANCE_TONES[d.status] ?? "neutral" })),
+    () =>
+      (a?.days ?? []).map(d => ({
+        id: d.date,
+        title: ATTENDANCE_LABELS[d.status] ?? d.status,
+        short: ATTENDANCE_SHORT[d.status],
+        startDate: d.date,
+        tone: ATTENDANCE_TONES[d.status] ?? "neutral"
+      })),
     [a]
   );
 
@@ -73,26 +81,60 @@ export default function AttendancePage() {
     return (
       <Page>
         <PageHeader title="Attendance" subtitle={studentFullName(student)} />
-        <EmptyState icon={<CalendarOff />} title="Not enrolled this year" message="Attendance appears once the school enrolls the student in a section." />
+        <EmptyState
+          icon={<CalendarOff />}
+          title="Not enrolled this year"
+          message="Attendance appears once the school enrolls the student in a section."
+        />
       </Page>
     );
 
-  const kpi = (label: string, value: ReactNode, hint?: ReactNode) => <Kpi label={label} value={a ? value : <Skeleton width={56} height={24} />} hint={hint} />;
+  const kpi = (label: string, value: ReactNode, hint?: ReactNode) => (
+    <Kpi label={label} value={a ? value : <Skeleton width={56} height={24} />} hint={hint} />
+  );
 
   return (
     <Page>
-      <PageHeader title="Attendance" subtitle={readOnly ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
+      <PageHeader
+        title="Attendance"
+        subtitle={readOnly ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
+      />
       <Card flush>
         <div className="filter-bar">
-          <Select label="Range" className="select-sm" value={params.range} required options={ranges} onChange={e => setParams({ range: e.target.value })} />
+          <Select
+            label="Range"
+            className="select-sm"
+            value={params.range}
+            required
+            options={ranges}
+            onChange={e => setParams({ range: e.target.value })}
+          />
           {params.range === "custom" && (
             <>
-              <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParams({ from: e.target.value })} />
-              <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParams({ to: e.target.value })} />
+              <TextInput
+                label="From"
+                type="date"
+                className="input-sm"
+                value={params.from}
+                max={params.to || undefined}
+                onChange={e => setParams({ from: e.target.value })}
+              />
+              <TextInput
+                label="To"
+                type="date"
+                className="input-sm"
+                value={params.to}
+                min={params.from || undefined}
+                onChange={e => setParams({ to: e.target.value })}
+              />
             </>
           )}
           <span className="small muted" style={{ alignSelf: "center" }}>
-            {a ? `${formatDate(a.from)} – ${formatDate(a.to)} · ${a.workingDays} school days, ${a.unmarked} not marked` : waitingForDates ? "Pick both dates" : ""}
+            {a
+              ? `${formatDate(a.from)} – ${formatDate(a.to)} · ${a.workingDays} school days, ${a.unmarked} not marked`
+              : waitingForDates
+                ? "Pick both dates"
+                : ""}
           </span>
         </div>
       </Card>
@@ -104,7 +146,11 @@ export default function AttendancePage() {
           <div className="kpis">
             {kpi("Attendance", pct(a?.percentage), a ? (a.basis === "PERIODS" ? "By periods" : "By days") : " ")}
             {ATTENDANCE_STATUSES.map(s => (
-              <Kpi key={s} label={ATTENDANCE_LABELS[s]} value={a ? (a.counts[s] ?? 0) : <Skeleton width={40} height={24} />} />
+              <Kpi
+                key={s}
+                label={ATTENDANCE_LABELS[s]}
+                value={a ? (a.counts[s] ?? 0) : <Skeleton width={40} height={24} />}
+              />
             ))}
           </div>
 
@@ -119,12 +165,22 @@ export default function AttendancePage() {
               summary={params.range === "month" && a ? `${pct(a.percentage)} this month` : undefined}
             />
             <div style={{ marginTop: 10 }}>
-              <CalendarLegend items={ATTENDANCE_STATUSES.map(s => ({ tone: ATTENDANCE_TONES[s], label: ATTENDANCE_LABELS[s], short: ATTENDANCE_SHORT[s] }))} />
+              <CalendarLegend
+                items={ATTENDANCE_STATUSES.map(s => ({
+                  tone: ATTENDANCE_TONES[s],
+                  label: ATTENDANCE_LABELS[s],
+                  short: ATTENDANCE_SHORT[s]
+                }))}
+              />
             </div>
           </Card>
 
           {a?.subjects && a.subjects.length > 0 && (
-            <Card title="By subject" subtitle={`A period counts as attended at ${a.periodPresenceThreshold}% presence or more`} flush>
+            <Card
+              title="By subject"
+              subtitle={`A period counts as attended at ${a.periodPresenceThreshold}% presence or more`}
+              flush
+            >
               <DataTable
                 rows={a.subjects}
                 rowKey={s => s.subjectId}
@@ -133,7 +189,12 @@ export default function AttendancePage() {
                   { key: "held", header: "Periods held", align: "right", render: s => s.held },
                   { key: "attended", header: "Attended", align: "right", render: s => s.attended },
                   { key: "excused", header: "Excused", align: "right", render: s => s.excused },
-                  { key: "percentage", header: "Attendance", align: "right", render: s => <strong>{pct(s.percentage)}</strong> }
+                  {
+                    key: "percentage",
+                    header: "Attendance",
+                    align: "right",
+                    render: s => <strong>{pct(s.percentage)}</strong>
+                  }
                 ]}
               />
             </Card>

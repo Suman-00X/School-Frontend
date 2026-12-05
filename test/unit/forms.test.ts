@@ -24,7 +24,11 @@ const forms = (source: string) => {
       else if (source[i] === ">" && depth === 0) break;
     }
     const end = source.indexOf("</form>", i);
-    out.push({ tag: source.slice(m.index, i + 1), body: source.slice(i, end), line: source.slice(0, m.index).split("\n").length });
+    out.push({
+      tag: source.slice(m.index, i + 1),
+      body: source.slice(i, end),
+      line: source.slice(0, m.index).split("\n").length
+    });
   }
   return out;
 };

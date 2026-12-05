@@ -14,6 +14,12 @@ export type { NavModule, NavTab, QuickAction } from "./types";
 export { tabTarget, tabMatches, activeLocation } from "./match";
 export { QUICK_ACTIONS } from "./quickActions";
 
-export const MODULES: NavModule[] = [...SELF_SERVICE_MODULES, ACADEMICS_MODULE, FINANCE_MODULE, ...OPERATIONS_MODULES, ...ADMIN_MODULES];
+export const MODULES: NavModule[] = [
+  ...SELF_SERVICE_MODULES,
+  ACADEMICS_MODULE,
+  FINANCE_MODULE,
+  ...OPERATIONS_MODULES,
+  ...ADMIN_MODULES
+];
 
 export const BRAND_ICON = School;

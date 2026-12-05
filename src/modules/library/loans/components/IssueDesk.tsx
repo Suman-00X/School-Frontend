@@ -126,15 +126,22 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
   };
 
   const issueNow = () => {
-    if (preview.state === "copy" && issuable(preview.copy)) send({ copyId: preview.copy.id }, preview.copy.accessionNumber);
+    if (preview.state === "copy" && issuable(preview.copy))
+      send({ copyId: preview.copy.id }, preview.copy.accessionNumber);
     else if (preview.state === "code") send({ accessionNumber: preview.code }, preview.code);
   };
 
   const lookUp = async (raw: string) => {
     const code = raw.trim();
-    if (!SCAN_CODE.test(code)) return setPreview({ state: "error", code, message: "A code is 3 to 64 letters, digits or -, e.g. ACC-000012" });
+    if (!SCAN_CODE.test(code))
+      return setPreview({ state: "error", code, message: "A code is 3 to 64 letters, digits or -, e.g. ACC-000012" });
     if (!canCopies) {
-      if (!ACCESSION.test(code)) return setPreview({ state: "error", code, message: "Type the accession number (ACC-…): barcode lookup needs copy access" });
+      if (!ACCESSION.test(code))
+        return setPreview({
+          state: "error",
+          code,
+          message: "Type the accession number (ACC-…): barcode lookup needs copy access"
+        });
       const acc = code.toUpperCase();
       setPreview({ state: "code", code: acc });
       if (auto && borrowerId) send({ accessionNumber: acc }, acc);
@@ -147,7 +154,11 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
       setPreview({ state: "copy", copy });
       if (issuable(copy) && auto && borrowerId) send({ copyId: copy.id }, copy.accessionNumber);
     } catch (err) {
-      setPreview({ state: "error", code, message: isApiError(err) ? err.message : "Couldn't look the copy up. Try again." });
+      setPreview({
+        state: "error",
+        code,
+        message: isApiError(err) ? err.message : "Couldn't look the copy up. Try again."
+      });
     }
   };
 
@@ -203,10 +214,16 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
             {canRead ? (
               <>
                 <AccountChips account={borrowerId ? a : undefined} />
-                {borrowerId ? <StandingBox account={a} /> : <div className="lib-standing muted">Pick a borrower to see what they have out and owe.</div>}
+                {borrowerId ? (
+                  <StandingBox account={a} />
+                ) : (
+                  <div className="lib-standing muted">Pick a borrower to see what they have out and owe.</div>
+                )}
               </>
             ) : (
-              <div className="lib-standing muted">Loans and fines are shown to staff who can view borrower accounts.</div>
+              <div className="lib-standing muted">
+                Loans and fines are shown to staff who can view borrower accounts.
+              </div>
             )}
           </div>
         </Card>
@@ -236,7 +253,8 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
                   /* Enter again on the code already shown issues it (a scanner: scan the same copy twice) */
                   const c = code.toUpperCase();
                   const same =
-                    (preview.state === "copy" && (c === preview.copy.accessionNumber || c === preview.copy.barcode?.toUpperCase())) ||
+                    (preview.state === "copy" &&
+                      (c === preview.copy.accessionNumber || c === preview.copy.barcode?.toUpperCase())) ||
                     (preview.state === "code" && c === preview.code);
                   if (ready && same) return issueNow();
                   void lookUp(code);
@@ -248,13 +266,25 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
               <span className="lib-line-text small muted" title={summary || undefined}>
                 {summary || "Issued today, due by the circulation rule"}
               </span>
-              <Button size="sm" variant="ghost" icon={<SlidersHorizontal />} onClick={() => setOptionsOpen({ focusOverride: false })} style={{ marginLeft: "auto" }}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<SlidersHorizontal />}
+                onClick={() => setOptionsOpen({ focusOverride: false })}
+                style={{ marginLeft: "auto" }}
+              >
                 Options
               </Button>
             </div>
             <div className="row-between" style={{ gap: 12 }}>
               <Switch label="Issue as soon as a copy is scanned" checked={auto} onChange={toggleAuto} />
-              <Button variant="primary" icon={<BookUp />} loading={issue.isPending} disabled={!borrowerId || !ready} onClick={issueNow}>
+              <Button
+                variant="primary"
+                icon={<BookUp />}
+                loading={issue.isPending}
+                disabled={!borrowerId || !ready}
+                onClick={issueNow}
+              >
                 Issue
               </Button>
             </div>
@@ -309,7 +339,10 @@ function PreviewBox({ preview, borrowerName }: { preview: Preview; borrowerName?
     return (
       <div className="desk-preview is-bad" role="alert">
         <span className="mono small">{preview.code.toUpperCase()}</span>
-        <span className="text-danger small" style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+        <span
+          className="text-danger small"
+          style={{ overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+        >
           {preview.message}
         </span>
       </div>
@@ -318,7 +351,11 @@ function PreviewBox({ preview, borrowerName }: { preview: Preview; borrowerName?
     return (
       <div className="desk-preview is-ok">
         <span className="desk-preview-title mono">{preview.code}</span>
-        <span className="small muted">{borrowerName ? `Press Enter again to issue it to ${borrowerName}.` : "Pick the borrower, then press Enter again."}</span>
+        <span className="small muted">
+          {borrowerName
+            ? `Press Enter again to issue it to ${borrowerName}.`
+            : "Pick the borrower, then press Enter again."}
+        </span>
       </div>
     );
   const c = preview.copy;

@@ -44,8 +44,24 @@ export default function PayslipPage() {
       title={p ? `${p.employeeName} · ${monthLabel(p.month)}` : "Payslip"}
       actions={
         <>
-          <Button size="sm" variant="ghost" icon={<ChevronLeft />} disabled={!prev} onClick={() => prev && navigate(`${PAYSLIPS_PATH}/${prev.id}`, { replace: true })} aria-label="Previous payslip" title={prev ? prev.employeeName : undefined} />
-          <Button size="sm" variant="ghost" icon={<ChevronRight />} disabled={!next} onClick={() => next && navigate(`${PAYSLIPS_PATH}/${next.id}`, { replace: true })} aria-label="Next payslip" title={next ? next.employeeName : undefined} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ChevronLeft />}
+            disabled={!prev}
+            onClick={() => prev && navigate(`${PAYSLIPS_PATH}/${prev.id}`, { replace: true })}
+            aria-label="Previous payslip"
+            title={prev ? prev.employeeName : undefined}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<ChevronRight />}
+            disabled={!next}
+            onClick={() => next && navigate(`${PAYSLIPS_PATH}/${next.id}`, { replace: true })}
+            aria-label="Next payslip"
+            title={next ? next.employeeName : undefined}
+          />
         </>
       }
     />
@@ -90,8 +106,13 @@ export default function PayslipPage() {
                   <RunStatusBadge status={p.run?.status} />
                 </div>
                 {/* One line, always: the draft warning or the finalization */}
-                <div className="small hr-status-line" style={{ color: draft ? "var(--warning-text)" : "var(--text-3)" }}>
-                  {draft ? "Draft: figures can still change when payroll is recalculated." : `Finalized ${formatDateTime(p.run?.finalizedAt)}`}
+                <div
+                  className="small hr-status-line"
+                  style={{ color: draft ? "var(--warning-text)" : "var(--text-3)" }}
+                >
+                  {draft
+                    ? "Draft: figures can still change when payroll is recalculated."
+                    : `Finalized ${formatDateTime(p.run?.finalizedAt)}`}
                 </div>
               </div>
               <Button icon={<FileDown />} loading={downloading} onClick={() => void pdf()}>
@@ -102,12 +123,27 @@ export default function PayslipPage() {
             <DescriptionList
               columns={3}
               items={[
-                { label: "Payslip number", value: p.payslipNumber ? <span className="mono">{p.payslipNumber}</span> : <span className="muted">Assigned on finalization</span> },
+                {
+                  label: "Payslip number",
+                  value: p.payslipNumber ? (
+                    <span className="mono">{p.payslipNumber}</span>
+                  ) : (
+                    <span className="muted">Assigned on finalization</span>
+                  )
+                },
                 { label: "Employee", value: p.employeeName },
                 { label: "Employee code", value: p.employeeCode && <span className="mono">{p.employeeCode}</span> },
                 { label: "Designation", value: p.designation },
                 { label: "Role", value: <RoleBadge role={p.role} /> },
-                { label: "Bank account", value: p.bankAccountMasked && <span className="mono">{p.bankAccountMasked}{p.bankIfsc ? ` · ${p.bankIfsc}` : ""}</span> },
+                {
+                  label: "Bank account",
+                  value: p.bankAccountMasked && (
+                    <span className="mono">
+                      {p.bankAccountMasked}
+                      {p.bankIfsc ? ` · ${p.bankIfsc}` : ""}
+                    </span>
+                  )
+                },
                 { label: "PAN", value: p.panMasked && <span className="mono">{p.panMasked}</span> },
                 { label: "Days in month", value: p.daysInMonth },
                 { label: "Paid days · loss of pay", value: `${p.paidDays} · ${p.lopDays}` }
@@ -126,7 +162,9 @@ export default function PayslipPage() {
                     </tr>
                     {p.lopAmount > 0 && (
                       <tr className="is-lop">
-                        <td>Loss of pay ({p.lopDays} day{p.lopDays === 1 ? "" : "s"})</td>
+                        <td>
+                          Loss of pay ({p.lopDays} day{p.lopDays === 1 ? "" : "s"})
+                        </td>
                         <td>−{money(p.lopAmount)}</td>
                       </tr>
                     )}

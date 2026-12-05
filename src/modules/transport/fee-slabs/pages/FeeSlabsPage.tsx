@@ -21,7 +21,11 @@ export default function FeeSlabsPage() {
   const [editing, setEditing] = useState<FeeSlab | "new" | null>(null);
 
   const removeSlab = async (slab: FeeSlab) => {
-    const ok = await confirm({ title: `Remove ${slab.name}?`, message: "No stop uses it, so no fee changes.", confirmLabel: "Remove slab" });
+    const ok = await confirm({
+      title: `Remove ${slab.name}?`,
+      message: "No stop uses it, so no fee changes.",
+      confirmLabel: "Remove slab"
+    });
     if (ok) remove.mutate(slab.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
   };
 
@@ -33,7 +37,12 @@ export default function FeeSlabsPage() {
 
   const columns: Column<FeeSlab>[] = [
     { key: "name", header: "Name", primary: true, render: s => <span style={{ fontWeight: 550 }}>{s.name}</span> },
-    { key: "fee", header: "Monthly fee", align: "right", render: s => <span className="amount">{formatMoney(s.monthlyFee, currency)}</span> },
+    {
+      key: "fee",
+      header: "Monthly fee",
+      align: "right",
+      render: s => <span className="amount">{formatMoney(s.monthlyFee, currency)}</span>
+    },
     { key: "stops", header: "Stops", align: "right", width: 80, render: s => s.stops },
     { key: "description", header: "Description", render: s => s.description ?? <span className="muted">—</span> },
     ...(canManage
@@ -45,7 +54,14 @@ export default function FeeSlabsPage() {
             align: "right" as const,
             render: (s: FeeSlab) => (
               <span className="row" style={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
-                <Button size="sm" variant="ghost" icon={<Pencil />} aria-label={`Edit ${s.name}`} title="Edit" onClick={() => setEditing(s)} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Pencil />}
+                  aria-label={`Edit ${s.name}`}
+                  title="Edit"
+                  onClick={() => setEditing(s)}
+                />
                 <Button
                   size="sm"
                   variant="ghost"
@@ -64,7 +80,9 @@ export default function FeeSlabsPage() {
 
   return (
     <Page>
-      <PageIntro as="div" actions={newButton}>Monthly fee bands. A stop on a slab charges the slab's fee; transport fee structures bill it by the month.</PageIntro>
+      <PageIntro as="div" actions={newButton}>
+        Monthly fee bands. A stop on a slab charges the slab's fee; transport fee structures bill it by the month.
+      </PageIntro>
       <Card flush>
         <DataTable
           columns={columns}
@@ -85,7 +103,11 @@ export default function FeeSlabsPage() {
           }
         />
       </Card>
-      <FeeSlabDialog open={editing !== null} slab={editing === "new" ? null : editing} onClose={() => setEditing(null)} />
+      <FeeSlabDialog
+        open={editing !== null}
+        slab={editing === "new" ? null : editing}
+        onClose={() => setEditing(null)}
+      />
     </Page>
   );
 }

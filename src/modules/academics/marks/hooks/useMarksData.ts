@@ -33,7 +33,10 @@ export function useMarksData(examId: string, sectionId: string, requestedPaperId
   const scales = useGradeScales();
 
   /* What this person may mark: a teacher only their subjects (class teacher: every subject) */
-  const markable = useMemo(() => (papers.data ?? []).filter(p => teaching.canMark(p.sectionId, p.subjectId)), [papers.data, teaching]);
+  const markable = useMemo(
+    () => (papers.data ?? []).filter(p => teaching.canMark(p.sectionId, p.subjectId)),
+    [papers.data, teaching]
+  );
   const sectionChoices = useMemo(() => {
     const ids = [...new Set(markable.map(p => p.sectionId))];
     return ids
@@ -52,7 +55,10 @@ export function useMarksData(examId: string, sectionId: string, requestedPaperId
     () => markable.filter(p => p.sectionId === sectionId).sort((a, b) => a.displayCode.localeCompare(b.displayCode)),
     [markable, sectionId]
   );
-  const paperId = requestedPaperId && sectionPapers.some(p => p.id === requestedPaperId) ? requestedPaperId : (sectionPapers[0]?.id ?? "");
+  const paperId =
+    requestedPaperId && sectionPapers.some(p => p.id === requestedPaperId)
+      ? requestedPaperId
+      : (sectionPapers[0]?.id ?? "");
   const paper = sectionPapers.find(p => p.id === paperId);
 
   /* Roster: every enrollment of the section (left students shown, not editable) */
@@ -113,7 +119,23 @@ export function useMarksData(examId: string, sectionId: string, requestedPaperId
 
   const paperById = useMemo(() => new Map(sectionPapers.map(p => [p.id, p])), [sectionPapers]);
 
-  return { exams, examsLoading, exam, papers, teaching, sectionChoices, sectionPapers, paperId, paper, roster, students, saved, originals, gradeList, paperById };
+  return {
+    exams,
+    examsLoading,
+    exam,
+    papers,
+    teaching,
+    sectionChoices,
+    sectionPapers,
+    paperId,
+    paper,
+    roster,
+    students,
+    saved,
+    originals,
+    gradeList,
+    paperById
+  };
 }
 
 export type MarksData = ReturnType<typeof useMarksData>;

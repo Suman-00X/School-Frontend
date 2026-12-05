@@ -39,11 +39,19 @@ export type SchemeChanges = ApiBody<"/academics/assessment-schemes/{schemeId}", 
 export const SCHEMES_PATH = "/academics/assessment-schemes";
 
 export const createScheme = (body: SchemeInput) => api.post<AssessmentScheme>(SCHEMES_PATH, body);
-export const updateScheme = ({ id, ...body }: SchemeChanges & { id: string }) => api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${id}`, body);
+export const updateScheme = ({ id, ...body }: SchemeChanges & { id: string }) =>
+  api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${id}`, body);
 export const deleteScheme = (id: string) => api.delete<AssessmentScheme>(`${SCHEMES_PATH}/${id}`);
 
 /* Exams of the header's year, for pickers */
-export type ExamRef = { id: string; examName: string; examType: string; startDate: string | null; endDate: string | null; academicYearId: string };
+export type ExamRef = {
+  id: string;
+  examName: string;
+  examType: string;
+  startDate: string | null;
+  endDate: string | null;
+  academicYearId: string;
+};
 
 export function useExamOptions() {
   const { can } = useAuth();
@@ -51,7 +59,8 @@ export function useExamOptions() {
     queryKey: ["/academics/exams", { all: true }],
     enabled: can("academics.exams.read"),
     staleTime: 60_000,
-    queryFn: async () => (await fetchAll<ExamRef>("/academics/exams")).sort((a, b) => (a.startDate ?? "").localeCompare(b.startDate ?? ""))
+    queryFn: async () =>
+      (await fetchAll<ExamRef>("/academics/exams")).sort((a, b) => (a.startDate ?? "").localeCompare(b.startDate ?? ""))
   });
   const exams = q.data;
   const options = useMemo<Option[]>(
@@ -59,7 +68,9 @@ export function useExamOptions() {
       (exams ?? []).map(e => ({
         value: e.id,
         label: e.examName,
-        description: [e.examType === "FINAL" ? "Final" : "Internal", e.startDate && formatDate(e.startDate)].filter(Boolean).join(" · ")
+        description: [e.examType === "FINAL" ? "Final" : "Internal", e.startDate && formatDate(e.startDate)]
+          .filter(Boolean)
+          .join(" · ")
       })),
     [exams]
   );

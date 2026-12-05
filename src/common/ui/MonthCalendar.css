@@ -69,7 +69,13 @@
 }
 /* Closed days (weekly off, holidays): hatched so they read as closed in light and dark */
 .cal-day.is-closed {
-  background: repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 6px, var(--surface-hover) 6px, var(--surface-hover) 12px);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-2),
+    var(--surface-2) 6px,
+    var(--surface-hover) 6px,
+    var(--surface-hover) 12px
+  );
 }
 /* Days of the next or previous month: a quieter date (muted, not bold) on the second surface,
    still readable (no opacity: the faded date was 2.3:1) */
@@ -177,7 +183,13 @@
   border-left: 3px solid currentColor;
 }
 .cal-swatch.closed {
-  background: repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 3px, var(--border-strong) 3px, var(--border-strong) 5px);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-2),
+    var(--surface-2) 3px,
+    var(--border-strong) 3px,
+    var(--border-strong) 5px
+  );
   border: 1px solid var(--border);
 }
 

@@ -2,7 +2,19 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { Lock, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, PageIntro, PersonCell, Select, Tabs, TextInput, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  PersonCell,
+  Select,
+  Tabs,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { PhaseBadge } from "../../shared/components/Badges";
@@ -16,21 +28,38 @@ import { ResourceAssignmentDrawer } from "../components/ResourceAssignmentDrawer
 const columns: Column<ResourceAssignment>[] = [
   { key: "resource", header: "Resource", render: a => <strong>{a.resource.name}</strong> },
   { key: "type", header: "Type", render: a => resourceTypeLabel(a.resource) },
-  { key: "student", header: "Student", render: a => <PersonCell name={studentName(a.student)} sub={a.student.admissionNumber} /> },
+  {
+    key: "student",
+    header: "Student",
+    render: a => <PersonCell name={studentName(a.student)} sub={a.student.admissionNumber} />
+  },
   {
     key: "bed",
     header: "Room / bed",
     render: a =>
       a.room || a.allocation ? (
-        <span className="nowrap">{[a.room && `Room ${a.room.roomNumber}`, a.allocation && `Bed ${a.allocation.bedNumber}`].filter(Boolean).join(" · ")}</span>
+        <span className="nowrap">
+          {[a.room && `Room ${a.room.roomNumber}`, a.allocation && `Bed ${a.allocation.bedNumber}`]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       ) : (
         <span className="muted">—</span>
       )
   },
   { key: "from", header: "From", render: a => <span className="nowrap">{formatDate(a.fromDate)}</span> },
-  { key: "to", header: "To", render: a => (a.toDate ? <span className="nowrap">{formatDate(a.toDate)}</span> : <span className="muted">No end</span>) },
+  {
+    key: "to",
+    header: "To",
+    render: a =>
+      a.toDate ? <span className="nowrap">{formatDate(a.toDate)}</span> : <span className="muted">No end</span>
+  },
   { key: "phase", header: "Phase", render: a => <PhaseBadge phase={a.phase} /> },
-  { key: "endReason", header: "End reason", render: a => (a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : <span className="muted">—</span>) }
+  {
+    key: "endReason",
+    header: "End reason",
+    render: a => (a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : <span className="muted">—</span>)
+  }
 ];
 
 const PATH = "/hostel/resource-assignments";
@@ -43,10 +72,23 @@ export default function ResourceAssignmentsPage() {
   const location = useLocation();
   const { assignmentId } = useParams();
   const [search, setSearch] = useSearchParams();
-  const { params, setParam, setParams, setPage } = useListParams({ phase: "CURRENT", hostelId: "", resourceId: "", studentId: "", activeOn: "" });
-  const list = useApiList<ResourceAssignment>(RESOURCE_ASSIGNMENTS_PATH, { ...params, phase: params.phase === "ALL" ? undefined : params.phase });
+  const { params, setParam, setParams, setPage } = useListParams({
+    phase: "CURRENT",
+    hostelId: "",
+    resourceId: "",
+    studentId: "",
+    activeOn: ""
+  });
+  const list = useApiList<ResourceAssignment>(RESOURCE_ASSIGNMENTS_PATH, {
+    ...params,
+    phase: params.phase === "ALL" ? undefined : params.phase
+  });
   const hostels = useAllHostels(can("hostel.hostels.read"));
-  const resources = useApiList<Resource>(RESOURCES_PATH, { hostelId: params.hostelId || undefined, limit: 100 }, { enabled: can("hostel.resources.read") });
+  const resources = useApiList<Resource>(
+    RESOURCES_PATH,
+    { hostelId: params.hostelId || undefined, limit: 100 },
+    { enabled: can("hostel.resources.read") }
+  );
   const canManage = can("hostel.resourceAssignments.manage");
 
   const giving = canManage && search.get("new") === "1";
@@ -75,10 +117,16 @@ export default function ResourceAssignmentsPage() {
 
   return (
     <Page>
-      <PageIntro as="div" actions={giveButton}>Who holds which locker, cupboard, study table or plan, and for which dates.</PageIntro>
+      <PageIntro as="div" actions={giveButton}>
+        Who holds which locker, cupboard, study table or plan, and for which dates.
+      </PageIntro>
       <Card flush>
         <div style={{ padding: "0 14px" }}>
-          <Tabs tabs={[...PHASES.map(p => ({ id: p, label: PHASE_LABELS[p] })), { id: "ALL", label: "All" }]} value={params.phase} onChange={id => setParam("phase", id)} />
+          <Tabs
+            tabs={[...PHASES.map(p => ({ id: p, label: PHASE_LABELS[p] })), { id: "ALL", label: "All" }]}
+            value={params.phase}
+            onChange={id => setParam("phase", id)}
+          />
         </div>
         <div className="filter-bar">
           {can("hostel.hostels.read") && (
@@ -100,11 +148,27 @@ export default function ResourceAssignmentsPage() {
               value={params.resourceId}
               onChange={e => setParam("resourceId", e.target.value)}
               placeholder="All resources"
-              options={(resources.rows ?? []).map(r => ({ value: r.id, label: r.name, description: `${resourceTypeLabel(r)} · ${r.hostel.code}` }))}
+              options={(resources.rows ?? []).map(r => ({
+                value: r.id,
+                label: r.name,
+                description: `${resourceTypeLabel(r)} · ${r.hostel.code}`
+              }))}
             />
           )}
-          <StudentSelect label="Student" className="select-sm" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="All students" />
-          <TextInput label="Holding on" type="date" className="input-sm" value={params.activeOn} onChange={e => setParam("activeOn", e.target.value)} />
+          <StudentSelect
+            label="Student"
+            className="select-sm"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            placeholder="All students"
+          />
+          <TextInput
+            label="Holding on"
+            type="date"
+            className="input-sm"
+            value={params.activeOn}
+            onChange={e => setParam("activeOn", e.target.value)}
+          />
         </div>
         <DataTable
           columns={columns}
@@ -119,13 +183,31 @@ export default function ResourceAssignmentsPage() {
           empty={
             <EmptyState
               icon={<Lock />}
-              title={filtered ? "Nothing matches these filters" : params.phase === "ALL" ? "No resources given out yet" : `No ${PHASE_LABELS[params.phase as keyof typeof PHASE_LABELS]?.toLowerCase() ?? ""} assignments`}
-              actions={filtered ? <Button onClick={() => setParams({ hostelId: "", resourceId: "", studentId: "", activeOn: "" })}>Clear filters</Button> : giveButton}
+              title={
+                filtered
+                  ? "Nothing matches these filters"
+                  : params.phase === "ALL"
+                    ? "No resources given out yet"
+                    : `No ${PHASE_LABELS[params.phase as keyof typeof PHASE_LABELS]?.toLowerCase() ?? ""} assignments`
+              }
+              actions={
+                filtered ? (
+                  <Button onClick={() => setParams({ hostelId: "", resourceId: "", studentId: "", activeOn: "" })}>
+                    Clear filters
+                  </Button>
+                ) : (
+                  giveButton
+                )
+              }
             />
           }
         />
       </Card>
-      <GiveResourceDrawer open={giving} prefill={{ resourceId: params.resourceId || undefined, studentId: params.studentId || undefined }} onClose={() => setGiving(false)} />
+      <GiveResourceDrawer
+        open={giving}
+        prefill={{ resourceId: params.resourceId || undefined, studentId: params.studentId || undefined }}
+        onClose={() => setGiving(false)}
+      />
       <ResourceAssignmentDrawer id={assignmentId ?? null} onClose={() => openOne(null)} />
     </Page>
   );

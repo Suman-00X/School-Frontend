@@ -35,18 +35,28 @@ export function LineValue({ line, showMarks }: { line: SubjectLine | undefined; 
   if (!showMarks || line.category === "CO_SCHOLASTIC" || line.marksAwarded === undefined || line.marksAwarded === null)
     return line.grade ?? <span className="muted">—</span>;
   return (
-    <span className={line.passed === false ? "rc-failed" : undefined} title={line.passed === false ? "Below the pass mark" : undefined}>
+    <span
+      className={line.passed === false ? "rc-failed" : undefined}
+      title={line.passed === false ? "Below the pass mark" : undefined}
+    >
       {line.marksAwarded}
       {line.graceMarks ? <sup title={`Includes ${line.graceMarks} grace`}>+{line.graceMarks}</sup> : null}
     </span>
   );
 }
 
-export function PolicyLine({ policy, scale }: { policy: SheetPolicy | null | undefined; scale?: { name: string } | null }) {
+export function PolicyLine({
+  policy,
+  scale
+}: {
+  policy: SheetPolicy | null | undefined;
+  scale?: { name: string } | null;
+}) {
   if (!policy) return null;
   return (
     <span className="small muted" title={policy.name}>
-      Rules: {policy.name} ({POLICY_SOURCE_LABELS[policy.source] ?? policy.source}){scale ? ` · Grade scale: ${scale.name}` : ""}
+      Rules: {policy.name} ({POLICY_SOURCE_LABELS[policy.source] ?? policy.source})
+      {scale ? ` · Grade scale: ${scale.name}` : ""}
     </span>
   );
 }

@@ -5,7 +5,8 @@ import { RequestTimeoutError } from "@/common/api/errors";
 import { deadline, LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "@/common/api/timeout";
 
 /* A fetch that never answers: it only ends when its signal aborts */
-const stalledFetch = (signal: AbortSignal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted"))));
+const stalledFetch = (signal: AbortSignal) =>
+  new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted"))));
 
 test("defaults: 30 s, 120 s for long calls", () => {
   assert.equal(REQUEST_TIMEOUT_MS, 30_000);

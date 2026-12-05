@@ -10,14 +10,17 @@ import { useExportDownload } from "../hooks/useExportDownload";
 import "../components/exports.css";
 
 const MAX_DAYS = 62;
-const days = (from: string, to: string) => Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000) + 1;
+const days = (from: string, to: string) =>
+  Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000) + 1;
 
 /* The year line on the year-scoped cards: they follow the header's year switcher */
 function YearNote() {
   const { selected } = useAcademicYear();
   return (
     <p className="small muted span-2" style={{ minHeight: 19 }}>
-      {selected ? `Year ${selected.yearName}. Pick another year in the header to export it.` : "The current academic year."}
+      {selected
+        ? `Year ${selected.yearName}. Pick another year in the header to export it.`
+        : "The current academic year."}
     </p>
   );
 }
@@ -82,10 +85,32 @@ function AttendanceExport() {
       onDownload={download}
     >
       <div className="span-2">
-        <SectionSelect value={sectionId} required onChange={e => change("sectionId", setSectionId)(e.target.value)} error={err("sectionId")} />
+        <SectionSelect
+          value={sectionId}
+          required
+          onChange={e => change("sectionId", setSectionId)(e.target.value)}
+          error={err("sectionId")}
+        />
       </div>
-      <TextInput label="From" type="date" required value={from} max={to || undefined} onChange={e => change("from", setFrom)(e.target.value)} error={err("from")} />
-      <TextInput label="To" type="date" required value={to} min={from || undefined} onChange={e => change("to", setTo)(e.target.value)} error={err("to")} hint={`Up to ${MAX_DAYS} days`} />
+      <TextInput
+        label="From"
+        type="date"
+        required
+        value={from}
+        max={to || undefined}
+        onChange={e => change("from", setFrom)(e.target.value)}
+        error={err("from")}
+      />
+      <TextInput
+        label="To"
+        type="date"
+        required
+        value={to}
+        min={from || undefined}
+        onChange={e => change("to", setTo)(e.target.value)}
+        error={err("to")}
+        hint={`Up to ${MAX_DAYS} days`}
+      />
     </ExportCard>
   );
 }

@@ -11,7 +11,15 @@ import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../api/assignm
 import { ChangeSeatDialog, EndSeatDialog } from "./SeatDialogs";
 
 /* TR-03 drawer: one seat assignment, the seat it replaced, and Change / End while active */
-export function AssignmentDrawer({ id, onClose, onOpen }: { id: string | null; onClose: () => void; onOpen: (id: string) => void }) {
+export function AssignmentDrawer({
+  id,
+  onClose,
+  onOpen
+}: {
+  id: string | null;
+  onClose: () => void;
+  onOpen: (id: string) => void;
+}) {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const currency = useSchoolCurrency();
@@ -41,7 +49,9 @@ export function AssignmentDrawer({ id, onClose, onOpen }: { id: string | null; o
           </span>
         }
         /* The footer depends on the permission only, so it is there while the seat loads */
-        footerStatus={canManage && a && !active ? <span className="muted">Ended on {formatDate(a.endDate)}</span> : null}
+        footerStatus={
+          canManage && a && !active ? <span className="muted">Ended on {formatDate(a.endDate)}</span> : null
+        }
         footer={
           canManage ? (
             a && !active ? (
@@ -83,7 +93,10 @@ export function AssignmentDrawer({ id, onClose, onOpen }: { id: string | null; o
                 { label: "Pickup", value: hhmm(a.stop.pickupTime) },
                 { label: "Drop", value: hhmm(a.stop.dropTime) },
                 { label: "Direction", value: directionLabel(a.direction) },
-                { label: "Stop fee", value: a.stop.monthlyFee ? `${formatMoney(a.stop.monthlyFee, currency)} a month` : null },
+                {
+                  label: "Stop fee",
+                  value: a.stop.monthlyFee ? `${formatMoney(a.stop.monthlyFee, currency)} a month` : null
+                },
                 { label: "From", value: formatDate(a.startDate) },
                 { label: "To", value: a.endDate ? formatDate(a.endDate) : active ? "Open" : null },
                 { label: "Notes", value: a.notes, wide: true }

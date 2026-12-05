@@ -2,7 +2,19 @@
 import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/common/auth";
 import { useForm, useSchoolCurrency } from "@/common/hooks";
-import { Badge, Button, Card, ErrorState, Field, FormActions, RadioGroup, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  Field,
+  FormActions,
+  RadioGroup,
+  Switch,
+  TextInput,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import type { FineDayBasis, LibraryPolicy } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
@@ -89,19 +101,39 @@ function patchOf(before: Values, now: Values): PolicyChanges {
 
 function validate(v: Values) {
   const e: Record<string, string> = {};
-  for (const [key, [min, max]] of Object.entries(DAY_FIELDS) as [keyof typeof DAY_FIELDS, readonly [number, number]][]) {
+  for (const [key, [min, max]] of Object.entries(DAY_FIELDS) as [
+    keyof typeof DAY_FIELDS,
+    readonly [number, number]
+  ][]) {
     const raw = v[key];
-    if (!isWhole(raw) || Number(raw) < min || Number(raw) > max) e[key] = `must be a whole number from ${min} to ${max}`;
+    if (!isWhole(raw) || Number(raw) < min || Number(raw) > max)
+      e[key] = `must be a whole number from ${min} to ${max}`;
   }
   for (const key of MONEY_FIELDS)
-    if (!isMoney(v[key]) || Number(v[key]) > MAX_MONEY) e[key] = `must be an amount up to ${MAX_MONEY.toLocaleString()} (2 decimals at most)`;
-  if (v.fineBlockThreshold.trim() !== "" && (!isMoney(v.fineBlockThreshold) || Number(v.fineBlockThreshold) > MAX_MONEY))
+    if (!isMoney(v[key]) || Number(v[key]) > MAX_MONEY)
+      e[key] = `must be an amount up to ${MAX_MONEY.toLocaleString()} (2 decimals at most)`;
+  if (
+    v.fineBlockThreshold.trim() !== "" &&
+    (!isMoney(v.fineBlockThreshold) || Number(v.fineBlockThreshold) > MAX_MONEY)
+  )
     e.fineBlockThreshold = `must be an amount up to ${MAX_MONEY.toLocaleString()}, or blank for no limit`;
   return e;
 }
 
 /* A switch with a line of explanation under it, in the form's grid */
-function SwitchField({ label, hint, checked, onChange, disabled }: { label: string; hint: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled: boolean }) {
+function SwitchField({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled
+}: {
+  label: string;
+  hint: ReactNode;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled: boolean;
+}) {
   return (
     <Field hint={hint}>
       <Switch label={label} checked={checked} onChange={onChange} disabled={disabled} />
@@ -122,7 +154,11 @@ export default function PolicyPage() {
           ? `How borrowing, fines, lost books, holds and reminders work${p ? ` · last updated ${relativeTime(p.updatedAt)}` : ""}`
           : "How borrowing, fines, lost books, holds and reminders work. Only the library's owner can change it."}
       </LibraryIntro>
-      {policy.error ? <ErrorState error={policy.error} onRetry={() => void policy.refetch()} /> : <PolicyForm policy={p} canEdit={canEdit} />}
+      {policy.error ? (
+        <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
+      ) : (
+        <PolicyForm policy={p} canEdit={canEdit} />
+      )}
     </div>
   );
 }
@@ -166,7 +202,9 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
   };
 
   const num = (key: keyof Values) => ({ ...form.text(key), disabled, inputMode: "numeric" as const });
-  const flag = (key: "blockOnFines" | "blockOnOverdue" | "capFineAtPrice" | "lostIncludesLateFine" | "notifyParents") => ({
+  const flag = (
+    key: "blockOnFines" | "blockOnOverdue" | "capFineAtPrice" | "lostIncludesLateFine" | "notifyParents"
+  ) => ({
     checked: values[key],
     onChange: (v: boolean) => form.set(key, v),
     disabled
@@ -180,7 +218,11 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
         actions={thresholdMissing && <Badge tone="warning">Fine limit not set</Badge>}
       >
         <div className="form-grid">
-          <SwitchField label="Block for unpaid fines" hint="Fines above the limit stop new loans" {...flag("blockOnFines")} />
+          <SwitchField
+            label="Block for unpaid fines"
+            hint="Fines above the limit stop new loans"
+            {...flag("blockOnFines")}
+          />
           <TextInput
             label={`Fine limit (${currency})`}
             inputMode="decimal"
@@ -197,7 +239,11 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
               )
             }
           />
-          <SwitchField label="Block for overdue books" hint="A borrower with an overdue book returns it first" {...flag("blockOnOverdue")} />
+          <SwitchField
+            label="Block for overdue books"
+            hint="A borrower with an overdue book returns it first"
+            {...flag("blockOnOverdue")}
+          />
         </div>
       </Card>
 
@@ -215,19 +261,41 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
                   label: "School days",
                   description: "Only working days: no weekly off days, holidays, vacations or library closures"
                 },
-                { value: "CALENDAR_DAYS", label: "Every day", description: "Every calendar day, except library closures" }
+                {
+                  value: "CALENDAR_DAYS",
+                  label: "Every day",
+                  description: "Every calendar day, except library closures"
+                }
               ]}
             />
           </Field>
-          <SwitchField label="Never more than the book's price" hint="A late fine stops growing at the copy's price" {...flag("capFineAtPrice")} />
+          <SwitchField
+            label="Never more than the book's price"
+            hint="A late fine stops growing at the copy's price"
+            {...flag("capFineAtPrice")}
+          />
         </div>
       </Card>
 
       <Card title="Lost books" subtitle="Charge: the copy's price plus the processing fee, and at least the minimum">
         <div className="form-grid">
-          <TextInput label={`Processing fee (${currency})`} {...num("lostProcessingFee")} inputMode="decimal" error={errors.lostProcessingFee} />
-          <TextInput label={`Minimum charge (${currency})`} {...num("lostMinimumCharge")} inputMode="decimal" error={errors.lostMinimumCharge} />
-          <SwitchField label="Add the late fine too" hint="The late fine so far is added to the lost-book charge" {...flag("lostIncludesLateFine")} />
+          <TextInput
+            label={`Processing fee (${currency})`}
+            {...num("lostProcessingFee")}
+            inputMode="decimal"
+            error={errors.lostProcessingFee}
+          />
+          <TextInput
+            label={`Minimum charge (${currency})`}
+            {...num("lostMinimumCharge")}
+            inputMode="decimal"
+            error={errors.lostMinimumCharge}
+          />
+          <SwitchField
+            label="Add the late fine too"
+            hint="The late fine so far is added to the lost-book charge"
+            {...flag("lostIncludesLateFine")}
+          />
           <TextInput
             label="Refund if found within (days)"
             {...num("lostFoundRefundDays")}
@@ -239,7 +307,12 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
 
       <Card title="Holds" subtitle="Reserving a book that is out">
         <div className="form-grid">
-          <TextInput label="Days to collect" {...num("holdPickupDays")} hint="A ready hold waits this long at the desk (1 to 30)" error={errors.holdPickupDays} />
+          <TextInput
+            label="Days to collect"
+            {...num("holdPickupDays")}
+            hint="A ready hold waits this long at the desk (1 to 30)"
+            error={errors.holdPickupDays}
+          />
           <TextInput
             label="Holds per borrower"
             {...num("maxHoldsPerBorrower")}
@@ -251,14 +324,23 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
 
       <Card title="Reminders" subtitle="Sent by the school each morning">
         <div className="form-grid">
-          <TextInput label="Due-soon reminder (days before)" {...num("dueSoonDays")} hint="0: no due-soon reminder" error={errors.dueSoonDays} />
+          <TextInput
+            label="Due-soon reminder (days before)"
+            {...num("dueSoonDays")}
+            hint="0: no due-soon reminder"
+            error={errors.dueSoonDays}
+          />
           <TextInput
             label="Overdue reminder every (days)"
             {...num("overdueReminderEveryDays")}
             hint="On the first late day, then every this many days"
             error={errors.overdueReminderEveryDays}
           />
-          <SwitchField label="Tell parents too" hint="Parents of student borrowers hear about overdue books and fines" {...flag("notifyParents")} />
+          <SwitchField
+            label="Tell parents too"
+            hint="Parents of student borrowers hear about overdue books and fines"
+            {...flag("notifyParents")}
+          />
         </div>
       </Card>
 

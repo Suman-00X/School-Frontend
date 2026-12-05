@@ -12,7 +12,18 @@ export function LoanRowMenu({ actions, label }: { actions: LoanAction[]; label: 
         {first.label}
       </Button>
       {rest.length > 0 && (
-        <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${label}`} title="More" />}>
+        <Menu
+          trigger={toggle => (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<MoreHorizontal />}
+              onClick={toggle}
+              aria-label={`More actions for ${label}`}
+              title="More"
+            />
+          )}
+        >
           {close =>
             rest.map(a => (
               <MenuItem

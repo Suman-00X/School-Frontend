@@ -21,7 +21,10 @@ export function useSectionOptions(enabled = true) {
       )
   });
   const sections = q.data;
-  const options = useMemo<Option[]>(() => (sections ?? []).map(s => ({ value: s.id, label: sectionTitle(s) })), [sections]);
+  const options = useMemo<Option[]>(
+    () => (sections ?? []).map(s => ({ value: s.id, label: sectionTitle(s) })),
+    [sections]
+  );
   const byId = useMemo(() => new Map((sections ?? []).map(s => [s.id, s])), [sections]);
   return { allowed, sections: sections ?? [], options, byId, isLoading: q.isLoading, error: q.error };
 }

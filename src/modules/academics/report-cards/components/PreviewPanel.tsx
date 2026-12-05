@@ -80,11 +80,23 @@ const TREATMENTS = [
 
 const MODE_OPTIONS = [
   { value: "saved" as const, label: "A saved policy", description: "Run one of the school's result policies" },
-  { value: "adjust" as const, label: "Adjust the rules in force", description: "Change a few rules and see what would happen" }
+  {
+    value: "adjust" as const,
+    label: "Adjust the rules in force",
+    description: "Change a few rules and see what would happen"
+  }
 ];
 
 /* AC-15 Preview rules: run a policy on the real marks; nothing is saved or published */
-export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: Source; sectionId: string; initialPolicyId?: string }) {
+export function PreviewPanel({
+  source,
+  sectionId,
+  initialPolicyId
+}: {
+  source: Source;
+  sectionId: string;
+  initialPolicyId?: string;
+}) {
   const policies = useResultPolicies();
   const [mode, setMode] = useState<Mode>("saved");
   const [policyId, setPolicyId] = useState(initialPolicyId ?? "");
@@ -96,8 +108,12 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
   /* The policy in force: from the section's sheet, else (exam) which rules apply to the exam */
   const sheetQ = sectionId ? sourcePaths(source).sheet(sectionId) : null;
   const sheet = useApiGet<ResultSheet>(mode === "adjust" && sheetQ ? sheetQ.path : null, sheetQ?.query);
-  const resolution = usePolicyResolution(mode === "adjust" && !sectionId && source.kind === "exam" ? source.id : undefined, undefined);
-  const base = sheet.data?.policy ?? (resolution.data ? { ...resolution.data.policy, source: resolution.data.source } : null);
+  const resolution = usePolicyResolution(
+    mode === "adjust" && !sectionId && source.kind === "exam" ? source.id : undefined,
+    undefined
+  );
+  const base =
+    sheet.data?.policy ?? (resolution.data ? { ...resolution.data.policy, source: resolution.data.source } : null);
 
   /* Adjusted while rendering, not in effects: the rules in force arrive (or change), and another
      exam or section clears the last preview */
@@ -155,7 +171,8 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
     }
   };
 
-  const fig = (f: PreviewFigures) => [pct(f.percentage, ""), f.grade, f.gpa !== null ? `GPA ${f.gpa}` : null].filter(Boolean).join(" · ") || "—";
+  const fig = (f: PreviewFigures) =>
+    [pct(f.percentage, ""), f.grade, f.gpa !== null ? `GPA ${f.gpa}` : null].filter(Boolean).join(" · ") || "—";
   const columns: Column<Preview["changes"][number]>[] = [
     { key: "name", header: "Student", render: c => <span className="nowrap">{fullName(c)}</span> },
     { key: "section", header: "Section", render: c => <span className="nowrap">{c.section}</span> },
@@ -181,7 +198,10 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
       key: "rank",
       header: "Rank",
       align: "right",
-      render: c => (c.current.rank === c.preview.rank ? (c.current.rank ?? "—") : `${c.current.rank ?? "—"} → ${c.preview.rank ?? "—"}`)
+      render: c =>
+        c.current.rank === c.preview.rank
+          ? (c.current.rank ?? "—")
+          : `${c.current.rank ?? "—"} → ${c.preview.rank ?? "—"}`
     }
   ];
 
@@ -209,7 +229,11 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
               placeholder={policies.isLoading ? "Loading policies…" : "Pick a policy"}
               required
               error={undefined}
-              hint={!policies.isLoading && !policies.policies.length ? "No result policies yet: they are set up under Setup › Grading" : undefined}
+              hint={
+                !policies.isLoading && !policies.policies.length
+                  ? "No result policies yet: they are set up under Setup › Grading"
+                  : undefined
+              }
             />
           ) : !adjust ? (
             <EmptyState
@@ -221,7 +245,8 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
             <div className="stack">
               {base && (
                 <p className="small muted">
-                  Starting from {base.name} ({POLICY_SOURCE_LABELS[(base as { source?: string }).source ?? ""] ?? "in force"}). Other rules stay as
+                  Starting from {base.name} (
+                  {POLICY_SOURCE_LABELS[(base as { source?: string }).source ?? ""] ?? "in force"}). Other rules stay as
                   they are.
                 </p>
               )}
@@ -231,11 +256,18 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
                   value={adjust.gradingMode}
                   required
                   onChange={e => set("gradingMode", e.target.value as GradingMode)}
-                  options={(Object.keys(GRADING_MODE_LABELS) as GradingMode[]).map(m => ({ value: m, label: GRADING_MODE_LABELS[m] }))}
+                  options={(Object.keys(GRADING_MODE_LABELS) as GradingMode[]).map(m => ({
+                    value: m,
+                    label: GRADING_MODE_LABELS[m]
+                  }))}
                   error={undefined}
                 />
                 <Field label="Paper pass marks" hint="Each paper's own pass mark decides the subject">
-                  <Switch label="Use them" checked={adjust.usePaperPassMarks} onChange={v => set("usePaperPassMarks", v)} />
+                  <Switch
+                    label="Use them"
+                    checked={adjust.usePaperPassMarks}
+                    onChange={v => set("usePaperPassMarks", v)}
+                  />
                 </Field>
                 <TextInput
                   label="Pass mark per subject (%)"

@@ -53,7 +53,11 @@ export function PlansPanel({
                 {readOnly ? (
                   <span style={{ fontWeight: 550 }}>{p.name}</span>
                 ) : (
-                  <Checkbox label={<span style={{ fontWeight: 550 }}>{p.name}</span>} checked={on} onChange={() => toggle(p.id)} />
+                  <Checkbox
+                    label={<span style={{ fontWeight: 550 }}>{p.name}</span>}
+                    checked={on}
+                    onChange={() => toggle(p.id)}
+                  />
                 )}
                 <span className="small muted plan-option-dates" title={dates}>
                   {installmentsLabel(p.installments.length)} · {dates}
@@ -61,8 +65,17 @@ export function PlansPanel({
                 {readOnly ? (
                   defaultId === p.id && <Badge tone="primary">Default</Badge>
                 ) : (
-                  <label className={`check plan-default${on ? "" : " is-disabled"}`} title={on ? "Students without a plan of their own pay by the default" : "Offer the plan first"}>
-                    <input type="radio" name="default-plan" checked={defaultId === p.id} disabled={!on} onChange={() => onChange(offered, p.id)} />
+                  <label
+                    className={`check plan-default${on ? "" : " is-disabled"}`}
+                    title={on ? "Students without a plan of their own pay by the default" : "Offer the plan first"}
+                  >
+                    <input
+                      type="radio"
+                      name="default-plan"
+                      checked={defaultId === p.id}
+                      disabled={!on}
+                      onChange={() => onChange(offered, p.id)}
+                    />
                     Default
                   </label>
                 )}
@@ -71,7 +84,11 @@ export function PlansPanel({
           })}
         </div>
       )}
-      <div className={`grid-editor-message${message ? " field-error" : ""}`} role={message ? "alert" : undefined} title={message ?? undefined}>
+      <div
+        className={`grid-editor-message${message ? " field-error" : ""}`}
+        role={message ? "alert" : undefined}
+        title={message ?? undefined}
+      >
         {message ?? (readOnly ? "" : "Students without a plan of their own pay by the default.")}
       </div>
     </div>

@@ -21,7 +21,8 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 /* Accounts only an administrator adds, edits or deactivates; the HR manager keeps the rest
    (owner decision 2026-12-05) */
 export const ADMIN_KEPT_ROLES: readonly string[] = ["ADMIN", "PRINCIPAL", "HR_MANAGER"];
-export const mayKeepStaff = (myRole: string | undefined, role: string | undefined) => myRole === "ADMIN" || !ADMIN_KEPT_ROLES.includes(role ?? "");
+export const mayKeepStaff = (myRole: string | undefined, role: string | undefined) =>
+  myRole === "ADMIN" || !ADMIN_KEPT_ROLES.includes(role ?? "");
 
 export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: string }> = {
   ADMIN: { label: "Administrator", description: "Full access to every module, school settings and user accounts." },
@@ -29,11 +30,27 @@ export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: st
   ACCOUNTANT: { label: "Accountant", description: "Fees, invoices, payments, refunds and the ledger." },
   STAFF: { label: "Office staff", description: "Front office: admissions, parents, enrollments and documents." },
   LIBRARIAN: { label: "Owner of Library", description: "Runs the library and decides who helps there (Librarian)." },
-  TRANSPORT_MANAGER: { label: "Owner of Transport", description: "Runs vehicles, routes and seats, and who helps (Transport manager)." },
-  HOSTEL_MANAGER: { label: "Owner of Hostel", description: "Runs hostels, rooms and allocations, and who helps (Hostel manager)." },
-  HR_MANAGER: { label: "Owner of HR", description: "Runs leave, staff attendance and payroll, and who helps (HR manager)." },
-  INVENTORY_MANAGER: { label: "Owner of Inventory", description: "Runs items, vendors and stock, and who helps (Inventory manager)." },
-  HELPDESK_MANAGER: { label: "Owner of Helpdesk", description: "Runs the helpdesk: every ticket, categories' handlers, FAQs and reports, and who helps (Helpdesk manager)." }
+  TRANSPORT_MANAGER: {
+    label: "Owner of Transport",
+    description: "Runs vehicles, routes and seats, and who helps (Transport manager)."
+  },
+  HOSTEL_MANAGER: {
+    label: "Owner of Hostel",
+    description: "Runs hostels, rooms and allocations, and who helps (Hostel manager)."
+  },
+  HR_MANAGER: {
+    label: "Owner of HR",
+    description: "Runs leave, staff attendance and payroll, and who helps (HR manager)."
+  },
+  INVENTORY_MANAGER: {
+    label: "Owner of Inventory",
+    description: "Runs items, vendors and stock, and who helps (Inventory manager)."
+  },
+  HELPDESK_MANAGER: {
+    label: "Owner of Helpdesk",
+    description:
+      "Runs the helpdesk: every ticket, categories' handlers, FAQs and reports, and who helps (Helpdesk manager)."
+  }
 };
 
 /* A staff member with the account summary (`user`) */
@@ -48,7 +65,8 @@ export const STAFF_PROFILE_KEYS = ["designation", "department"];
 
 export const deactivateStaffMember = (staffId: string) => api.delete<null>(`/users/staff/${staffId}`);
 
-export const useStaffMember = (staffId: string | undefined) => useApiGet<StaffMember>(staffId ? `/users/staff/${staffId}` : null);
+export const useStaffMember = (staffId: string | undefined) =>
+  useApiGet<StaffMember>(staffId ? `/users/staff/${staffId}` : null);
 
 export const createStaffMember = (body: NewStaffBody) => api.post<StaffMember>("/users/staff", body);
 

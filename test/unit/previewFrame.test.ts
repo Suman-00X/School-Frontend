@@ -15,7 +15,8 @@ test("the policy allows no network: inline styles and data: images and fonts onl
 });
 
 test("the policy comes first in the head, before any style or image", () => {
-  const doc = '<!doctype html><html><head><meta charset="utf-8"><style>@import url(http://x/a.css)</style></head><body><img src="http://x/b.png"></body></html>';
+  const doc =
+    '<!doctype html><html><head><meta charset="utf-8"><style>@import url(http://x/a.css)</style></head><body><img src="http://x/b.png"></body></html>';
   const framed = withDocumentCsp(doc);
   assert.ok(framed.startsWith('<!doctype html><html><head><meta http-equiv="Content-Security-Policy"'));
   assert.ok(framed.indexOf("Content-Security-Policy") < framed.indexOf("<style>"));

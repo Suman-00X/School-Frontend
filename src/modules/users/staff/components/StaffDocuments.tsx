@@ -3,7 +3,19 @@ import { Download, FileText, Trash2, Upload } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, FileDrop, Select, TextInput, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  FileDrop,
+  Select,
+  TextInput,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { enumLabel, formatBytes, formatDate } from "@/common/utils/format";
 import { CATEGORY_RULES, deleteFile, fileDownloadUrl, uploadStaffFile, type StoredFile } from "../api/documents";
 
@@ -90,9 +102,22 @@ export function StaffDocuments({ staffId, personName }: { staffId: string; perso
             align: "right",
             render: f => (
               <span className="row" style={{ justifyContent: "flex-end" }}>
-                <Button size="sm" variant="ghost" icon={<Download />} loading={busyId === f.id} onClick={() => void download(f)} aria-label={`Download ${f.fileName}`} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Download />}
+                  loading={busyId === f.id}
+                  onClick={() => void download(f)}
+                  aria-label={`Download ${f.fileName}`}
+                />
                 {can("files.documents.remove") && (
-                  <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void onDelete(f)} aria-label={`Delete ${f.fileName}`} />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Trash2 />}
+                    onClick={() => void onDelete(f)}
+                    aria-label={`Delete ${f.fileName}`}
+                  />
                 )}
               </span>
             )
@@ -111,7 +136,9 @@ function UploadDialog({ staffId, onClose }: { staffId: string; onClose: () => vo
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const upload = useApiMutation(() => uploadStaffFile(staffId, { file: file!, category, description }), { invalidate: ["/files"] });
+  const upload = useApiMutation(() => uploadStaffFile(staffId, { file: file!, category, description }), {
+    invalidate: ["/files"]
+  });
   const rule = CATEGORY_RULES[category];
 
   const submit = async () => {
@@ -165,7 +192,13 @@ function UploadDialog({ staffId, onClose }: { staffId: string; onClose: () => vo
           }}
           onReject={setError}
         />
-        <TextInput label="Description" maxLength={300} placeholder="e.g. Signed contract 2026" value={description} onChange={e => setDescription(e.target.value)} />
+        <TextInput
+          label="Description"
+          maxLength={300}
+          placeholder="e.g. Signed contract 2026"
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </div>
     </Dialog>
   );

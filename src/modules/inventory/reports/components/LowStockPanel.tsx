@@ -23,13 +23,24 @@ export function LowStockPanel() {
 
   /* The receipt form needs the item's stock facts; the report row has them (discontinued items are never listed) */
   const asItem = (r: LowStockRow) =>
-    ({ id: r.id, sku: r.sku, name: r.name, unit: r.unit as Unit, stockOnHand: r.stockOnHand, averageUnitCost: r.averageUnitCost, reorderLevel: r.reorderLevel, discontinued: false }) as Item;
+    ({
+      id: r.id,
+      sku: r.sku,
+      name: r.name,
+      unit: r.unit as Unit,
+      stockOnHand: r.stockOnHand,
+      averageUnitCost: r.averageUnitCost,
+      reorderLevel: r.reorderLevel,
+      discontinued: false
+    }) as Item;
 
   return (
     <Card flush>
       <div className="filter-bar">
         <span className="small muted" style={{ alignSelf: "center" }}>
-          {report.data ? `As of ${formatDate(report.data.asOf)} · ${rows.length} item${rows.length === 1 ? "" : "s"}` : " "}
+          {report.data
+            ? `As of ${formatDate(report.data.asOf)} · ${rows.length} item${rows.length === 1 ? "" : "s"}`
+            : " "}
         </span>
         <div style={{ marginLeft: "auto" }}>
           <ExportButtons report="low-stock" />
@@ -44,15 +55,62 @@ export function LowStockPanel() {
         empty={<EmptyState icon={<PackageCheck />} title="All items are above their reorder level" />}
         columns={[
           { key: "sku", header: "SKU", render: r => <span className="mono small nowrap">{r.sku}</span> },
-          { key: "name", header: "Item", render: r => (can("inventory.items.read") ? <Link to={`/inventory/items/${r.id}`}>{r.name}</Link> : r.name) },
+          {
+            key: "name",
+            header: "Item",
+            render: r => (can("inventory.items.read") ? <Link to={`/inventory/items/${r.id}`}>{r.name}</Link> : r.name)
+          },
           { key: "category", header: "Category", render: r => r.categoryName ?? <span className="muted">—</span> },
-          { key: "stock", header: "In stock", align: "right", render: r => <strong className="in-num" style={{ color: "var(--danger-text)" }}>{qty(r.stockOnHand, r.unit)}</strong> },
-          { key: "reorder", header: "Reorder at", align: "right", render: r => <span className="in-num">{qty(r.reorderLevel, r.unit)}</span> },
-          { key: "shortfall", header: "Shortfall", align: "right", render: r => <strong className="in-num">{qty(r.shortfall, r.unit)}</strong> },
+          {
+            key: "stock",
+            header: "In stock",
+            align: "right",
+            render: r => (
+              <strong className="in-num" style={{ color: "var(--danger-text)" }}>
+                {qty(r.stockOnHand, r.unit)}
+              </strong>
+            )
+          },
+          {
+            key: "reorder",
+            header: "Reorder at",
+            align: "right",
+            render: r => <span className="in-num">{qty(r.reorderLevel, r.unit)}</span>
+          },
+          {
+            key: "shortfall",
+            header: "Shortfall",
+            align: "right",
+            render: r => <strong className="in-num">{qty(r.shortfall, r.unit)}</strong>
+          },
           { key: "vendor", header: "Last vendor", render: r => r.lastVendor ?? <span className="muted">—</span> },
-          { key: "cost", header: "Last unit cost", align: "right", render: r => (r.lastUnitCost !== null ? <span className="in-num">{money(r.lastUnitCost)}</span> : <span className="muted">—</span>) },
-          { key: "received", header: "Last received", render: r => (r.lastReceivedOn ? <span className="nowrap">{formatDate(r.lastReceivedOn)}</span> : <span className="muted">Never</span>) },
-          { key: "location", header: "Location", render: r => (r.location ? <span className="in-cut small">{r.location}</span> : <span className="muted">—</span>) },
+          {
+            key: "cost",
+            header: "Last unit cost",
+            align: "right",
+            render: r =>
+              r.lastUnitCost !== null ? (
+                <span className="in-num">{money(r.lastUnitCost)}</span>
+              ) : (
+                <span className="muted">—</span>
+              )
+          },
+          {
+            key: "received",
+            header: "Last received",
+            render: r =>
+              r.lastReceivedOn ? (
+                <span className="nowrap">{formatDate(r.lastReceivedOn)}</span>
+              ) : (
+                <span className="muted">Never</span>
+              )
+          },
+          {
+            key: "location",
+            header: "Location",
+            render: r =>
+              r.location ? <span className="in-cut small">{r.location}</span> : <span className="muted">—</span>
+          },
           {
             key: "receive",
             header: "",

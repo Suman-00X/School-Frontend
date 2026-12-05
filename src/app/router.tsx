@@ -4,7 +4,11 @@ import { PublicOnly, RequireAuth, RequireModule } from "@/common/auth";
 import { RootRouteError, RouteError } from "@/common/errors";
 import { AppShell } from "./shell/AppShell";
 import { NotFound, Page, PageLoader } from "@/common/ui";
-import { linkRoutes as authLinkRoutes, publicRoutes as authPublicRoutes, routes as authRoutes } from "@/modules/auth/routes";
+import {
+  linkRoutes as authLinkRoutes,
+  publicRoutes as authPublicRoutes,
+  routes as authRoutes
+} from "@/modules/auth/routes";
 import { routes as homeRoutes } from "@/modules/home/routes";
 import { importListRoutes, routes as administrationRoutes } from "@/modules/administration/routes";
 import { listRoutes as userListRoutes, routes as userRoutes, UserManagementLayout } from "@/modules/users/routes";
@@ -24,7 +28,10 @@ import { routes as privacyRoutes } from "@/modules/privacy/routes";
 import { routes as platformRoutes } from "@/modules/platform/routes";
 
 /* An add-on module's pages exist only when the module is switched on for the school */
-const addOn = (module: string, children: RouteObject[]): RouteObject => ({ element: <RequireModule module={module} />, children });
+const addOn = (module: string, children: RouteObject[]): RouteObject => ({
+  element: <RequireModule module={module} />,
+  children
+});
 
 /* Errors thrown while rendering: under the shell only the content area shows <RouteError> (the
    rail and header stay); anything above it (sign-in pages, the shell itself) gets <RootRouteError> */

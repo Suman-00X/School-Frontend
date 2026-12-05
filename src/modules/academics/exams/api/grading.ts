@@ -145,4 +145,5 @@ export function usePolicyResolution(examId: string | undefined, sectionId: strin
 }
 
 /* Grades of a scale, best first */
-export const gradesOf = (scale: GradeScale | null | undefined) => [...(scale?.bands ?? [])].sort((a, b) => b.minPercent - a.minPercent);
+export const gradesOf = (scale: GradeScale | null | undefined) =>
+  [...(scale?.bands ?? [])].sort((a, b) => b.minPercent - a.minPercent);

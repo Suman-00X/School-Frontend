@@ -10,7 +10,17 @@ export function Avatar({ name, src, size }: { name: string; src?: string | null;
 }
 
 /* Name with a second line (email, code) for table cells */
-export function PersonCell({ name, sub, avatar = true, extra }: { name: string; sub?: ReactNode; avatar?: boolean; extra?: ReactNode }) {
+export function PersonCell({
+  name,
+  sub,
+  avatar = true,
+  extra
+}: {
+  name: string;
+  sub?: ReactNode;
+  avatar?: boolean;
+  extra?: ReactNode;
+}) {
   return (
     <div className="person">
       {avatar && <Avatar name={name} />}

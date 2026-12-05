@@ -29,7 +29,10 @@ export default function InboxPage() {
   const open = useOpenNotification(setDetail);
 
   const toggleRead = (n: Notification) =>
-    mark.mutate({ id: n.id, read: !n.readAt }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+    mark.mutate(
+      { id: n.id, read: !n.readAt },
+      { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+    );
 
   const types = typesForRole(me?.role ?? session?.user.role);
 
@@ -60,7 +63,9 @@ export default function InboxPage() {
             size="sm"
             loading={readAll.isPending}
             disabled={!unread}
-            onClick={() => readAll.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })}
+            onClick={() =>
+              readAll.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })
+            }
           >
             Mark all read
           </Button>
@@ -74,9 +79,16 @@ export default function InboxPage() {
         ) : !list.rows?.length ? (
           <div className="table-empty">
             {params.type ? (
-              <EmptyState icon={<SearchX />} title={`No ${TYPE_META[params.type as keyof typeof TYPE_META]?.label.toLowerCase() ?? ""} notifications${unreadOnly ? " unread" : ""}`} />
+              <EmptyState
+                icon={<SearchX />}
+                title={`No ${TYPE_META[params.type as keyof typeof TYPE_META]?.label.toLowerCase() ?? ""} notifications${unreadOnly ? " unread" : ""}`}
+              />
             ) : (
-              <EmptyState icon={<BellOff />} title="You're all caught up" message={unreadOnly ? "Nothing unread." : "Nothing has been sent to you yet."} />
+              <EmptyState
+                icon={<BellOff />}
+                title="You're all caught up"
+                message={unreadOnly ? "Nothing unread." : "Nothing has been sent to you yet."}
+              />
             )}
           </div>
         ) : (

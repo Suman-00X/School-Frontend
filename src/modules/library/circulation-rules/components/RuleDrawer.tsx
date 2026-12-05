@@ -20,7 +20,17 @@ type Values = {
   maxFine: string;
 };
 
-const EMPTY: Values = { borrowerRole: "", classId: "", itemType: "", loanDays: "14", maxLoans: "2", maxRenewals: "1", finePerDay: "0", fineGraceDays: "0", maxFine: "" };
+const EMPTY: Values = {
+  borrowerRole: "",
+  classId: "",
+  itemType: "",
+  loanDays: "14",
+  maxLoans: "2",
+  maxRenewals: "1",
+  finePerDay: "0",
+  fineGraceDays: "0",
+  maxFine: ""
+};
 
 const toValues = (r: CirculationRule): Values => ({
   borrowerRole: r.borrowerRole ?? "",
@@ -55,9 +65,11 @@ const WHOLE: [keyof Values, number, number][] = [
 
 function validate(v: Values) {
   const e: Record<string, string> = {};
-  for (const [key, min, max] of WHOLE) if (!isWhole(v[key]) || Number(v[key]) < min || Number(v[key]) > max) e[key] = `must be ${min} to ${max}`;
+  for (const [key, min, max] of WHOLE)
+    if (!isWhole(v[key]) || Number(v[key]) < min || Number(v[key]) > max) e[key] = `must be ${min} to ${max}`;
   if (!isMoney(v.finePerDay) || Number(v.finePerDay) > 10_000) e.finePerDay = "must be an amount up to 10,000";
-  if (v.maxFine.trim() !== "" && (!isMoney(v.maxFine) || Number(v.maxFine) > 100_000)) e.maxFine = "must be an amount up to 100,000, or blank";
+  if (v.maxFine.trim() !== "" && (!isMoney(v.maxFine) || Number(v.maxFine) > 100_000))
+    e.maxFine = "must be an amount up to 100,000, or blank";
   return e;
 }
 
@@ -65,7 +77,17 @@ export const RULE_HELP =
   "The most specific rule applies. Its terms are copied onto each loan, so editing or deleting a rule does not change loans already issued. The rule with no item type also caps the total number of loans.";
 
 /* LB-01 rule drawer: create (rule = null), edit, or (without manage) view */
-export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; rule: CirculationRule | null; canEdit: boolean; onClose: () => void }) {
+export function RuleDrawer({
+  open,
+  rule,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  rule: CirculationRule | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const money = useMoney();
@@ -154,7 +176,13 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
       footer={
         <>
           {rule && (
-            <Button variant="ghost" icon={<Trash2 />} onClick={() => void askDelete()} loading={remove.isPending} style={{ marginRight: "auto" }}>
+            <Button
+              variant="ghost"
+              icon={<Trash2 />}
+              onClick={() => void askDelete()}
+              loading={remove.isPending}
+              style={{ marginRight: "auto" }}
+            >
               Delete
             </Button>
           )}
@@ -198,12 +226,47 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
         </div>
         <div className="section-title">Terms</div>
         <div className="form-grid">
-          <TextInput label="Loan period (days)" required inputMode="numeric" {...form.text("loanDays")} hint="1 to 365" />
-          <TextInput label="Loans at a time" required inputMode="numeric" {...form.text("maxLoans")} hint="0 stops this kind of borrowing" />
-          <TextInput label="Renewals" required inputMode="numeric" {...form.text("maxRenewals")} hint="How many times a loan can be renewed" />
-          <TextInput label={`Fine per day (${currency})`} required inputMode="decimal" {...form.text("finePerDay")} hint="For each late day that counts" />
-          <TextInput label="Grace days" inputMode="numeric" {...form.text("fineGraceDays")} hint="Late days without a fine" />
-          <TextInput label={`Most a fine can be (${currency})`} inputMode="decimal" placeholder="No cap" {...form.text("maxFine")} hint="Blank: no cap" />
+          <TextInput
+            label="Loan period (days)"
+            required
+            inputMode="numeric"
+            {...form.text("loanDays")}
+            hint="1 to 365"
+          />
+          <TextInput
+            label="Loans at a time"
+            required
+            inputMode="numeric"
+            {...form.text("maxLoans")}
+            hint="0 stops this kind of borrowing"
+          />
+          <TextInput
+            label="Renewals"
+            required
+            inputMode="numeric"
+            {...form.text("maxRenewals")}
+            hint="How many times a loan can be renewed"
+          />
+          <TextInput
+            label={`Fine per day (${currency})`}
+            required
+            inputMode="decimal"
+            {...form.text("finePerDay")}
+            hint="For each late day that counts"
+          />
+          <TextInput
+            label="Grace days"
+            inputMode="numeric"
+            {...form.text("fineGraceDays")}
+            hint="Late days without a fine"
+          />
+          <TextInput
+            label={`Most a fine can be (${currency})`}
+            inputMode="decimal"
+            placeholder="No cap"
+            {...form.text("maxFine")}
+            hint="Blank: no cap"
+          />
         </div>
       </form>
     </Drawer>

@@ -19,7 +19,13 @@ export function useServerSearch<T>(
     query = {},
     limit = 20,
     idOf
-  }: { chosen?: (string | null | undefined)[]; enabled?: boolean; query?: Query; limit?: number; idOf: (row: T) => string }
+  }: {
+    chosen?: (string | null | undefined)[];
+    enabled?: boolean;
+    query?: Query;
+    limit?: number;
+    idOf: (row: T) => string;
+  }
 ) {
   const [search, setSearch] = useState("");
   const term = useDebounce(search.trim(), 250);
@@ -49,7 +55,11 @@ export function useServerSearch<T>(
 
 /* Records by id (GET path/:id each, cached and shared with useApiGet), for the few rows a screen
    names: the chosen ones in a picker, the owners on one page of a list. -> Map id -> record */
-export function useRecordsById<T>(path: string, ids: (string | null | undefined)[], { enabled = true, idOf }: { enabled?: boolean; idOf: (row: T) => string }) {
+export function useRecordsById<T>(
+  path: string,
+  ids: (string | null | undefined)[],
+  { enabled = true, idOf }: { enabled?: boolean; idOf: (row: T) => string }
+) {
   const wanted = [...new Set(ids.filter((id): id is string => !!id))];
   /* The same key as useApiGet(`${path}/${id}`), so a record page and the picker share it */
   const records = useQueries({
@@ -58,7 +68,8 @@ export function useRecordsById<T>(path: string, ids: (string | null | undefined)
       enabled,
       staleTime: 60_000,
       retry: false,
-      queryFn: async ({ signal }: { signal: AbortSignal }) => (await api.get<T>(`${path}/${id}`, undefined, { signal })).data
+      queryFn: async ({ signal }: { signal: AbortSignal }) =>
+        (await api.get<T>(`${path}/${id}`, undefined, { signal })).data
     }))
   });
   const byId = new Map<string, T>();

@@ -36,12 +36,19 @@ import {
   type ExamEligibility,
   type StudentEligibility
 } from "../../exam-eligibility/api/examEligibility";
-import { admitCardsPath, downloadAdmitCard, downloadSectionAdmitCards, generateAdmitCards, type AdmitCard } from "../api/admitCards";
+import {
+  admitCardsPath,
+  downloadAdmitCard,
+  downloadSectionAdmitCards,
+  generateAdmitCards,
+  type AdmitCard
+} from "../api/admitCards";
 import "../admitCards.css";
 
 type Row = StudentEligibility & { section: { id: string; name: string }; card?: AdmitCard };
 
-const fullName = (r: Pick<StudentEligibility, "firstName" | "lastName">) => `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
+const fullName = (r: Pick<StudentEligibility, "firstName" | "lastName">) =>
+  `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
 
 export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string } }) {
   const { can } = useAuth();
@@ -70,7 +77,9 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
 
   const refresh = () =>
     qc.invalidateQueries({
-      predicate: q => typeof q.queryKey[0] === "string" && (q.queryKey[0].startsWith(eligibilityPath(exam.id)) || q.queryKey[0].startsWith(admitCardsPath(exam.id)))
+      predicate: q =>
+        typeof q.queryKey[0] === "string" &&
+        (q.queryKey[0].startsWith(eligibilityPath(exam.id)) || q.queryKey[0].startsWith(admitCardsPath(exam.id)))
     });
 
   const sectionName = data?.sections.find(s => s.section.id === sectionId)?.section.name;
@@ -83,7 +92,9 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
     const ok = await confirm({
       title: `Generate admit cards for ${exam.examName}?`,
       message: `${eligibleCount} of ${rows.length} students ${scope} are eligible and will have an admit card, with the current date sheet. ${
-        withdrawing ? `${withdrawing} card${withdrawing === 1 ? " is" : "s are"} withdrawn from students no longer eligible. ` : ""
+        withdrawing
+          ? `${withdrawing} card${withdrawing === 1 ? " is" : "s are"} withdrawn from students no longer eligible. `
+          : ""
       }Students and parents see the card in the portal and are notified.`,
       confirmLabel: "Generate admit cards",
       tone: "primary"
@@ -126,7 +137,12 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
   };
 
   const columns: Column<Row>[] = [
-    { key: "roll", header: "Roll no.", width: 100, render: r => <span className="mono small">{r.rollNumber ?? "—"}</span> },
+    {
+      key: "roll",
+      header: "Roll no.",
+      width: 100,
+      render: r => <span className="mono small">{r.rollNumber ?? "—"}</span>
+    },
     {
       key: "name",
       header: "Student",
@@ -152,7 +168,12 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
       key: "dues",
       header: "Overdue fees",
       align: "right",
-      render: r => (r.dues.overdue > 0 ? <span className={r.dues.met ? undefined : "ac-short"}>{money(r.dues.overdue)}</span> : <span className="muted">None</span>)
+      render: r =>
+        r.dues.overdue > 0 ? (
+          <span className={r.dues.met ? undefined : "ac-short"}>{money(r.dues.overdue)}</span>
+        ) : (
+          <span className="muted">None</span>
+        )
     },
     {
       key: "eligibility",
@@ -200,7 +221,18 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
         if (!issued && !exemptable) return null;
         return (
           <div className="row-actions" onClick={ev => ev.stopPropagation()}>
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${fullName(r)}`} title="More" />}>
+            <Menu
+              trigger={toggle => (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<MoreHorizontal />}
+                  onClick={toggle}
+                  aria-label={`More actions for ${fullName(r)}`}
+                  title="More"
+                />
+              )}
+            >
               {close => (
                 <>
                   {issued && (
@@ -251,7 +283,11 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
   if (!data.sections.length)
     return (
       <Card>
-        <EmptyState icon={<FileBadge />} title="No papers yet" message="Add the exam's papers first: admit cards list each section's date sheet." />
+        <EmptyState
+          icon={<FileBadge />}
+          title="No papers yet"
+          message="Add the exam's papers first: admit cards list each section's date sheet."
+        />
       </Card>
     );
 
@@ -259,8 +295,9 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
   return (
     <div className="stack">
       <Alert tone="info" action={<Link to={EXAM_ELIGIBILITY_PAGE}>Eligibility rules</Link>}>
-        {rulesSentence(data.policy, money)} Attendance counts up to {formatDate(data.attendanceThrough)}; fees overdue on {formatDate(data.duesAsOf)}. {t.eligible} of {t.students} students are
-        eligible{t.exempted ? ` (${t.exempted} exempted)` : ""}.
+        {rulesSentence(data.policy, money)} Attendance counts up to {formatDate(data.attendanceThrough)}; fees overdue
+        on {formatDate(data.duesAsOf)}. {t.eligible} of {t.students} students are eligible
+        {t.exempted ? ` (${t.exempted} exempted)` : ""}.
       </Alert>
       <Card flush>
         <div className="filter-bar">
@@ -274,12 +311,21 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
           />
           <div style={{ flex: 1 }} />
           {sectionId && issuedHere > 0 && (
-            <Button icon={<Download />} onClick={() => void download(() => downloadSectionAdmitCards(exam.id, sectionId))}>
+            <Button
+              icon={<Download />}
+              onClick={() => void download(() => downloadSectionAdmitCards(exam.id, sectionId))}
+            >
               Download {sectionName}'s cards
             </Button>
           )}
           {canGenerate && (
-            <Button variant="primary" icon={<FileBadge />} loading={busy} disabled={!rows.length} onClick={() => void generate()}>
+            <Button
+              variant="primary"
+              icon={<FileBadge />}
+              loading={busy}
+              disabled={!rows.length}
+              onClick={() => void generate()}
+            >
               {sectionName ? `Generate for ${sectionName}` : "Generate admit cards"}
             </Button>
           )}
@@ -291,16 +337,40 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
           loading={cards.isLoading}
           error={cards.error}
           onRetry={() => void cards.refetch()}
-          empty={<EmptyState icon={<FileBadge />} title="No students" message="Nobody is enrolled in the sections sitting this exam." />}
+          empty={
+            <EmptyState
+              icon={<FileBadge />}
+              title="No students"
+              message="Nobody is enrolled in the sections sitting this exam."
+            />
+          }
         />
       </Card>
-      <ExemptDialog examId={exam.id} examName={exam.examName} row={exempting} onClose={() => setExempting(null)} onDone={refresh} />
+      <ExemptDialog
+        examId={exam.id}
+        examName={exam.examName}
+        row={exempting}
+        onClose={() => setExempting(null)}
+        onDone={refresh}
+      />
     </div>
   );
 }
 
 /* Allow one student to sit the exam despite the rules, with the reason kept */
-function ExemptDialog({ examId, examName, row, onClose, onDone }: { examId: string; examName: string; row: Row | null; onClose: () => void; onDone: () => Promise<unknown> }) {
+function ExemptDialog({
+  examId,
+  examName,
+  row,
+  onClose,
+  onDone
+}: {
+  examId: string;
+  examName: string;
+  row: Row | null;
+  onClose: () => void;
+  onDone: () => Promise<unknown>;
+}) {
   const toast = useToast();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -350,7 +420,15 @@ function ExemptDialog({ examId, examName, row, onClose, onDone }: { examId: stri
     >
       <div className="stack">
         {row && <p style={{ margin: 0 }}>{row.reasons.join(". ")}.</p>}
-        <Textarea label="Reason" required rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} hint="Kept with the exemption" />
+        <Textarea
+          label="Reason"
+          required
+          rows={3}
+          maxLength={500}
+          value={reason}
+          onChange={e => setReason(e.target.value)}
+          hint="Kept with the exemption"
+        />
       </div>
     </Dialog>
   );

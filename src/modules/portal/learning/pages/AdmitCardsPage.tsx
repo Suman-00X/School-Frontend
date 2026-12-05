@@ -9,7 +9,13 @@ import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { admitCardsPath, downloadPortalAdmitCard, type PortalAdmitCard } from "../api/learning";
 
-const COMPONENTS: Record<string, string> = { THEORY: "Theory", PRACTICAL: "Practical", INTERNAL: "Internal", PROJECT: "Project", ORAL: "Oral" };
+const COMPONENTS: Record<string, string> = {
+  THEORY: "Theory",
+  PRACTICAL: "Practical",
+  INTERNAL: "Internal",
+  PROJECT: "Project",
+  ORAL: "Oral"
+};
 
 export default function AdmitCardsPage() {
   const { student, year, academicYearId, readOnly } = usePortalStudent();
@@ -18,7 +24,10 @@ export default function AdmitCardsPage() {
 
   return (
     <Page>
-      <PageHeader title="Admit cards" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
+      <PageHeader
+        title="Admit cards"
+        subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
+      />
       {cards.error ? (
         <PortalError error={cards.error} onRetry={() => void cards.refetch()} />
       ) : !cards.data ? (
@@ -73,9 +82,26 @@ function AdmitCardItem({ card, studentId }: { card: PortalAdmitCard; studentId: 
         rows={card.papers}
         rowKey={p => p.displayCode}
         columns={[
-          { key: "date", header: "Date", render: p => (p.examDate ? <span className="nowrap">{formatDate(p.examDate)}</span> : <span className="muted">To be announced</span>) },
-          { key: "time", header: "Time", render: p => (p.startTime ? `${hhmm(p.startTime)}–${hhmm(p.endTime)}` : <span className="muted">—</span>) },
-          { key: "subject", header: "Subject", render: p => (p.component ? `${p.subjectName} (${COMPONENTS[p.component] ?? p.component})` : p.subjectName) },
+          {
+            key: "date",
+            header: "Date",
+            render: p =>
+              p.examDate ? (
+                <span className="nowrap">{formatDate(p.examDate)}</span>
+              ) : (
+                <span className="muted">To be announced</span>
+              )
+          },
+          {
+            key: "time",
+            header: "Time",
+            render: p => (p.startTime ? `${hhmm(p.startTime)}–${hhmm(p.endTime)}` : <span className="muted">—</span>)
+          },
+          {
+            key: "subject",
+            header: "Subject",
+            render: p => (p.component ? `${p.subjectName} (${COMPONENTS[p.component] ?? p.component})` : p.subjectName)
+          },
           { key: "room", header: "Room", render: p => p.room ?? <span className="muted">—</span> }
         ]}
       />

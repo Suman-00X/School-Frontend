@@ -39,7 +39,11 @@ export default function CurriculumPage() {
         actions={
           tab === "teacher" &&
           canAssign && (
-            <Button variant="primary" icon={<Plus />} onClick={() => setDialog({ teacherId: params.teacher || undefined })}>
+            <Button
+              variant="primary"
+              icon={<Plus />}
+              onClick={() => setDialog({ teacherId: params.teacher || undefined })}
+            >
               Assign a subject
             </Button>
           )
@@ -47,9 +51,18 @@ export default function CurriculumPage() {
       />
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {tab === "teacher" ? (
-        <ByTeacher teacherId={params.teacher} onTeacher={id => setParams({ teacher: id })} canAssign={canAssign} canRemove={canRemove} onDialog={setDialog} />
+        <ByTeacher
+          teacherId={params.teacher}
+          onTeacher={id => setParams({ teacher: id })}
+          canAssign={canAssign}
+          canRemove={canRemove}
+          onDialog={setDialog}
+        />
       ) : (
-        <SectionCurriculum pick={pick} onPick={(classId, sectionId) => setParams({ class: classId, section: sectionId })} />
+        <SectionCurriculum
+          pick={pick}
+          onPick={(classId, sectionId) => setParams({ class: classId, section: sectionId })}
+        />
       )}
       {dialog && <AssignTeacherDialog {...dialog} onClose={() => setDialog(null)} />}
     </Page>

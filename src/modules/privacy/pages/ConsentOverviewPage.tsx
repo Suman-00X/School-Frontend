@@ -52,13 +52,23 @@ export default function ConsentOverviewPage() {
             placeholder="Whole school"
             options={(sections.data ?? [])
               .slice()
-              .sort((a, b) => (a.class?.classOrder ?? 0) - (b.class?.classOrder ?? 0) || a.sectionName.localeCompare(b.sectionName))
+              .sort(
+                (a, b) =>
+                  (a.class?.classOrder ?? 0) - (b.class?.classOrder ?? 0) || a.sectionName.localeCompare(b.sectionName)
+              )
               .map(s => ({ value: s.id, label: `${s.class?.className ?? "Class"} – ${s.sectionName}` }))}
             onChange={e => setParam("sectionId", e.target.value)}
           />
         }
       >
-        <DataTable columns={columns} rows={rows.rows} rowKey={r => r.id} loading={rows.isLoading} error={rows.error} onRetry={() => void rows.refetch()} />
+        <DataTable
+          columns={columns}
+          rows={rows.rows}
+          rowKey={r => r.id}
+          loading={rows.isLoading}
+          error={rows.error}
+          onRetry={() => void rows.refetch()}
+        />
         {rows.meta && <Pagination meta={rows.meta} onPageChange={setPage} />}
       </Card>
     </div>

@@ -86,7 +86,14 @@ export type SchoolExport = {
   requestedBy: string;
   sizeBytes: number | null;
   sha256: string | null;
-  contents: { tables: number; rows: number; collections: number; documents: number; files: number; fileBytes: number } | null;
+  contents: {
+    tables: number;
+    rows: number;
+    collections: number;
+    documents: number;
+    files: number;
+    fileBytes: number;
+  } | null;
   error: string | null;
   createdAt: string;
   finishedAt: string | null;
@@ -132,7 +139,13 @@ export type PasswordResult = {
   enrolment?: { secret: string; issuer: string; account: string; otpauthUri: string };
 };
 
-export type SignedIn = { systemAdmin: SystemAdmin; expiresAt: string; recoveryCodes?: string[]; usedRecoveryCode?: boolean; recoveryCodesLeft?: number };
+export type SignedIn = {
+  systemAdmin: SystemAdmin;
+  expiresAt: string;
+  recoveryCodes?: string[];
+  usedRecoveryCode?: boolean;
+  recoveryCodesLeft?: number;
+};
 
 const keys = {
   all: ["platform"] as const,
@@ -147,14 +160,17 @@ const keys = {
 
 export const platformKeys = keys;
 
-export const systemAdminLogin = (body: ApiBody<"/platform/auth/login", "post">) => platformApi.post<PasswordResult>("/auth/login", body);
+export const systemAdminLogin = (body: ApiBody<"/platform/auth/login", "post">) =>
+  platformApi.post<PasswordResult>("/auth/login", body);
 
 export const verifySecondFactor = (body: ApiBody<"/platform/auth/login/verify", "post">) =>
   platformApi.post<SignedIn>("/auth/login/verify", body);
 
-export const confirmEnrolment = (body: ApiBody<"/platform/auth/totp/enrolment", "post">) => platformApi.post<SignedIn>("/auth/totp/enrolment", body);
+export const confirmEnrolment = (body: ApiBody<"/platform/auth/totp/enrolment", "post">) =>
+  platformApi.post<SignedIn>("/auth/totp/enrolment", body);
 
-export const regenerateRecoveryCodes = (code: ApiBody<"/platform/auth/recovery-codes", "post">["code"]) => platformApi.post<{ recoveryCodes: string[] }>("/auth/recovery-codes", { code });
+export const regenerateRecoveryCodes = (code: ApiBody<"/platform/auth/recovery-codes", "post">["code"]) =>
+  platformApi.post<{ recoveryCodes: string[] }>("/auth/recovery-codes", { code });
 
 export const systemAdminLogout = () => platformApi.post<null>("/auth/logout");
 
@@ -169,7 +185,11 @@ export const fetchSystemAdmin = async () => {
 };
 
 export const useModuleCatalogue = () =>
-  useQuery({ queryKey: keys.catalogue, queryFn: async () => (await platformApi.get<CatalogueModule[]>("/modules")).data, staleTime: Infinity });
+  useQuery({
+    queryKey: keys.catalogue,
+    queryFn: async () => (await platformApi.get<CatalogueModule[]>("/modules")).data,
+    staleTime: Infinity
+  });
 
 export const useSchools = (filters: SchoolFilters) =>
   useQuery({
@@ -182,7 +202,10 @@ export const useSchools = (filters: SchoolFilters) =>
   });
 
 export const useSchool = (id: string) =>
-  useQuery({ queryKey: keys.school(id), queryFn: async () => (await platformApi.get<SchoolDetail>(`/schools/${id}`)).data });
+  useQuery({
+    queryKey: keys.school(id),
+    queryFn: async () => (await platformApi.get<SchoolDetail>(`/schools/${id}`)).data
+  });
 
 export const checkCode = async (code: string) =>
   (await platformApi.get<{ code: string; available: boolean }>("/schools/code-availability", { code })).data;
@@ -190,7 +213,8 @@ export const checkCode = async (code: string) =>
 export function useOnboardSchool() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: OnboardBody) => platformApi.post<{ school: SchoolDetail; invitation: Invitation }>("/schools", body),
+    mutationFn: (body: OnboardBody) =>
+      platformApi.post<{ school: SchoolDetail; invitation: Invitation }>("/schools", body),
     onSuccess: res => {
       qc.setQueryData(keys.school(res.data.school.id), res.data.school);
       void qc.invalidateQueries({ queryKey: ["platform", "schools"] });
@@ -211,32 +235,43 @@ function useSchoolMutation<V>(id: string, fn: (vars: V) => Promise<{ data: Schoo
 }
 
 export const useSetStudentCount = (id: string) =>
-  useSchoolMutation(id, (studentCount: ApiBody<"/platform/schools/{schoolId}", "patch">["studentCount"]) => platformApi.patch<SchoolDetail>(`/schools/${id}`, { studentCount }));
+  useSchoolMutation(id, (studentCount: ApiBody<"/platform/schools/{schoolId}", "patch">["studentCount"]) =>
+    platformApi.patch<SchoolDetail>(`/schools/${id}`, { studentCount })
+  );
 
 export const useSetModules = (id: string) =>
-  useSchoolMutation(id, (modules: ApiBody<"/platform/schools/{schoolId}/modules", "put">["modules"]) => platformApi.put<SchoolDetail>(`/schools/${id}/modules`, { modules }));
+  useSchoolMutation(id, (modules: ApiBody<"/platform/schools/{schoolId}/modules", "put">["modules"]) =>
+    platformApi.put<SchoolDetail>(`/schools/${id}/modules`, { modules })
+  );
 
 export const useSuspend = (id: string) =>
-  useSchoolMutation(id, (reason: ApiBody<"/platform/schools/{schoolId}/suspension", "post">["reason"]) => platformApi.post<SchoolDetail>(`/schools/${id}/suspension`, { reason }));
+  useSchoolMutation(id, (reason: ApiBody<"/platform/schools/{schoolId}/suspension", "post">["reason"]) =>
+    platformApi.post<SchoolDetail>(`/schools/${id}/suspension`, { reason })
+  );
 
-export const useResume = (id: string) => useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/suspension`));
+export const useResume = (id: string) =>
+  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/suspension`));
 
 export type DeletionBody = ApiBody<"/platform/schools/{schoolId}/deletion", "post">;
 
 export const useRequestDeletion = (id: string) =>
   useSchoolMutation(id, (body: DeletionBody) => platformApi.post<SchoolDetail>(`/schools/${id}/deletion`, body));
 
-export const useCancelDeletion = (id: string) => useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/deletion`));
+export const useCancelDeletion = (id: string) =>
+  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/deletion`));
 
 export const useRecode = (id: string) =>
-  useSchoolMutation(id, (body: ApiBody<"/platform/schools/{schoolId}/code", "put">) => platformApi.put<SchoolDetail>(`/schools/${id}/code`, body));
+  useSchoolMutation(id, (body: ApiBody<"/platform/schools/{schoolId}/code", "put">) =>
+    platformApi.put<SchoolDetail>(`/schools/${id}/code`, body)
+  );
 
 /* Exports of one school; polled while one is being made */
 export const useExports = (id: string) =>
   useQuery({
     queryKey: keys.exports(id),
     queryFn: async () => (await platformApi.get<SchoolExport[]>(`/schools/${id}/exports`)).data,
-    refetchInterval: query => (query.state.data?.some(e => e.status === "QUEUED" || e.status === "RUNNING") ? 3000 : false)
+    refetchInterval: query =>
+      query.state.data?.some(e => e.status === "QUEUED" || e.status === "RUNNING") ? 3000 : false
   });
 
 export function useRequestExport(id: string) {
@@ -249,10 +284,17 @@ export function useRequestExport(id: string) {
 
 /* A link that works for a few minutes (each one is in the audit trail) */
 export const exportDownloadLink = async (schoolId: string, exportId: string) =>
-  (await platformApi.post<{ url: string; fileName: string; expiresAt: string }>(`/schools/${schoolId}/exports/${exportId}/download-link`)).data;
+  (
+    await platformApi.post<{ url: string; fileName: string; expiresAt: string }>(
+      `/schools/${schoolId}/exports/${exportId}/download-link`
+    )
+  ).data;
 
 export const useTombstones = () =>
-  useQuery({ queryKey: keys.tombstones, queryFn: async () => (await platformApi.get<Tombstone[]>("/deleted-schools")).data });
+  useQuery({
+    queryKey: keys.tombstones,
+    queryFn: async () => (await platformApi.get<Tombstone[]>("/deleted-schools")).data
+  });
 
 export const useAuditLog = (filters: AuditFilters) =>
   useQuery({

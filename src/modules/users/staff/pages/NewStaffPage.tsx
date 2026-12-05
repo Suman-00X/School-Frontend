@@ -84,9 +84,16 @@ export default function NewStaffPage() {
               label: "Role",
               hint: "What the account can do across the school.",
               errors: errorCount(form.errors, ["role"]),
-              content: <RolePicker value={form.values.role} onChange={r => form.set("role", r)} error={form.errors.role} />
+              content: (
+                <RolePicker value={form.values.role} onChange={r => form.set("role", r)} error={form.errors.role} />
+              )
             },
-            { id: "personal", label: "Personal details", errors: errorCount(form.errors, PERSON_KEYS), content: <PersonFields form={form} /> },
+            {
+              id: "personal",
+              label: "Personal details",
+              errors: errorCount(form.errors, PERSON_KEYS),
+              content: <PersonFields form={form} />
+            },
             {
               id: "employment",
               label: "Employment",

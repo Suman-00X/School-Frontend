@@ -2,8 +2,27 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FileDown, Landmark } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
-import { Alert, Button, Card, Checkbox, DataTable, EmptyState, ErrorState, RadioGroup, StatTile, StatTiles, useToast, type Column } from "@/common/ui";
-import { GOV_EXPORTS_PATH, downloadApaar, downloadUdise, type ExportFormat, type Readiness } from "../api/governmentExports";
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  RadioGroup,
+  StatTile,
+  StatTiles,
+  useToast,
+  type Column
+} from "@/common/ui";
+import {
+  GOV_EXPORTS_PATH,
+  downloadApaar,
+  downloadUdise,
+  type ExportFormat,
+  type Readiness
+} from "../api/governmentExports";
 
 type Gap = Readiness["gaps"][number];
 
@@ -44,7 +63,12 @@ export function GovernmentExportsPanel({
 
   const gapColumns: Column<Gap>[] = [
     { key: "section", header: "Class", width: 90, render: g => <span className="nowrap">{g.section}</span> },
-    { key: "roll", header: "Roll", width: 80, render: g => <span className="mono small nowrap">{g.rollNumber ?? "—"}</span> },
+    {
+      key: "roll",
+      header: "Roll",
+      width: 80,
+      render: g => <span className="mono small nowrap">{g.rollNumber ?? "—"}</span>
+    },
     { key: "name", header: "Student", render: g => <Link to={`/users/students/${g.studentId}`}>{g.name}</Link> },
     { key: "missing", header: "Missing", render: g => <span className="small">{g.missing.join(", ")}</span> }
   ];
@@ -52,7 +76,12 @@ export function GovernmentExportsPanel({
   return (
     <div className="stack">
       <StatTiles>
-        <StatTile label="Students" value={r?.students} hint={r ? `Enrolled in ${scope}, ${r.academicYear.yearName}` : undefined} loading={readiness.isLoading} />
+        <StatTile
+          label="Students"
+          value={r?.students}
+          hint={r ? `Enrolled in ${scope}, ${r.academicYear.yearName}` : undefined}
+          loading={readiness.isLoading}
+        />
         {udise && (
           <StatTile
             label="Ready for UDISE+"
@@ -67,14 +96,21 @@ export function GovernmentExportsPanel({
           <StatTile
             label="APAAR ids"
             value={r ? `${r.apaar.generated} / ${r.students}` : undefined}
-            hint={r ? `${r.apaar.consentGiven} consented, id pending · ${r.apaar.consentPending} awaiting consent` : undefined}
+            hint={
+              r
+                ? `${r.apaar.consentGiven} consented, id pending · ${r.apaar.consentPending} awaiting consent`
+                : undefined
+            }
             meter={r && r.students ? Math.round((r.apaar.generated / r.students) * 100) : null}
             loading={readiness.isLoading}
           />
         )}
       </StatTiles>
 
-      <Card title="Download" subtitle={`For ${scope}${r?.udiseCode ? ` · UDISE code ${r.udiseCode}` : ""}. UDISE+ columns follow the Data Capture Format 2025-26 (Part B: field numbers and codes); APAAR columns follow the portal's mandatory fields. Aadhaar is not kept, so fill it in on the portal.`}>
+      <Card
+        title="Download"
+        subtitle={`For ${scope}${r?.udiseCode ? ` · UDISE code ${r.udiseCode}` : ""}. UDISE+ columns follow the Data Capture Format 2025-26 (Part B: field numbers and codes); APAAR columns follow the portal's mandatory fields. Aadhaar is not kept, so fill it in on the portal.`}
+      >
         <div className="stack">
           <RadioGroup
             aria-label="File format"
@@ -91,38 +127,61 @@ export function GovernmentExportsPanel({
                 variant="primary"
                 icon={<FileDown />}
                 loading={busy === "udise"}
-                onClick={() => void run("udise", () => downloadUdise({ ...q, examId: exam && withResult ? exam.id : undefined }))}
+                onClick={() =>
+                  void run("udise", () => downloadUdise({ ...q, examId: exam && withResult ? exam.id : undefined }))
+                }
               >
                 UDISE+ student profile
               </Button>
-              {exam && <Checkbox label={`Include the result of ${exam.name} and days attended (4.5)`} checked={withResult} onChange={e => setWithResult(e.target.checked)} />}
+              {exam && (
+                <Checkbox
+                  label={`Include the result of ${exam.name} and days attended (4.5)`}
+                  checked={withResult}
+                  onChange={e => setWithResult(e.target.checked)}
+                />
+              )}
             </div>
           )}
           {apaar && (
             <div className="row" style={{ flexWrap: "wrap" }}>
-              <Button icon={<FileDown />} loading={busy === "apaar"} onClick={() => void run("apaar", () => downloadApaar(q))}>
+              <Button
+                icon={<FileDown />}
+                loading={busy === "apaar"}
+                onClick={() => void run("apaar", () => downloadApaar(q))}
+              >
                 APAAR: all students
               </Button>
-              <Button icon={<FileDown />} loading={busy === "pending"} onClick={() => void run("pending", () => downloadApaar({ ...q, pending: "true" }))}>
+              <Button
+                icon={<FileDown />}
+                loading={busy === "pending"}
+                onClick={() => void run("pending", () => downloadApaar({ ...q, pending: "true" }))}
+              >
                 APAAR: ids still to generate
               </Button>
             </div>
           )}
           {r && r.students > 0 && r.missing.some(m => m.key === "pen" && m.count > 0) && (
             <Alert tone="info">
-              {r.missing.find(m => m.key === "pen")!.count} student(s) have no PEN yet. UDISE+ gives a PEN once the student's profile is uploaded; enter it on the student's profile afterwards.
+              {r.missing.find(m => m.key === "pen")!.count} student(s) have no PEN yet. UDISE+ gives a PEN once the
+              student's profile is uploaded; enter it on the student's profile afterwards.
             </Alert>
           )}
         </div>
       </Card>
 
-      <Card flush title="To fix before uploading" subtitle="Students with details missing (first 100). Open a student to complete their profile.">
+      <Card
+        flush
+        title="To fix before uploading"
+        subtitle="Students with details missing (first 100). Open a student to complete their profile."
+      >
         <DataTable
           rows={r?.gaps}
           columns={gapColumns}
           rowKey={g => g.studentId}
           loading={readiness.isLoading}
-          empty={<EmptyState icon={<Landmark />} title="Nothing missing" message="Every student has what the files need." />}
+          empty={
+            <EmptyState icon={<Landmark />} title="Nothing missing" message="Every student has what the files need." />
+          }
         />
       </Card>
     </div>

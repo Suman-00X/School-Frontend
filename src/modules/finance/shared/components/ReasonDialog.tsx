@@ -81,14 +81,19 @@ export function ReasonDialog({
       >
         {message && <div>{message}</div>}
         <Textarea {...form.text("reason")} label={label} hint={hint} required rows={3} maxLength={500} autoFocus />
-        {withDate && <TextInput {...form.text("date")} type="date" label={dateLabel} hint={dateHint} max={todayIso()} />}
+        {withDate && (
+          <TextInput {...form.text("date")} type="date" label={dateLabel} hint={dateHint} max={todayIso()} />
+        )}
       </form>
     </Dialog>
   );
 }
 
 /* A button that shows its own spinner while the promise it started runs */
-export function AsyncButton({ onClick, ...rest }: Omit<ButtonProps, "onClick"> & { onClick: () => Promise<unknown> | void }) {
+export function AsyncButton({
+  onClick,
+  ...rest
+}: Omit<ButtonProps, "onClick"> & { onClick: () => Promise<unknown> | void }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button

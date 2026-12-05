@@ -34,7 +34,10 @@ export default function DiaryPage() {
 
   return (
     <Page>
-      <PageHeader title="Diary" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
+      <PageHeader
+        title="Diary"
+        subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
+      />
       {day.error ? (
         <PortalError error={day.error} onRetry={() => void day.refetch()} />
       ) : (
@@ -66,9 +69,16 @@ export default function DiaryPage() {
                   <ul className="dy-lines">
                     {recent.data.map(d => (
                       <li key={d.date} className="dy-line" style={{ padding: 0 }}>
-                        <button type="button" className="dy-line-button" onClick={() => pick(d.date)} aria-current={d.date === date ? "date" : undefined}>
+                        <button
+                          type="button"
+                          className="dy-line-button"
+                          onClick={() => pick(d.date)}
+                          aria-current={d.date === date ? "date" : undefined}
+                        >
                           <div className="dy-line-body">
-                            <span style={{ fontWeight: d.date === date ? 600 : undefined }}>{diaryDayLabel(d.date, { weekday: "short", day: "numeric", month: "short" })}</span>
+                            <span style={{ fontWeight: d.date === date ? 600 : undefined }}>
+                              {diaryDayLabel(d.date, { weekday: "short", day: "numeric", month: "short" })}
+                            </span>
                             <span className="small muted">
                               {d.entries ? `${d.entries} line${d.entries === 1 ? "" : "s"}` : "A note to the teacher"}
                             </span>
@@ -95,7 +105,17 @@ export default function DiaryPage() {
 }
 
 /* The parent signs the day (the student only sees whether it was signed) */
-function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; date: string; day: FamilyDiaryDay | undefined; readOnly: boolean }) {
+function SignatureCard({
+  studentId,
+  date,
+  day,
+  readOnly
+}: {
+  studentId: string;
+  date: string;
+  day: FamilyDiaryDay | undefined;
+  readOnly: boolean;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const [note, setNote] = useState("");
@@ -110,7 +130,12 @@ function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; 
     setNote(signature?.parentNote ?? "");
   }
 
-  if (!day) return <Card title="Signature"><SkeletonBlock lines={3} /></Card>;
+  if (!day)
+    return (
+      <Card title="Signature">
+        <SkeletonBlock lines={3} />
+      </Card>
+    );
   const nothing = !day.entries.length && !day.homework.length;
   return (
     <Card title="Signature">
@@ -119,7 +144,9 @@ function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; 
           <>
             <div className="dy-signed">
               <CheckCheck size={16} />
-              Signed by {signature.signer ? `${signature.signer.firstName} ${signature.signer.lastName}` : "a parent"} · {formatDateTime(signature.signedAt)}
+              Signed by {signature.signer
+                ? `${signature.signer.firstName} ${signature.signer.lastName}`
+                : "a parent"} · {formatDateTime(signature.signedAt)}
             </div>
             {day.changedSinceSigned && (
               <Alert tone="warning" title="Changed after it was signed">
@@ -129,7 +156,11 @@ function SignatureCard({ studentId, date, day, readOnly }: { studentId: string; 
           </>
         ) : (
           <p className="muted" style={{ margin: 0 }}>
-            {nothing ? "Nothing to sign yet. A parent can still send the class teacher a note for this day." : canSign ? "Read the day, then sign to let the teachers know you've seen it." : "A parent hasn't signed this day yet."}
+            {nothing
+              ? "Nothing to sign yet. A parent can still send the class teacher a note for this day."
+              : canSign
+                ? "Read the day, then sign to let the teachers know you've seen it."
+                : "A parent hasn't signed this day yet."}
           </p>
         )}
         {canSign ? (

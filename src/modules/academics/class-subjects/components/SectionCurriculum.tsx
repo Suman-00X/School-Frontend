@@ -10,8 +10,16 @@ import { ClassSectionPicker } from "../../shared/components/ClassSectionPicker";
 import type { ClassSectionPick } from "../../shared/hooks/useClassSectionPick";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
-import { removeSectionSubject, useSectionSubjects, type SectionSubject } from "../../section-subjects/api/sectionSubjects";
-import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../../teacher-assignments/api/teacherAssignments";
+import {
+  removeSectionSubject,
+  useSectionSubjects,
+  type SectionSubject
+} from "../../section-subjects/api/sectionSubjects";
+import {
+  TEACHER_ASSIGNMENTS_PATH,
+  teacherName,
+  type TeacherAssignment
+} from "../../teacher-assignments/api/teacherAssignments";
 import { AssignTeacherDialog } from "../../teacher-assignments/components/AssignTeacherDialog";
 import { type AssignDialogState } from "../../teacher-assignments/components/ByTeacher";
 import { useRemoveAssignment } from "../../teacher-assignments/hooks/useRemoveAssignment";
@@ -24,7 +32,13 @@ import "./classSubjects.css";
 
 type Row = { subject: SectionSubject; classSubject?: ClassSubject; assignment?: TeacherAssignment };
 
-export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; onPick: (classId: string, sectionId: string) => void }) {
+export function SectionCurriculum({
+  pick,
+  onPick
+}: {
+  pick: ClassSectionPick;
+  onPick: (classId: string, sectionId: string) => void;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -39,7 +53,11 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
   const seesTeachers = can("academics.teacherAssignments.read");
   const subjects = useSectionSubjects(sectionId || null);
   const classSubjects = useClassSubjects(can("academics.classSubjects.read") ? classId : null);
-  const assignments = useApiList<TeacherAssignment>(TEACHER_ASSIGNMENTS_PATH, { sectionId, limit: 100 }, { enabled: !!sectionId && seesTeachers });
+  const assignments = useApiList<TeacherAssignment>(
+    TEACHER_ASSIGNMENTS_PATH,
+    { sectionId, limit: 100 },
+    { enabled: !!sectionId && seesTeachers }
+  );
 
   const [assign, setAssign] = useState<AssignDialogState | null>(null);
   const [adding, setAdding] = useState(false);
@@ -71,7 +89,9 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
     ? [
         `${rows.length} subject${rows.length === 1 ? "" : "s"}`,
         `${weekly} classes a week`,
-        seesTeachers && rows.length > 0 && (unassigned ? `${unassigned} without a teacher` : "every subject has a teacher")
+        seesTeachers &&
+          rows.length > 0 &&
+          (unassigned ? `${unassigned} without a teacher` : "every subject has a teacher")
       ]
         .filter(Boolean)
         .join(" · ")
@@ -84,7 +104,11 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
       message: `${label} stops having ${name} in ${yearName}${r.classSubject && !r.classSubject.isOptional ? "; the class's other sections keep it" : ""}. Its timetable lessons and teacher assignment for it may need changing too.`,
       confirmLabel: "Take it off"
     });
-    if (ok) takeOff.mutate(r.subject.id, { onSuccess: () => toast.success(`${name} taken off ${label}`), onError: err => toast.error(err) });
+    if (ok)
+      takeOff.mutate(r.subject.id, {
+        onSuccess: () => toast.success(`${name} taken off ${label}`),
+        onError: err => toast.error(err)
+      });
   };
 
   const askRemoveFromClass = async (row: ClassSubject) => {
@@ -94,15 +118,38 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
       message: `It is taken off every section of ${className}${taught.length ? ` (${taught.join(", ")})` : ""} for ${yearName}. Their timetable lessons and teacher assignments for it may need changing too.`,
       confirmLabel: "Remove from class"
     });
-    if (ok) removeFromClass.mutate(row.id, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    if (ok)
+      removeFromClass.mutate(row.id, {
+        onSuccess: res => toast.success(res.message),
+        onError: err => toast.error(err)
+      });
   };
 
   const menuFor = (r: Row) => {
     const a = r.assignment;
     const items = [
-      a && canAssign && canRemoveTeacher && { key: "change", icon: <Repeat />, label: "Change teacher", run: () => setAssign({ change: a }) },
-      a && canRemoveTeacher && { key: "unassign", icon: <UserMinus />, label: "Remove teacher", run: () => void askRemoveTeacher(a) },
-      r.classSubject && canEditClass && { key: "settings", icon: <Settings2 />, label: `Settings for ${className}`, run: () => setSettings(r.classSubject!) },
+      a &&
+        canAssign &&
+        canRemoveTeacher && {
+          key: "change",
+          icon: <Repeat />,
+          label: "Change teacher",
+          run: () => setAssign({ change: a })
+        },
+      a &&
+        canRemoveTeacher && {
+          key: "unassign",
+          icon: <UserMinus />,
+          label: "Remove teacher",
+          run: () => void askRemoveTeacher(a)
+        },
+      r.classSubject &&
+        canEditClass && {
+          key: "settings",
+          icon: <Settings2 />,
+          label: `Settings for ${className}`,
+          run: () => setSettings(r.classSubject!)
+        },
       canTakeOff && {
         key: "takeoff",
         icon: <Trash2 />,
@@ -140,7 +187,11 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
       </div>
       {!sectionId ? (
         pick.classId && !pick.isLoading ? (
-          <EmptyState icon={<BookOpen />} title={`${className} has no sections in ${yearName}`} message="Add them on Classes & sections first." />
+          <EmptyState
+            icon={<BookOpen />}
+            title={`${className} has no sections in ${yearName}`}
+            message="Add them on Classes & sections first."
+          />
         ) : (
           <EmptyState
             icon={<BookOpen />}
@@ -186,7 +237,12 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
                 </div>
               )
             },
-            { key: "code", header: "Code", width: 110, render: r => <span className="mono">{r.classSubject?.code ?? r.subject.subject.subjectCode}</span> },
+            {
+              key: "code",
+              header: "Code",
+              width: 110,
+              render: r => <span className="mono">{r.classSubject?.code ?? r.subject.subject.subjectCode}</span>
+            },
             ...(seesTeachers
               ? [
                   {
@@ -196,7 +252,11 @@ export function SectionCurriculum({ pick, onPick }: { pick: ClassSectionPick; on
                       r.assignment ? (
                         <PersonCell name={teacherName(r.assignment.teacher)} sub={r.assignment.teacher.employeeCode} />
                       ) : canAssign ? (
-                        <Button size="sm" icon={<Plus />} onClick={() => setAssign({ sectionId, subjectId: r.subject.subjectId, taken })}>
+                        <Button
+                          size="sm"
+                          icon={<Plus />}
+                          onClick={() => setAssign({ sectionId, subjectId: r.subject.subjectId, taken })}
+                        >
                           Assign
                         </Button>
                       ) : (

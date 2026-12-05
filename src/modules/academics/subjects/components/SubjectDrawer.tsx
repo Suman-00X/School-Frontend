@@ -6,12 +6,28 @@ import { DeleteRecordButton } from "@/common/components/delete-record";
 import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
 import { CLASS_SUBJECTS_PATH } from "../../class-subjects/api/classSubjects";
 import { SECTION_SUBJECTS_PATH } from "../../section-subjects/api/sectionSubjects";
-import { createSubject, deleteSubject, SUBJECT_CODE, SUBJECT_TYPES, SUBJECTS_PATH, subjectTypeLabel, updateSubject, type Subject, type SubjectType } from "../api/subjects";
+import {
+  createSubject,
+  deleteSubject,
+  SUBJECT_CODE,
+  SUBJECT_TYPES,
+  SUBJECTS_PATH,
+  subjectTypeLabel,
+  updateSubject,
+  type Subject,
+  type SubjectType
+} from "../api/subjects";
 import { suggestCode } from "../utils/subjectCode";
 
 type Kind = "required" | "optional";
 
-type Values = { subjectName: string; subjectCode: string; subjectType: SubjectType | ""; kind: Kind; description: string };
+type Values = {
+  subjectName: string;
+  subjectCode: string;
+  subjectType: SubjectType | "";
+  kind: Kind;
+  description: string;
+};
 
 const EMPTY: Values = { subjectName: "", subjectCode: "", subjectType: "THEORY", kind: "required", description: "" };
 
@@ -71,7 +87,11 @@ export function SubjectDrawer({
 
   const setName = (name: string) => {
     form.set("subjectName", name);
-    if (!codeTouched) form.set("subjectCode", suggestCode(name, new Set(subjects.filter(s => s.id !== subject?.id).map(s => s.subjectCode))));
+    if (!codeTouched)
+      form.set(
+        "subjectCode",
+        suggestCode(name, new Set(subjects.filter(s => s.id !== subject?.id).map(s => s.subjectCode)))
+      );
   };
 
   const validate = () => {
@@ -102,7 +122,10 @@ export function SubjectDrawer({
     };
     if (!subject) {
       const { subjectType, description, ...body } = toBody(values);
-      create.mutate({ ...body, ...(subjectType ? { subjectType } : {}), ...(description ? { description } : {}) }, { onSuccess: done, onError });
+      create.mutate(
+        { ...body, ...(subjectType ? { subjectType } : {}), ...(description ? { description } : {}) },
+        { onSuccess: done, onError }
+      );
     } else if (changes && Object.keys(changes).length) {
       /* The API refuses null: an emptied note is sent as "" */
       const { subjectType, description, ...rest } = changes;
@@ -120,7 +143,11 @@ export function SubjectDrawer({
   };
 
   const title = subject ? subject.subjectName : "New subject";
-  const badge = subject && <Badge tone={subject.isOptional ? "info" : undefined}>{subject.isOptional ? "Usually optional" : "Usually required"}</Badge>;
+  const badge = subject && (
+    <Badge tone={subject.isOptional ? "info" : undefined}>
+      {subject.isOptional ? "Usually optional" : "Usually required"}
+    </Badge>
+  );
 
   if (subject && !canEdit)
     return (
@@ -155,7 +182,13 @@ export function SubjectDrawer({
             />
           )}
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="subject-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!changes && !Object.keys(changes).length}>
+          <Button
+            type="submit"
+            form="subject-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!changes && !Object.keys(changes).length}
+          >
             {subject ? "Save changes" : "Add subject"}
           </Button>
         </>

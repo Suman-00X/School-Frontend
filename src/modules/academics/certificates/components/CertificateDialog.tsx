@@ -20,7 +20,15 @@ import {
 import { CertificatePreview } from "./CertificatePreview";
 
 export function CertificateStatus({ certificate }: { certificate: Certificate }) {
-  return certificate.status === "ISSUED" ? <Badge tone="success" dot>Issued</Badge> : <Badge tone="danger" dot>Cancelled</Badge>;
+  return certificate.status === "ISSUED" ? (
+    <Badge tone="success" dot>
+      Issued
+    </Badge>
+  ) : (
+    <Badge tone="danger" dot>
+      Cancelled
+    </Badge>
+  );
 }
 
 /* One issued certificate as it prints, with its PDF, and cancelling it (management) */
@@ -73,7 +81,10 @@ export function CertificateDialog({ certificate, onClose }: { certificate: Certi
   /* What was entered when issuing, labelled and in the type's order */
   const inputs = (types.data?.find(t => t.type === c.type)?.inputs ?? [])
     .filter(input => c.inputs[input.key])
-    .map(input => ({ label: input.label, value: input.kind === "date" ? formatDate(c.inputs[input.key]) : c.inputs[input.key] }));
+    .map(input => ({
+      label: input.label,
+      value: input.kind === "date" ? formatDate(c.inputs[input.key]) : c.inputs[input.key]
+    }));
 
   return (
     <Dialog
@@ -103,10 +114,19 @@ export function CertificateDialog({ certificate, onClose }: { certificate: Certi
                 Cancel certificate…
               </Button>
             )}
-            <Button icon={<ExternalLink />} disabled={busy} onClick={() => run(() => openPdf(() => certificatePdf(c.id)))}>
+            <Button
+              icon={<ExternalLink />}
+              disabled={busy}
+              onClick={() => run(() => openPdf(() => certificatePdf(c.id)))}
+            >
               Open PDF
             </Button>
-            <Button variant="primary" icon={<Download />} loading={busy} onClick={() => run(() => downloadCertificate(c))}>
+            <Button
+              variant="primary"
+              icon={<Download />}
+              loading={busy}
+              onClick={() => run(() => downloadCertificate(c))}
+            >
               Download PDF
             </Button>
           </>
@@ -121,7 +141,17 @@ export function CertificateDialog({ certificate, onClose }: { certificate: Certi
               {c.type === "TRANSFER" && " The student is not re-enrolled: do that from Enrollments if they return."}
             </Alert>
           )}
-          {cancelling && <Textarea label="Reason" required rows={2} maxLength={300} value={reason} onChange={e => setReason(e.target.value)} autoFocus />}
+          {cancelling && (
+            <Textarea
+              label="Reason"
+              required
+              rows={2}
+              maxLength={300}
+              value={reason}
+              onChange={e => setReason(e.target.value)}
+              autoFocus
+            />
+          )}
           {c.status === "CANCELLED" && (
             <Alert tone="danger" title={`Cancelled ${formatDateTime(c.cancelledAt)}`}>
               {c.cancelReason}
@@ -134,14 +164,21 @@ export function CertificateDialog({ certificate, onClose }: { certificate: Certi
               { label: "Student", value: `${c.student.name} · ${c.student.admissionNumber}` },
               { label: "Class", value: c.student.classSection || "—" },
               { label: "Issued", value: `${formatDateTime(c.issuedAt)}${c.issuedBy ? ` by ${c.issuedBy.name}` : ""}` },
-              { label: "Format", value: c.formatVersion.version ? `${c.formatVersion.name ?? c.label}, version ${c.formatVersion.version}` : "—" }
+              {
+                label: "Format",
+                value: c.formatVersion.version
+                  ? `${c.formatVersion.name ?? c.label}, version ${c.formatVersion.version}`
+                  : "—"
+              }
             ]}
           />
-          {inputs.length > 0 && (
-            <DescriptionList columns={1} items={inputs} />
-          )}
+          {inputs.length > 0 && <DescriptionList columns={1} items={inputs} />}
         </div>
-        <CertificatePreview html={doc.data ?? null} loading={doc.isLoading} error={doc.error ? errorMessage(doc.error) : null} />
+        <CertificatePreview
+          html={doc.data ?? null}
+          loading={doc.isLoading}
+          error={doc.error ? errorMessage(doc.error) : null}
+        />
       </div>
     </Dialog>
   );

@@ -4,7 +4,14 @@ import { Badge, Button, DescriptionList, Drawer, Field, SkeletonBlock } from "@/
 import { hhmm } from "@/common/utils/format";
 import { useExamPapers } from "../../../exams/api/exams";
 import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
-import { categoryLabel, eventTone, eventTypeLabel, STAFF_MEETINGS, type CalendarEvent, type EventCategory } from "../../api/calendar";
+import {
+  categoryLabel,
+  eventTone,
+  eventTypeLabel,
+  STAFF_MEETINGS,
+  type CalendarEvent,
+  type EventCategory
+} from "../../api/calendar";
 import { eventDates, RULES } from "../../utils/eventForm";
 import { ExamTimetableView } from "../ExamTimetableEditor";
 import { groupPapers } from "../../utils/timetableGroups";
@@ -37,7 +44,11 @@ export function EventReadOnly({
       onClose={onClose}
       wide={!!event.examId}
       title={event.title}
-      subtitle={<Badge tone={eventTone(event.eventType)}>{categoryLabel(event.eventType, event.category) || eventTypeLabel(event.eventType)}</Badge>}
+      subtitle={
+        <Badge tone={eventTone(event.eventType)}>
+          {categoryLabel(event.eventType, event.category) || eventTypeLabel(event.eventType)}
+        </Badge>
+      }
       footer={
         canDelete ? (
           <Button variant="danger" icon={<Trash2 />} loading={deleting} onClick={onDelete}>
@@ -52,9 +63,17 @@ export function EventReadOnly({
           items={[
             { label: "Type", value: eventTypeLabel(event.eventType) },
             { label: "Dates", value: eventDates(event) },
-            { label: "Hours", value: event.startTime ? `${hhmm(event.startTime)}–${hhmm(event.endTime)}` : null, hidden: !event.startTime },
+            {
+              label: "Hours",
+              value: event.startTime ? `${hhmm(event.startTime)}–${hhmm(event.endTime)}` : null,
+              hidden: !event.startTime
+            },
             { label: "Venue", value: event.venue, hidden: !event.venue },
-            { label: "For", value: classNames(event.classIds), hidden: !RULES[event.eventType].classes || STAFF_MEETINGS.includes(event.category as EventCategory) },
+            {
+              label: "For",
+              value: classNames(event.classIds),
+              hidden: !RULES[event.eventType].classes || STAFF_MEETINGS.includes(event.category as EventCategory)
+            },
             { label: "School", value: event.isHoliday ? "Closed" : "Open as usual" },
             { label: "Description", value: event.description },
             { label: "Exam", value: examLink || null, hidden: !examLink }

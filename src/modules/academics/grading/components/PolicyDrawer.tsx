@@ -5,15 +5,36 @@ import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, Drawer, errorCount, FormTabs, useConfirm, useToast } from "@/common/ui";
 import { useSubjectOptions } from "../../subjects/api/subjects";
 import { useGradeScaleOptions } from "../api/gradeScales";
-import { createPolicy, deletePolicy, POLICY_ASSIGNMENTS_PATH, RESULT_POLICIES_PATH, updatePolicy, type ResultPolicy } from "../api/resultPolicies";
+import {
+  createPolicy,
+  deletePolicy,
+  POLICY_ASSIGNMENTS_PATH,
+  RESULT_POLICIES_PATH,
+  updatePolicy,
+  type ResultPolicy
+} from "../api/resultPolicies";
 import { usePolicyForm } from "../hooks/usePolicyForm";
 import { diff, TAB_KEYS, toBody, toValues, validatePolicy } from "../utils/policyForm";
-import { AbsencesSection, GraceSection, GradingSection, PassRulesSection, RankingSection } from "./policy/PolicySections";
+import {
+  AbsencesSection,
+  GraceSection,
+  GradingSection,
+  PassRulesSection,
+  RankingSection
+} from "./policy/PolicySections";
 import { SubjectRules } from "./policy/SubjectRules";
 
 /* AC-06 result policy editor: one long form in tabs, saved together. Read-only without manage.
    Mount it when opened. */
-export function PolicyDrawer({ policy, canManage, onClose }: { policy: ResultPolicy | null; canManage: boolean; onClose: () => void }) {
+export function PolicyDrawer({
+  policy,
+  canManage,
+  onClose
+}: {
+  policy: ResultPolicy | null;
+  canManage: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const scales = useGradeScaleOptions();
@@ -120,7 +141,15 @@ export function PolicyDrawer({ policy, canManage, onClose }: { policy: ResultPol
       label: "Subject rules",
       hint: "Optional: per subject, whether it counts (co-scholastic doesn't), its credits for GPA, if it always counts in best-of, and its own minimum %.",
       errors: errorCount(errors, TAB_KEYS.subjects),
-      content: <SubjectRules rows={values.subjects} options={subjects.options} disabled={disabled} error={errors.subjects} onChange={rows => set("subjects", rows)} />
+      content: (
+        <SubjectRules
+          rows={values.subjects}
+          options={subjects.options}
+          disabled={disabled}
+          error={errors.subjects}
+          onChange={rows => set("subjects", rows)}
+        />
+      )
     }
   ];
 
@@ -130,7 +159,15 @@ export function PolicyDrawer({ policy, canManage, onClose }: { policy: ResultPol
       wide
       onClose={onClose}
       title={policy ? policy.name : "New result policy"}
-      subtitle={policy?.isDefault ? <Badge tone="success">School default</Badge> : policy ? "Result policy" : "Starts from the built-in standard rules"}
+      subtitle={
+        policy?.isDefault ? (
+          <Badge tone="success">School default</Badge>
+        ) : policy ? (
+          "Result policy"
+        ) : (
+          "Starts from the built-in standard rules"
+        )
+      }
       footerStatus={formError}
       footer={
         canManage ? (
@@ -141,7 +178,13 @@ export function PolicyDrawer({ policy, canManage, onClose }: { policy: ResultPol
               </Button>
             )}
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="policy-form" variant="primary" loading={create.isPending || update.isPending} disabled={unchanged}>
+            <Button
+              type="submit"
+              form="policy-form"
+              variant="primary"
+              loading={create.isPending || update.isPending}
+              disabled={unchanged}
+            >
               {policy ? "Save changes" : "Create policy"}
             </Button>
           </>

@@ -79,18 +79,28 @@ export function PersonPicker({
       <div className="stack-sm">
         {!canList && (
           <Alert tone="info">
-            You can't search the school's staff list. Pick someone who already has access in this module, or paste a user id.
+            You can't search the school's staff list. Pick someone who already has access in this module, or paste a
+            user id.
           </Alert>
         )}
         <div className="picker-combo">
           {value ? (
             <div className="picker-selected">
-              <span className="picker-selected-name" title={value.email ? `${value.name} · ${value.email}` : value.name}>
+              <span
+                className="picker-selected-name"
+                title={value.email ? `${value.name} · ${value.email}` : value.name}
+              >
                 <strong>{value.name}</strong>
                 {value.email && <span className="muted"> · {value.email}</span>}
               </span>
               <RoleBadge role={value.role} />
-              <Button size="sm" variant="ghost" onClick={() => onChange(null)} disabled={disabled} style={{ visibility: disabled ? "hidden" : "visible" }}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => onChange(null)}
+                disabled={disabled}
+                style={{ visibility: disabled ? "hidden" : "visible" }}
+              >
                 Change
               </Button>
             </div>
@@ -110,9 +120,22 @@ export function PersonPicker({
           )}
           {open && (
             /* Floats over what follows; mousedown keeps the focus so a click picks */
-            <div className="picker-list picker-float" role="listbox" aria-label={label} onMouseDown={e => e.preventDefault()}>
+            <div
+              className="picker-list picker-float"
+              role="listbox"
+              aria-label={label}
+              onMouseDown={e => e.preventDefault()}
+            >
               {matches.slice(0, MAX_SHOWN).map(p => (
-                <button key={p.id} type="button" role="option" aria-selected={false} className="picker-option" onClick={() => pick(p)} disabled={disabled}>
+                <button
+                  key={p.id}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  className="picker-option"
+                  onClick={() => pick(p)}
+                  disabled={disabled}
+                >
                   <PersonCell name={p.name} sub={p.email} extra={<RoleBadge role={p.role} />} />
                 </button>
               ))}

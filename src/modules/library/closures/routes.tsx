@@ -5,5 +5,12 @@ import { ClosuresPage } from "./pages/lazy";
 
 /* LB-02; inside Library › Setup */
 export const setupRoutes: RouteObject[] = [
-  { path: "/library/closures", element: <RequirePermission permission={SETUP_READERS}><ClosuresPage /></RequirePermission> }
+  {
+    path: "/library/closures",
+    element: (
+      <RequirePermission permission={SETUP_READERS}>
+        <ClosuresPage />
+      </RequirePermission>
+    )
+  }
 ];

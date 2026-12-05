@@ -7,7 +7,20 @@ import { useSearchParams } from "react-router-dom";
 import { CheckCheck, Clock, MessageSquareText, PenLine, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Page, PageIntro, Select, SkeletonBlock, Tabs, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Page,
+  PageIntro,
+  Select,
+  SkeletonBlock,
+  Tabs,
+  type Column
+} from "@/common/ui";
 import { formatDateTime, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { useMyTeaching } from "../../shared/api/teaching";
@@ -47,23 +60,28 @@ export default function DiaryPage() {
 
   const sectionOptions = teaching.scoped ? sections.options.filter(o => teaching.teaches(o.value)) : sections.options;
   /* A teacher starts on the section they lead, else the first they teach */
-  const fallbackSection = (teaching.scoped && teaching.sections.find(s => s.isClassTeacher)?.sectionId) || sectionOptions[0]?.value || "";
+  const fallbackSection =
+    (teaching.scoped && teaching.sections.find(s => s.isClassTeacher)?.sectionId) || sectionOptions[0]?.value || "";
   const sectionId = search.get("sectionId") || fallbackSection;
   const date = clamp(search.get("date") || today);
 
   const set = (changes: Record<string, string>) =>
-    setSearch(prev => {
-      const next = new URLSearchParams(prev);
-      for (const [k, v] of Object.entries(changes)) {
-        if (v) next.set(k, v);
-        else next.delete(k);
-      }
-      return next;
-    }, { replace: true });
+    setSearch(
+      prev => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(changes)) {
+          if (v) next.set(k, v);
+          else next.delete(k);
+        }
+        return next;
+      },
+      { replace: true }
+    );
 
   /* Keep the URL on a section the person can open */
   const checkSection = useEffectEvent(() => {
-    if (!sections.isLoading && sectionId && sectionOptions.length && !sectionOptions.some(o => o.value === sectionId)) set({ sectionId: "" });
+    if (!sections.isLoading && sectionId && sectionOptions.length && !sectionOptions.some(o => o.value === sectionId))
+      set({ sectionId: "" });
   });
   useEffect(() => checkSection(), [sections.isLoading, sectionId, sectionOptions.length]);
 
@@ -76,7 +94,11 @@ export default function DiaryPage() {
   const sectionName = section ? sectionTitle(section) : "";
   const canWrite = can("academics.diary.write") && !readOnly && !!sectionId && teaching.teaches(sectionId);
   const students = useMemo(
-    () => (signatures.data ?? []).map(r => ({ value: r.studentId, label: `${r.rollNumber ? `${r.rollNumber}. ` : ""}${r.firstName} ${r.lastName}`.trim() })),
+    () =>
+      (signatures.data ?? []).map(r => ({
+        value: r.studentId,
+        label: `${r.rollNumber ? `${r.rollNumber}. ` : ""}${r.firstName} ${r.lastName}`.trim()
+      })),
     [signatures.data]
   );
 
@@ -89,7 +111,11 @@ export default function DiaryPage() {
   if (!sections.isLoading && !sectionOptions.length)
     return (
       <Page>
-        <EmptyState icon={<PenLine />} title="No sections to show" message={teaching.scoped ? "You don't teach a section this year." : "Add sections for this year first."} />
+        <EmptyState
+          icon={<PenLine />}
+          title="No sections to show"
+          message={teaching.scoped ? "You don't teach a section this year." : "Add sections for this year first."}
+        />
       </Page>
     );
 
@@ -101,10 +127,25 @@ export default function DiaryPage() {
       <Card>
         <div className="stack">
           <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-            <Select label="Section" className="select-sm" value={sectionId} onChange={e => set({ sectionId: e.target.value })} options={sectionOptions} placeholder={sections.isLoading ? "Loading sections…" : "Pick a section"} required />
+            <Select
+              label="Section"
+              className="select-sm"
+              value={sectionId}
+              onChange={e => set({ sectionId: e.target.value })}
+              options={sectionOptions}
+              placeholder={sections.isLoading ? "Loading sections…" : "Pick a section"}
+              required
+            />
             <DateNav value={date} min={minDate} max={maxDate} onChange={d => set({ date: d === today ? "" : d })} />
           </div>
-          <WeekStrip monday={monday} selected={date} maxDate={maxDate} minDate={minDate} days={week.data} onPick={d => set({ date: d === today ? "" : d })} />
+          <WeekStrip
+            monday={monday}
+            selected={date}
+            maxDate={maxDate}
+            minDate={minDate}
+            days={week.data}
+            onPick={d => set({ date: d === today ? "" : d })}
+          />
         </div>
       </Card>
 
@@ -121,24 +162,51 @@ export default function DiaryPage() {
               showStudent
               onEntryClick={entry => setOpen({ entry })}
               homeworkHref={h => `/academics/homework/${h.id}`}
-              empty={<NoLines message={canWrite ? "Write what was done in class, homework, and anything families should know." : "No teacher has written in the diary for this day."} actions={writeButton} />}
+              empty={
+                <NoLines
+                  message={
+                    canWrite
+                      ? "Write what was done in class, homework, and anything families should know."
+                      : "No teacher has written in the diary for this day."
+                  }
+                  actions={writeButton}
+                />
+              }
             />
           )}
         </Card>
         <Card
           title="Signed by parents"
-          subtitle={day.data ? `${day.data.signatures.signed} of ${day.data.signatures.students} · ${day.data.signatures.notes} with a note` : undefined}
+          subtitle={
+            day.data
+              ? `${day.data.signatures.signed} of ${day.data.signatures.students} · ${day.data.signatures.notes} with a note`
+              : undefined
+          }
           flush
         >
           <div style={{ padding: "0 14px" }}>
             <Tabs tabs={SIGNATURE_TABS} value={signatureTab} onChange={setSignatureTab} />
           </div>
-          <SignatureTable rows={signatures.data} loading={signatures.isLoading} error={signatures.error} onRetry={() => void signatures.refetch()} tab={signatureTab} />
+          <SignatureTable
+            rows={signatures.data}
+            loading={signatures.isLoading}
+            error={signatures.error}
+            onRetry={() => void signatures.refetch()}
+            tab={signatureTab}
+          />
         </Card>
       </div>
 
       {sectionId && (
-        <DiaryEntryDrawer open={!!open} entry={open?.entry ?? null} sectionId={sectionId} sectionName={sectionName} date={date} students={students} onClose={() => setOpen(null)} />
+        <DiaryEntryDrawer
+          open={!!open}
+          entry={open?.entry ?? null}
+          sectionId={sectionId}
+          sectionName={sectionName}
+          date={date}
+          students={students}
+          onClose={() => setOpen(null)}
+        />
       )}
     </Page>
   );
@@ -170,7 +238,13 @@ function WeekStrip({
         const info = byDate.get(date);
         const outside = (!!minDate && date < minDate) || (!!maxDate && date > maxDate);
         return (
-          <button key={date} type="button" className={`dy-chip${date === selected ? " is-selected" : ""}`} disabled={outside} onClick={() => onPick(date)}>
+          <button
+            key={date}
+            type="button"
+            className={`dy-chip${date === selected ? " is-selected" : ""}`}
+            disabled={outside}
+            onClick={() => onPick(date)}
+          >
             <span className="dy-chip-day">{name}</span>
             <span className="dy-chip-date">{Number(date.slice(8))}</span>
             <span className={`dy-chip-meta${info?.entries ? " has-lines" : ""}`}>
@@ -184,8 +258,22 @@ function WeekStrip({
   );
 }
 
-function SignatureTable({ rows, loading, error, onRetry, tab }: { rows: SignatureRow[] | undefined; loading: boolean; error: unknown; onRetry: () => void; tab: string }) {
-  const shown = (rows ?? []).filter(r => (tab === "unsigned" ? !r.signature : tab === "notes" ? !!r.signature?.parentNote : true));
+function SignatureTable({
+  rows,
+  loading,
+  error,
+  onRetry,
+  tab
+}: {
+  rows: SignatureRow[] | undefined;
+  loading: boolean;
+  error: unknown;
+  onRetry: () => void;
+  tab: string;
+}) {
+  const shown = (rows ?? []).filter(r =>
+    tab === "unsigned" ? !r.signature : tab === "notes" ? !!r.signature?.parentNote : true
+  );
   const columns: Column<SignatureRow>[] = [
     { key: "roll", header: "Roll", width: 56, render: r => r.rollNumber || "—" },
     {
@@ -218,7 +306,9 @@ function SignatureTable({ rows, loading, error, onRetry, tab }: { rows: Signatur
             <Badge tone="warning">Signed before a change</Badge>
           </span>
         ) : (
-          <span title={`${r.signature.signer ? `${r.signature.signer.firstName} ${r.signature.signer.lastName}, ` : ""}${formatDateTime(r.signature.signedAt)}`}>
+          <span
+            title={`${r.signature.signer ? `${r.signature.signer.firstName} ${r.signature.signer.lastName}, ` : ""}${formatDateTime(r.signature.signedAt)}`}
+          >
             <Badge tone="success">
               <CheckCheck size={12} /> Signed
             </Badge>
@@ -236,7 +326,13 @@ function SignatureTable({ rows, loading, error, onRetry, tab }: { rows: Signatur
       columns={columns}
       empty={
         <EmptyState
-          title={tab === "unsigned" ? "Every family has signed" : tab === "notes" ? "No notes from parents" : "No students in the section"}
+          title={
+            tab === "unsigned"
+              ? "Every family has signed"
+              : tab === "notes"
+                ? "No notes from parents"
+                : "No students in the section"
+          }
           message={tab ? "Nothing to show for this day." : "Students enrolled in the section show here."}
         />
       }

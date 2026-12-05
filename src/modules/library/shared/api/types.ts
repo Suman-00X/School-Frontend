@@ -127,7 +127,14 @@ export type Copy = Stamped & {
   acquiredOn: string | null;
   source: string | null;
   conditionNotes: string | null;
-  book?: { id: string; title: string; authors: string[]; isbn: string | null; shelfLocation: string | null; itemType: ItemType };
+  book?: {
+    id: string;
+    title: string;
+    authors: string[];
+    isbn: string | null;
+    shelfLocation: string | null;
+    itemType: ItemType;
+  };
 };
 
 /* Loans, fines and borrower accounts: types generated from the API's OpenAPI document */
@@ -165,7 +172,13 @@ export type Hold = Stamped & {
   queuePosition: number | null;
 };
 
-export type StockCheckSummary = { expected: number; found: number; missing: number; unexpected: number; unknown: number };
+export type StockCheckSummary = {
+  expected: number;
+  found: number;
+  missing: number;
+  unexpected: number;
+  unknown: number;
+};
 
 /* GET /library/stock-checks */
 export type StockCheck = Stamped & {

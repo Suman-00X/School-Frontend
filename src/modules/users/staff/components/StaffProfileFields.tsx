@@ -6,7 +6,11 @@ type Values = { designation: string; department: string };
 export function StaffProfileFields({
   form
 }: {
-  form: { values: Values; errors: Record<string, string>; set: <K extends keyof Values>(key: K, value: Values[K]) => void };
+  form: {
+    values: Values;
+    errors: Record<string, string>;
+    set: <K extends keyof Values>(key: K, value: Values[K]) => void;
+  };
 }) {
   const f = (key: keyof Values) => ({
     value: form.values[key],

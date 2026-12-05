@@ -9,7 +9,15 @@ import { LevelPicker } from "./LevelPicker";
 /* "Add classes": tick the levels the school doesn't have yet (e.g. LKG … Class 12), sent as one
    all-or-nothing request. The grid always has every level, so the dialog never changes size.
    Mount it when opened (fresh state). */
-export function BulkClassesDialog({ open, onClose, levels }: { open: boolean; onClose: () => void; levels: LevelRow[] | undefined }) {
+export function BulkClassesDialog({
+  open,
+  onClose,
+  levels
+}: {
+  open: boolean;
+  onClose: () => void;
+  levels: LevelRow[] | undefined;
+}) {
   const toast = useToast();
   const qc = useQueryClient();
   const missing = (levels ?? []).filter(l => !l.created).map(l => l.level);
@@ -63,7 +71,9 @@ export function BulkClassesDialog({ open, onClose, levels }: { open: boolean; on
     >
       <div className="stack">
         <div className="row-between">
-          <p className="muted small">Classes are fixed levels, named and ordered for you. Add the ones your school teaches.</p>
+          <p className="muted small">
+            Classes are fixed levels, named and ordered for you. Add the ones your school teaches.
+          </p>
           <div className="row" style={{ flexShrink: 0 }}>
             <Button size="sm" variant="ghost" disabled={!missing.length} onClick={() => setPicked(missing)}>
               All

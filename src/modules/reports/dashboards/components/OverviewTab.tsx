@@ -14,8 +14,22 @@ export function OverviewTab() {
   const h = d?.headcounts;
   const a = d?.attendanceToday;
   const f = d?.fees;
-  const rateTone = f?.collectionRate == null ? "primary" : f.collectionRate >= 90 ? "success" : f.collectionRate >= 70 ? "warning" : "danger";
-  const attendTone = a?.presentPercentage == null ? "primary" : a.presentPercentage >= 90 ? "success" : a.presentPercentage >= 75 ? "warning" : "danger";
+  const rateTone =
+    f?.collectionRate == null
+      ? "primary"
+      : f.collectionRate >= 90
+        ? "success"
+        : f.collectionRate >= 70
+          ? "warning"
+          : "danger";
+  const attendTone =
+    a?.presentPercentage == null
+      ? "primary"
+      : a.presentPercentage >= 90
+        ? "success"
+        : a.presentPercentage >= 75
+          ? "warning"
+          : "danger";
 
   return (
     <div className="stack">
@@ -35,11 +49,31 @@ export function OverviewTab() {
 
       <h3 className="dash-section-title">People</h3>
       <StatTiles>
-        <StatTile loading={loading} label="Students" value={h?.students.toLocaleString()} hint={h && `${h.admissionsLast30Days} admitted in the last 30 days`} />
+        <StatTile
+          loading={loading}
+          label="Students"
+          value={h?.students.toLocaleString()}
+          hint={h && `${h.admissionsLast30Days} admitted in the last 30 days`}
+        />
         <StatTile loading={loading} label="Teachers" value={h?.teachers.toLocaleString()} hint="Teaching accounts" />
-        <StatTile loading={loading} label="Staff" value={h?.staff.toLocaleString()} hint="Office, accounts and managers" />
-        <StatTile loading={loading} label="Sections" value={h?.sections.toLocaleString()} hint={h && `${h.classes} classes`} />
-        <StatTile loading={loading} label="New admissions" value={h?.admissionsLast30Days.toLocaleString()} hint="Last 30 days" />
+        <StatTile
+          loading={loading}
+          label="Staff"
+          value={h?.staff.toLocaleString()}
+          hint="Office, accounts and managers"
+        />
+        <StatTile
+          loading={loading}
+          label="Sections"
+          value={h?.sections.toLocaleString()}
+          hint={h && `${h.classes} classes`}
+        />
+        <StatTile
+          loading={loading}
+          label="New admissions"
+          value={h?.admissionsLast30Days.toLocaleString()}
+          hint="Last 30 days"
+        />
       </StatTiles>
 
       <h3 className="dash-section-title">Today</h3>
@@ -48,13 +82,28 @@ export function OverviewTab() {
           loading={loading}
           label="Present today"
           value={pct(a?.presentPercentage)}
-          hint={a && (a.sectionsTaken === 0 ? "Registers not taken yet" : `${a.sectionsTaken} of ${a.sectionsTotal} sections taken`)}
+          hint={
+            a &&
+            (a.sectionsTaken === 0
+              ? "Registers not taken yet"
+              : `${a.sectionsTaken} of ${a.sectionsTotal} sections taken`)
+          }
           hintTone={a && a.sectionsTaken < a.sectionsTotal ? "warn" : undefined}
           meter={a?.presentPercentage ?? null}
           meterTone={attendTone}
         />
-        <StatTile loading={loading} label="Absent today" value={a?.absent.toLocaleString()} hint={a && `${a.partlyAbsent} absent part of the day`} />
-        <StatTile loading={loading} label="Exam papers" value={d?.exams.papersInNext14Days.toLocaleString()} hint="In the next 14 days" />
+        <StatTile
+          loading={loading}
+          label="Absent today"
+          value={a?.absent.toLocaleString()}
+          hint={a && `${a.partlyAbsent} absent part of the day`}
+        />
+        <StatTile
+          loading={loading}
+          label="Exam papers"
+          value={d?.exams.papersInNext14Days.toLocaleString()}
+          hint="In the next 14 days"
+        />
       </StatTiles>
 
       <h3 className="dash-section-title">Fees this year</h3>
@@ -63,21 +112,42 @@ export function OverviewTab() {
           loading={loading}
           label="Net of refunds, this year"
           value={money(f?.netCollectedThisYear)}
-          hint={f && (f.refundedThisYear ? `${money(f.receivedThisYear)} received less ${money(f.refundedThisYear)} refunded` : "Nothing refunded")}
+          hint={
+            f &&
+            (f.refundedThisYear
+              ? `${money(f.receivedThisYear)} received less ${money(f.refundedThisYear)} refunded`
+              : "Nothing refunded")
+          }
           title={f ? money(f.netCollectedThisYear) : undefined}
         />
         <StatTile
           loading={loading}
           label="Received this month"
           value={money(f?.receivedThisMonth)}
-          hint={d && f && (f.refundedThisMonth ? `${monthLabel(d.today.slice(0, 7), "short")} · ${money(f.refundedThisMonth)} refunded, net ${money(f.netCollectedThisMonth)}` : monthLabel(d.today.slice(0, 7), "short"))}
+          hint={
+            d &&
+            f &&
+            (f.refundedThisMonth
+              ? `${monthLabel(d.today.slice(0, 7), "short")} · ${money(f.refundedThisMonth)} refunded, net ${money(f.netCollectedThisMonth)}`
+              : monthLabel(d.today.slice(0, 7), "short"))
+          }
         />
-        <StatTile loading={loading} label="Outstanding" value={money(f?.outstanding)} hint={f && `Of ${money(f.billed)} billed`} />
+        <StatTile
+          loading={loading}
+          label="Outstanding"
+          value={money(f?.outstanding)}
+          hint={f && `Of ${money(f.billed)} billed`}
+        />
         <StatTile
           loading={loading}
           label="Overdue"
           value={money(f?.overdue)}
-          hint={f && (f.overdueInvoices ? `${f.overdueInvoices} invoice${f.overdueInvoices === 1 ? "" : "s"} past due` : "Nothing overdue")}
+          hint={
+            f &&
+            (f.overdueInvoices
+              ? `${f.overdueInvoices} invoice${f.overdueInvoices === 1 ? "" : "s"} past due`
+              : "Nothing overdue")
+          }
           hintTone={f?.overdueInvoices ? "bad" : f ? "good" : undefined}
         />
         <StatTile
@@ -107,7 +177,13 @@ export function OverviewTab() {
             ]}
           />
         ) : (
-          <DescriptionList columns={3} items={Array.from({ length: 9 }, (_, i) => ({ label: " ", value: <span className="skeleton" style={{ display: "inline-block", width: "60%", height: 12 }} key={i} /> }))} />
+          <DescriptionList
+            columns={3}
+            items={Array.from({ length: 9 }, (_, i) => ({
+              label: " ",
+              value: <span className="skeleton" style={{ display: "inline-block", width: "60%", height: 12 }} key={i} />
+            }))}
+          />
         )}
       </Card>
     </div>

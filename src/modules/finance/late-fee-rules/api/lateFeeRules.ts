@@ -34,13 +34,17 @@ export const RULES_PATH = "/finance/late-fee-rules";
 export const MAX_SLABS = 20;
 
 export const createRule = (body: RuleInput) => api.post<LateFeeRule>(RULES_PATH, body);
-export const updateRule = ({ id, ...body }: RuleChanges & { id: string }) => api.patch<LateFeeRule>(`${RULES_PATH}/${id}`, body);
+export const updateRule = ({ id, ...body }: RuleChanges & { id: string }) =>
+  api.patch<LateFeeRule>(`${RULES_PATH}/${id}`, body);
 export const removeRule = (id: string) => api.delete<unknown>(`${RULES_PATH}/${id}`);
 
 /* "1–7 d: 50 · 8–30 d: 200 · 31+ d: 10/day" */
 export const slabsSummary = (slabs: Slab[]) =>
   slabs
-    .map(s => `${s.toDay === null ? `${s.fromDay}+` : `${s.fromDay}–${s.toDay}`} d: ${formatAmount(s.amount)}${s.chargeType === "PER_DAY" ? "/day" : ""}`)
+    .map(
+      s =>
+        `${s.toDay === null ? `${s.fromDay}+` : `${s.fromDay}–${s.toDay}`} d: ${formatAmount(s.amount)}${s.chargeType === "PER_DAY" ? "/day" : ""}`
+    )
     .join(" · ");
 
 /* Every rule, for the fee structure picker */

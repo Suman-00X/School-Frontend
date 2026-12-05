@@ -38,7 +38,9 @@ export function StudentMarksDrawer({
               <div>
                 <div>
                   {m.examPaper.subject.subjectName}
-                  {m.examPaper.component && <span className="muted"> · {componentLabel(m.examPaper.component as never)}</span>}
+                  {m.examPaper.component && (
+                    <span className="muted"> · {componentLabel(m.examPaper.component as never)}</span>
+                  )}
                 </div>
                 <div className="mono small muted">{m.examPaper.displayCode}</div>
               </div>
@@ -50,7 +52,9 @@ export function StudentMarksDrawer({
             align: "right",
             render: m =>
               m.isAbsent ? (
-                <Badge tone={m.absenceReason === "EXEMPT" ? "info" : "warning"}>{ABSENCE_LABELS[m.absenceReason ?? "ABSENT"]}</Badge>
+                <Badge tone={m.absenceReason === "EXEMPT" ? "info" : "warning"}>
+                  {ABSENCE_LABELS[m.absenceReason ?? "ABSENT"]}
+                </Badge>
               ) : m.examPaper.gradingType === "GRADE" ? (
                 <span className="muted">—</span>
               ) : (
@@ -66,7 +70,9 @@ export function StudentMarksDrawer({
               m.grade ? (
                 <span title={m.gradeIsManual ? "Given by the teacher" : "From the grade scale"}>
                   <strong>{m.grade}</strong>
-                  {m.gradeIsManual && m.examPaper.gradingType === "MARKS" && <span className="muted small"> (set)</span>}
+                  {m.gradeIsManual && m.examPaper.gradingType === "MARKS" && (
+                    <span className="muted small"> (set)</span>
+                  )}
                 </span>
               ) : (
                 <span className="muted">—</span>

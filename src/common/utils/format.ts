@@ -57,7 +57,13 @@ export function formatDateTime(value: string | null | undefined) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return d.toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
 }
 
 /* A time of day from the API, "08:30:00" → "08:30" (as time inputs take it) */
@@ -102,7 +108,11 @@ export function formatMoney(amount: number | string | null | undefined, currency
 /* "₹" for INR, "$" for USD; the code itself when the device has no symbol for it */
 export const currencySymbol = (currency: string) => {
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).formatToParts(0).find(p => p.type === "currency")?.value ?? currency;
+    return (
+      new Intl.NumberFormat(undefined, { style: "currency", currency })
+        .formatToParts(0)
+        .find(p => p.type === "currency")?.value ?? currency
+    );
   } catch {
     return currency;
   }

@@ -24,7 +24,15 @@ import {
 import { enumLabel, formatDate, fullName } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
 import { EraseButton } from "@/modules/privacy";
-import { DrillName, EMPLOYMENT_KEYS, EMPLOYMENT_TEXT_KEYS, EmploymentFields, RecordHeader, employmentFrom, patchFrom } from "@/modules/users/shared";
+import {
+  DrillName,
+  EMPLOYMENT_KEYS,
+  EMPLOYMENT_TEXT_KEYS,
+  EmploymentFields,
+  RecordHeader,
+  employmentFrom,
+  patchFrom
+} from "@/modules/users/shared";
 import {
   updateTeacher,
   useTeacher,
@@ -52,7 +60,16 @@ export default function TeacherDetailPage() {
 
   const t = teacher.data;
   const name = t ? fullName(t.user) : "";
-  const header = <DrillHeader back="/users/teachers" backLabel="Back to teachers" title={<DrillName name={name} />} tabs={tabs} value={tab} onChange={setTab} />;
+  const header = (
+    <DrillHeader
+      back="/users/teachers"
+      backLabel="Back to teachers"
+      title={<DrillName name={name} />}
+      tabs={tabs}
+      value={tab}
+      onChange={setTab}
+    />
+  );
 
   if (teacher.error || (!teacher.isLoading && !t))
     return (
@@ -125,7 +142,13 @@ export default function TeacherDetailPage() {
                   { label: "Department", value: t.department },
                   { label: "Designation", value: t.designation },
                   { label: "Qualification", value: t.qualification },
-                  { label: "Experience", value: t.experienceYears !== null ? `${t.experienceYears} year${t.experienceYears === 1 ? "" : "s"}` : null },
+                  {
+                    label: "Experience",
+                    value:
+                      t.experienceYears !== null
+                        ? `${t.experienceYears} year${t.experienceYears === 1 ? "" : "s"}`
+                        : null
+                  },
                   { label: "Joined", value: formatDate(t.joiningDate) },
                   { label: "Employment type", value: enumLabel(t.employmentType) },
                   { label: "Blood group", value: t.bloodGroup },
@@ -134,7 +157,11 @@ export default function TeacherDetailPage() {
               />
               {can("users.accounts.update") && (
                 <div className="small muted" style={{ marginTop: 12 }}>
-                  Name, email and phone are on the account: edit them from <ButtonLink variant="link" to={`/users/${t.user.id}`}>the account page</ButtonLink>.
+                  Name, email and phone are on the account: edit them from{" "}
+                  <ButtonLink variant="link" to={`/users/${t.user.id}`}>
+                    the account page
+                  </ButtonLink>
+                  .
                 </div>
               )}
             </Card>
@@ -152,7 +179,11 @@ function AssignmentsPanel({ teacherId }: { teacherId: string }) {
   const { can } = useAuth();
   const list = useApiList<TeacherAssignment>("/academics/teacher-assignments", { teacherId, limit: 100 });
   /* Sections give the class name and who is class teacher or deputy */
-  const sections = useApiList<SectionRef>("/academics/sections", { limit: 100 }, { enabled: can("academics.sections.read") });
+  const sections = useApiList<SectionRef>(
+    "/academics/sections",
+    { limit: 100 },
+    { enabled: can("academics.sections.read") }
+  );
   const byId = new Map((sections.rows ?? []).map(s => [s.id, s]));
   const sectionName = (id: string, fallback: string) => {
     const s = byId.get(id);
@@ -175,7 +206,12 @@ function AssignmentsPanel({ teacherId }: { teacherId: string }) {
       title="Assignments"
       subtitle="Subjects taught in the selected academic year"
       actions={
-        <ButtonLink size="sm" variant="ghost" icon={<ExternalLink />} to={`/academics/curriculum?tab=teacher&teacher=${teacherId}`}>
+        <ButtonLink
+          size="sm"
+          variant="ghost"
+          icon={<ExternalLink />}
+          to={`/academics/curriculum?tab=teacher&teacher=${teacherId}`}
+        >
           Open in Academics
         </ButtonLink>
       }
@@ -221,7 +257,9 @@ function TimetablePanel({ teacherId }: { teacherId: string }) {
     <Card
       flush
       title="Timetable"
-      subtitle={g ? `${g.weeklyLessons} lesson${g.weeklyLessons === 1 ? "" : "s"} a week` : "The selected academic year"}
+      subtitle={
+        g ? `${g.weeklyLessons} lesson${g.weeklyLessons === 1 ? "" : "s"} a week` : "The selected academic year"
+      }
     >
       {grid.isLoading && (
         <div style={{ padding: 18 }}>
@@ -230,7 +268,11 @@ function TimetablePanel({ teacherId }: { teacherId: string }) {
       )}
       {grid.error && <ErrorState error={grid.error} onRetry={() => void grid.refetch()} />}
       {g && (g.periods.length === 0 || g.weeklyLessons === 0) && (
-        <EmptyState icon={<CalendarDays />} title="No lessons on the timetable" message="Lessons appear here once the timetable is built." />
+        <EmptyState
+          icon={<CalendarDays />}
+          title="No lessons on the timetable"
+          message="Lessons appear here once the timetable is built."
+        />
       )}
       {g && g.periods.length > 0 && g.weeklyLessons > 0 && (
         <div className="table-wrap">
@@ -290,7 +332,10 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
     designation: teacher.designation ?? ""
   };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string | number>) => updateTeacher(teacher.id, body, teacher.updatedAt), { invalidate: ["/users"] });
+  const save = useApiMutation(
+    (body: Record<string, string | number>) => updateTeacher(teacher.id, body, teacher.updatedAt),
+    { invalidate: ["/users"] }
+  );
 
   const close = () => {
     form.reset(original);
@@ -314,7 +359,10 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
       toast.success(res.message);
       onClose();
     } catch (e) {
-      form.setServerErrors(e, Object.fromEntries([...EMPLOYMENT_KEYS, "experienceYears", "department", "designation"].map(k => [k, k])));
+      form.setServerErrors(
+        e,
+        Object.fromEntries([...EMPLOYMENT_KEYS, "experienceYears", "department", "designation"].map(k => [k, k]))
+      );
     }
   };
 
@@ -344,7 +392,14 @@ function EditTeacherDrawer({ teacher, open, onClose }: { teacher: Teacher; open:
       >
         <EmploymentFields form={form} teacher />
         <div className="form-grid">
-          <TextInput label="Experience (years)" type="number" min={0} max={60} step={1} {...form.text("experienceYears")} />
+          <TextInput
+            label="Experience (years)"
+            type="number"
+            min={0}
+            max={60}
+            step={1}
+            {...form.text("experienceYears")}
+          />
           <TextInput label="Department" maxLength={100} placeholder="e.g. Science" {...form.text("department")} />
           <TextInput label="Designation" maxLength={100} placeholder="e.g. PGT Physics" {...form.text("designation")} />
         </div>

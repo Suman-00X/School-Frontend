@@ -1,5 +1,7 @@
 export function Spinner({ size = "md", label }: { size?: "md" | "lg"; label?: string }) {
-  return <span className={`spinner${size === "lg" ? " spinner-lg" : ""}`} role="status" aria-label={label ?? "Loading"} />;
+  return (
+    <span className={`spinner${size === "lg" ? " spinner-lg" : ""}`} role="status" aria-label={label ?? "Loading"} />
+  );
 }
 
 export function PageLoader({ label, full }: { label?: string; full?: boolean }) {

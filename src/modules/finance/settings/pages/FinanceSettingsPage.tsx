@@ -52,7 +52,12 @@ function RefundApprovalCard() {
   const settings = useFinanceSettings();
   const canEdit = can("finance.settings.manage");
   return (
-    <Card title="Refund approval" subtitle={settings.data?.updatedAt ? <LastChanged s={settings.data} /> : "Administrators' own refunds never need approval"}>
+    <Card
+      title="Refund approval"
+      subtitle={
+        settings.data?.updatedAt ? <LastChanged s={settings.data} /> : "Administrators' own refunds never need approval"
+      }
+    >
       {settings.error ? (
         <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : !settings.data ? (
@@ -108,7 +113,9 @@ function LimitForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: 
     return (
       <div className="stack-sm">
         <div style={{ fontSize: 20, fontWeight: 600 }} className="amount">
-          {settings.refundApprovalLimit > 0 ? money(settings.refundApprovalLimit) : "Every refund needs an administrator"}
+          {settings.refundApprovalLimit > 0
+            ? money(settings.refundApprovalLimit)
+            : "Every refund needs an administrator"}
         </div>
         <p className="small muted">{HELP} Only an administrator can change it.</p>
       </div>
@@ -125,7 +132,11 @@ function LimitForm({ settings, canEdit }: { settings: FinanceSettings; canEdit: 
             setError(null);
           }}
           error={error}
-          hint={value ? `Refunds above ${formatAmount(value)} wait for an administrator` : "Every accountant's refund waits for an administrator"}
+          hint={
+            value
+              ? `Refunds above ${formatAmount(value)} wait for an administrator`
+              : "Every accountant's refund waits for an administrator"
+          }
         />
       </div>
       <p className="small muted">{HELP} It applies per payment, or per student's credit.</p>
@@ -148,14 +159,21 @@ function PaymentDatesCard() {
   const { can } = useAuth();
   const settings = useFinanceSettings();
   return (
-    <Card title="Counter payment dates" subtitle={settings.data ? `Today at the school: ${formatDate(settings.data.today)}` : " "}>
+    <Card
+      title="Counter payment dates"
+      subtitle={settings.data ? `Today at the school: ${formatDate(settings.data.today)}` : " "}
+    >
       {settings.error ? (
         <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : !settings.data ? (
         <SkeletonBlock lines={3} />
       ) : (
         /* Keyed by the saved value: a save (here or elsewhere) starts the form from it again */
-        <BackdateForm key={settings.data.paymentBackdateDays} settings={settings.data} canEdit={can("finance.settings.manage")} />
+        <BackdateForm
+          key={settings.data.paymentBackdateDays}
+          settings={settings.data}
+          canEdit={can("finance.settings.manage")}
+        />
       )}
     </Card>
   );
@@ -176,13 +194,18 @@ function BackdateForm({ settings, canEdit }: { settings: FinanceSettings; canEdi
     setFormError(null);
     if (value === null || value > 365) return setError("A whole number of days, 0 to 365");
     setError(null);
-    update.mutate({ paymentBackdateDays: value }, { onSuccess: res => toast.success(res.message), onError: err => setFormError(errorMessage(err)) });
+    update.mutate(
+      { paymentBackdateDays: value },
+      { onSuccess: res => toast.success(res.message), onError: err => setFormError(errorMessage(err)) }
+    );
   };
 
   if (!canEdit)
     return (
       <div className="stack-sm">
-        <div style={{ fontSize: 20, fontWeight: 600 }}>{settings.paymentBackdateDays ? `Up to ${settings.paymentBackdateDays} day(s) back` : "Today only"}</div>
+        <div style={{ fontSize: 20, fontWeight: 600 }}>
+          {settings.paymentBackdateDays ? `Up to ${settings.paymentBackdateDays} day(s) back` : "Today only"}
+        </div>
         <p className="small muted">{DATES_HELP} Only an administrator can change it.</p>
       </div>
     );
@@ -199,7 +222,11 @@ function BackdateForm({ settings, canEdit }: { settings: FinanceSettings; canEdi
             setError(null);
           }}
           error={error ?? undefined}
-          hint={dirty ? "0: payments are dated today" : `The earliest date a cashier can pick today: ${formatDate(settings.earliestPaymentDate)}`}
+          hint={
+            dirty
+              ? "0: payments are dated today"
+              : `The earliest date a cashier can pick today: ${formatDate(settings.earliestPaymentDate)}`
+          }
         />
       </div>
       <p className="small muted">{DATES_HELP}</p>
@@ -243,12 +270,16 @@ function ProrataCard() {
             disabled={!canEdit || update.isPending}
             title={canEdit ? undefined : "Only an administrator can change it"}
             onChange={rule =>
-              update.mutate({ prorataRule: rule }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })
+              update.mutate(
+                { prorataRule: rule },
+                { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+              )
             }
             options={PRORATA_OPTIONS}
           />
           <p className="small muted">
-            Applies to invoices issued from now on, and to unpaid ones when the student&apos;s transport or hostel stay changes.
+            Applies to invoices issued from now on, and to unpaid ones when the student&apos;s transport or hostel stay
+            changes.
           </p>
         </div>
       )}

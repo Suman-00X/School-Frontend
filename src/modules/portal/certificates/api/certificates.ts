@@ -17,9 +17,11 @@ export type PortalCertificate = {
 export const certificatesPath = (studentId: string) => `${studentPath(studentId)}/certificates`;
 const certificatePath = (studentId: string, id: string) => `${certificatesPath(studentId)}/${id}`;
 
-export const portalCertificateDocument = (studentId: string, id: string) => api.get<{ html: string }>(`${certificatePath(studentId, id)}/document`);
+export const portalCertificateDocument = (studentId: string, id: string) =>
+  api.get<{ html: string }>(`${certificatePath(studentId, id)}/document`);
 
-export const portalCertificatePdf = (studentId: string, id: string) => api.blob("GET", `${certificatePath(studentId, id)}/pdf`);
+export const portalCertificatePdf = (studentId: string, id: string) =>
+  api.blob("GET", `${certificatePath(studentId, id)}/pdf`);
 
 export const downloadPortalCertificate = (studentId: string, c: PortalCertificate) =>
   api.download(`${certificatePath(studentId, c.id)}/pdf`, undefined, "certificate.pdf");

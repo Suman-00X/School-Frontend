@@ -37,7 +37,12 @@ const isBlank = (c: Cell) => !c.marks.trim() && !c.grade.trim() && !c.absence;
 const MARKS_RE = /^\d+(\.\d{1,2})?$/;
 
 /* What is wrong with a changed cell, or null. `grades`: the grades the paper's scale allows (null: any) */
-export function cellProblem(paper: ExamPaper, cell: Cell, original: Cell | undefined, grades: string[] | null): string | null {
+export function cellProblem(
+  paper: ExamPaper,
+  cell: Cell,
+  original: Cell | undefined,
+  grades: string[] | null
+): string | null {
   const c = norm(cell);
   if (isBlank(c)) {
     /* Emptying a saved entry clears it on save */

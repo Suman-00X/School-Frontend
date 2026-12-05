@@ -4,7 +4,22 @@ import { CalendarClock } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Button, Card, Checkbox, ErrorState, Field, FormActions, Page, PageHeader, RadioGroup, Skeleton, TextInput, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Button,
+  Card,
+  Checkbox,
+  ErrorState,
+  Field,
+  FormActions,
+  Page,
+  PageHeader,
+  RadioGroup,
+  Skeleton,
+  TextInput,
+  useConfirm,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatDate, relativeTime, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import {
@@ -33,7 +48,9 @@ export default function AttendancePolicyPage() {
       <PageHeader
         title="Attendance policy"
         subtitle={
-          (canEdit ? "How registers are taken across the school and how long they stay editable" : "How registers are taken and how long they stay editable. Only an administrator can change this.") +
+          (canEdit
+            ? "How registers are taken across the school and how long they stay editable"
+            : "How registers are taken and how long they stay editable. Only an administrator can change this.") +
           (policy.data ? ` · updated ${relativeTime(policy.data.updatedAt)}` : "")
         }
       />
@@ -52,7 +69,9 @@ export default function AttendancePolicyPage() {
 function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boolean }) {
   const toast = useToast();
   const confirm = useConfirm();
-  const save = useApiMutation(updateAttendancePolicy, { invalidate: [ATTENDANCE_POLICY_PATH, "/academics/attendance"] });
+  const save = useApiMutation(updateAttendancePolicy, {
+    invalidate: [ATTENDANCE_POLICY_PATH, "/academics/attendance"]
+  });
   const tomorrow = addDays(todayIso(), 1);
   const [from, setFrom] = useState(tomorrow);
   const [picked, setPicked] = useState<AttendanceMode | "">("");
@@ -61,7 +80,10 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
   /* What the chosen day would have without a change: the radio starts there */
   const before = policy ? modeOn(policy, from) : null;
   const mode = picked || before || "";
-  const scheduled = useMemo(() => [...(policy?.scheduled ?? [])].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom)), [policy]);
+  const scheduled = useMemo(
+    () => [...(policy?.scheduled ?? [])].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom)),
+    [policy]
+  );
   const changed = !!policy && !!mode && mode !== before;
 
   const schedule = async (e: FormEvent) => {
@@ -76,7 +98,9 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
     const ok = await confirm({
       title: `Take attendance ${modeLabel(mode as AttendanceMode).toLowerCase()} from ${formatDate(from)}?`,
       message: `From ${formatDate(from)} every class ${sentenceOf(mode as AttendanceMode)}. Registers already taken keep their meaning.${
-        later.length ? ` ${later.length === 1 ? "The change scheduled" : `The ${later.length} changes scheduled`} after that date ${later.length === 1 ? "is" : "are"} cancelled.` : ""
+        later.length
+          ? ` ${later.length === 1 ? "The change scheduled" : `The ${later.length} changes scheduled`} after that date ${later.length === 1 ? "is" : "are"} cancelled.`
+          : ""
       }`,
       confirmLabel: "Schedule change",
       tone: "primary"
@@ -107,12 +131,24 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
     if (ok)
       save.mutate(
         { mode: previous, modeEffectiveFrom: s.effectiveFrom },
-        { onSuccess: () => toast.success(`The change on ${formatDate(s.effectiveFrom)} is cancelled`), onError: err => toast.error(err) }
+        {
+          onSuccess: () => toast.success(`The change on ${formatDate(s.effectiveFrom)} is cancelled`),
+          onError: err => toast.error(err)
+        }
       );
   };
 
   return (
-    <Card title="Mode" subtitle={policy ? `Today: ${modeLabel(policy.mode).toLowerCase()}. The same for every class.` : <Skeleton width={220} height={12} />}>
+    <Card
+      title="Mode"
+      subtitle={
+        policy ? (
+          `Today: ${modeLabel(policy.mode).toLowerCase()}. The same for every class.`
+        ) : (
+          <Skeleton width={220} height={12} />
+        )
+      }
+    >
       <form className="stack" onSubmit={e => void schedule(e)} noValidate>
         <RadioGroup
           aria-label="Attendance mode"
@@ -136,7 +172,13 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
               }}
             />
             <FormActions error={error}>
-              <Button type="submit" variant="primary" icon={<CalendarClock />} loading={save.isPending} disabled={!changed}>
+              <Button
+                type="submit"
+                variant="primary"
+                icon={<CalendarClock />}
+                loading={save.isPending}
+                disabled={!changed}
+              >
                 Schedule change
               </Button>
             </FormActions>
@@ -172,7 +214,13 @@ function ModeCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: boo
   );
 }
 
-type Rules = { editWindowDays: string; principalOverrides: boolean; periodPresenceThreshold: string; lowAttendanceThreshold: string; lowAttendanceMinDays: string };
+type Rules = {
+  editWindowDays: string;
+  principalOverrides: boolean;
+  periodPresenceThreshold: string;
+  lowAttendanceThreshold: string;
+  lowAttendanceMinDays: string;
+};
 
 const rulesOf = (p?: AttendancePolicy): Rules => ({
   editWindowDays: p ? String(p.editWindowDays) : "",
@@ -203,16 +251,21 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
     setSeen(key);
   }
 
-  const periodWise = !!policy && (policy.mode === "PERIOD_WISE" || policy.scheduled.some(s => s.mode === "PERIOD_WISE"));
+  const periodWise =
+    !!policy && (policy.mode === "PERIOD_WISE" || policy.scheduled.some(s => s.mode === "PERIOD_WISE"));
   const disabled = !canEdit || !policy || save.isPending;
 
   const changes: AttendancePolicyChanges = {};
   if (policy) {
     if (values.editWindowDays !== original.editWindowDays) changes.editWindowDays = Number(values.editWindowDays);
-    if (values.principalOverrides !== original.principalOverrides) changes.overrideRoles = values.principalOverrides ? ["ADMIN", "PRINCIPAL"] : ["ADMIN"];
-    if (values.periodPresenceThreshold !== original.periodPresenceThreshold) changes.periodPresenceThreshold = Number(values.periodPresenceThreshold);
-    if (values.lowAttendanceThreshold !== original.lowAttendanceThreshold) changes.lowAttendanceThreshold = Number(values.lowAttendanceThreshold);
-    if (values.lowAttendanceMinDays !== original.lowAttendanceMinDays) changes.lowAttendanceMinDays = Number(values.lowAttendanceMinDays);
+    if (values.principalOverrides !== original.principalOverrides)
+      changes.overrideRoles = values.principalOverrides ? ["ADMIN", "PRINCIPAL"] : ["ADMIN"];
+    if (values.periodPresenceThreshold !== original.periodPresenceThreshold)
+      changes.periodPresenceThreshold = Number(values.periodPresenceThreshold);
+    if (values.lowAttendanceThreshold !== original.lowAttendanceThreshold)
+      changes.lowAttendanceThreshold = Number(values.lowAttendanceThreshold);
+    if (values.lowAttendanceMinDays !== original.lowAttendanceMinDays)
+      changes.lowAttendanceMinDays = Number(values.lowAttendanceMinDays);
   }
   const dirty = Object.keys(changes).length > 0;
   useUnsavedGuard(dirty);
@@ -226,11 +279,14 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
     e.preventDefault();
     const errs: Record<string, string> = {};
     const days = Number(values.editWindowDays);
-    if (values.editWindowDays.trim() === "" || !Number.isInteger(days) || days < 0 || days > 365) errs.editWindowDays = "A whole number of days from 0 to 365";
+    if (values.editWindowDays.trim() === "" || !Number.isInteger(days) || days < 0 || days > 365)
+      errs.editWindowDays = "A whole number of days from 0 to 365";
     const pct = Number(values.periodPresenceThreshold);
-    if (values.periodPresenceThreshold.trim() === "" || !Number.isInteger(pct) || pct < 1 || pct > 100) errs.periodPresenceThreshold = "A whole number from 1 to 100";
+    if (values.periodPresenceThreshold.trim() === "" || !Number.isInteger(pct) || pct < 1 || pct > 100)
+      errs.periodPresenceThreshold = "A whole number from 1 to 100";
     if (!wholeIn(values.lowAttendanceThreshold, 1, 100)) errs.lowAttendanceThreshold = "A whole number from 1 to 100";
-    if (!wholeIn(values.lowAttendanceMinDays, 1, 365)) errs.lowAttendanceMinDays = "A whole number of days from 1 to 365";
+    if (!wholeIn(values.lowAttendanceMinDays, 1, 365))
+      errs.lowAttendanceMinDays = "A whole number of days from 1 to 365";
     setErrors(errs);
     if (Object.keys(errs).length) {
       setFormError("Please correct the highlighted fields.");
@@ -272,7 +328,12 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
         <Field label="Who can change a locked register" hint="They give a reason, which is kept with the register">
           <div className="row" style={{ gap: 18 }}>
             <Checkbox label="Administrator" checked disabled />
-            <Checkbox label="Principal" checked={values.principalOverrides} disabled={disabled} onChange={e => set("principalOverrides", e.target.checked)} />
+            <Checkbox
+              label="Principal"
+              checked={values.principalOverrides}
+              disabled={disabled}
+              onChange={e => set("principalOverrides", e.target.checked)}
+            />
           </div>
         </Field>
         <TextInput
@@ -283,7 +344,11 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
           max={100}
           value={values.periodPresenceThreshold}
           disabled={disabled}
-          hint={periodWise ? "% of the day's periods a student must attend" : "Used only when attendance is taken by period (% of the day's periods)"}
+          hint={
+            periodWise
+              ? "% of the day's periods a student must attend"
+              : "Used only when attendance is taken by period (% of the day's periods)"
+          }
           error={errors.periodPresenceThreshold}
           onChange={e => set("periodPresenceThreshold", e.target.value)}
         />

@@ -23,8 +23,13 @@ export type TimetableGroup = {
   differs: boolean;
 };
 
-const slotOf = (p: ExamPaper): Slot => ({ examDate: p.examDate ?? "", startTime: hhmm(p.startTime), endTime: hhmm(p.endTime) });
-const sameSlot = (a: Slot, b: Slot) => a.examDate === b.examDate && a.startTime === b.startTime && a.endTime === b.endTime;
+const slotOf = (p: ExamPaper): Slot => ({
+  examDate: p.examDate ?? "",
+  startTime: hhmm(p.startTime),
+  endTime: hhmm(p.endTime)
+});
+const sameSlot = (a: Slot, b: Slot) =>
+  a.examDate === b.examDate && a.startTime === b.startTime && a.endTime === b.endTime;
 
 /* The exam's papers by class, then subject */
 export function groupPapers(papers: ExamPaper[], sections: Map<string, Section>): TimetableGroup[] {
@@ -54,7 +59,9 @@ export function groupPapers(papers: ExamPaper[], sections: Map<string, Section>)
   }
   return [...groups.values()]
     .map(g => ({ ...g, sectionNames: g.sectionNames.sort() }))
-    .sort((a, b) => a.classOrder - b.classOrder || a.className.localeCompare(b.className) || a.title.localeCompare(b.title));
+    .sort(
+      (a, b) => a.classOrder - b.classOrder || a.className.localeCompare(b.className) || a.title.localeCompare(b.title)
+    );
 }
 
 /* Every paper once, as the API takes it */
@@ -62,7 +69,11 @@ export const timetableBody = (groups: TimetableGroup[], slots: Record<string, Sl
   groups.flatMap(g => g.papers.map(p => ({ paperId: p.id, ...slots[g.key]! })));
 
 /* Client checks, keyed `${group.key}.examDate` etc.; closed: why a date is closed ("Weekly off") */
-export function validateTimetable(groups: TimetableGroup[], slots: Record<string, Slot>, closed: (date: string) => string | null) {
+export function validateTimetable(
+  groups: TimetableGroup[],
+  slots: Record<string, Slot>,
+  closed: (date: string) => string | null
+) {
   const e: Record<string, string> = {};
   for (const g of groups) {
     const s = slots[g.key];

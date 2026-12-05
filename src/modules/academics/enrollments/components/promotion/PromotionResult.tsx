@@ -1,5 +1,16 @@
 import { CheckCircle2 } from "lucide-react";
-import { Alert, Button, ButtonLink, Card, DataTable, EmptyState, FormActions, Kpi, Page, PageHeader } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  FormActions,
+  Kpi,
+  Page,
+  PageHeader
+} from "@/common/ui";
 import { studentLabel, type BulkPromotionResult, type Enrollment } from "../../api/enrollments";
 
 /* After the promotion: its counts, the students skipped, and undo or another section */
@@ -39,7 +50,8 @@ export function PromotionResult({
       </div>
       {result.deferred && (
         <Alert tone="info">
-          The students stay in {sourceName ?? "their section"} for the rest of {yearName} (attendance, marks, fees) and move when {toYearName} becomes the current year.
+          The students stay in {sourceName ?? "their section"} for the rest of {yearName} (attendance, marks, fees) and
+          move when {toYearName} becomes the current year.
         </Alert>
       )}
       <Card flush title="Skipped" subtitle={result.skipped.length ? "Nothing changed for these students" : undefined}>

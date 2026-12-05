@@ -74,7 +74,15 @@ export type PayrollRun = {
   withoutSalary?: { userId: string; name: string }[];
 };
 
-export type PayLine = { code: string; name: string; kind: ComponentKind; calculation: Calculation; value: number; amount: number; componentId: string | null };
+export type PayLine = {
+  code: string;
+  name: string;
+  kind: ComponentKind;
+  calculation: Calculation;
+  value: number;
+  amount: number;
+  componentId: string | null;
+};
 
 export type Payslip = {
   id: string;
@@ -106,16 +114,20 @@ export type Payslip = {
 };
 
 export const createComponent = (body: ComponentInput) => api.post<SalaryComponent>(COMPONENTS_PATH, body);
-export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string }) => api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
+export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string }) =>
+  api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
 export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${id}`);
 
 export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALARIES_PATH, body);
 
-export const runPayroll = (body: PayrollRunInput) => api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
-export const recalculateRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const runPayroll = (body: PayrollRunInput) =>
+  api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const recalculateRun = (id: string) =>
+  api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* A draft run made by mistake, with its draft payslips (a finalized run cannot be deleted) */
 export const deleteRun = (id: string) => api.delete<null>(`${RUNS_PATH}/${id}`);
-export const finalizeRun = (id: string) => api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const finalizeRun = (id: string) =>
+  api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 export const downloadPayslip = (id: string) => api.download(`${PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");
 
@@ -148,7 +160,10 @@ export function useRunPayslips(runId: string | undefined) {
 }
 
 /* Gross, deductions and net of a revision, as payroll computes them before loss of pay */
-export function revisionTotals(basic: number, lines: { kind: ComponentKind; calculation: Calculation; value: number }[]) {
+export function revisionTotals(
+  basic: number,
+  lines: { kind: ComponentKind; calculation: Calculation; value: number }[]
+) {
   let earnings = basic;
   let deductions = 0;
   for (const l of lines) {

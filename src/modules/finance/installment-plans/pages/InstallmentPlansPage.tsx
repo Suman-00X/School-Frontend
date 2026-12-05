@@ -4,7 +4,18 @@ import { CalendarRange, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Pagination,
+  SkeletonBlock,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { installmentsLabel, PLANS_PATH, removePlan, type InstallmentPlan } from "../api/installmentPlans";
 import { PlanDrawer } from "../components/PlanDrawer";
 import { PlanTimeline } from "../components/PlanTimeline";
@@ -87,8 +98,22 @@ export default function InstallmentPlansPage() {
                   </div>
                   {canManage && (
                     <div className="row-actions" onClick={e => e.stopPropagation()}>
-                      <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ plan: p })} aria-label={`Edit ${p.name}`} title="Edit" />
-                      <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(p)} aria-label={`Remove ${p.name}`} title="Remove" />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Pencil />}
+                        onClick={() => setDrawer({ plan: p })}
+                        aria-label={`Edit ${p.name}`}
+                        title="Edit"
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Trash2 />}
+                        onClick={() => void askRemove(p)}
+                        aria-label={`Remove ${p.name}`}
+                        title="Remove"
+                      />
                     </div>
                   )}
                 </div>

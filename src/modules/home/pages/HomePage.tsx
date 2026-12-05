@@ -28,7 +28,12 @@ const SETUP_PERMISSIONS = [
 ];
 
 const longDate = (iso: string) =>
-  new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
 
 /* SH-05 · Home, by what the person does (UX-010): families get a card per child (attendance
    today, fees with Pay, homework, diary), teachers their day (classes, registers to take,
@@ -43,7 +48,11 @@ export default function HomePage() {
 
   return (
     <Page>
-      <PageHeader title={firstName ? `${greeting()}, ${firstName}` : greeting()} documentTitle="Home" subtitle={longDate(overview.data?.today ?? todayIso())} />
+      <PageHeader
+        title={firstName ? `${greeting()}, ${firstName}` : greeting()}
+        documentTitle="Home"
+        subtitle={longDate(overview.data?.today ?? todayIso())}
+      />
       <div className="stack">
         {/* Absent teachers' periods still to plan today (ADMIN, PRINCIPAL); gone once all are planned */}
         <SubstitutionHighlight />

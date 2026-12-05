@@ -1,7 +1,24 @@
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Ban, MoreHorizontal, Plus, RotateCcw, Tags, Trash2 } from "lucide-react";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Field, Menu, MenuItem, PageIntro, RadioGroup, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  Field,
+  Menu,
+  MenuItem,
+  PageIntro,
+  RadioGroup,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import {
   CATEGORIES_PATH,
   MAX_POINTS,
@@ -36,10 +53,19 @@ export function CategoriesTab() {
   };
 
   const setActive = (c: BehaviourCategory, active: boolean) =>
-    toggle.mutate({ id: c.id, active }, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    toggle.mutate(
+      { id: c.id, active },
+      { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) }
+    );
 
   const drop = async (c: BehaviourCategory) => {
-    if (await confirm({ title: `Remove "${c.label}"?`, message: "No entry uses it, so it is removed from the list for good.", confirmLabel: "Remove" }))
+    if (
+      await confirm({
+        title: `Remove "${c.label}"?`,
+        message: "No entry uses it, so it is removed from the list for good.",
+        confirmLabel: "Remove"
+      })
+    )
       remove.mutate(c.id, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
   };
 
@@ -52,8 +78,22 @@ export function CategoriesTab() {
         const i = rows.indexOf(c);
         return (
           <div className="row" style={{ gap: 2, flexWrap: "nowrap" }} onClick={e => e.stopPropagation()}>
-            <Button size="sm" variant="ghost" icon={<ArrowUp />} aria-label="Move up" disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} />
-            <Button size="sm" variant="ghost" icon={<ArrowDown />} aria-label="Move down" disabled={i === rows.length - 1 || reorder.isPending} onClick={() => move(i, 1)} />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowUp />}
+              aria-label="Move up"
+              disabled={i === 0 || reorder.isPending}
+              onClick={() => move(i, -1)}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowDown />}
+              aria-label="Move down"
+              disabled={i === rows.length - 1 || reorder.isPending}
+              onClick={() => move(i, 1)}
+            />
           </div>
         );
       }
@@ -72,14 +112,28 @@ export function CategoriesTab() {
     { key: "polarity", header: "Used for", render: c => <span className="nowrap">{POLARITY_LABEL[c.polarity]}</span> },
     { key: "points", header: "Default points", align: "right", render: c => c.defaultPoints },
     { key: "inUse", header: "Entries", align: "right", render: c => c.inUse },
-    { key: "status", header: "Status", render: c => (c.active ? <Badge tone="success">Active</Badge> : <Badge>Deactivated</Badge>) },
+    {
+      key: "status",
+      header: "Status",
+      render: c => (c.active ? <Badge tone="success">Active</Badge> : <Badge>Deactivated</Badge>)
+    },
     {
       key: "actions",
       header: "",
       width: 48,
       render: c => (
         <div onClick={e => e.stopPropagation()}>
-          <Menu trigger={open => <Button variant="ghost" size="sm" icon={<MoreHorizontal />} aria-label="Category actions" onClick={open} />}>
+          <Menu
+            trigger={open => (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<MoreHorizontal />}
+                aria-label="Category actions"
+                onClick={open}
+              />
+            )}
+          >
             {close => (
               <>
                 {c.active ? (
@@ -131,7 +185,10 @@ export function CategoriesTab() {
 
   return (
     <>
-      <PageIntro actions={addButton}>What remarks are about, in the order teachers pick from. Points are earned on appreciation and lost on concerns. Open one to change it.</PageIntro>
+      <PageIntro actions={addButton}>
+        What remarks are about, in the order teachers pick from. Points are earned on appreciation and lost on concerns.
+        Open one to change it.
+      </PageIntro>
       <Card flush>
         <DataTable
           rows={list.data}
@@ -141,7 +198,14 @@ export function CategoriesTab() {
           onRetry={() => void list.refetch()}
           onRowClick={c => setEditing({ category: c })}
           columns={columns}
-          empty={<EmptyState icon={<Tags />} title="No categories" message="Add what your teachers write remarks about." actions={addButton} />}
+          empty={
+            <EmptyState
+              icon={<Tags />}
+              title="No categories"
+              message="Add what your teachers write remarks about."
+              actions={addButton}
+            />
+          }
         />
       </Card>
       <CategoryDialog open={!!editing} category={editing?.category ?? null} onClose={() => setEditing(null)} />
@@ -151,7 +215,15 @@ export function CategoriesTab() {
 
 type Values = { label: string; description: string; polarity: CategoryPolarity; defaultPoints: string };
 
-function CategoryDialog({ open, category, onClose }: { open: boolean; category: BehaviourCategory | null; onClose: () => void }) {
+function CategoryDialog({
+  open,
+  category,
+  onClose
+}: {
+  open: boolean;
+  category: BehaviourCategory | null;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>({ label: "", description: "", polarity: "NEUTRAL", defaultPoints: "1" });
   const { values, errors } = form;
@@ -162,7 +234,12 @@ function CategoryDialog({ open, category, onClose }: { open: boolean; category: 
   const fill = useEffectEvent(() => {
     form.reset(
       category
-        ? { label: category.label, description: category.description ?? "", polarity: category.polarity, defaultPoints: String(category.defaultPoints) }
+        ? {
+            label: category.label,
+            description: category.description ?? "",
+            polarity: category.polarity,
+            defaultPoints: String(category.defaultPoints)
+          }
         : { label: "", description: "", polarity: "NEUTRAL", defaultPoints: "1" }
     );
   });
@@ -176,10 +253,16 @@ function CategoryDialog({ open, category, onClose }: { open: boolean; category: 
     const points = Number(values.defaultPoints);
     const errs: Record<string, string> = {};
     if (!values.label.trim()) errs.label = "Name the category";
-    if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS) errs.defaultPoints = `Whole points from 0 to ${MAX_POINTS}`;
+    if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS)
+      errs.defaultPoints = `Whole points from 0 to ${MAX_POINTS}`;
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
-    const body = { label: values.label.trim(), description: values.description.trim(), polarity: values.polarity, defaultPoints: points };
+    const body = {
+      label: values.label.trim(),
+      description: values.description.trim(),
+      polarity: values.polarity,
+      defaultPoints: points
+    };
     const done = (res: { message: string }) => {
       toast.success(res.message);
       onClose();
@@ -211,9 +294,21 @@ function CategoryDialog({ open, category, onClose }: { open: boolean; category: 
     >
       <form id="category-form" className="stack" onSubmit={submit} noValidate>
         <TextInput label="Name" required maxLength={60} {...form.text("label")} placeholder="e.g. Sports & games" />
-        <Textarea label="Description" rows={2} maxLength={300} {...form.text("description")} placeholder="Optional: what teachers should file here" />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={300}
+          {...form.text("description")}
+          placeholder="Optional: what teachers should file here"
+        />
         <Field label="Used for" required>
-          <RadioGroup name="polarity" aria-label="Used for" options={POLARITIES} value={values.polarity} onChange={v => form.set("polarity", v)} />
+          <RadioGroup
+            name="polarity"
+            aria-label="Used for"
+            options={POLARITIES}
+            value={values.polarity}
+            onChange={v => form.set("polarity", v)}
+          />
         </Field>
         <TextInput
           label="Default points"
@@ -226,7 +321,9 @@ function CategoryDialog({ open, category, onClose }: { open: boolean; category: 
           error={errors.defaultPoints}
           hint="Earned on an appreciation, lost on a concern or incident, unless the teacher changes them"
         />
-        {category && category.inUse > 0 && <p className="small muted">{category.inUse} entries use this category; a new name shows on them too.</p>}
+        {category && category.inUse > 0 && (
+          <p className="small muted">{category.inUse} entries use this category; a new name shows on them too.</p>
+        )}
       </form>
     </Dialog>
   );

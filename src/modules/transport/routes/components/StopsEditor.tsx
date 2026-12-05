@@ -30,7 +30,8 @@ export function StopsEditor({
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
 
-  const patch = (key: string, change: Partial<StopRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...change } : r)));
+  const patch = (key: string, change: Partial<StopRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...change } : r)));
   const move = (from: number, to: number) => {
     if (to < 0 || to >= rows.length || from === to) return;
     const next = [...rows];
@@ -40,7 +41,11 @@ export function StopsEditor({
   };
 
   const drop = (targetKey: string) => {
-    if (dragKey && dragKey !== targetKey) move(rows.findIndex(r => r.key === dragKey), rows.findIndex(r => r.key === targetKey));
+    if (dragKey && dragKey !== targetKey)
+      move(
+        rows.findIndex(r => r.key === dragKey),
+        rows.findIndex(r => r.key === targetKey)
+      );
     setDragKey(null);
     setOverKey(null);
   };
@@ -81,7 +86,12 @@ export function StopsEditor({
             setOverKey(null);
           }}
         >
-          <span className="stop-handle" title="Drag to reorder" onPointerDown={() => setDragKey(r.key)} onPointerUp={() => !overKey && setDragKey(null)}>
+          <span
+            className="stop-handle"
+            title="Drag to reorder"
+            onPointerDown={() => setDragKey(r.key)}
+            onPointerUp={() => !overKey && setDragKey(null)}
+          >
             <GripVertical size={14} />
             {i + 1}
           </span>
@@ -147,7 +157,15 @@ export function StopsEditor({
             {r.id ? r.assignedCount : <span className="muted">New</span>}
           </span>
           <span className="stop-actions">
-            <Button size="sm" variant="ghost" icon={<ArrowUp />} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move stop ${i + 1} up`} title="Move up" />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowUp />}
+              disabled={i === 0}
+              onClick={() => move(i, i - 1)}
+              aria-label={`Move stop ${i + 1} up`}
+              title="Move up"
+            />
             <Button
               size="sm"
               variant="ghost"
@@ -164,13 +182,24 @@ export function StopsEditor({
               disabled={r.assignedCount > 0 || rows.length === 1}
               onClick={() => onChange(rows.filter(x => x.key !== r.key))}
               aria-label={`Delete stop ${i + 1}`}
-              title={r.assignedCount > 0 ? "Students use this stop: move or end their seats first" : rows.length === 1 ? "A route needs at least one stop" : "Delete stop"}
+              title={
+                r.assignedCount > 0
+                  ? "Students use this stop: move or end their seats first"
+                  : rows.length === 1
+                    ? "A route needs at least one stop"
+                    : "Delete stop"
+              }
             />
           </span>
         </div>
       ))}
       <div className="row-between">
-        <Button size="sm" icon={<Plus />} onClick={() => onChange([...rows, blankStop()])} disabled={rows.length >= 100}>
+        <Button
+          size="sm"
+          icon={<Plus />}
+          onClick={() => onChange([...rows, blankStop()])}
+          disabled={rows.length >= 100}
+        >
           Add stop
         </Button>
         <span className={`small ${errors.stops ? "field-error" : "muted"}`} role={errors.stops ? "alert" : undefined}>

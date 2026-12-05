@@ -42,10 +42,12 @@ export function IssueOptionsDialog({
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (values.issuedOn && values.issuedOn > today) errs.issuedOn = "can't be in the future";
-    if (values.issuedOn && values.issuedOn < addDays(todayIso(), -365)) errs.issuedOn = "must be within the last 365 days";
+    if (values.issuedOn && values.issuedOn < addDays(todayIso(), -365))
+      errs.issuedOn = "must be within the last 365 days";
     if (backdated && !values.backdateReason.trim()) errs.backdateReason = "Say why the loan is recorded late";
     if (values.dueDate && values.dueDate < today) errs.dueDate = "can't be in the past";
-    if (values.dueDate && values.issuedOn && values.dueDate < values.issuedOn) errs.dueDate = "can't be before the issue date";
+    if (values.dueDate && values.issuedOn && values.dueDate < values.issuedOn)
+      errs.dueDate = "can't be before the issue date";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
     onSave({
@@ -80,7 +82,13 @@ export function IssueOptionsDialog({
             {...form.text("issuedOn")}
             hint="Blank: today. Earlier dates record a loan after the fact"
           />
-          <TextInput label="Due on" type="date" min={values.issuedOn && values.issuedOn > today ? values.issuedOn : today} {...form.text("dueDate")} hint="Blank: from the circulation rule" />
+          <TextInput
+            label="Due on"
+            type="date"
+            min={values.issuedOn && values.issuedOn > today ? values.issuedOn : today}
+            {...form.text("dueDate")}
+            hint="Blank: from the circulation rule"
+          />
         </div>
         <Textarea
           label="Why it is back-dated"

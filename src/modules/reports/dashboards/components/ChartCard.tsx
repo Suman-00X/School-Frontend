@@ -32,7 +32,13 @@ export function ChartCard({
       className="chart-card"
       actions={
         table && (
-          <Button size="sm" variant="ghost" icon={asTable ? <ChartColumn /> : <Table2 />} onClick={() => setAsTable(t => !t)} aria-pressed={asTable}>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={asTable ? <ChartColumn /> : <Table2 />}
+            onClick={() => setAsTable(t => !t)}
+            aria-pressed={asTable}
+          >
             {asTable ? "Chart" : "Table"}
           </Button>
         )

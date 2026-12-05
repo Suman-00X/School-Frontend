@@ -2,7 +2,22 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import { Badge, Button, Checkbox, DescriptionList, Dialog, EmptyState, RadioGroup, Select, Skeleton, Spinner, Stepper, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  DescriptionList,
+  Dialog,
+  EmptyState,
+  RadioGroup,
+  Select,
+  Skeleton,
+  Spinner,
+  Stepper,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { isApiError } from "@/common/api";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";
@@ -28,7 +43,13 @@ const STEPS = ["Fee structure", "Who", "Dates", "Confirm"];
    safe: invoices already issued for an installment are skipped. A large generation (more
    than 200 students) is queued as a background run: the dialog follows its progress, and the
    run goes on if the dialog is closed (AUD-021). */
-export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClose: () => void; structureId?: string }) {
+export function GenerateInvoicesDialog({
+  onClose,
+  structureId: preset
+}: {
+  onClose: () => void;
+  structureId?: string;
+}) {
   const toast = useToast();
   const navigate = useNavigate();
   const structures = useStructureOptions();
@@ -53,7 +74,14 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   const done = run.data?.status === "COMPLETED" ? run.data : null;
   /* A finished run's summary has no invoice list */
   const result: Omit<GenerationResult, "invoices"> | null =
-    issued ?? (done && { runId: done.id, created: done.created, skipped: done.skipped, throughDate: done.throughDate, byPlan: done.byPlan ?? [] });
+    issued ??
+    (done && {
+      runId: done.id,
+      created: done.created,
+      skipped: done.skipped,
+      throughDate: done.throughDate,
+      byPlan: done.byPlan ?? []
+    });
   const following = runId !== null && !result;
 
   /* The background run finished: say so and refresh what shows invoices */
@@ -61,7 +89,8 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
     if (runStatus !== "COMPLETED") return;
     toast.success("Invoice generation finished");
     void queryClient.invalidateQueries({
-      predicate: q => typeof q.queryKey[0] === "string" && FINANCE_READS.some(p => (q.queryKey[0] as string).startsWith(p))
+      predicate: q =>
+        typeof q.queryKey[0] === "string" && FINANCE_READS.some(p => (q.queryKey[0] as string).startsWith(p))
     });
   }, [runStatus, queryClient, toast]);
 
@@ -72,13 +101,21 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   const generate = useInvoiceMutation(generateInvoices);
 
   const structureOptions = useMemo(
-    () => structures.options.map(o => ({ ...o, description: classes.byId.get(structures.byId.get(o.value)?.classId ?? "")?.className })),
+    () =>
+      structures.options.map(o => ({
+        ...o,
+        description: classes.byId.get(structures.byId.get(o.value)?.classId ?? "")?.className
+      })),
     [structures.options, structures.byId, classes.byId]
   );
 
   /* Transport and hostel structures for every class bill whoever has a seat or a bed */
   const users =
-    structure?.kind === "TRANSPORT" ? "Everyone with a bus seat" : structure?.kind === "HOSTEL" ? "Everyone with a hostel bed" : null;
+    structure?.kind === "TRANSPORT"
+      ? "Everyone with a bus seat"
+      : structure?.kind === "HOSTEL"
+        ? "Everyone with a hostel bed"
+        : null;
   const scopeLabel =
     scope === "CLASS"
       ? users && !className
@@ -180,7 +217,14 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
   );
 
   return (
-    <Dialog open onClose={onClose} title="Generate invoices" wide footer={footer} footerStatus={result || following ? null : error}>
+    <Dialog
+      open
+      onClose={onClose}
+      title="Generate invoices"
+      wide
+      footer={footer}
+      footerStatus={result || following ? null : error}
+    >
       {following ? (
         runStatus === "FAILED" ? (
           <EmptyState
@@ -192,7 +236,10 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
           <div className="stack" style={{ minHeight: 200 }}>
             <div className="row-between">
               <span className="row">
-                <Spinner /> {runStatus === "RUNNING" ? `${run.data?.studentsDone ?? 0} of ${run.data?.studentsTotal ?? 0} student(s) billed` : "Waiting to start"}
+                <Spinner />{" "}
+                {runStatus === "RUNNING"
+                  ? `${run.data?.studentsDone ?? 0} of ${run.data?.studentsTotal ?? 0} student(s) billed`
+                  : "Waiting to start"}
               </span>
               <strong>{progress}%</strong>
             </div>
@@ -200,7 +247,8 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
               <div style={{ width: `${progress}%` }} />
             </div>
             <div className="small muted">
-              {run.data?.created ?? 0} invoice(s) issued so far. This runs in the background: you can close this dialog and the invoices keep being issued.
+              {run.data?.created ?? 0} invoice(s) issued so far. This runs in the background: you can close this dialog
+              and the invoices keep being issued.
             </div>
           </div>
         )
@@ -256,7 +304,11 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
                 }}
                 options={[
                   users && !className
-                    ? { value: "CLASS", label: users, description: "Billed by month from their assignments or allocations" }
+                    ? {
+                        value: "CLASS",
+                        label: users,
+                        description: "Billed by month from their assignments or allocations"
+                      }
                     : {
                         value: "CLASS",
                         label: `Whole ${className ?? "class"}`,
@@ -299,12 +351,15 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
                             onChange={() => toggleStudent(r.studentId)}
                             label={
                               <span>
-                                {r.student.user.firstName} {r.student.user.lastName} <span className="muted small">{r.student.admissionNumber}</span>
+                                {r.student.user.firstName} {r.student.user.lastName}{" "}
+                                <span className="muted small">{r.student.admissionNumber}</span>
                               </span>
                             }
                           />
                         ))}
-                    {!roster.isLoading && !rosterRows.length && <span className="muted">No active students in this section.</span>}
+                    {!roster.isLoading && !rosterRows.length && (
+                      <span className="muted">No active students in this section.</span>
+                    )}
                   </div>
                   <div className="field-message field-error" role={fieldErrors.studentIds ? "alert" : undefined}>
                     {fieldErrors.studentIds}
@@ -323,7 +378,13 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
                 hint="Leave empty for the whole year"
                 error={fieldErrors.throughDate}
               />
-              <TextInput type="date" label="Issue date" value={issueDate} onChange={e => setIssueDate(e.target.value)} error={fieldErrors.issueDate} />
+              <TextInput
+                type="date"
+                label="Issue date"
+                value={issueDate}
+                onChange={e => setIssueDate(e.target.value)}
+                error={fieldErrors.issueDate}
+              />
               <Textarea
                 label="Notes"
                 fieldClassName="span-2"

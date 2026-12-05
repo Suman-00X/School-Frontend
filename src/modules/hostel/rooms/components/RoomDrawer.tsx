@@ -7,9 +7,25 @@ import { RoomStatusBadge } from "../../shared/components/Badges";
 import { floorLabel, ROOM_STATUS_LABELS, ROOM_STATUSES, type RoomStatus } from "../../shared/utils/format";
 import { createRoom, updateRoom, type Room, type RoomInput } from "../api/rooms";
 
-type Values = { roomNumber: string; floor: string; capacity: string; roomType: string; monthlyFee: string; status: RoomStatus; description: string };
+type Values = {
+  roomNumber: string;
+  floor: string;
+  capacity: string;
+  roomType: string;
+  monthlyFee: string;
+  status: RoomStatus;
+  description: string;
+};
 
-const EMPTY: Values = { roomNumber: "", floor: "", capacity: "", roomType: "", monthlyFee: "", status: "AVAILABLE", description: "" };
+const EMPTY: Values = {
+  roomNumber: "",
+  floor: "",
+  capacity: "",
+  roomType: "",
+  monthlyFee: "",
+  status: "AVAILABLE",
+  description: ""
+};
 
 const toValues = (r: Room): Values => ({
   roomNumber: r.roomNumber,
@@ -24,7 +40,12 @@ const toValues = (r: Room): Values => ({
 const STATUS_OPTIONS = ROOM_STATUSES.map(s => ({
   value: s,
   label: ROOM_STATUS_LABELS[s],
-  description: s === "AVAILABLE" ? "Takes residents" : s === "MAINTENANCE" ? "Keeps its residents, takes no new ones" : "No residents now or later"
+  description:
+    s === "AVAILABLE"
+      ? "Takes residents"
+      : s === "MAINTENANCE"
+        ? "Keeps its residents, takes no new ones"
+        : "No residents now or later"
 }));
 
 /* Refusals that belong to one field */
@@ -76,7 +97,8 @@ export function RoomDrawer({
     if (values.floor.trim() !== before.floor) out.floor = values.floor.trim() === "" ? null : Number(values.floor);
     if (values.capacity.trim() !== before.capacity) out.capacity = Number(values.capacity);
     if (values.roomType.trim() !== before.roomType) out.roomType = values.roomType.trim();
-    if (values.monthlyFee.trim() !== before.monthlyFee) out.monthlyFee = values.monthlyFee.trim() ? Number(values.monthlyFee) : 0;
+    if (values.monthlyFee.trim() !== before.monthlyFee)
+      out.monthlyFee = values.monthlyFee.trim() ? Number(values.monthlyFee) : 0;
     if (values.status !== before.status) out.status = values.status;
     if (values.description.trim() !== before.description) out.description = values.description.trim();
     return out;
@@ -118,13 +140,19 @@ export function RoomDrawer({
       onClose();
     };
     if (!room) {
-      const body: RoomInput = { hostelId, roomNumber: values.roomNumber.trim(), capacity: Number(values.capacity), status: values.status };
+      const body: RoomInput = {
+        hostelId,
+        roomNumber: values.roomNumber.trim(),
+        capacity: Number(values.capacity),
+        status: values.status
+      };
       if (values.floor.trim()) body.floor = Number(values.floor);
       if (values.roomType.trim()) body.roomType = values.roomType.trim();
       if (values.monthlyFee.trim()) body.monthlyFee = Number(values.monthlyFee);
       if (values.description.trim()) body.description = values.description.trim();
       create.mutate(body, { onSuccess: done, onError });
-    } else if (changes && Object.keys(changes).length) update.mutate({ id: room.id, ...changes }, { onSuccess: done, onError });
+    } else if (changes && Object.keys(changes).length)
+      update.mutate({ id: room.id, ...changes }, { onSuccess: done, onError });
   };
 
   const title = room ? `Room ${room.roomNumber}` : "New room";
@@ -155,7 +183,13 @@ export function RoomDrawer({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="room-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!changes && !Object.keys(changes).length}>
+          <Button
+            type="submit"
+            form="room-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!changes && !Object.keys(changes).length}
+          >
             {room ? "Save changes" : "Add room"}
           </Button>
         </>
@@ -163,8 +197,21 @@ export function RoomDrawer({
     >
       <form id="room-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Room number" required autoFocus={!room} maxLength={20} placeholder="e.g. A-101" {...form.text("roomNumber")} />
-          <TextInput label="Floor" type="number" inputMode="numeric" hint="0 is the ground floor" {...form.text("floor")} />
+          <TextInput
+            label="Room number"
+            required
+            autoFocus={!room}
+            maxLength={20}
+            placeholder="e.g. A-101"
+            {...form.text("roomNumber")}
+          />
+          <TextInput
+            label="Floor"
+            type="number"
+            inputMode="numeric"
+            hint="0 is the ground floor"
+            {...form.text("floor")}
+          />
           <TextInput
             label="Beds"
             type="number"
@@ -185,10 +232,23 @@ export function RoomDrawer({
             error={errors.roomType}
             hint="Pick one in use or type a new one"
           />
-          <TextInput label={`Monthly fee (${currency})`} type="number" inputMode="decimal" min={0} step="0.01" hint="Stored for reference; not invoiced" {...form.text("monthlyFee")} />
+          <TextInput
+            label={`Monthly fee (${currency})`}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            hint="Stored for reference; not invoiced"
+            {...form.text("monthlyFee")}
+          />
         </div>
         <Field label="Status" error={errors.status}>
-          <RadioGroup aria-label="Status" options={STATUS_OPTIONS} value={values.status} onChange={v => form.set("status", v)} />
+          <RadioGroup
+            aria-label="Status"
+            options={STATUS_OPTIONS}
+            value={values.status}
+            onChange={v => form.set("status", v)}
+          />
         </Field>
         <Textarea label="Description" rows={2} maxLength={1000} {...form.text("description")} />
       </form>

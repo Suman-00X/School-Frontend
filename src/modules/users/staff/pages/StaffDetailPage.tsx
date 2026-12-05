@@ -33,7 +33,16 @@ import {
   employmentFrom,
   patchFrom
 } from "@/modules/users/shared";
-import { STAFF_PROFILE_KEYS, STAFF_ROLE_INFO, deactivateStaffMember, mayKeepStaff, updateStaffMember, useStaffMember, type StaffMember, type StaffRole } from "../api/staff";
+import {
+  STAFF_PROFILE_KEYS,
+  STAFF_ROLE_INFO,
+  deactivateStaffMember,
+  mayKeepStaff,
+  updateStaffMember,
+  useStaffMember,
+  type StaffMember,
+  type StaffRole
+} from "../api/staff";
 import { StaffDocuments } from "../components/StaffDocuments";
 import { StaffProfileFields } from "../components/StaffProfileFields";
 
@@ -76,7 +85,16 @@ export default function StaffDetailPage() {
       toast.error(e);
     }
   };
-  const header = <DrillHeader back="/users/staff" backLabel="Back to staff" title={<DrillName name={name} />} tabs={tabs} value={tab} onChange={setTab} />;
+  const header = (
+    <DrillHeader
+      back="/users/staff"
+      backLabel="Back to staff"
+      title={<DrillName name={name} />}
+      tabs={tabs}
+      value={tab}
+      onChange={setTab}
+    />
+  );
 
   if (staff.error || (!staff.isLoading && !s))
     return (
@@ -133,7 +151,12 @@ export default function StaffDetailPage() {
               </Button>
             )}
             {can("users.staff.deactivate") && keeps && s?.user.id !== me?.account.id && (
-              <Button icon={<UserX />} variant="danger" loading={deactivate.isPending} onClick={() => void onDeactivate()}>
+              <Button
+                icon={<UserX />}
+                variant="danger"
+                loading={deactivate.isPending}
+                onClick={() => void onDeactivate()}
+              >
                 Deactivate
               </Button>
             )}
@@ -185,7 +208,11 @@ export default function StaffDetailPage() {
               title="Access"
               actions={
                 can("administration.access.manage") && (
-                  <ButtonLink size="sm" icon={<ShieldCheck />} to={`/administration/access/assignments?userId=${s.user.id}`}>
+                  <ButtonLink
+                    size="sm"
+                    icon={<ShieldCheck />}
+                    to={`/administration/access/assignments?userId=${s.user.id}`}
+                  >
                     Manage access
                   </ButtonLink>
                 )
@@ -204,9 +231,15 @@ const PROFILE_KEYS = [...STAFF_PROFILE_KEYS, ...EMPLOYMENT_KEYS];
 /* Profile fields only; the role is fixed and the person fields live on the account (AD-06) */
 function EditStaffDrawer({ staff, open, onClose }: { staff: StaffMember; open: boolean; onClose: () => void }) {
   const toast = useToast();
-  const original = { designation: staff.designation ?? "", department: staff.department ?? "", ...employmentFrom(staff) };
+  const original = {
+    designation: staff.designation ?? "",
+    department: staff.department ?? "",
+    ...employmentFrom(staff)
+  };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string>) => updateStaffMember(staff.id, body, staff.updatedAt), { invalidate: ["/users"] });
+  const save = useApiMutation((body: Record<string, string>) => updateStaffMember(staff.id, body, staff.updatedAt), {
+    invalidate: ["/users"]
+  });
 
   const close = () => {
     form.reset(original);

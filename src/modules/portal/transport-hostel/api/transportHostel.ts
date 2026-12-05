@@ -12,7 +12,15 @@ export type MyTransport = {
     startDate: string;
     endDate: string | null;
     route: { id: string; name: string; code: string };
-    stop: { id: string; name: string; sequence: number; landmark: string | null; pickupTime: string | null; dropTime: string | null; monthlyFee: number | null };
+    stop: {
+      id: string;
+      name: string;
+      sequence: number;
+      landmark: string | null;
+      pickupTime: string | null;
+      dropTime: string | null;
+      monthlyFee: number | null;
+    };
     vehicle: { registrationNumber: string; make: string | null; model: string | null; status: string } | null;
     driver: Contact;
     attendant: Contact;
@@ -26,7 +34,14 @@ export type HostelStay = {
   toDate: string | null;
   bedNumber: number;
   hostel: { id: string; name: string; code: string; address: string | null; contactPhone: string | null };
-  room: { id: string; roomNumber: string; floor: number | null; roomType: string | null; monthlyFee: number | null; status: string };
+  room: {
+    id: string;
+    roomNumber: string;
+    floor: number | null;
+    roomType: string | null;
+    monthlyFee: number | null;
+    status: string;
+  };
   warden: Contact;
 };
 

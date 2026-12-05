@@ -6,7 +6,13 @@ import { useApiGet, useApiList, useSchoolCurrency } from "@/common/hooks";
 import { Button, DataTable, DescriptionList, Drawer, ErrorState, SkeletonBlock, type Column } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
 import { PhaseBadge } from "../../shared/components/Badges";
-import { END_REASON_LABELS, floorLabel, resourceTypeLabel, SOURCE_LABELS, studentName } from "../../shared/utils/format";
+import {
+  END_REASON_LABELS,
+  floorLabel,
+  resourceTypeLabel,
+  SOURCE_LABELS,
+  studentName
+} from "../../shared/utils/format";
 import { RESOURCE_ASSIGNMENTS_PATH, type ResourceAssignment } from "../../resource-assignments/api/resourceAssignments";
 import { ALLOCATIONS_PATH, type Allocation } from "../api/allocations";
 import { CancelBookingDialog, EditDatesDialog, TransferDialog, VacateDialog } from "./AllocationDialogs";
@@ -16,18 +22,38 @@ type Dialog = "dates" | "transfer" | "vacate" | "cancel" | null;
 const resourceColumns: Column<ResourceAssignment>[] = [
   { key: "name", header: "Resource", render: r => <strong>{r.resource.name}</strong> },
   { key: "type", header: "Type", render: r => resourceTypeLabel(r.resource) },
-  { key: "dates", header: "Dates", render: r => <span className="nowrap">{formatDate(r.fromDate)} – {r.toDate ? formatDate(r.toDate) : "open"}</span> },
+  {
+    key: "dates",
+    header: "Dates",
+    render: r => (
+      <span className="nowrap">
+        {formatDate(r.fromDate)} – {r.toDate ? formatDate(r.toDate) : "open"}
+      </span>
+    )
+  },
   { key: "phase", header: "", render: r => <PhaseBadge phase={r.phase} /> }
 ];
 
 /* HO-02 allocation drawer: facts, the stay it continues, resources tied to the bed, and the
    actions of its phase (upcoming: dates, transfer, cancel; current: extend, transfer, vacate) */
-export function AllocationDrawer({ id, onClose, onOpen }: { id: string | null; onClose: () => void; onOpen: (id: string) => void }) {
+export function AllocationDrawer({
+  id,
+  onClose,
+  onOpen
+}: {
+  id: string | null;
+  onClose: () => void;
+  onOpen: (id: string) => void;
+}) {
   const { can } = useAuth();
   const currency = useSchoolCurrency();
   const q = useApiGet<Allocation>(id ? `${ALLOCATIONS_PATH}/${id}` : null);
   const canSeeResources = can("hostel.resourceAssignments.read");
-  const resources = useApiList<ResourceAssignment>(RESOURCE_ASSIGNMENTS_PATH, { allocationId: id ?? undefined, limit: 50 }, { enabled: !!id && canSeeResources });
+  const resources = useApiList<ResourceAssignment>(
+    RESOURCE_ASSIGNMENTS_PATH,
+    { allocationId: id ?? undefined, limit: 50 },
+    { enabled: !!id && canSeeResources }
+  );
   const [dialog, setDialog] = useState<Dialog>(null);
   const a = q.data;
   const canManage = can("hostel.allocations.manage");
@@ -75,7 +101,13 @@ export function AllocationDrawer({ id, onClose, onOpen }: { id: string | null; o
             )}
           </span>
         }
-        footerStatus={canManage && a && !open ? <span className="muted">Nothing more to do: this stay is {a.phase === "CANCELLED" ? "cancelled" : "over"}</span> : null}
+        footerStatus={
+          canManage && a && !open ? (
+            <span className="muted">
+              Nothing more to do: this stay is {a.phase === "CANCELLED" ? "cancelled" : "over"}
+            </span>
+          ) : null
+        }
         footer={footer}
       >
         {q.error ? (
@@ -88,7 +120,11 @@ export function AllocationDrawer({ id, onClose, onOpen }: { id: string | null; o
               items={[
                 {
                   label: "Hostel",
-                  value: can("hostel.hostels.read") ? <Link to={`/hostel/hostels/${a.hostel.id}`}>{a.hostel.name}</Link> : a.hostel.name
+                  value: can("hostel.hostels.read") ? (
+                    <Link to={`/hostel/hostels/${a.hostel.id}`}>{a.hostel.name}</Link>
+                  ) : (
+                    a.hostel.name
+                  )
                 },
                 { label: "Room and bed", value: `Room ${a.room.roomNumber}, bed ${a.bedNumber}` },
                 { label: "Floor", value: floorLabel(a.room.floor) },
@@ -96,10 +132,21 @@ export function AllocationDrawer({ id, onClose, onOpen }: { id: string | null; o
                 { label: "First night", value: formatDate(a.fromDate) },
                 { label: "Last night", value: a.toDate ? formatDate(a.toDate) : "No end date" },
                 { label: "How", value: SOURCE_LABELS[a.source] ?? a.source },
-                { label: "Ended by", value: a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : null, hidden: !a.endReason },
-                { label: "Room fee", value: a.room.monthlyFee ? `${formatMoney(a.room.monthlyFee, currency)} a month` : null },
+                {
+                  label: "Ended by",
+                  value: a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : null,
+                  hidden: !a.endReason
+                },
+                {
+                  label: "Room fee",
+                  value: a.room.monthlyFee ? `${formatMoney(a.room.monthlyFee, currency)} a month` : null
+                },
                 { label: "Student code", value: <span className="mono">{a.student.studentCode}</span> },
-                { label: "Notes", value: a.notes ? <span style={{ whiteSpace: "pre-line" }}>{a.notes}</span> : null, wide: true }
+                {
+                  label: "Notes",
+                  value: a.notes ? <span style={{ whiteSpace: "pre-line" }}>{a.notes}</span> : null,
+                  wide: true
+                }
               ]}
             />
             {a.previousAllocationId && (
@@ -128,7 +175,11 @@ export function AllocationDrawer({ id, onClose, onOpen }: { id: string | null; o
         )}
       </Drawer>
       <EditDatesDialog allocation={dialog === "dates" ? (a ?? null) : null} onClose={() => setDialog(null)} />
-      <TransferDialog allocation={dialog === "transfer" ? (a ?? null) : null} onClose={() => setDialog(null)} onDone={next => onOpen(next.id)} />
+      <TransferDialog
+        allocation={dialog === "transfer" ? (a ?? null) : null}
+        onClose={() => setDialog(null)}
+        onDone={next => onOpen(next.id)}
+      />
       <VacateDialog allocation={dialog === "vacate" ? (a ?? null) : null} onClose={() => setDialog(null)} />
       <CancelBookingDialog allocation={dialog === "cancel" ? (a ?? null) : null} onClose={() => setDialog(null)} />
     </>

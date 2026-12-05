@@ -3,7 +3,13 @@ import type { ClassSectionPick } from "../hooks/useClassSectionPick";
 import "./setup.css";
 
 /* The class dropdown with the class's sections as tabs beside it (for a filter bar) */
-export function ClassSectionPicker({ pick, onPick }: { pick: ClassSectionPick; onPick: (classId: string, sectionId: string) => void }) {
+export function ClassSectionPicker({
+  pick,
+  onPick
+}: {
+  pick: ClassSectionPick;
+  onPick: (classId: string, sectionId: string) => void;
+}) {
   const { classes, classId, className, classSections, sectionId, isLoading } = pick;
   return (
     <>

@@ -3,7 +3,19 @@ import { Archive, ArchiveRestore, CalendarCheck, MoreHorizontal, Pencil, Plus } 
 import type { AcademicYear } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageHeader, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageHeader,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import {
   ACADEMIC_YEARS_PATH,
@@ -43,7 +55,10 @@ export default function AcademicYearsPage() {
   const makeCurrent = useAcademicYearMutation(updateAcademicYear, { everything: () => true });
   const archive = useAcademicYearMutation(archiveAcademicYear, { everything: () => true });
   const restore = useAcademicYearMutation(restoreAcademicYear, { everything: () => true });
-  const handlers = { onSuccess: (res: { message: string }) => toast.success(res.message), onError: (e: unknown) => toast.error(e) };
+  const handlers = {
+    onSuccess: (res: { message: string }) => toast.success(res.message),
+    onError: (e: unknown) => toast.error(e)
+  };
 
   const current = list.rows?.find(y => y.isCurrent);
 
@@ -89,18 +104,40 @@ export default function AcademicYearsPage() {
   const rowActions = (y: AcademicYearRecord) => {
     const canEdit = canUpdate && !y.archivedAt;
     const items = [
-      canUpdate && !y.isCurrent && !y.archivedAt && { label: "Make current", icon: <CalendarCheck />, run: () => void askMakeCurrent(y) },
-      canArchive && !y.archivedAt && !y.isCurrent && { label: "Archive", icon: <Archive />, run: () => void askArchive(y), danger: true },
+      canUpdate &&
+        !y.isCurrent &&
+        !y.archivedAt && { label: "Make current", icon: <CalendarCheck />, run: () => void askMakeCurrent(y) },
+      canArchive &&
+        !y.archivedAt &&
+        !y.isCurrent && { label: "Archive", icon: <Archive />, run: () => void askArchive(y), danger: true },
       canArchive && y.archivedAt && { label: "Unarchive", icon: <ArchiveRestore />, run: () => void askRestore(y) }
     ].filter(Boolean) as { label: string; icon: ReactNode; run: () => void; danger?: boolean }[];
     if (!canEdit && !items.length) return null;
     return (
       <div className="row-actions" onClick={e => e.stopPropagation()}>
         {canEdit && (
-          <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ year: y })} aria-label={`Edit ${y.yearName}`} title="Edit" />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Pencil />}
+            onClick={() => setDrawer({ year: y })}
+            aria-label={`Edit ${y.yearName}`}
+            title="Edit"
+          />
         )}
         {items.length > 0 && (
-          <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${y.yearName}`} title="More" />}>
+          <Menu
+            trigger={toggle => (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<MoreHorizontal />}
+                onClick={toggle}
+                aria-label={`More actions for ${y.yearName}`}
+                title="More"
+              />
+            )}
+          >
             {close =>
               items.map(i => (
                 <MenuItem
@@ -185,7 +222,11 @@ export default function AcademicYearsPage() {
               )
             },
             { key: "weeklyOffDays", header: "Weekly off", render: y => offDaysLabel(y.weeklyOffDays, y.offSaturdays) },
-            { key: "description", header: "Description", render: y => <span className="muted">{y.description || "—"}</span> },
+            {
+              key: "description",
+              header: "Description",
+              render: y => <span className="muted">{y.description || "—"}</span>
+            },
             { key: "actions", header: "", align: "right", width: 84, render: rowActions }
           ]}
         />
@@ -196,7 +237,13 @@ export default function AcademicYearsPage() {
         onMakeCurrent={y => void askMakeCurrent(y)}
         onArchive={y => void askArchive(y)}
       />
-      <AcademicYearDrawer open={!!drawer} year={drawer?.year ?? null} draft={drawer?.draft} canEdit={canUpdate} onClose={() => setDrawer(null)} />
+      <AcademicYearDrawer
+        open={!!drawer}
+        year={drawer?.year ?? null}
+        draft={drawer?.draft}
+        canEdit={canUpdate}
+        onClose={() => setDrawer(null)}
+      />
     </Page>
   );
 }

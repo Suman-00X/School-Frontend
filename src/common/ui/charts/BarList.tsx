@@ -47,9 +47,21 @@ export function BarList({
             </span>
             <span className="hbar-track">
               {/* The fill's share of the track leaves room for the value at its tip */}
-              <span className="hbar-fill" style={{ width: it.value ? `calc((100% - 64px) * ${(it.value ?? 0) / top})` : 0, background: it.color ?? color }} />
+              <span
+                className="hbar-fill"
+                style={{
+                  width: it.value ? `calc((100% - 64px) * ${(it.value ?? 0) / top})` : 0,
+                  background: it.color ?? color
+                }}
+              />
               <span className="hbar-value">{it.display ?? (it.value === null ? "—" : formatValue(it.value))}</span>
-              {mark && <span className="hbar-mark" style={{ left: `calc((100% - 64px) * ${Math.min(1, mark.value / top)})` }} title={mark.label} />}
+              {mark && (
+                <span
+                  className="hbar-mark"
+                  style={{ left: `calc((100% - 64px) * ${Math.min(1, mark.value / top)})` }}
+                  title={mark.label}
+                />
+              )}
             </span>
             {hover === it.key && it.note && (
               <div className="chart-tooltip" style={{ top: "100%", left: "30%" }} role="status">

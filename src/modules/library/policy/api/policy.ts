@@ -11,4 +11,6 @@ export type PolicyChanges = ApiBody<"/library/policy", "patch">;
 export const usePolicy = () => useApiGet<LibraryPolicy>(POLICY_PATH);
 
 export const useUpdatePolicy = () =>
-  useApiMutation((body: PolicyChanges) => api.patch<LibraryPolicy>(POLICY_PATH, body), { invalidate: [POLICY_PATH, "/library/borrowers"] });
+  useApiMutation((body: PolicyChanges) => api.patch<LibraryPolicy>(POLICY_PATH, body), {
+    invalidate: [POLICY_PATH, "/library/borrowers"]
+  });

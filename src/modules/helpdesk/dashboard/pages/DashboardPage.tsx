@@ -1,5 +1,17 @@
 import { useApiGet, useListParams } from "@/common/hooks";
-import { BarList, Card, ColumnChart, ErrorState, Legend, Page, StackedBar, StatTile, StatTiles, TextInput, seriesColor } from "@/common/ui";
+import {
+  BarList,
+  Card,
+  ColumnChart,
+  ErrorState,
+  Legend,
+  Page,
+  StackedBar,
+  StatTile,
+  StatTiles,
+  TextInput,
+  seriesColor
+} from "@/common/ui";
 import { formatDate, monthLabel } from "@/common/utils/format";
 import { priorityLabel, typeLabel } from "../../shared/api/helpdesk";
 import "../../shared/components/helpdesk.css";
@@ -36,10 +48,26 @@ export default function DashboardPage() {
     <Page>
       <div className="stack">
         <div className="filter-bar" style={{ padding: 0 }}>
-          <TextInput label="Raised from" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="Raised from"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            max={params.to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
           <span className="small muted" style={{ alignSelf: "center" }}>
-            {d ? `Tickets raised ${formatDate(d.range.from)} – ${formatDate(d.range.to)}; open is as of now` : "Loading…"}
+            {d
+              ? `Tickets raised ${formatDate(d.range.from)} – ${formatDate(d.range.to)}; open is as of now`
+              : "Loading…"}
           </span>
         </div>
 
@@ -50,9 +78,27 @@ export default function DashboardPage() {
         ) : (
           <>
             <StatTiles>
-              <StatTile loading={loading} label="Open now" value={o?.total.toLocaleString()} hint={o && (o.unassigned ? `${o.unassigned} not assigned` : o.total ? "All assigned" : "Nothing waiting")} hintTone={o?.unassigned ? "warn" : undefined} />
-              <StatTile loading={loading} label="Raised in range" value={d?.volume.raised.toLocaleString()} hint={d && `${d.volume.anonymous} anonymous`} />
-              <StatTile loading={loading} label="Resolved in range" value={d?.volume.resolved.toLocaleString()} hint={d && `${d.volume.closed} closed · ${d.volume.withdrawn} withdrawn`} />
+              <StatTile
+                loading={loading}
+                label="Open now"
+                value={o?.total.toLocaleString()}
+                hint={
+                  o && (o.unassigned ? `${o.unassigned} not assigned` : o.total ? "All assigned" : "Nothing waiting")
+                }
+                hintTone={o?.unassigned ? "warn" : undefined}
+              />
+              <StatTile
+                loading={loading}
+                label="Raised in range"
+                value={d?.volume.raised.toLocaleString()}
+                hint={d && `${d.volume.anonymous} anonymous`}
+              />
+              <StatTile
+                loading={loading}
+                label="Resolved in range"
+                value={d?.volume.resolved.toLocaleString()}
+                hint={d && `${d.volume.closed} closed · ${d.volume.withdrawn} withdrawn`}
+              />
               <StatTile
                 loading={loading}
                 label="Satisfaction"
@@ -74,18 +120,32 @@ export default function DashboardPage() {
                     <ColumnChart
                       ariaLabel="Tickets raised and resolved by month"
                       series={MONTH_SERIES}
-                      data={(d?.monthly ?? []).map(m => ({ label: monthLabel(m.month, "short"), values: { raised: m.raised, resolved: m.resolved } }))}
+                      data={(d?.monthly ?? []).map(m => ({
+                        label: monthLabel(m.month, "short"),
+                        values: { raised: m.raised, resolved: m.resolved }
+                      }))}
                       empty="No tickets in this range"
                     />
                   }
-                  table={<MiniTable head={["Month", "Raised", "Resolved"]} rows={(d?.monthly ?? []).map(m => [monthLabel(m.month, "short"), m.raised, m.resolved])} />}
+                  table={
+                    <MiniTable
+                      head={["Month", "Raised", "Resolved"]}
+                      rows={(d?.monthly ?? []).map(m => [monthLabel(m.month, "short"), m.raised, m.resolved])}
+                    />
+                  }
                 />
               </div>
               <ChartCard
                 title="Open now by status"
                 loading={loading}
                 minHeight={120}
-                chart={o && o.total ? <StackedBar ariaLabel="Open tickets by status" segments={openSegments} /> : <p className="muted">Nothing open.</p>}
+                chart={
+                  o && o.total ? (
+                    <StackedBar ariaLabel="Open tickets by status" segments={openSegments} />
+                  ) : (
+                    <p className="muted">Nothing open.</p>
+                  )
+                }
                 table={<MiniTable head={["Status", "Tickets"]} rows={openSegments.map(x => [x.label, x.value])} />}
               />
               <ChartCard
@@ -96,11 +156,17 @@ export default function DashboardPage() {
                 chart={
                   <BarList
                     ariaLabel="Ratings by number of stars"
-                    items={[...(s?.distribution ?? [])].reverse().map(r => ({ key: String(r.stars), label: `${r.stars} star${r.stars === 1 ? "" : "s"}`, value: r.count }))}
+                    items={[...(s?.distribution ?? [])].reverse().map(r => ({
+                      key: String(r.stars),
+                      label: `${r.stars} star${r.stars === 1 ? "" : "s"}`,
+                      value: r.count
+                    }))}
                     empty="No ratings yet"
                   />
                 }
-                table={<MiniTable head={["Stars", "Ratings"]} rows={(s?.distribution ?? []).map(r => [r.stars, r.count])} />}
+                table={
+                  <MiniTable head={["Stars", "Ratings"]} rows={(s?.distribution ?? []).map(r => [r.stars, r.count])} />
+                }
               />
               <ChartCard
                 title="By category"
@@ -132,15 +198,28 @@ export default function DashboardPage() {
                 chart={
                   <div className="stack">
                     <div className="section-title">Type</div>
-                    <BarList ariaLabel="Tickets raised by type" items={(d?.byType ?? []).map(x => ({ key: x.key, label: typeLabel(x.key), value: x.raised }))} />
+                    <BarList
+                      ariaLabel="Tickets raised by type"
+                      items={(d?.byType ?? []).map(x => ({ key: x.key, label: typeLabel(x.key), value: x.raised }))}
+                    />
                     <div className="section-title">Priority</div>
-                    <BarList ariaLabel="Tickets raised by priority" items={(d?.byPriority ?? []).map(x => ({ key: x.key, label: priorityLabel(x.key), value: x.raised }))} />
+                    <BarList
+                      ariaLabel="Tickets raised by priority"
+                      items={(d?.byPriority ?? []).map(x => ({
+                        key: x.key,
+                        label: priorityLabel(x.key),
+                        value: x.raised
+                      }))}
+                    />
                   </div>
                 }
                 table={
                   <MiniTable
                     head={["Type or priority", "Raised"]}
-                    rows={[...(d?.byType ?? []).map(x => [typeLabel(x.key), x.raised]), ...(d?.byPriority ?? []).map(x => [`${priorityLabel(x.key)} priority`, x.raised])]}
+                    rows={[
+                      ...(d?.byType ?? []).map(x => [typeLabel(x.key), x.raised]),
+                      ...(d?.byPriority ?? []).map(x => [`${priorityLabel(x.key)} priority`, x.raised])
+                    ]}
                   />
                 }
               />

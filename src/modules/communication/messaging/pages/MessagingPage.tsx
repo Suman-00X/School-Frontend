@@ -33,7 +33,8 @@ export default function MessagingPage({ section }: { section: MessagingSection }
         }}
       />
     );
-  else if ((needsSettings && !settings.data) || (needsTemplates && !templates.data)) body = <SkeletonBlock lines={10} />;
+  else if ((needsSettings && !settings.data) || (needsTemplates && !templates.data))
+    body = <SkeletonBlock lines={10} />;
   else if (section === "sender") body = <SenderSection settings={settings.data!} />;
   else if (section === "templates") body = <TemplatesSection templates={templates.data!} settings={settings.data!} />;
   else body = <FallbackSection key={JSON.stringify(settings.data!.routes)} settings={settings.data!} />;

@@ -1,6 +1,17 @@
 import { isApiError } from "@/common/api";
-import { emptyPerson, personPayload, validatePerson, type PersonValues, type UserSummary } from "@/modules/users/shared";
-import { emptyParentProfile, parentProfilePayload, validateParentProfile, type ParentProfileValues } from "@/modules/users/parents";
+import {
+  emptyPerson,
+  personPayload,
+  validatePerson,
+  type PersonValues,
+  type UserSummary
+} from "@/modules/users/shared";
+import {
+  emptyParentProfile,
+  parentProfilePayload,
+  validateParentProfile,
+  type ParentProfileValues
+} from "@/modules/users/parents";
 import type { AdmissionParent, ParentRelation } from "../../api/students";
 
 export const STEPS = ["Student", "Parents", "Enrollment", "Consents", "Review"];
@@ -56,7 +67,9 @@ export function validateCards(cards: ParentCard[], studentEmail: string): { card
   bump(studentEmail.trim().toLowerCase());
   for (const c of cards) if (c.mode === "new") bump(c.person.email.trim().toLowerCase());
   const phones = new Map<string, number>();
-  for (const c of cards) if (c.mode === "new" && c.person.phone.trim()) phones.set(mobileKey(c.person.phone), (phones.get(mobileKey(c.person.phone)) ?? 0) + 1);
+  for (const c of cards)
+    if (c.mode === "new" && c.person.phone.trim())
+      phones.set(mobileKey(c.person.phone), (phones.get(mobileKey(c.person.phone)) ?? 0) + 1);
   const seen = new Set<string>();
 
   let ok = true;
@@ -146,19 +159,29 @@ export function routeAdmissionError(
 
   const msg = err.message;
   /* AUD-013: another parent already has a new parent's mobile number: link that parent instead */
-  if (err.status === 409 && (err.details.some(d => d.reason === "PARENT_PHONE_TAKEN") || /mobile number of/i.test(msg))) {
+  if (
+    err.status === 409 &&
+    (err.details.some(d => d.reason === "PARENT_PHONE_TAKEN") || /mobile number of/i.test(msg))
+  ) {
     const hits = ctx.cards
       .map((c, i) => ({ i, c }))
-      .filter(({ c }) => c.mode === "new" && c.person.phone.trim() && mobileKey(msg).includes(mobileKey(c.person.phone)));
-    const targets = hits.length ? hits : ctx.cards.map((c, i) => ({ i, c })).filter(({ c }) => c.mode === "new" && c.person.phone.trim());
-    for (const { i } of targets) card(i).errors.phone = "belongs to another parent: pick them as an existing parent instead";
+      .filter(
+        ({ c }) => c.mode === "new" && c.person.phone.trim() && mobileKey(msg).includes(mobileKey(c.person.phone))
+      );
+    const targets = hits.length
+      ? hits
+      : ctx.cards.map((c, i) => ({ i, c })).filter(({ c }) => c.mode === "new" && c.person.phone.trim());
+    for (const { i } of targets)
+      card(i).errors.phone = "belongs to another parent: pick them as an existing parent instead";
     r.message = msg;
     at(1);
     return r;
   }
   if (err.status === 409 && /email/i.test(msg)) {
     const student = ctx.studentEmail.trim().toLowerCase();
-    const newCards = ctx.cards.map((c, i) => ({ i, email: c.person.email.trim().toLowerCase(), mode: c.mode })).filter(c => c.mode === "new");
+    const newCards = ctx.cards
+      .map((c, i) => ({ i, email: c.person.email.trim().toLowerCase(), mode: c.mode }))
+      .filter(c => c.mode === "new");
     const parentHit = newCards.find(c => ctx.knownParentEmails.has(c.email) || ctx.knownStudentEmails.has(c.email));
     if (!newCards.length || ctx.knownStudentEmails.has(student) || ctx.knownParentEmails.has(student)) {
       r.person.email = "already belongs to another account";

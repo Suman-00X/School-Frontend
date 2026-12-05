@@ -8,7 +8,8 @@ import { dateSpan, dayCount } from "../../shared/utils/format";
 const INVALIDATE = [LEAVE_REQUESTS_PATH, "/hr/leave-balances", "/hr/staff-attendance"];
 
 const who = (r: LeaveRequest) => [r.user?.firstName, r.user?.lastName].filter(Boolean).join(" ") || "this employee";
-const what = (r: LeaveRequest) => `${r.leaveType?.name ?? "Leave"}, ${dateSpan(r.fromDate, r.toDate)} (${r.halfDay ? "half day" : dayCount(r.days)})`;
+const what = (r: LeaveRequest) =>
+  `${r.leaveType?.name ?? "Leave"}, ${dateSpan(r.fromDate, r.toDate)} (${r.halfDay ? "half day" : dayCount(r.days)})`;
 
 /* A 409 means someone else got there first: refresh the row and close */
 const isStale = (err: unknown) => isApiError(err) && err.status === 409;
@@ -96,7 +97,15 @@ export function DecisionDialog({
 }
 
 /* Cancel anyone's pending or approved request (HR administrators) */
-export function CancelLeaveDialog({ request, onClose, onDone }: { request: LeaveRequest | null; onClose: () => void; onDone?: (r: LeaveRequest) => void }) {
+export function CancelLeaveDialog({
+  request,
+  onClose,
+  onDone
+}: {
+  request: LeaveRequest | null;
+  onClose: () => void;
+  onDone?: (r: LeaveRequest) => void;
+}) {
   const toast = useToast();
   const [reason, setReason] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -108,7 +117,9 @@ export function CancelLeaveDialog({ request, onClose, onDone }: { request: Leave
       { id: request.id, reason: reason.trim() || undefined },
       {
         onSuccess: res => {
-          const cleared = res.data.clearedDates?.length ? ` Removed from attendance: ${dayCount(res.data.clearedDates.length)}.` : "";
+          const cleared = res.data.clearedDates?.length
+            ? ` Removed from attendance: ${dayCount(res.data.clearedDates.length)}.`
+            : "";
           toast.success(`${res.message}.${cleared}`);
           onDone?.(res.data);
           onClose();
@@ -144,7 +155,15 @@ export function CancelLeaveDialog({ request, onClose, onDone }: { request: Leave
             Cancel <strong>{who(request)}</strong>'s request for {what(request)}?
             {request.status === "APPROVED" && " This removes the leave marks from staff attendance."}
           </p>
-          <Textarea label="Reason" rows={3} maxLength={500} autoFocus value={reason} hint="Optional. The employee sees this" onChange={e => setReason(e.target.value)} />
+          <Textarea
+            label="Reason"
+            rows={3}
+            maxLength={500}
+            autoFocus
+            value={reason}
+            hint="Optional. The employee sees this"
+            onChange={e => setReason(e.target.value)}
+          />
         </div>
       )}
     </Dialog>

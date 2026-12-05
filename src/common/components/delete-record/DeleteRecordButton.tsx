@@ -42,7 +42,14 @@ export function DeleteRecordButton({
     });
   };
   return (
-    <Button variant="danger" icon={<Trash2 />} loading={run.isPending} disabled={disabled} title={title} onClick={() => void ask()}>
+    <Button
+      variant="danger"
+      icon={<Trash2 />}
+      loading={run.isPending}
+      disabled={disabled}
+      title={title}
+      onClick={() => void ask()}
+    >
       Delete
     </Button>
   );

@@ -3,7 +3,18 @@ import { Check, ListChecks, Plus, RotateCcw, X } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Badge, Button, Card, FormActions, Select, Switch, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  FormActions,
+  Select,
+  Switch,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
   ACTION_TYPES,
@@ -75,7 +86,14 @@ function FollowUpItem({ followUp: f, readOnly }: { followUp: FollowUp; readOnly:
       }
     );
   const cancel = async () => {
-    if (await confirm({ title: "Cancel this follow-up?", message: `${f.actionType} won't be done. You can reopen it later.`, confirmLabel: "Cancel follow-up" })) act({ status: "CANCELLED" });
+    if (
+      await confirm({
+        title: "Cancel this follow-up?",
+        message: `${f.actionType} won't be done. You can reopen it later.`,
+        confirmLabel: "Cancel follow-up"
+      })
+    )
+      act({ status: "CANCELLED" });
   };
   const changeable = f.canChange && !readOnly;
 
@@ -95,12 +113,24 @@ function FollowUpItem({ followUp: f, readOnly }: { followUp: FollowUp; readOnly:
                 <Button size="sm" icon={<Check />} onClick={() => setCompleting(true)}>
                   Mark done
                 </Button>
-                <Button size="sm" variant="ghost" icon={<X />} onClick={() => void cancel()} loading={save.isPending && save.variables?.status === "CANCELLED"}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<X />}
+                  onClick={() => void cancel()}
+                  loading={save.isPending && save.variables?.status === "CANCELLED"}
+                >
                   Cancel
                 </Button>
               </>
             ) : (
-              <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => act({ status: "OPEN" })} loading={save.isPending}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<RotateCcw />}
+                onClick={() => act({ status: "OPEN" })}
+                loading={save.isPending}
+              >
                 Reopen
               </Button>
             )}
@@ -132,7 +162,14 @@ function FollowUpItem({ followUp: f, readOnly }: { followUp: FollowUp; readOnly:
             act({ status: "DONE", ...(outcome.trim() && { outcome: outcome.trim() }) }, () => setCompleting(false));
           }}
         >
-          <Textarea label="Outcome" rows={2} maxLength={2000} value={outcome} onChange={e => setOutcome(e.target.value)} placeholder="Optional: how it went (staff only)" />
+          <Textarea
+            label="Outcome"
+            rows={2}
+            maxLength={2000}
+            value={outcome}
+            onChange={e => setOutcome(e.target.value)}
+            placeholder="Optional: how it went (staff only)"
+          />
           <FormActions>
             <Button onClick={() => setCompleting(false)}>Back</Button>
             <Button variant="primary" type="submit" loading={save.isPending}>
@@ -151,10 +188,20 @@ function FollowUpForm({ remark, onDone }: { remark: RemarkDetail; onDone: () => 
   const toast = useToast();
   const userId = useAuth().session?.user.id;
   const assignees = useAssignees();
-  const form = useForm<Values>({ actionType: "", assignedTo: userId ?? "", dueDate: "", note: "", sharedWithFamily: false });
+  const form = useForm<Values>({
+    actionType: "",
+    assignedTo: userId ?? "",
+    dueDate: "",
+    note: "",
+    sharedWithFamily: false
+  });
   const { values } = form;
   const add = useApiMutation(addFollowUp, { invalidate: INVALIDATE });
-  const options = (assignees.data ?? []).map(p => ({ value: p.id, label: personName(p), description: p.id === userId ? "You" : undefined }));
+  const options = (assignees.data ?? []).map(p => ({
+    value: p.id,
+    label: personName(p),
+    description: p.id === userId ? "You" : undefined
+  }));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -182,13 +229,35 @@ function FollowUpForm({ remark, onDone }: { remark: RemarkDetail; onDone: () => 
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <div className="form-grid">
-        <Select label="Action" required creatable {...form.text("actionType")} options={ACTION_TYPES} placeholder="Pick or type an action" />
-        <Select label="Assigned to" {...form.text("assignedTo")} options={options} placeholder={assignees.isLoading ? "Loading staff…" : "Me"} />
+        <Select
+          label="Action"
+          required
+          creatable
+          {...form.text("actionType")}
+          options={ACTION_TYPES}
+          placeholder="Pick or type an action"
+        />
+        <Select
+          label="Assigned to"
+          {...form.text("assignedTo")}
+          options={options}
+          placeholder={assignees.isLoading ? "Loading staff…" : "Me"}
+        />
         <TextInput label="Due by" type="date" min={remark.occurredOn} {...form.text("dueDate")} />
       </div>
-      <Textarea label="Note" rows={2} maxLength={1000} {...form.text("note")} placeholder="Optional: what to do or ask (staff only)" />
+      <Textarea
+        label="Note"
+        rows={2}
+        maxLength={1000}
+        {...form.text("note")}
+        placeholder="Optional: what to do or ask (staff only)"
+      />
       <Switch
-        label={remark.staffOnly ? "This entry is staff-only, so the follow-up can't be shared" : "Share with the family (they see the action, due date and status, not the note or the outcome)"}
+        label={
+          remark.staffOnly
+            ? "This entry is staff-only, so the follow-up can't be shared"
+            : "Share with the family (they see the action, due date and status, not the note or the outcome)"
+        }
         checked={values.sharedWithFamily}
         disabled={remark.staffOnly}
         onChange={v => form.set("sharedWithFamily", v)}

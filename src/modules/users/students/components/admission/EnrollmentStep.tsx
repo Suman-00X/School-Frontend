@@ -19,7 +19,11 @@ export function EnrollmentStep({
   onChange: (change: Partial<EnrollmentValues>) => void;
 }) {
   const classes = useClasses();
-  const sections = useSections(values.classId || null, values.academicYearId, !!values.classId && !!values.academicYearId);
+  const sections = useSections(
+    values.classId || null,
+    values.academicYearId,
+    !!values.classId && !!values.academicYearId
+  );
   const sectionRows = sections.data?.rows ?? [];
 
   return (
@@ -53,10 +57,22 @@ export function EnrollmentStep({
           label="Section"
           required
           disabled={!values.classId || sections.isLoading}
-          placeholder={sections.isLoading ? "Loading…" : values.classId && !sectionRows.length ? "No sections in this year" : "Choose a section"}
+          placeholder={
+            sections.isLoading
+              ? "Loading…"
+              : values.classId && !sectionRows.length
+                ? "No sections in this year"
+                : "Choose a section"
+          }
           options={sectionRows.map(s => ({
             value: s.id,
-            label: [s.sectionName, s.capacity && `capacity ${s.capacity}`, s.classTeacher && `class teacher ${s.classTeacher.employeeCode}`].filter(Boolean).join(" · ")
+            label: [
+              s.sectionName,
+              s.capacity && `capacity ${s.capacity}`,
+              s.classTeacher && `class teacher ${s.classTeacher.employeeCode}`
+            ]
+              .filter(Boolean)
+              .join(" · ")
           }))}
           value={values.sectionId}
           error={errors.sectionId}

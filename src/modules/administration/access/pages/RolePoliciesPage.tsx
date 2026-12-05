@@ -50,7 +50,10 @@ export default function RolePoliciesPage() {
               options={(policies.data ?? []).map(p => ({
                 value: p.role,
                 label: roleLabel(p.role),
-                description: p.removed.length || p.added.length ? `${p.removed.length} taken away, ${p.added.length} added` : "Built-in"
+                description:
+                  p.removed.length || p.added.length
+                    ? `${p.removed.length} taken away, ${p.added.length} added`
+                    : "Built-in"
               }))}
               onChange={e => setParam("role", e.target.value)}
             />
@@ -109,7 +112,12 @@ function PolicyForm({ policy }: { policy: RolePolicy }) {
     );
 
   const modules = policy.modules
-    .map(m => ({ ...m, resources: m.resources.map(r => ({ ...r, permissions: r.permissions.filter(visible) })).filter(r => r.permissions.length) }))
+    .map(m => ({
+      ...m,
+      resources: m.resources
+        .map(r => ({ ...r, permissions: r.permissions.filter(visible) }))
+        .filter(r => r.permissions.length)
+    }))
     .filter(m => m.resources.length);
 
   return (
@@ -125,13 +133,19 @@ function PolicyForm({ policy }: { policy: RolePolicy }) {
             { value: "all", label: "Everything it can hold" }
           ]}
         />
-        <SearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a permission" aria-label="Find a permission" />
+        <SearchInput
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Find a permission"
+          aria-label="Find a permission"
+        />
       </div>
       <div className="small muted">
         {removed.length || added.length
           ? `${removed.length} taken away from the built-in ${roleLabel(policy.role)} role, ${added.length} added.`
           : `The built-in ${roleLabel(policy.role)} role, unchanged.`}{" "}
-        A change applies to everyone with this role from their next action. Operator roles and module ownership given to a person are not affected.
+        A change applies to everyone with this role from their next action. Operator roles and module ownership given to
+        a person are not affected.
       </div>
       {!canManage && <Alert tone="info">Only an administrator can change role policies.</Alert>}
       {modules.length === 0 ? (
@@ -149,14 +163,26 @@ function PolicyForm({ policy }: { policy: RolePolicy }) {
                     const locked = !canManage || (p.byDefault ? !p.removable : !p.addable);
                     return (
                       <div key={p.key} className="perm-item">
-                        <label className="check" title={locked && canManage ? "This permission can't be changed for this role" : undefined}>
-                          <input type="checkbox" checked={held.has(p.key)} disabled={locked || save.isPending} onChange={e => toggle(p.key, e.target.checked)} />
+                        <label
+                          className="check"
+                          title={locked && canManage ? "This permission can't be changed for this role" : undefined}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={held.has(p.key)}
+                            disabled={locked || save.isPending}
+                            onChange={e => toggle(p.key, e.target.checked)}
+                          />
                           <span>
                             {r.label}: {p.label}
                             <span className="perm-key">{p.key}</span>
                           </span>
                         </label>
-                        {changed(p) && <Badge tone={held.has(p.key) ? "success" : "warning"}>{held.has(p.key) ? "Added" : "Taken away"}</Badge>}
+                        {changed(p) && (
+                          <Badge tone={held.has(p.key) ? "success" : "warning"}>
+                            {held.has(p.key) ? "Added" : "Taken away"}
+                          </Badge>
+                        )}
                       </div>
                     );
                   })
@@ -173,7 +199,13 @@ function PolicyForm({ policy }: { policy: RolePolicy }) {
               Back to the built-in role
             </Button>
           )}
-          <Button variant="primary" icon={<Save />} disabled={!dirty} loading={save.isPending} onClick={() => submit({ removed, added })}>
+          <Button
+            variant="primary"
+            icon={<Save />}
+            disabled={!dirty}
+            loading={save.isPending}
+            onClick={() => submit({ removed, added })}
+          >
             Save
           </Button>
         </FormActions>

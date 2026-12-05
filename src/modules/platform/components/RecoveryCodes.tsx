@@ -16,7 +16,9 @@ export function RecoveryCodes({ codes }: { codes: string[] }) {
     }
   };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([`Admin console recovery codes (each works once)\n\n${text}\n`], { type: "text/plain" }));
+    const url = URL.createObjectURL(
+      new Blob([`Admin console recovery codes (each works once)\n\n${text}\n`], { type: "text/plain" })
+    );
     const a = document.createElement("a");
     a.href = url;
     a.download = "admin-console-recovery-codes.txt";

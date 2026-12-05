@@ -55,7 +55,11 @@ export const ItemTypeBadge = ({ type }: { type: ItemType }) =>
   type === "REFERENCE" ? <Badge tone="warning">Not for loan</Badge> : <Badge>{ITEM_TYPE_LABELS[type]}</Badge>;
 
 /* A row of small figures (On loan 2 · Overdue 1 · Fines ₹14) */
-export function StatChips({ items }: { items: { label: string; value: ReactNode; tone?: "danger" | "warning" | "success" }[] }) {
+export function StatChips({
+  items
+}: {
+  items: { label: string; value: ReactNode; tone?: "danger" | "warning" | "success" }[];
+}) {
   return (
     <div className="lib-stats">
       {items.map(i => (
@@ -69,10 +73,10 @@ export function StatChips({ items }: { items: { label: string; value: ReactNode;
 }
 
 /* The scanner's field: a barcode scanner types the code and presses Enter */
-export const ScanInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { onScan: (code: string) => void }>(function ScanInput(
-  { onScan, className, ...rest },
-  ref
-) {
+export const ScanInput = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement> & { onScan: (code: string) => void }
+>(function ScanInput({ onScan, className, ...rest }, ref) {
   return (
     <div className={`input-group${className ? " " + className : ""}`}>
       <ScanBarcode className="icon-left" />
@@ -123,7 +127,9 @@ export function BorrowerSelect({
 }) {
   /* The chosen borrower stays named while the search shows others */
   const [picked, setPicked] = useState<Borrower | null>(null);
-  const { options, byId, isLoading, onSearch } = useBorrowers(picked && picked.userId === value ? [...(known ?? []), picked] : known);
+  const { options, byId, isLoading, onSearch } = useBorrowers(
+    picked && picked.userId === value ? [...(known ?? []), picked] : known
+  );
   return (
     <Select
       label={label}

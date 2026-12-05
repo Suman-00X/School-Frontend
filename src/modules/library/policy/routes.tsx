@@ -7,5 +7,12 @@ import { PolicyPage } from "./pages/lazy";
    for library staff (any staff read key) and the policy's managers (SETUP_READERS). */
 
 export const setupRoutes: RouteObject[] = [
-  { path: "/library/policy", element: <RequirePermission permission={SETUP_READERS}><PolicyPage /></RequirePermission> }
+  {
+    path: "/library/policy",
+    element: (
+      <RequirePermission permission={SETUP_READERS}>
+        <PolicyPage />
+      </RequirePermission>
+    )
+  }
 ];

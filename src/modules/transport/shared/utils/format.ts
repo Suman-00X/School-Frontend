@@ -19,7 +19,8 @@ export const DIRECTION_LABELS: Record<Direction, string> = {
 export const DIRECTION_OPTIONS = DIRECTIONS.map(d => ({
   value: d,
   label: DIRECTION_LABELS[d],
-  description: d === "BOTH" ? "To school and back home" : d === "PICKUP_ONLY" ? "Morning trip only" : "Afternoon trip only"
+  description:
+    d === "BOTH" ? "To school and back home" : d === "PICKUP_ONLY" ? "Morning trip only" : "Afternoon trip only"
 }));
 
 export const directionLabel = (d: string | null | undefined) => (d ? (DIRECTION_LABELS[d as Direction] ?? d) : "");
@@ -33,7 +34,11 @@ export const VEHICLE_STATUS_LABELS: Record<VehicleStatus, string> = {
   RETIRED: "Retired"
 };
 
-export const VEHICLE_STATUS_TONES: Record<VehicleStatus, Tone> = { ACTIVE: "success", IN_MAINTENANCE: "warning", RETIRED: "neutral" };
+export const VEHICLE_STATUS_TONES: Record<VehicleStatus, Tone> = {
+  ACTIVE: "success",
+  IN_MAINTENANCE: "warning",
+  RETIRED: "neutral"
+};
 
 /* "Route R1" (the name when a route has no code), as the server writes it in messages */
 export const routeLabel = (r: { code?: string | null; name: string }) => `Route ${r.code ?? r.name}`;

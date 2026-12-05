@@ -30,6 +30,8 @@ export type CategoryInput = {
 };
 
 export const createCategory = (body: CategoryInput) => api.post<HelpdeskCategory>(CATEGORIES_PATH, body);
-export const updateCategory = ({ id, ...body }: Partial<CategoryInput> & { id: string }) => api.patch<HelpdeskCategory>(`${CATEGORIES_PATH}/${id}`, body);
+export const updateCategory = ({ id, ...body }: Partial<CategoryInput> & { id: string }) =>
+  api.patch<HelpdeskCategory>(`${CATEGORIES_PATH}/${id}`, body);
 export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
-export const reorderCategories = (categoryIds: string[]) => api.put<HelpdeskCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });
+export const reorderCategories = (categoryIds: string[]) =>
+  api.put<HelpdeskCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });

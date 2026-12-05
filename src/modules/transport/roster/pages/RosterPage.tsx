@@ -3,7 +3,21 @@ import { ChevronDown, ClipboardList, Download, Printer } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, ErrorState, Menu, MenuItem, Page, PageIntro, Select, SkeletonBlock, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Menu,
+  MenuItem,
+  Page,
+  PageIntro,
+  Select,
+  SkeletonBlock,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { directionLabel, routeLabel, timesLabel } from "../../shared/utils/format";
 import { useAllRoutes } from "../../routes/api/routes";
 import { rosterPath, type Roster, type RosterRider } from "../api/roster";
@@ -15,7 +29,11 @@ const columns: Column<RosterRider>[] = [
   { key: "rollNumber", header: "Roll no.", render: s => s.rollNumber ?? <span className="muted">—</span> },
   { key: "direction", header: "Direction", render: s => directionLabel(s.direction) },
   { key: "parentName", header: "Parent", render: s => s.parentName ?? <span className="muted">—</span> },
-  { key: "parentPhone", header: "Parent phone", render: s => (s.parentPhone ? <span className="nowrap">{s.parentPhone}</span> : <span className="muted">—</span>) }
+  {
+    key: "parentPhone",
+    header: "Parent phone",
+    render: s => (s.parentPhone ? <span className="nowrap">{s.parentPhone}</span> : <span className="muted">—</span>)
+  }
 ];
 
 /* TR-04 · Rosters: who boards where on one route, stop by stop, for the driver and attendant.
@@ -52,7 +70,8 @@ export default function RosterPage() {
   return (
     <Page>
       <div className="no-print">
-        <PageIntro as="div"
+        <PageIntro
+          as="div"
           actions={
             <>
               <Button icon={<Printer />} disabled={!r} onClick={() => window.print()}>
@@ -119,7 +138,9 @@ export default function RosterPage() {
           <EmptyState
             icon={<ClipboardList />}
             title={canListRoutes ? "No routes yet" : "Open a roster from a route"}
-            message={canListRoutes ? "Create a route with its stops first." : "Ask for access to view routes to pick one here."}
+            message={
+              canListRoutes ? "Create a route with its stops first." : "Ask for access to view routes to pick one here."
+            }
           />
         )
       ) : roster.error ? (
@@ -139,11 +160,29 @@ export default function RosterPage() {
                 <Item label="Route" value={`${r.route.code} · ${r.route.name}`} />
                 <Item label="Year" value={r.academicYear.yearName} />
                 <Item label="Vehicle" value={r.vehicle ? r.vehicle.registrationNumber : "No vehicle"} />
-                <Item label="Driver" value={r.vehicle?.driverName ? `${r.vehicle.driverName}${r.vehicle.driverPhone ? ` · ${r.vehicle.driverPhone}` : ""}` : "—"} />
-                <Item label="Attendant" value={r.vehicle?.attendantName ? `${r.vehicle.attendantName}${r.vehicle.attendantPhone ? ` · ${r.vehicle.attendantPhone}` : ""}` : "—"} />
+                <Item
+                  label="Driver"
+                  value={
+                    r.vehicle?.driverName
+                      ? `${r.vehicle.driverName}${r.vehicle.driverPhone ? ` · ${r.vehicle.driverPhone}` : ""}`
+                      : "—"
+                  }
+                />
+                <Item
+                  label="Attendant"
+                  value={
+                    r.vehicle?.attendantName
+                      ? `${r.vehicle.attendantName}${r.vehicle.attendantPhone ? ` · ${r.vehicle.attendantPhone}` : ""}`
+                      : "—"
+                  }
+                />
                 <Item
                   label="Seats"
-                  value={r.occupancy.capacity === null ? `${r.occupancy.assigned} students · – seats` : `${r.occupancy.assigned} of ${r.occupancy.capacity} taken · ${r.occupancy.available} free`}
+                  value={
+                    r.occupancy.capacity === null
+                      ? `${r.occupancy.assigned} students · – seats`
+                      : `${r.occupancy.assigned} of ${r.occupancy.capacity} taken · ${r.occupancy.available} free`
+                  }
                 />
               </div>
               {r.route.description && <p className="small muted">{r.route.description}</p>}

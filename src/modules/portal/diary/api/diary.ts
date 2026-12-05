@@ -17,7 +17,12 @@ export type FamilyDiaryDay = {
   changedSinceSigned: boolean;
 };
 
-export type FamilyDiarySummary = { date: string; entries: number; signedAt: string | null; changedSinceSigned: boolean };
+export type FamilyDiarySummary = {
+  date: string;
+  entries: number;
+  signedAt: string | null;
+  changedSinceSigned: boolean;
+};
 
 export const diaryPath = (studentId: string) => `${studentPath(studentId)}/diary`;
 
@@ -26,5 +31,9 @@ export const useFamilyDiaryDay = (studentId: string, date: string, academicYearI
 export const useFamilyDiaryDays = (studentId: string, from: string, to: string, academicYearId?: string) =>
   useApiGet<FamilyDiarySummary[]>(`${diaryPath(studentId)}/days`, { from, to }, { academicYearId });
 
-export const signDiary = ({ studentId, date, note }: ApiBody<"/me/students/{studentId}/diary/signature", "put"> & { studentId: string }) =>
+export const signDiary = ({
+  studentId,
+  date,
+  note
+}: ApiBody<"/me/students/{studentId}/diary/signature", "put"> & { studentId: string }) =>
   api.put<DiarySignature>(`${diaryPath(studentId)}/signature`, note ? { date, note } : { date });

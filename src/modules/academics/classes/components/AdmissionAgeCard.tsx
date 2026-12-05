@@ -43,7 +43,12 @@ export function AdmissionAgeCard() {
   return (
     <Card title="Admission age" subtitle="Checks a new student's date of birth against the class">
       <div className="stack">
-        <Switch label="Check the age on admission" checked={on} disabled={!canManage || saved === undefined} onChange={setOn} />
+        <Switch
+          label="Check the age on admission"
+          checked={on}
+          disabled={!canManage || saved === undefined}
+          onChange={setOn}
+        />
         {on && (
           <TextInput
             label="Years either side of the usual age"

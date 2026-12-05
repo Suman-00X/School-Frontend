@@ -58,7 +58,11 @@ export function BehaviourLog({
                     </span>
                   )}
                   {r.staffOnly && (
-                    <span className="row small muted nowrap" style={{ gap: 4 }} title="Hidden from the student and the parents">
+                    <span
+                      className="row small muted nowrap"
+                      style={{ gap: 4 }}
+                      title="Hidden from the student and the parents"
+                    >
                       <EyeOff size={14} /> Staff only
                     </span>
                   )}
@@ -69,7 +73,11 @@ export function BehaviourLog({
                     </span>
                   )}
                 </div>
-                {actions && <div className="row" style={{ gap: 4, flexShrink: 0 }}>{actions(r)}</div>}
+                {actions && (
+                  <div className="row" style={{ gap: 4, flexShrink: 0 }}>
+                    {actions(r)}
+                  </div>
+                )}
               </div>
               <p className="bh-remark">{r.remark}</p>
               {r.actionTaken && (

@@ -4,7 +4,18 @@ import { CalendarClock, Plus, RotateCcw, Shuffle } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, PageHeader, PersonCell, Select, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  PersonCell,
+  Select,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { UserName } from "../../shared";
@@ -23,7 +34,9 @@ export default function PlanAssignmentsPage() {
   const plans = usePlanOptions();
   const [dialog, setDialog] = useState<{ preset?: { studentId: string; planId: string | null } } | null>(null);
   const canAssign = can("finance.installmentPlans.assign") && !readOnly;
-  const reset = useApiMutation(assignPlan, { invalidate: [ASSIGNMENTS_PATH, "/finance/invoices", "/finance/students"] });
+  const reset = useApiMutation(assignPlan, {
+    invalidate: [ASSIGNMENTS_PATH, "/finance/invoices", "/finance/students"]
+  });
 
   const askReset = async (a: PlanAssignment) => {
     const ok = await confirm({
@@ -32,7 +45,11 @@ export default function PlanAssignmentsPage() {
       confirmLabel: "Use default plan",
       tone: "primary"
     });
-    if (ok) reset.mutate({ studentId: a.studentId, installmentPlanId: null }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+    if (ok)
+      reset.mutate(
+        { studentId: a.studentId, installmentPlanId: null },
+        { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+      );
   };
 
   const filtered = !!params.installmentPlanId || !!params.studentId;
@@ -59,7 +76,13 @@ export default function PlanAssignmentsPage() {
             onChange={e => setParam("installmentPlanId", e.target.value)}
             error={undefined}
           />
-          <StudentSelect label="Student" placeholder="Any student" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} error={undefined} />
+          <StudentSelect
+            label="Student"
+            placeholder="Any student"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            error={undefined}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -71,7 +94,10 @@ export default function PlanAssignmentsPage() {
           onPageChange={setPage}
           empty={
             filtered ? (
-              <EmptyState title="Nothing matches" message="No student has their own plan with these filters. Students not listed pay by each fee structure's default plan." />
+              <EmptyState
+                title="Nothing matches"
+                message="No student has their own plan with these filters. Students not listed pay by each fee structure's default plan."
+              />
             ) : (
               <EmptyState
                 icon={<CalendarClock />}
@@ -82,11 +108,24 @@ export default function PlanAssignmentsPage() {
             )
           }
           columns={[
-            { key: "student", header: "Student", render: a => <PersonCell name={nameOf(a)} sub={<span className="mono">{a.student.studentCode}</span>} /> },
+            {
+              key: "student",
+              header: "Student",
+              render: a => <PersonCell name={nameOf(a)} sub={<span className="mono">{a.student.studentCode}</span>} />
+            },
             { key: "admissionNumber", header: "Admission no.", width: 130, render: a => a.student.admissionNumber },
             { key: "plan", header: "Plan", render: a => <Badge tone="primary">{a.plan.name}</Badge> },
-            { key: "assignedBy", header: "Assigned by", render: a => <UserName id={a.assignedBy} name={a.assignedByName} /> },
-            { key: "updatedAt", header: "Updated", width: 120, render: a => <span className="nowrap">{formatDate(a.updatedAt)}</span> },
+            {
+              key: "assignedBy",
+              header: "Assigned by",
+              render: a => <UserName id={a.assignedBy} name={a.assignedByName} />
+            },
+            {
+              key: "updatedAt",
+              header: "Updated",
+              width: 120,
+              render: a => <span className="nowrap">{formatDate(a.updatedAt)}</span>
+            },
             {
               key: "actions",
               header: "",
@@ -103,7 +142,14 @@ export default function PlanAssignmentsPage() {
                       aria-label={`Change ${nameOf(a)}'s plan`}
                       title="Change plan"
                     />
-                    <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => void askReset(a)} aria-label={`Move ${nameOf(a)} back to the default plan`} title="Back to default" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<RotateCcw />}
+                      onClick={() => void askReset(a)}
+                      aria-label={`Move ${nameOf(a)} back to the default plan`}
+                      title="Back to default"
+                    />
                   </div>
                 )
             }

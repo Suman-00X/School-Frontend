@@ -23,22 +23,38 @@ export function UsageSection() {
     const used = now?.[c] ?? 0;
     if (limit === null) return { limit, used, share: null, tone: "primary" as const };
     const share = limit > 0 ? used / limit : 1;
-    return { limit, used, share, tone: share >= 1 ? ("danger" as const) : share >= NEAR ? ("warning" as const) : ("primary" as const) };
+    return {
+      limit,
+      used,
+      share,
+      tone: share >= 1 ? ("danger" as const) : share >= NEAR ? ("warning" as const) : ("primary" as const)
+    };
   };
   const reached = OUTBOUND_CHANNELS.filter(c => state(c).tone === "danger");
   const near = OUTBOUND_CHANNELS.filter(c => state(c).tone === "warning");
 
   const columns: Column<Row>[] = [
-    { key: "month", header: "Month", primary: true, render: r => (r.month === u?.currentMonth ? <strong>{monthLabel(r.month)} (so far)</strong> : monthLabel(r.month)) },
-    ...OUTBOUND_CHANNELS.map(c => ({ key: c, header: CHANNEL_META[c].label, align: "right" as const, render: (r: Row) => count(r.channels[c] ?? 0) }))
+    {
+      key: "month",
+      header: "Month",
+      primary: true,
+      render: r => (r.month === u?.currentMonth ? <strong>{monthLabel(r.month)} (so far)</strong> : monthLabel(r.month))
+    },
+    ...OUTBOUND_CHANNELS.map(c => ({
+      key: c,
+      header: CHANNEL_META[c].label,
+      align: "right" as const,
+      render: (r: Row) => count(r.channels[c] ?? 0)
+    }))
   ];
 
   return (
     <div className="stack">
       {reached.length > 0 && (
         <Alert tone="danger" title={`Monthly limit reached: ${reached.map(c => CHANNEL_META[c].label).join(", ")}`}>
-          Nothing more goes by {reached.length === 1 ? "this channel" : "these channels"} this month (deliveries are marked skipped and the
-          fallback order tries the next channel). Sign-in codes still go. Ask the platform owner to raise the limit.
+          Nothing more goes by {reached.length === 1 ? "this channel" : "these channels"} this month (deliveries are
+          marked skipped and the fallback order tries the next channel). Sign-in codes still go. Ask the platform owner
+          to raise the limit.
         </Alert>
       )}
       {reached.length === 0 && near.length > 0 && (

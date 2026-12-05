@@ -24,7 +24,10 @@ export function LeaveRequestDrawer({
   const { can, session } = useAuth();
   const r = request;
   const year = r ? Number(r.fromDate.slice(0, 4)) : undefined;
-  const balances = useApiGet<LeaveBalances>(r && can("hr.leaveBalances.read") ? LEAVE_BALANCES_PATH : null, { userId: r?.userId, year });
+  const balances = useApiGet<LeaveBalances>(r && can("hr.leaveBalances.read") ? LEAVE_BALANCES_PATH : null, {
+    userId: r?.userId,
+    year
+  });
   const balance = balances.data?.balances.find(b => b.leaveTypeId === r?.leaveTypeId);
 
   const own = r?.userId === session?.user.id;
@@ -66,7 +69,11 @@ export function LeaveRequestDrawer({
           </span>
         )
       }
-      footerStatus={own && r?.status === "PENDING" && can("hr.leaveRequests.decide") ? "This is your own request: someone else decides on it." : undefined}
+      footerStatus={
+        own && r?.status === "PENDING" && can("hr.leaveRequests.decide")
+          ? "This is your own request: someone else decides on it."
+          : undefined
+      }
       footer={footer}
     >
       {r && (
@@ -79,7 +86,8 @@ export function LeaveRequestDrawer({
                 value: (
                   <span className="row" style={{ gap: 6 }}>
                     {r.leaveType?.name ?? "—"}
-                    {r.leaveType && (r.leaveType.isPaid ? <Badge tone="success">Paid</Badge> : <Badge tone="warning">Unpaid</Badge>)}
+                    {r.leaveType &&
+                      (r.leaveType.isPaid ? <Badge tone="success">Paid</Badge> : <Badge tone="warning">Unpaid</Badge>)}
                   </span>
                 )
               },

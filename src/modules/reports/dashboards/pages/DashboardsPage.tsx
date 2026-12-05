@@ -24,7 +24,11 @@ export default function DashboardsPage() {
   return (
     <Page>
       {visible.length > 1 && (
-        <Tabs tabs={visible.map(t => ({ id: t.id, label: t.label }))} value={current.id} onChange={id => navigate(`/reports/dashboards/${id}`)} />
+        <Tabs
+          tabs={visible.map(t => ({ id: t.id, label: t.label }))}
+          value={current.id}
+          onChange={id => navigate(`/reports/dashboards/${id}`)}
+        />
       )}
       {/* A new tab starts with its own filters */}
       <Panel key={current.id} />

@@ -97,7 +97,8 @@ export const RESULT_POLICIES_PATH = "/academics/result-policies";
 export const POLICY_ASSIGNMENTS_PATH = "/academics/result-policy-assignments";
 
 export const createPolicy = (body: ResultPolicyInput) => api.post<ResultPolicy>(RESULT_POLICIES_PATH, body);
-export const updatePolicy = ({ id, ...body }: ResultPolicyChanges & { id: string }) => api.patch<ResultPolicy>(`${RESULT_POLICIES_PATH}/${id}`, body);
+export const updatePolicy = ({ id, ...body }: ResultPolicyChanges & { id: string }) =>
+  api.patch<ResultPolicy>(`${RESULT_POLICIES_PATH}/${id}`, body);
 export const deletePolicy = (id: string) => api.delete<ResultPolicy>(`${RESULT_POLICIES_PATH}/${id}`);
 
 export const GRADING_MODES: { value: GradingMode; label: string; description: string }[] = [
@@ -120,7 +121,12 @@ export function usePolicyOptions() {
   });
   const policies = q.data;
   const options = useMemo<Option[]>(
-    () => (policies ?? []).map(p => ({ value: p.id, label: p.name, description: `${gradingModeLabel(p.gradingMode)}${p.isDefault ? " · school default" : ""}` })),
+    () =>
+      (policies ?? []).map(p => ({
+        value: p.id,
+        label: p.name,
+        description: `${gradingModeLabel(p.gradingMode)}${p.isDefault ? " · school default" : ""}`
+      })),
     [policies]
   );
   const byId = useMemo(() => new Map((policies ?? []).map(p => [p.id, p])), [policies]);
@@ -139,12 +145,17 @@ export type PolicyAssignment = {
 };
 
 export const createAssignment = (body: AssignmentInput) => api.post<PolicyAssignment>(POLICY_ASSIGNMENTS_PATH, body);
-export const changeAssignment = ({ id, policyId }: AssignmentChange & { id: string }) => api.patch<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${id}`, { policyId });
+export const changeAssignment = ({ id, policyId }: AssignmentChange & { id: string }) =>
+  api.patch<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${id}`, { policyId });
 export const deleteAssignment = (id: string) => api.delete<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${id}`);
 
 /* "Final for Class 10", "Final (every class)", "Class 10 (every exam)" */
 export const assignmentTarget = (a: Pick<PolicyAssignment, "exam" | "class">) =>
-  a.exam && a.class ? `${a.exam.examName} for ${a.class.className}` : a.exam ? `${a.exam.examName} (every class)` : `${a.class?.className ?? "A class"} (every exam)`;
+  a.exam && a.class
+    ? `${a.exam.examName} for ${a.class.className}`
+    : a.exam
+      ? `${a.exam.examName} (every class)`
+      : `${a.class?.className ?? "A class"} (every exam)`;
 
 /* GET /result-policies/resolution: which policy applies, and why */
 export type PolicySource = "EXAM_CLASS" | "EXAM" | "CLASS" | "SCHOOL_DEFAULT" | "BUILT_IN";

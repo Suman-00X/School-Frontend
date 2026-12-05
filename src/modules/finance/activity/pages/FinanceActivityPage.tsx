@@ -5,7 +5,10 @@ import { Page, PageIntro } from "@/common/ui";
 export default function FinanceActivityPage() {
   return (
     <Page>
-      <PageIntro>Every change in finance: invoices issued and cancelled, payments, refunds and their approvals, ledger entries and setup.</PageIntro>
+      <PageIntro>
+        Every change in finance: invoices issued and cancelled, payments, refunds and their approvals, ledger entries
+        and setup.
+      </PageIntro>
       <ActivityLog basePath="/finance/activity" module="finance" />
     </Page>
   );

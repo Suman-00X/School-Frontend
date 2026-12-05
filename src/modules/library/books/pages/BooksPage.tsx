@@ -3,7 +3,19 @@ import { useRef, useState } from "react";
 import { BookPlus, LibraryBig } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Field, Page, SearchInput, Select, Switch, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Field,
+  Page,
+  SearchInput,
+  Select,
+  Switch,
+  useToast,
+  type Column
+} from "@/common/ui";
 import type { Book } from "../../shared/api/types";
 import { ItemTypeBadge, LibraryIntro, ScanInput } from "../../shared/components/LibraryBits";
 import { useBookOptions, useSubjectOptions } from "../../shared/hooks/useLibraryLookups";
@@ -17,7 +29,14 @@ import { BookDrawer } from "../components/BookDrawer";
 export default function BooksPage() {
   const { can } = useAuth();
   const toast = useToast();
-  const { params, setParam, setParams, setPage } = useListParams({ search: "", category: "", subjectId: "", itemType: "", available: "", sort: "" });
+  const { params, setParam, setParams, setPage } = useListParams({
+    search: "",
+    category: "",
+    subjectId: "",
+    itemType: "",
+    available: "",
+    sort: ""
+  });
   const [search, setSearch] = useSearchBox(params.search, q => setParam("search", q));
   const list = useApiList<Book>(BOOKS_PATH, params);
   const { categories } = useBookOptions();
@@ -63,8 +82,17 @@ export default function BooksPage() {
         </div>
       )
     },
-    { key: "authors", sortKey: "author", header: "Authors", render: b => (b.authors.length ? b.authors.join(", ") : <span className="muted">—</span>) },
-    { key: "isbn", header: "ISBN", render: b => (b.isbn ? <span className="mono small">{b.isbn}</span> : <span className="muted">—</span>) },
+    {
+      key: "authors",
+      sortKey: "author",
+      header: "Authors",
+      render: b => (b.authors.length ? b.authors.join(", ") : <span className="muted">—</span>)
+    },
+    {
+      key: "isbn",
+      header: "ISBN",
+      render: b => (b.isbn ? <span className="mono small">{b.isbn}</span> : <span className="muted">—</span>)
+    },
     { key: "itemType", header: "Type", render: b => <ItemTypeBadge type={b.itemType} /> },
     { key: "shelfLocation", header: "Shelf", render: b => b.shelfLocation ?? <span className="muted">—</span> },
     {
@@ -77,7 +105,12 @@ export default function BooksPage() {
         </span>
       )
     },
-    { key: "holdsWaiting", header: "Waiting", align: "right", render: b => (b.holdsWaiting ? <span className="num">{b.holdsWaiting}</span> : <span className="muted">—</span>) }
+    {
+      key: "holdsWaiting",
+      header: "Waiting",
+      align: "right",
+      render: b => (b.holdsWaiting ? <span className="num">{b.holdsWaiting}</span> : <span className="muted">—</span>)
+    }
   ];
 
   return (
@@ -117,7 +150,14 @@ export default function BooksPage() {
             options={categories.map(c => ({ value: c, label: c }))}
           />
           {can("academics.subjects.read") && (
-            <Select label="Subject" className="select-sm" value={params.subjectId} onChange={e => setParam("subjectId", e.target.value)} placeholder="All subjects" options={subjects} />
+            <Select
+              label="Subject"
+              className="select-sm"
+              value={params.subjectId}
+              onChange={e => setParam("subjectId", e.target.value)}
+              placeholder="All subjects"
+              options={subjects}
+            />
           )}
           <Select
             label="Type"
@@ -129,7 +169,11 @@ export default function BooksPage() {
           />
           <Field label="Availability">
             <div style={{ height: 36, display: "flex", alignItems: "center" }}>
-              <Switch label="Available now" checked={params.available === "true"} onChange={v => setParams({ available: v ? "true" : "" })} />
+              <Switch
+                label="Available now"
+                checked={params.available === "true"}
+                onChange={v => setParams({ available: v ? "true" : "" })}
+              />
             </div>
           </Field>
         </div>
@@ -149,7 +193,12 @@ export default function BooksPage() {
             filtered ? (
               <EmptyState icon={<LibraryBig />} title="No book matches" message="Try fewer words or another filter." />
             ) : (
-              <EmptyState icon={<LibraryBig />} title="The catalogue is empty" message="Add a title, then its copies." actions={newButton} />
+              <EmptyState
+                icon={<LibraryBig />}
+                title="The catalogue is empty"
+                message="Add a title, then its copies."
+                actions={newButton}
+              />
             )
           }
         />

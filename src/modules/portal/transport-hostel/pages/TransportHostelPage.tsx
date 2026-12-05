@@ -37,8 +37,11 @@ export default function TransportHostelPage() {
   const settled = (q: { isPending: boolean; fetchStatus: string }) => !q.isPending || q.fetchStatus === "idle";
   const ready = settled(transport) && settled(hostel);
   /* A card hides when the school doesn't use that module: nobody the caller can see has a seat (or a bed) */
-  const showTransport = can("transport.myTransport.read") && (!!transport.error || !!transport.data?.some(t => t.transport));
-  const showHostel = can("hostel.myHostel.read") && (!!hostel.error || !!hostel.data?.some(h => h.current || h.upcoming.length || h.resources.length));
+  const showTransport =
+    can("transport.myTransport.read") && (!!transport.error || !!transport.data?.some(t => t.transport));
+  const showHostel =
+    can("hostel.myHostel.read") &&
+    (!!hostel.error || !!hostel.data?.some(h => h.current || h.upcoming.length || h.resources.length));
 
   const mine = transport.data?.find(t => t.student.id === student.id);
   const myHostel = hostel.data?.find(h => h.student.id === student.id);
@@ -57,18 +60,42 @@ export default function TransportHostelPage() {
         </div>
       ) : !showTransport && !showHostel ? (
         <Card>
-          <EmptyState icon={<Bus />} title="No school transport or hostel" message="The school doesn't have a bus seat or a hostel place for this student." />
+          <EmptyState
+            icon={<Bus />}
+            title="No school transport or hostel"
+            message="The school doesn't have a bus seat or a hostel place for this student."
+          />
         </Card>
       ) : (
         <div className="grid-2" style={{ alignItems: "start" }}>
           {showTransport && (
-            <Card title={<span className="row"><Bus size={18} /> School transport</span>}>
-              {transport.error ? <ErrorState error={transport.error} onRetry={() => void transport.refetch()} /> : <TransportBody entry={mine} />}
+            <Card
+              title={
+                <span className="row">
+                  <Bus size={18} /> School transport
+                </span>
+              }
+            >
+              {transport.error ? (
+                <ErrorState error={transport.error} onRetry={() => void transport.refetch()} />
+              ) : (
+                <TransportBody entry={mine} />
+              )}
             </Card>
           )}
           {showHostel && (
-            <Card title={<span className="row"><BedDouble size={18} /> Hostel</span>}>
-              {hostel.error ? <ErrorState error={hostel.error} onRetry={() => void hostel.refetch()} /> : <HostelBody entry={myHostel} />}
+            <Card
+              title={
+                <span className="row">
+                  <BedDouble size={18} /> Hostel
+                </span>
+              }
+            >
+              {hostel.error ? (
+                <ErrorState error={hostel.error} onRetry={() => void hostel.refetch()} />
+              ) : (
+                <HostelBody entry={myHostel} />
+              )}
             </Card>
           )}
         </div>
@@ -80,7 +107,14 @@ export default function TransportHostelPage() {
 function TransportBody({ entry }: { entry: MyTransport | undefined }) {
   const currency = useSchoolCurrency();
   const t = entry?.transport;
-  if (!t) return <EmptyState icon={<Bus />} title="No school transport assigned" message="Ask the transport office if your child should have a seat." />;
+  if (!t)
+    return (
+      <EmptyState
+        icon={<Bus />}
+        title="No school transport assigned"
+        message="Ask the transport office if your child should have a seat."
+      />
+    );
   const notUsed = <span className="muted">Not using this leg</span>;
   return (
     <div className="stack">
@@ -89,8 +123,14 @@ function TransportBody({ entry }: { entry: MyTransport | undefined }) {
         items={[
           { label: "Route", value: `${t.route.name} (${t.route.code})`, wide: true },
           { label: "Stop", value: t.stop.landmark ? `${t.stop.name} · ${t.stop.landmark}` : t.stop.name, wide: true },
-          { label: "Pickup", value: t.direction === "DROP_ONLY" || !t.stop.pickupTime ? notUsed : formatClock(t.stop.pickupTime) },
-          { label: "Drop", value: t.direction === "PICKUP_ONLY" || !t.stop.dropTime ? notUsed : formatClock(t.stop.dropTime) },
+          {
+            label: "Pickup",
+            value: t.direction === "DROP_ONLY" || !t.stop.pickupTime ? notUsed : formatClock(t.stop.pickupTime)
+          },
+          {
+            label: "Drop",
+            value: t.direction === "PICKUP_ONLY" || !t.stop.dropTime ? notUsed : formatClock(t.stop.dropTime)
+          },
           {
             label: "Bus",
             value: t.vehicle ? (
@@ -103,7 +143,10 @@ function TransportBody({ entry }: { entry: MyTransport | undefined }) {
             wide: true
           },
           { label: "Monthly fee", value: t.stop.monthlyFee !== null ? formatMoney(t.stop.monthlyFee, currency) : null },
-          { label: "Valid", value: `${formatDate(t.startDate)} – ${t.endDate ? formatDate(t.endDate) : "end of the year"}` }
+          {
+            label: "Valid",
+            value: `${formatDate(t.startDate)} – ${t.endDate ? formatDate(t.endDate) : "end of the year"}`
+          }
         ]}
       />
       <div>
@@ -125,7 +168,10 @@ function Stay({ stay }: { stay: HostelStay }) {
         { label: "Bed", value: String(stay.bedNumber) },
         { label: "From", value: formatDate(stay.fromDate) },
         { label: "To", value: stay.toDate ? formatDate(stay.toDate) : "Until further notice" },
-        { label: "Room fee", value: stay.room.monthlyFee !== null ? `${formatMoney(stay.room.monthlyFee, currency)} a month` : null },
+        {
+          label: "Room fee",
+          value: stay.room.monthlyFee !== null ? `${formatMoney(stay.room.monthlyFee, currency)} a month` : null
+        },
         { label: "Address", value: stay.hostel.address, hidden: !stay.hostel.address, wide: true }
       ]}
     />
@@ -134,14 +180,22 @@ function Stay({ stay }: { stay: HostelStay }) {
 
 function HostelBody({ entry }: { entry: MyHostel | undefined }) {
   const currency = useSchoolCurrency();
-  if (!entry || (!entry.current && !entry.upcoming.length)) return <EmptyState icon={<BedDouble />} title="No hostel place" />;
+  if (!entry || (!entry.current && !entry.upcoming.length))
+    return <EmptyState icon={<BedDouble />} title="No hostel place" />;
   const contactStay = entry.current ?? entry.upcoming[0]!;
   return (
     <div className="stack">
       {entry.current ? <Stay stay={entry.current} /> : <p className="muted">No bed right now.</p>}
       <div>
         <CallLine role="Warden" person={contactStay.warden} />
-        <CallLine role="Hostel office" person={contactStay.hostel.contactPhone ? { name: contactStay.hostel.name, phone: contactStay.hostel.contactPhone } : null} />
+        <CallLine
+          role="Hostel office"
+          person={
+            contactStay.hostel.contactPhone
+              ? { name: contactStay.hostel.name, phone: contactStay.hostel.contactPhone }
+              : null
+          }
+        />
       </div>
       {entry.upcoming.length > 0 && (
         <div className="stack-sm">
@@ -165,7 +219,9 @@ function HostelBody({ entry }: { entry: MyHostel | undefined }) {
                     {r.phase !== "CURRENT" ? " · booked ahead" : ""}
                   </div>
                 </div>
-                {r.resource.monthlyFee !== null && <span className="po-num small">{formatMoney(r.resource.monthlyFee, currency)} a month</span>}
+                {r.resource.monthlyFee !== null && (
+                  <span className="po-num small">{formatMoney(r.resource.monthlyFee, currency)} a month</span>
+                )}
               </li>
             ))}
           </ul>

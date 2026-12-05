@@ -47,7 +47,16 @@ export function Drawer(props: OverlayProps & { subtitle?: ReactNode }) {
   return props.open ? <DrawerPanel {...props} /> : null;
 }
 
-function DrawerPanel({ onClose, title, subtitle, footer, footerStatus, wide, dirty, children }: OverlayProps & { subtitle?: ReactNode }) {
+function DrawerPanel({
+  onClose,
+  title,
+  subtitle,
+  footer,
+  footerStatus,
+  wide,
+  dirty,
+  children
+}: OverlayProps & { subtitle?: ReactNode }) {
   const panelRef = useRef<HTMLElement>(null);
   const titleId = useId();
   const edited = useEdited(panelRef);
@@ -148,7 +157,12 @@ export function FooterStatus({ children }: { children?: ReactNode }) {
     focusFirstInvalid(ref.current.closest(".drawer, .dialog, form, .page"));
   }, [shown]);
   return (
-    <div ref={ref} className="footer-status" role={children ? "alert" : undefined} title={typeof children === "string" ? children : undefined}>
+    <div
+      ref={ref}
+      className="footer-status"
+      role={children ? "alert" : undefined}
+      title={typeof children === "string" ? children : undefined}
+    >
       {children}
     </div>
   );
@@ -195,7 +209,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <Button onClick={() => close(false)} data-autofocus={cancelFirst || undefined}>
               {pending?.cancelLabel ?? "Cancel"}
             </Button>
-            <Button variant={danger ? "danger" : "primary"} onClick={() => close(true)} data-autofocus={!cancelFirst || undefined}>
+            <Button
+              variant={danger ? "danger" : "primary"}
+              onClick={() => close(true)}
+              data-autofocus={!cancelFirst || undefined}
+            >
               {pending?.confirmLabel ?? "Confirm"}
             </Button>
           </>

@@ -71,7 +71,9 @@ export function MobileSignIn({
       const res = await requestOtp(phone.trim());
       resend.start(res.data.resendAfterSeconds);
       const minutes = Math.max(1, Math.round(res.data.expiresInSeconds / 60));
-      setNotice(`If ${phone.trim()} is registered with a school, a code is on its way by SMS. It works once, for ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+      setNotice(
+        `If ${phone.trim()} is registered with a school, a code is on its way by SMS. It works once, for ${minutes} minute${minutes === 1 ? "" : "s"}.`
+      );
       setCode("");
       setCodeError(null);
       setBusy(null);
@@ -88,10 +90,16 @@ export function MobileSignIn({
     if (digits.length !== 6) return setCodeError("Enter the 6-digit code from the SMS");
     setBusy(pick?.userId ?? "verify");
     try {
-      const res = await verifyOtp({ phone: phone.trim(), code: digits, ...(pick ? { schoolId: pick.schoolId, userId: pick.userId } : {}) });
+      const res = await verifyOtp({
+        phone: phone.trim(),
+        code: digits,
+        ...(pick ? { schoolId: pick.schoolId, userId: pick.userId } : {})
+      });
       if (isChooseAccount(res.data)) {
         const last = sessionStore.lastSchoolCode;
-        setAccounts([...res.data.accounts].sort((a, b) => Number(b.schoolCode === last) - Number(a.schoolCode === last)));
+        setAccounts(
+          [...res.data.accounts].sort((a, b) => Number(b.schoolCode === last) - Number(a.schoolCode === last))
+        );
         setStep("choose");
         setBusy(null);
         return;
@@ -119,7 +127,8 @@ export function MobileSignIn({
     return (
       <>
         <p className="muted">
-          {phone.trim()} is used by {accounts.length} accounts{schools > 1 ? ` in ${schools} schools` : ""}. Who is signing in?
+          {phone.trim()} is used by {accounts.length} accounts{schools > 1 ? ` in ${schools} schools` : ""}. Who is
+          signing in?
         </p>
         <div className="school-list" role="list">
           {accounts.map(a => {
@@ -191,7 +200,13 @@ export function MobileSignIn({
               setCodeError(null);
             }}
           />
-          <Button type="submit" variant="primary" block loading={busy === "verify"} disabled={waitingLock || code.length !== 6 || (!!busy && busy !== "verify")}>
+          <Button
+            type="submit"
+            variant="primary"
+            block
+            loading={busy === "verify"}
+            disabled={waitingLock || code.length !== 6 || (!!busy && busy !== "verify")}
+          >
             {waitingLock ? `Try again in ${formatWait(locked.secondsLeft)}` : "Sign in"}
           </Button>
         </form>
@@ -200,7 +215,13 @@ export function MobileSignIn({
           <button type="button" className="btn btn-link" onClick={changeNumber}>
             <ArrowLeft size={14} /> Change number
           </button>
-          <Button variant="ghost" size="sm" loading={busy === "send"} disabled={resend.secondsLeft > 0 || waitingLock || (!!busy && busy !== "send")} onClick={() => void send()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={busy === "send"}
+            disabled={resend.secondsLeft > 0 || waitingLock || (!!busy && busy !== "send")}
+            onClick={() => void send()}
+          >
             {resend.secondsLeft > 0 ? `Resend code in ${formatWait(resend.secondsLeft)}` : "Resend code"}
           </Button>
         </div>

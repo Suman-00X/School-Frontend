@@ -1,7 +1,18 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, Switch, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  DescriptionList,
+  Drawer,
+  Field,
+  RadioGroup,
+  Select,
+  Switch,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
@@ -32,7 +43,17 @@ type Values = {
   description: string;
 };
 
-const EMPTY: Values = { bucketId: "", sectionId: "", subjectId: "", assessmentType: "TEST", title: "", assessedOn: "", maxMarks: "", counts: true, description: "" };
+const EMPTY: Values = {
+  bucketId: "",
+  sectionId: "",
+  subjectId: "",
+  assessmentType: "TEST",
+  title: "",
+  assessedOn: "",
+  maxMarks: "",
+  counts: true,
+  description: ""
+};
 
 const toValues = (a: Assessment): Values => ({
   bucketId: a.bucketId,
@@ -79,7 +100,12 @@ export function AssessmentDrawer({
     form.reset(
       assessment
         ? toValues(assessment)
-        : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "", bucketId: defaults?.bucketId ?? "" }
+        : {
+            ...EMPTY,
+            sectionId: defaults?.sectionId ?? "",
+            subjectId: defaults?.subjectId ?? "",
+            bucketId: defaults?.bucketId ?? ""
+          }
     )
   );
   useEffect(() => {
@@ -146,7 +172,8 @@ export function AssessmentDrawer({
     if (values.counts !== assessment.counts) patch.counts = values.counts;
     if (!homework) {
       if (title !== assessment.title) patch.title = title;
-      if (values.assessedOn && values.assessedOn !== (assessment.assessedOn ?? "")) patch.assessedOn = values.assessedOn;
+      if (values.assessedOn && values.assessedOn !== (assessment.assessedOn ?? ""))
+        patch.assessedOn = values.assessedOn;
       if (Number(values.maxMarks) !== assessment.maxMarks) patch.maxMarks = Number(values.maxMarks);
       if (description !== (assessment.description ?? "")) patch.description = description;
     }
@@ -191,7 +218,9 @@ export function AssessmentDrawer({
           required
           {...form.text("bucketId")}
           options={buckets.options}
-          placeholder={buckets.isLoading ? "Loading buckets…" : buckets.options.length ? "Pick a bucket" : "No buckets yet"}
+          placeholder={
+            buckets.isLoading ? "Loading buckets…" : buckets.options.length ? "Pick a bucket" : "No buckets yet"
+          }
           hint={
             bucket
               ? `${bucket.weight}% of ${bucket.scheme.name}, shared by every item of the subject`
@@ -229,12 +258,24 @@ export function AssessmentDrawer({
                 {...form.text("subjectId")}
                 options={subjectOptions}
                 disabled={!values.sectionId}
-                placeholder={!values.sectionId ? "Pick the section first" : subjects.isLoading ? "Loading subjects…" : "Pick a subject"}
+                placeholder={
+                  !values.sectionId
+                    ? "Pick the section first"
+                    : subjects.isLoading
+                      ? "Loading subjects…"
+                      : "Pick a subject"
+                }
                 hint={teaching.scoped ? "The subjects you teach in the section" : undefined}
               />
             </div>
             <Field label="Type" hint="A label only: every item counts the same in the average">
-              <RadioGroup name="assessmentType" aria-label="Type" options={TYPE_OPTIONS} value={values.assessmentType} onChange={v => form.set("assessmentType", v)} />
+              <RadioGroup
+                name="assessmentType"
+                aria-label="Type"
+                options={TYPE_OPTIONS}
+                value={values.assessmentType}
+                onChange={v => form.set("assessmentType", v)}
+              />
             </Field>
           </>
         )}
@@ -242,18 +283,31 @@ export function AssessmentDrawer({
           <>
             <TextInput label="Title" required maxLength={120} {...form.text("title")} placeholder="Class test 1" />
             <div className="form-grid">
-              <TextInput label="Out of (marks)" required type="number" min={1} max={1000} step="any" {...form.text("maxMarks")} error={errors.maxMarks} />
+              <TextInput
+                label="Out of (marks)"
+                required
+                type="number"
+                min={1}
+                max={1000}
+                step="any"
+                {...form.text("maxMarks")}
+                error={errors.maxMarks}
+              />
               <TextInput label="Date" type="date" {...form.text("assessedOn")} hint="Optional" />
             </div>
-            <Textarea label="Notes" rows={2} maxLength={1000} {...form.text("description")} placeholder="Optional: chapters covered, rubric" />
+            <Textarea
+              label="Notes"
+              rows={2}
+              maxLength={1000}
+              {...form.text("description")}
+              placeholder="Optional: chapters covered, rubric"
+            />
           </>
         )}
-        <Switch
-          label="Counts toward the final result"
-          checked={values.counts}
-          onChange={v => form.set("counts", v)}
-        />
-        {!values.counts && <p className="small muted">Kept with its marks (a practice test, say) but left out of the average.</p>}
+        <Switch label="Counts toward the final result" checked={values.counts} onChange={v => form.set("counts", v)} />
+        {!values.counts && (
+          <p className="small muted">Kept with its marks (a practice test, say) but left out of the average.</p>
+        )}
       </form>
     </Drawer>
   );

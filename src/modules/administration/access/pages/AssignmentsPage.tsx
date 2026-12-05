@@ -67,12 +67,21 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
   const canManage = can("administration.access.manage");
   const canOwners = can("administration.access.manageOwners");
 
-  const { params, setParam, setParams, setPage } = useListParams({ module: "", status: "ACTIVE", operatorRoleId: "", userId: "" });
+  const { params, setParam, setParams, setPage } = useListParams({
+    module: "",
+    status: "ACTIVE",
+    operatorRoleId: "",
+    userId: ""
+  });
   const { modules, isLoading: modulesLoading } = useManagedModules();
   const { people, canList } = useEmployees();
   const roles = useOperatorRoles({ module: params.module as AccessModule, limit: 100 }, kind === "OPERATOR");
   /* A role from a link that isn't in the list (yet): its name for the Role filter */
-  const roleMissing = kind === "OPERATOR" && !!params.operatorRoleId && !!roles.rows && !roles.rows.some(r => r.id === params.operatorRoleId);
+  const roleMissing =
+    kind === "OPERATOR" &&
+    !!params.operatorRoleId &&
+    !!roles.rows &&
+    !roles.rows.some(r => r.id === params.operatorRoleId);
   const linkedRole = useOperatorRole(roleMissing ? params.operatorRoleId : null);
 
   const query: AssignmentQuery = {
@@ -90,7 +99,8 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
   const scheduledCount = params.status === "ACTIVE" ? (scheduled.meta?.total ?? 0) : 0;
 
   const add = search.get("add");
-  const formKind: AssignmentKind | null = add === "operator" && canManage ? "OPERATOR" : add === "owner" && canOwners ? "OWNER" : null;
+  const formKind: AssignmentKind | null =
+    add === "operator" && canManage ? "OPERATOR" : add === "owner" && canOwners ? "OWNER" : null;
   const openId = search.get("open");
   const [editing, setEditing] = useState<Assignment | null>(null);
   const revoke = useRevokeAssignment();
@@ -119,8 +129,12 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
   };
 
   const personName = (id: string) =>
-    people.find(p => p.id === id)?.name ?? (list.rows?.find(r => r.userId === id) ? fullName(list.rows.find(r => r.userId === id)!.user) : "this person");
-  const roleOptions = (roles.rows ?? []).map(r => ({ value: r.id, label: params.module ? r.name : `${r.name} (${r.moduleLabel})` }));
+    people.find(p => p.id === id)?.name ??
+    (list.rows?.find(r => r.userId === id) ? fullName(list.rows.find(r => r.userId === id)!.user) : "this person");
+  const roleOptions = (roles.rows ?? []).map(r => ({
+    value: r.id,
+    label: params.module ? r.name : `${r.name} (${r.moduleLabel})`
+  }));
   if (roleMissing) roleOptions.unshift({ value: params.operatorRoleId, label: linkedRole.data?.name ?? "This role" });
 
   const columns: Column<Assignment>[] = [
@@ -142,10 +156,26 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
     },
     ...(kind === "OPERATOR" ? [{ key: "role", header: "Role", render: (a: Assignment) => accessName(a) }] : []),
     { key: "module", header: "Module", render: a => <Badge>{a.moduleLabel}</Badge> },
-    { key: "validFrom", header: "From", render: a => <span className="nowrap">{a.validFrom ? formatDate(a.validFrom) : <span className="muted">Start</span>}</span> },
-    { key: "validTo", header: "Until", render: a => <span className="nowrap">{a.validTo ? formatDate(a.validTo) : <span className="muted">No end</span>}</span> },
+    {
+      key: "validFrom",
+      header: "From",
+      render: a => (
+        <span className="nowrap">{a.validFrom ? formatDate(a.validFrom) : <span className="muted">Start</span>}</span>
+      )
+    },
+    {
+      key: "validTo",
+      header: "Until",
+      render: a => (
+        <span className="nowrap">{a.validTo ? formatDate(a.validTo) : <span className="muted">No end</span>}</span>
+      )
+    },
     { key: "status", header: "Status", render: a => <StatusBadge status={a.status} /> },
-    { key: "note", header: "Note", render: a => (a.note ? <span className="small">{a.note}</span> : <span className="muted">—</span>) },
+    {
+      key: "note",
+      header: "Note",
+      render: a => (a.note ? <span className="small">{a.note}</span> : <span className="muted">—</span>)
+    },
     {
       key: "actions",
       header: "",
@@ -153,7 +183,11 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
       render: a =>
         isLive(a) && canChange(a) ? (
           <div onClick={e => e.stopPropagation()}>
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label="Actions" />}>
+            <Menu
+              trigger={toggle => (
+                <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label="Actions" />
+              )}
+            >
               {close => (
                 <>
                   <MenuItem
@@ -204,12 +238,22 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
           /* Shown from the start; disabled until the modules arrive, so the header never changes */
           kind === "OWNER"
             ? canOwners && (
-                <Button variant="primary" icon={<Crown />} onClick={() => setQueryParam("add", "owner")} disabled={modulesLoading || noModules}>
+                <Button
+                  variant="primary"
+                  icon={<Crown />}
+                  onClick={() => setQueryParam("add", "owner")}
+                  disabled={modulesLoading || noModules}
+                >
                   Make owner
                 </Button>
               )
             : canManage && (
-                <Button variant="primary" icon={<UserPlus />} onClick={() => setQueryParam("add", "operator")} disabled={modulesLoading || noModules}>
+                <Button
+                  variant="primary"
+                  icon={<UserPlus />}
+                  onClick={() => setQueryParam("add", "operator")}
+                  disabled={modulesLoading || noModules}
+                >
                   Add operator
                 </Button>
               )
@@ -227,7 +271,13 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
             options={modules}
             disabled={modules.length < 2 && !params.module}
           />
-          <Select label="Status" className="select-sm" value={params.status} onChange={e => setParam("status", e.target.value)} options={statusOptions} />
+          <Select
+            label="Status"
+            className="select-sm"
+            value={params.status}
+            onChange={e => setParam("status", e.target.value)}
+            options={statusOptions}
+          />
           {kind === "OPERATOR" && (
             <Select
               label="Role"
@@ -248,10 +298,27 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
               options={people.filter(p => p.role !== "ADMIN").map(p => ({ value: p.id, label: p.name }))}
             />
           ) : (
-            <ClearableField label="Person" value={params.userId ? personName(params.userId) : ""} placeholder="Anyone" onClear={() => setParam("userId", "")} />
+            <ClearableField
+              label="Person"
+              value={params.userId ? personName(params.userId) : ""}
+              placeholder="Anyone"
+              onClear={() => setParam("userId", "")}
+            />
           )}
-          <div className="field" style={{ marginLeft: "auto", justifyContent: "flex-end", visibility: scheduledCount > 0 ? "visible" : "hidden" }}>
-            <Button size="sm" variant="link" onClick={() => setParam("status", "SCHEDULED")} tabIndex={scheduledCount > 0 ? undefined : -1}>
+          <div
+            className="field"
+            style={{
+              marginLeft: "auto",
+              justifyContent: "flex-end",
+              visibility: scheduledCount > 0 ? "visible" : "hidden"
+            }}
+          >
+            <Button
+              size="sm"
+              variant="link"
+              onClick={() => setParam("status", "SCHEDULED")}
+              tabIndex={scheduledCount > 0 ? undefined : -1}
+            >
               {scheduledCount || 0} more start later
             </Button>
           </div>
@@ -269,7 +336,13 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
           empty={
             <EmptyState
               icon={<ShieldCheck />}
-              title={filtered ? "No assignments match these filters." : kind === "OWNER" ? "No owners by assignment" : "No operators yet"}
+              title={
+                filtered
+                  ? "No assignments match these filters."
+                  : kind === "OWNER"
+                    ? "No owners by assignment"
+                    : "No operators yet"
+              }
               message={
                 filtered
                   ? undefined
@@ -287,7 +360,11 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
         kind={formKind ?? "OPERATOR"}
         open={!!formKind}
         onClose={() => setQueryParam("add", null)}
-        prefill={{ module: params.module || undefined, operatorRoleId: params.operatorRoleId || undefined, userId: params.userId || undefined }}
+        prefill={{
+          module: params.module || undefined,
+          operatorRoleId: params.operatorRoleId || undefined,
+          userId: params.userId || undefined
+        }}
       />
       <AssignmentDetailDrawer
         id={openId}
@@ -305,12 +382,29 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
 }
 
 /* A filter that is always in the bar (applying it from a link never adds a row), with a clear button */
-function ClearableField({ label, value, placeholder, onClear }: { label: string; value: string; placeholder: string; onClear: () => void }) {
+function ClearableField({
+  label,
+  value,
+  placeholder,
+  onClear
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  onClear: () => void;
+}) {
   return (
     <div className="field" style={{ width: 190 }}>
       <span className="field-label">{label}</span>
       <div className="input-group">
-        <input className="input input-sm" value={value} placeholder={placeholder} readOnly aria-label={label} title={value || undefined} />
+        <input
+          className="input input-sm"
+          value={value}
+          placeholder={placeholder}
+          readOnly
+          aria-label={label}
+          title={value || undefined}
+        />
         <button
           type="button"
           className="btn btn-ghost btn-sm btn-icon input-addon"

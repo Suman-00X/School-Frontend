@@ -42,7 +42,9 @@ export function CounterCollectedCard({
         message={
           <>
             {money(payment.amount)} by {METHOD_LABELS[payment.method] ?? payment.method}.{" "}
-            {payment.balanceAfter ? `Still due on this invoice: ${money(payment.balanceAfter)}.` : "This invoice is now paid."}
+            {payment.balanceAfter
+              ? `Still due on this invoice: ${money(payment.balanceAfter)}.`
+              : "This invoice is now paid."}
             {payment.excessAmount > 0 && ` ${money(payment.excessAmount)} kept as credit.`}
           </>
         }

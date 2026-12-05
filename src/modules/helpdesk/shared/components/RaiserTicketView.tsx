@@ -3,7 +3,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RotateCcw, Undo2 } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
-import { Badge, Button, Card, DescriptionList, Dialog, ErrorState, FormActions, NotFound, SkeletonBlock, Textarea, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DescriptionList,
+  Dialog,
+  ErrorState,
+  FormActions,
+  NotFound,
+  SkeletonBlock,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { personName, studentLabel, typeLabel, type RaiserApi, type RaiserTicketDetail } from "../api/helpdesk";
 import { ReplyBox } from "./ReplyBox";
@@ -22,9 +34,17 @@ export function RaiserTicketView({ rapi, ticketId }: { rapi: RaiserApi; ticketId
   const [dialog, setDialog] = useState<"reopen" | "withdraw" | null>(null);
   const t = q.data;
 
-  const refresh = () => qc.invalidateQueries({ predicate: x => typeof x.queryKey[0] === "string" && x.queryKey[0].startsWith(rapi.ticketsPath) });
+  const refresh = () =>
+    qc.invalidateQueries({
+      predicate: x => typeof x.queryKey[0] === "string" && x.queryKey[0].startsWith(rapi.ticketsPath)
+    });
 
-  if (q.error) return isApiError(q.error) && q.error.status === 404 ? <NotFound message="This ticket does not exist or is not yours." /> : <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
+  if (q.error)
+    return isApiError(q.error) && q.error.status === 404 ? (
+      <NotFound message="This ticket does not exist or is not yours." />
+    ) : (
+      <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+    );
   if (!t)
     return (
       <Card>
@@ -99,12 +119,19 @@ export function RaiserTicketView({ rapi, ticketId }: { rapi: RaiserApi; ticketId
               { label: "Category", value: t.category?.name },
               { label: "Type", value: typeLabel(t.type) },
               { label: "About", value: studentLabel(t.student), hidden: !t.student },
-              { label: "Who sees your name", value: t.isAnonymous ? "Nobody handling it: you raised it anonymously" : "The people handling it" },
+              {
+                label: "Who sees your name",
+                value: t.isAnonymous ? "Nobody handling it: you raised it anonymously" : "The people handling it"
+              },
               { label: "Being handled by", value: personName(t.assignee) || "Not picked up yet" },
               { label: "Raised", value: formatDateTime(t.createdAt) },
               { label: "Resolved", value: formatDateTime(t.resolvedAt), hidden: !t.resolvedAt },
               { label: "Closed", value: formatDateTime(t.closedAt), hidden: !t.closedAt },
-              { label: "Withdrawn", value: `${formatDateTime(t.cancelledAt)}${t.cancelReason ? `: ${t.cancelReason}` : ""}`, hidden: !t.cancelledAt }
+              {
+                label: "Withdrawn",
+                value: `${formatDateTime(t.cancelledAt)}${t.cancelReason ? `: ${t.cancelReason}` : ""}`,
+                hidden: !t.cancelledAt
+              }
             ]}
           />
         </Card>
@@ -117,14 +144,21 @@ export function RaiserTicketView({ rapi, ticketId }: { rapi: RaiserApi; ticketId
         key={dialog ?? "none"}
         open={dialog !== null}
         title={dialog === "reopen" ? `Reopen ${t.ticketNumber}?` : `Withdraw ${t.ticketNumber}?`}
-        intro={dialog === "reopen" ? "Tell the school what is still not right. The ticket goes back to them." : "The school stops working on it. You can raise a new ticket later."}
+        intro={
+          dialog === "reopen"
+            ? "Tell the school what is still not right. The ticket goes back to them."
+            : "The school stops working on it. You can raise a new ticket later."
+        }
         label={dialog === "reopen" ? "What is still not solved" : "Reason"}
         required={dialog === "reopen"}
         confirmLabel={dialog === "reopen" ? "Reopen" : "Withdraw ticket"}
         danger={dialog === "withdraw"}
         onClose={() => setDialog(null)}
         onConfirm={async reason => {
-          const res = dialog === "reopen" ? await rapi.reopen({ id: t.id, reason }) : await rapi.withdraw({ id: t.id, reason: reason || undefined });
+          const res =
+            dialog === "reopen"
+              ? await rapi.reopen({ id: t.id, reason })
+              : await rapi.withdraw({ id: t.id, reason: reason || undefined });
           await refresh();
           toast.success(res.message);
           setDialog(null);
@@ -155,7 +189,15 @@ function statusLine(t: RaiserTicketDetail) {
 }
 
 /* The resolution, and the raiser's rating (once) */
-function Outcome({ ticket: t, rapi, onDone }: { ticket: RaiserTicketDetail; rapi: RaiserApi; onDone: () => Promise<unknown> }) {
+function Outcome({
+  ticket: t,
+  rapi,
+  onDone
+}: {
+  ticket: RaiserTicketDetail;
+  rapi: RaiserApi;
+  onDone: () => Promise<unknown>;
+}) {
   const toast = useToast();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -178,7 +220,10 @@ function Outcome({ ticket: t, rapi, onDone }: { ticket: RaiserTicketDetail; rapi
   };
 
   return (
-    <Card title={t.resolutionNote ? "How it was resolved" : "Closed"} subtitle={t.resolver ? `${personName(t.resolver)}, ${formatDateTime(t.resolvedAt)}` : undefined}>
+    <Card
+      title={t.resolutionNote ? "How it was resolved" : "Closed"}
+      subtitle={t.resolver ? `${personName(t.resolver)}, ${formatDateTime(t.resolvedAt)}` : undefined}
+    >
       <div className="stack">
         {t.resolutionNote && <p style={{ whiteSpace: "pre-wrap" }}>{t.resolutionNote}</p>}
         {t.rating ? (
@@ -187,13 +232,24 @@ function Outcome({ ticket: t, rapi, onDone }: { ticket: RaiserTicketDetail; rapi
               <span className="small muted">Your rating</span>
               <Stars value={t.rating} />
             </div>
-            {t.ratingComment && <p className="small" style={{ whiteSpace: "pre-wrap" }}>{t.ratingComment}</p>}
+            {t.ratingComment && (
+              <p className="small" style={{ whiteSpace: "pre-wrap" }}>
+                {t.ratingComment}
+              </p>
+            )}
           </div>
         ) : t.canRate ? (
           <div className="stack-sm">
             <div className="section-title">How satisfied are you?</div>
             <StarPicker value={rating} onChange={setRating} disabled={busy} />
-            <Textarea aria-label="Comment" rows={2} maxLength={1000} placeholder="Anything to add (optional)" value={comment} onChange={e => setComment(e.target.value)} />
+            <Textarea
+              aria-label="Comment"
+              rows={2}
+              maxLength={1000}
+              placeholder="Anything to add (optional)"
+              value={comment}
+              onChange={e => setComment(e.target.value)}
+            />
             <FormActions error={error}>
               <Button variant="primary" loading={busy} onClick={() => void rate()}>
                 Send rating

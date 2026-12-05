@@ -14,7 +14,10 @@ const TABS = [
 ];
 const EMPTY: Record<string, { title: string; message: string }> = {
   pending: { title: "Nothing pending", message: "New homework from the teachers shows here." },
-  submitted: { title: "Nothing waiting for marks", message: "Submitted homework stays here until the teacher grades it." },
+  submitted: {
+    title: "Nothing waiting for marks",
+    message: "Submitted homework stays here until the teacher grades it."
+  },
   graded: { title: "Nothing graded yet", message: "Marks and feedback show here once the teacher grades a submission." }
 };
 
@@ -23,12 +26,26 @@ const EMPTY: Record<string, { title: string; message: string }> = {
 export default function HomeworkListPage() {
   const { student, year, academicYearId, readOnly } = usePortalStudent();
   const { params, setParams, setPage } = useListParams({ status: "pending" });
-  const list = useApiList<Homework>(homeworkListPath(student.id), { status: params.status, page: params.page, limit: params.limit }, { academicYearId });
+  const list = useApiList<Homework>(
+    homeworkListPath(student.id),
+    { status: params.status, page: params.page, limit: params.limit },
+    { academicYearId }
+  );
   const today = todayIso();
 
   const columns: Column<Homework>[] = [
-    { key: "subject", header: "Subject", width: 150, render: h => h.subject?.subjectName ?? <span className="muted">—</span> },
-    { key: "title", primary: true, header: "Title", render: h => <strong style={{ fontWeight: 550 }}>{h.title}</strong> },
+    {
+      key: "subject",
+      header: "Subject",
+      width: 150,
+      render: h => h.subject?.subjectName ?? <span className="muted">—</span>
+    },
+    {
+      key: "title",
+      primary: true,
+      header: "Title",
+      render: h => <strong style={{ fontWeight: 550 }}>{h.title}</strong>
+    },
     {
       key: "dueDate",
       header: "Due",
@@ -67,7 +84,10 @@ export default function HomeworkListPage() {
 
   return (
     <Page>
-      <PageHeader title="Homework" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
+      <PageHeader
+        title="Homework"
+        subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
+      />
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={TABS} value={params.status} onChange={id => setParams({ status: id })} />
@@ -83,7 +103,13 @@ export default function HomeworkListPage() {
             meta={list.meta}
             onPageChange={setPage}
             rowHref={h => `${homeworkListPath(student.id)}/${h.id}`}
-            empty={<EmptyState icon={<BookOpenCheck />} title={EMPTY[params.status]?.title ?? "Nothing here"} message={EMPTY[params.status]?.message} />}
+            empty={
+              <EmptyState
+                icon={<BookOpenCheck />}
+                title={EMPTY[params.status]?.title ?? "Nothing here"}
+                message={EMPTY[params.status]?.message}
+              />
+            }
           />
         )}
       </Card>

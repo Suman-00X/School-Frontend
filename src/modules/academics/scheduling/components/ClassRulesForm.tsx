@@ -16,7 +16,8 @@ import {
 } from "./ClassRules";
 
 const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const upTo = (max: number, label: (n: number) => string): Option[] => Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: label(i + 1) }));
+const upTo = (max: number, label: (n: number) => string): Option[] =>
+  Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: label(i + 1) }));
 
 const TIME_LIMITS: Option[] = [5, 10, 20, 30, 45, 60].map(s => ({
   value: String(s * 1000),
@@ -39,9 +40,16 @@ export function ClassRulesForm({
 }) {
   const [advanced, setAdvanced] = useState(false);
 
-  const teaching = useMemo(() => (inputs?.week.periods ?? []).filter(p => !p.isBreak).sort((a, b) => a.periodNumber - b.periodNumber), [inputs]);
+  const teaching = useMemo(
+    () => (inputs?.week.periods ?? []).filter(p => !p.isBreak).sort((a, b) => a.periodNumber - b.periodNumber),
+    [inputs]
+  );
   const perDay = Math.max(teaching.length, 1);
-  const periodOptions: Option[] = teaching.map(p => ({ value: String(p.periodNumber), label: p.name, description: `${hhmm(p.startTime)}–${hhmm(p.endTime)}` }));
+  const periodOptions: Option[] = teaching.map(p => ({
+    value: String(p.periodNumber),
+    label: p.name,
+    description: `${hhmm(p.startTime)}–${hhmm(p.endTime)}`
+  }));
   const dayOptions: Option[] = (inputs?.week.days ?? []).map(d => ({ value: String(d.weekday), label: d.name }));
   const sectionOptions: Option[] = (inputs?.sections ?? []).map(s => ({ value: s.id, label: s.name }));
   const teacherOptions: Option[] = (inputs?.teachers ?? []).map(t => ({
@@ -63,10 +71,23 @@ export function ClassRulesForm({
   }, [inputs]);
   const limitOptions = upTo(perDay, n => counted(n, "period"));
 
-  const setSubject = (key: string, patch: Partial<SubjectRow>) => onChange(r => ({ ...r, subjects: r.subjects.map(s => (s.key === key ? { ...s, ...patch } : s)) }));
-  const setTeacher = (key: string, patch: Partial<TeacherRow>) => onChange(r => ({ ...r, teachers: r.teachers.map(t => (t.key === key ? { ...t, ...patch } : t)) }));
-  const setClosed = (key: string, patch: Partial<ClosedRow>) => onChange(r => ({ ...r, closed: r.closed.map(c => (c.key === key ? { ...c, ...patch } : c)) }));
-  const removeButton = (label: string, onClick: () => void) => <Button variant="ghost" size="sm" icon={<X />} aria-label={label} title={label} className="sch-row-remove" onClick={onClick} />;
+  const setSubject = (key: string, patch: Partial<SubjectRow>) =>
+    onChange(r => ({ ...r, subjects: r.subjects.map(s => (s.key === key ? { ...s, ...patch } : s)) }));
+  const setTeacher = (key: string, patch: Partial<TeacherRow>) =>
+    onChange(r => ({ ...r, teachers: r.teachers.map(t => (t.key === key ? { ...t, ...patch } : t)) }));
+  const setClosed = (key: string, patch: Partial<ClosedRow>) =>
+    onChange(r => ({ ...r, closed: r.closed.map(c => (c.key === key ? { ...c, ...patch } : c)) }));
+  const removeButton = (label: string, onClick: () => void) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={<X />}
+      aria-label={label}
+      title={label}
+      className="sch-row-remove"
+      onClick={onClick}
+    />
+  );
 
   return (
     <div className="stack">
@@ -94,7 +115,11 @@ export function ClassRulesForm({
         title="Subjects"
         subtitle="Doubles, a daily limit, the periods a subject should be in, a shared room"
         actions={
-          <Button size="sm" icon={<Plus />} onClick={() => onChange(r => ({ ...r, subjects: [...r.subjects, newSubjectRow()] }))}>
+          <Button
+            size="sm"
+            icon={<Plus />}
+            onClick={() => onChange(r => ({ ...r, subjects: [...r.subjects, newSubjectRow()] }))}
+          >
             Add subject rule
           </Button>
         }
@@ -139,7 +164,9 @@ export function ClassRulesForm({
                   placeholder="Default"
                   hint="Default: spread evenly"
                 />
-                {removeButton("Remove this subject rule", () => onChange(r => ({ ...r, subjects: r.subjects.filter(x => x.key !== s.key) })))}
+                {removeButton("Remove this subject rule", () =>
+                  onChange(r => ({ ...r, subjects: r.subjects.filter(x => x.key !== s.key) }))
+                )}
                 <MultiSelect
                   label="Preferred periods"
                   value={s.preferredPeriods}
@@ -179,7 +206,12 @@ export function ClassRulesForm({
         title="Teacher availability"
         subtitle="Part-time days, duties, a teacher's own daily limits"
         actions={
-          <Button size="sm" icon={<Plus />} onClick={() => onChange(r => ({ ...r, teachers: [...r.teachers, newTeacherRow()] }))} disabled={!teacherOptions.length}>
+          <Button
+            size="sm"
+            icon={<Plus />}
+            onClick={() => onChange(r => ({ ...r, teachers: [...r.teachers, newTeacherRow()] }))}
+            disabled={!teacherOptions.length}
+          >
             Add teacher
           </Button>
         }
@@ -200,7 +232,13 @@ export function ClassRulesForm({
                   error={errors[`teachers.${t.key}.teacherId`]}
                   fieldClassName="sch-span-2"
                 />
-                <Select label="Most a day" value={t.maxPerDay} onChange={e => setTeacher(t.key, { maxPerDay: e.target.value })} options={limitOptions} placeholder="As for everyone" />
+                <Select
+                  label="Most a day"
+                  value={t.maxPerDay}
+                  onChange={e => setTeacher(t.key, { maxPerDay: e.target.value })}
+                  options={limitOptions}
+                  placeholder="As for everyone"
+                />
                 <Select
                   label="Most in a row"
                   value={t.maxConsecutive}
@@ -208,13 +246,19 @@ export function ClassRulesForm({
                   options={limitOptions}
                   placeholder="As for everyone"
                 />
-                {removeButton("Remove this teacher's rules", () => onChange(r => ({ ...r, teachers: r.teachers.filter(x => x.key !== t.key) })))}
+                {removeButton("Remove this teacher's rules", () =>
+                  onChange(r => ({ ...r, teachers: r.teachers.filter(x => x.key !== t.key) }))
+                )}
                 {t.unavailable.map(u => (
                   <div key={u.key} className="sch-away">
                     <Select
                       label="Away on"
                       value={u.weekday}
-                      onChange={e => setTeacher(t.key, { unavailable: t.unavailable.map(x => (x.key === u.key ? { ...x, weekday: e.target.value } : x)) })}
+                      onChange={e =>
+                        setTeacher(t.key, {
+                          unavailable: t.unavailable.map(x => (x.key === u.key ? { ...x, weekday: e.target.value } : x))
+                        })
+                      }
                       options={dayOptions}
                       placeholder="Pick a day"
                       error={errors[`teachers.${t.key}.${u.key}.weekday`]}
@@ -222,17 +266,28 @@ export function ClassRulesForm({
                     <MultiSelect
                       label="Periods"
                       value={u.periodNumbers}
-                      onChange={next => setTeacher(t.key, { unavailable: t.unavailable.map(x => (x.key === u.key ? { ...x, periodNumbers: next } : x)) })}
+                      onChange={next =>
+                        setTeacher(t.key, {
+                          unavailable: t.unavailable.map(x => (x.key === u.key ? { ...x, periodNumbers: next } : x))
+                        })
+                      }
                       options={periodOptions}
                       placeholder="The whole day"
                       noun="periods"
                       error={undefined}
                     />
-                    {removeButton("Remove this time away", () => setTeacher(t.key, { unavailable: t.unavailable.filter(x => x.key !== u.key) }))}
+                    {removeButton("Remove this time away", () =>
+                      setTeacher(t.key, { unavailable: t.unavailable.filter(x => x.key !== u.key) })
+                    )}
                   </div>
                 ))}
                 <div className="sch-span-all">
-                  <Button size="sm" variant="ghost" icon={<Plus />} onClick={() => setTeacher(t.key, { unavailable: [...t.unavailable, newAwayRow()] })}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Plus />}
+                    onClick={() => setTeacher(t.key, { unavailable: [...t.unavailable, newAwayRow()] })}
+                  >
                     Add a time away
                   </Button>
                 </div>
@@ -246,7 +301,11 @@ export function ClassRulesForm({
         title="Closed periods"
         subtitle="No classes then, e.g. a half-day Saturday or a weekly assembly"
         actions={
-          <Button size="sm" icon={<Plus />} onClick={() => onChange(r => ({ ...r, closed: [...r.closed, newClosedRow()] }))}>
+          <Button
+            size="sm"
+            icon={<Plus />}
+            onClick={() => onChange(r => ({ ...r, closed: [...r.closed, newClosedRow()] }))}
+          >
             Add closed periods
           </Button>
         }
@@ -284,7 +343,9 @@ export function ClassRulesForm({
                   noun="sections"
                   error={undefined}
                 />
-                {removeButton("Remove these closed periods", () => onChange(r => ({ ...r, closed: r.closed.filter(x => x.key !== c.key) })))}
+                {removeButton("Remove these closed periods", () =>
+                  onChange(r => ({ ...r, closed: r.closed.filter(x => x.key !== c.key) }))
+                )}
               </div>
             ))}
           </div>
@@ -293,7 +354,12 @@ export function ClassRulesForm({
 
       <Card flush>
         <div className="accordion-item">
-          <button type="button" className="accordion-trigger" aria-expanded={advanced} onClick={() => setAdvanced(a => !a)}>
+          <button
+            type="button"
+            className="accordion-trigger"
+            aria-expanded={advanced}
+            onClick={() => setAdvanced(a => !a)}
+          >
             <ChevronRight className="chevron" />
             <span>Advanced</span>
             <span className="small muted" style={{ marginLeft: "auto", fontWeight: 400 }}>
@@ -357,7 +423,8 @@ export function ClassRulesForm({
               {rules.pinned.length > 0 && (
                 <div className="row-between small">
                   <span>
-                    {counted(rules.pinned.length, "class is", "classes are")} pinned to a fixed time by the earlier rules.
+                    {counted(rules.pinned.length, "class is", "classes are")} pinned to a fixed time by the earlier
+                    rules.
                   </span>
                   <Button size="sm" variant="ghost" onClick={() => onChange(r => ({ ...r, pinned: [] }))}>
                     Unpin all

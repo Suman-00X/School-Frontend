@@ -3,7 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useDebounce, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, SearchInput, Select, Tabs, useConfirm, useTabParam, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  SearchInput,
+  Select,
+  Tabs,
+  useConfirm,
+  useTabParam,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { EMPLOYEE_BASE, groupLabel, personName, raiserApi } from "../../shared/api/helpdesk";
 import { FaqBrowser } from "../../shared/components/FaqViews";
@@ -42,7 +57,9 @@ export default function FaqsPage() {
           )
         }
       >
-        {tab === "read" ? "Answers to common questions. Can't find yours? Raise a ticket." : "Write the FAQs people read before raising a ticket."}
+        {tab === "read"
+          ? "Answers to common questions. Can't find yours? Raise a ticket."
+          : "Write the FAQs people read before raising a ticket."}
       </PageIntro>
       {canManage && <Tabs tabs={tabs} value={tab} onChange={setTab} />}
       {tab === "manage" ? <ManageFaqs /> : <FaqBrowser rapi={rapi} />}
@@ -55,7 +72,12 @@ function ManageFaqs() {
   const toast = useToast();
   const confirm = useConfirm();
   const { params, setParams, setPage } = useListParams({ status: "", q: "" });
-  const list = useApiList<ManagedFaq>(FAQS_PATH, { status: params.status || undefined, q: params.q || undefined, page: params.page, limit: params.limit });
+  const list = useApiList<ManagedFaq>(FAQS_PATH, {
+    status: params.status || undefined,
+    q: params.q || undefined,
+    page: params.page,
+    limit: params.limit
+  });
   const remove = useApiMutation(removeFaq, { invalidate: FAQ_INVALIDATE });
   const [drawer, setDrawer] = useState<{ faq: ManagedFaq | null } | null>(null);
   const [search, setSearch] = useState(params.q);
@@ -67,7 +89,11 @@ function ManageFaqs() {
   useEffect(() => pushSearch(debounced), [debounced]);
 
   const askRemove = async (f: ManagedFaq) => {
-    const ok = await confirm({ title: "Remove this FAQ?", message: `"${f.question}" is removed for everyone, with its votes.`, confirmLabel: "Remove" });
+    const ok = await confirm({
+      title: "Remove this FAQ?",
+      message: `"${f.question}" is removed for everyone, with its votes.`,
+      confirmLabel: "Remove"
+    });
     if (ok) remove.mutate(f.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
   };
 
@@ -82,8 +108,23 @@ function ManageFaqs() {
         </span>
       )
     },
-    { key: "audience", header: "Who reads it", render: f => <span className="small">{f.audience.map(groupLabel).join(", ")}</span> },
-    { key: "status", header: "Status", render: f => (f.isPublished ? <Badge tone="success" dot>Published</Badge> : <Badge dot>Draft</Badge>) },
+    {
+      key: "audience",
+      header: "Who reads it",
+      render: f => <span className="small">{f.audience.map(groupLabel).join(", ")}</span>
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: f =>
+        f.isPublished ? (
+          <Badge tone="success" dot>
+            Published
+          </Badge>
+        ) : (
+          <Badge dot>Draft</Badge>
+        )
+    },
     {
       key: "votes",
       header: "Helpful",
@@ -111,8 +152,22 @@ function ManageFaqs() {
       width: 84,
       render: f => (
         <div className="row-actions" onClick={e => e.stopPropagation()}>
-          <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ faq: f })} aria-label="Edit FAQ" title="Edit" />
-          <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(f)} aria-label="Remove FAQ" title="Remove" />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Pencil />}
+            onClick={() => setDrawer({ faq: f })}
+            aria-label="Edit FAQ"
+            title="Edit"
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Trash2 />}
+            onClick={() => void askRemove(f)}
+            aria-label="Remove FAQ"
+            title="Remove"
+          />
         </div>
       )
     }
@@ -128,10 +183,22 @@ function ManageFaqs() {
     <>
       <Card flush>
         <div className="filter-bar">
-          <Select className="select-sm" label="Status" placeholder="Any status" value={params.status} options={STATUS_OPTIONS} onChange={e => setParams({ status: e.target.value })} />
+          <Select
+            className="select-sm"
+            label="Status"
+            placeholder="Any status"
+            value={params.status}
+            options={STATUS_OPTIONS}
+            onChange={e => setParams({ status: e.target.value })}
+          />
           <div className="field" style={{ minWidth: 240 }}>
             <span className="field-label">Search</span>
-            <SearchInput placeholder="Words of the question or answer" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search FAQs" />
+            <SearchInput
+              placeholder="Words of the question or answer"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search FAQs"
+            />
           </div>
           <div style={{ marginLeft: "auto", alignSelf: "end" }}>{newButton}</div>
         </div>
@@ -149,7 +216,12 @@ function ManageFaqs() {
             params.status || params.q ? (
               <EmptyState icon={<BookOpen />} title="No FAQs match these filters" />
             ) : (
-              <EmptyState icon={<BookOpen />} title="No FAQs yet" message="Answer the questions people ask most, so they find the answer before raising a ticket." actions={newButton} />
+              <EmptyState
+                icon={<BookOpen />}
+                title="No FAQs yet"
+                message="Answer the questions people ask most, so they find the answer before raising a ticket."
+                actions={newButton}
+              />
             )
           }
         />

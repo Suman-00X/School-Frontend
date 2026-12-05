@@ -4,7 +4,14 @@ import { AlertTriangle, CheckCircle2, Info, ListChecks, MinusCircle, Play, XCirc
 import { isApiError } from "@/common/api";
 import { Alert, Badge, Button, Card, DataTable, Kpi, Select, useConfirm, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { useCancelImport, useDryRun, useStartImport, useUpdateMapping, type ImportView, type MappingColumn } from "../api/imports";
+import {
+  useCancelImport,
+  useDryRun,
+  useStartImport,
+  useUpdateMapping,
+  type ImportView,
+  type MappingColumn
+} from "../api/imports";
 
 const NOT_IN_FILE = "";
 
@@ -100,12 +107,17 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
                   aria-label={`Column for ${f.label}`}
                   value={f.column ?? NOT_IN_FILE}
                   disabled={!canEdit || busy}
-                  options={[{ value: NOT_IN_FILE, label: "Not in file" }, ...columns.map(c => ({ value: c.header, label: c.header }))]}
+                  options={[
+                    { value: NOT_IN_FILE, label: "Not in file" },
+                    ...columns.map(c => ({ value: c.header, label: c.header }))
+                  ]}
                   onChange={e => choose(f.field, e.target.value)}
                 />
                 {/* Always one line, so choosing a column never makes the row taller */}
                 <div className="small muted import-sample">
-                  {f.column && samplesOf(f.column).length > 0 ? `e.g. ${samplesOf(f.column).slice(0, 3).join(", ")}` : "\u00a0"}
+                  {f.column && samplesOf(f.column).length > 0
+                    ? `e.g. ${samplesOf(f.column).slice(0, 3).join(", ")}`
+                    : "\u00a0"}
                 </div>
               </div>
             </div>
@@ -113,7 +125,10 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
           {/* Every column of the file, always: matching only recolours them, so the list never reflows */}
           <div>
             <div className="section-title" style={{ marginBottom: 6 }}>
-              Columns in the file <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>· {ignored.length} ignored</span>
+              Columns in the file{" "}
+              <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>
+                · {ignored.length} ignored
+              </span>
             </div>
             <div className="row">
               {columns.map(c => (
@@ -125,27 +140,25 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
           </div>
           {job.type === "STUDENTS" && (
             <Alert tone="info" title="How parents are matched">
-              A parent email that already belongs to a parent links that parent (for siblings); else a parent whose phone
-              number ends in the same 10 digits. An email that belongs to an account that is not a parent fails that row.
-              Emails are optional: a student needs none, and a new parent needs an email or a mobile number.
+              A parent email that already belongs to a parent links that parent (for siblings); else a parent whose
+              phone number ends in the same 10 digits. An email that belongs to an account that is not a parent fails
+              that row. Emails are optional: a student needs none, and a new parent needs an email or a mobile number.
             </Alert>
           )}
           {job.type === "STAFF" && (
             <Alert tone="info" title="No invitations yet">
-              Accounts are created without sending invitations. Send them from the finished import when the school is ready.
+              Accounts are created without sending invitations. Send them from the finished import when the school is
+              ready.
             </Alert>
           )}
         </div>
       </Card>
 
-      <Card
-        flush
-        title="Preview"
-        subtitle={`${okRows} of ${job.preview?.length ?? 0} checked rows look fine`}
-      >
+      <Card flush title="Preview" subtitle={`${okRows} of ${job.preview?.length ?? 0} checked rows look fine`}>
         <div className="row small muted" style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>
           <Info size={14} />
-          This checks the first 20 rows only; a dry run checks them all. Rows with problems are skipped during the import and listed afterwards, and rows already in the school are skipped.
+          This checks the first 20 rows only; a dry run checks them all. Rows with problems are skipped during the
+          import and listed afterwards, and rows already in the school are skipped.
         </div>
         <DataTable
           columns={[
@@ -156,7 +169,8 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
               render: p =>
                 p.ok && p.skip ? (
                   <span className="row import-problem muted" style={{ flexWrap: "nowrap" }} title={p.message}>
-                    <MinusCircle size={15} style={{ flexShrink: 0 }} /> <span className="import-problem-text">{p.message ?? "Already in the school: skipped"}</span>
+                    <MinusCircle size={15} style={{ flexShrink: 0 }} />{" "}
+                    <span className="import-problem-text">{p.message ?? "Already in the school: skipped"}</span>
                   </span>
                 ) : p.ok ? (
                   <span className="row" style={{ color: "var(--success-text)" }}>
@@ -164,8 +178,13 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
                   </span>
                 ) : (
                   /* One line (full text on hover): a row's height doesn't change as the matching changes */
-                  <span className="row import-problem" style={{ color: "var(--danger-text)", flexWrap: "nowrap" }} title={p.message}>
-                    <XCircle size={15} style={{ flexShrink: 0 }} /> <span className="import-problem-text">{p.message}</span>
+                  <span
+                    className="row import-problem"
+                    style={{ color: "var(--danger-text)", flexWrap: "nowrap" }}
+                    title={p.message}
+                  >
+                    <XCircle size={15} style={{ flexShrink: 0 }} />{" "}
+                    <span className="import-problem-text">{p.message}</span>
                   </span>
                 )
             }
@@ -177,7 +196,11 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
       </Card>
 
       {job.dryRun && (
-        <Card flush title="Dry run" subtitle={`Every row checked ${formatDateTime(job.dryRun.checkedAt)}; nothing was saved`}>
+        <Card
+          flush
+          title="Dry run"
+          subtitle={`Every row checked ${formatDateTime(job.dryRun.checkedAt)}; nothing was saved`}
+        >
           <div className="kpis" style={{ padding: 14 }}>
             <Kpi label="Would import" value={job.dryRun.wouldCreate} />
             <Kpi label="Already in, skipped" value={job.dryRun.wouldSkip} />

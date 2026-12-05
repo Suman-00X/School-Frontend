@@ -7,7 +7,15 @@ import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* One report card (AC-15 Student tab, and a published snapshot): the result, then the subjects.
    Columns follow the policy's display flags (no marks for pass/fail, grades only when used). */
-export function ReportCardView({ report, actions, title }: { report: StudentReport; actions?: ReactNode; title?: ReactNode }) {
+export function ReportCardView({
+  report,
+  actions,
+  title
+}: {
+  report: StudentReport;
+  actions?: ReactNode;
+  title?: ReactNode;
+}) {
   const d = report.display;
   const scheme = report.kind === "SCHEME";
   const examsOf = report.scheme?.exams ?? [];
@@ -53,16 +61,41 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
       : []),
     ...(d.marks
       ? [
-          { key: "max", header: "Out of", align: "right" as const, render: (l: SubjectLine) => l.maxMarks ?? <span className="muted">—</span> },
-          { key: "marks", header: "Marks", align: "right" as const, render: (l: SubjectLine) => <LineValue line={l} showMarks /> }
+          {
+            key: "max",
+            header: "Out of",
+            align: "right" as const,
+            render: (l: SubjectLine) => l.maxMarks ?? <span className="muted">—</span>
+          },
+          {
+            key: "marks",
+            header: "Marks",
+            align: "right" as const,
+            render: (l: SubjectLine) => <LineValue line={l} showMarks />
+          }
         ]
       : []),
     ...(d.percentage
-      ? [{ key: "pct", header: "%", align: "right" as const, render: (l: SubjectLine) => pct(l.percentage, "") || <span className="muted">—</span> }]
+      ? [
+          {
+            key: "pct",
+            header: "%",
+            align: "right" as const,
+            render: (l: SubjectLine) => pct(l.percentage, "") || <span className="muted">—</span>
+          }
+        ]
       : []),
-    ...(d.grades ? [{ key: "grade", header: "Grade", render: (l: SubjectLine) => <strong>{l.grade ?? "—"}</strong> }] : []),
-    ...(d.gradePoints ? [{ key: "gp", header: "Grade point", align: "right" as const, render: (l: SubjectLine) => l.gradePoint ?? "—" }] : []),
-    { key: "status", header: "", render: l => <span className={l.passed === false ? "rc-failed small" : "small muted"}>{lineStatusLabel(l)}</span> }
+    ...(d.grades
+      ? [{ key: "grade", header: "Grade", render: (l: SubjectLine) => <strong>{l.grade ?? "—"}</strong> }]
+      : []),
+    ...(d.gradePoints
+      ? [{ key: "gp", header: "Grade point", align: "right" as const, render: (l: SubjectLine) => l.gradePoint ?? "—" }]
+      : []),
+    {
+      key: "status",
+      header: "",
+      render: l => <span className={l.passed === false ? "rc-failed small" : "small muted"}>{lineStatusLabel(l)}</span>
+    }
   ];
 
   const rank = (n: number | null, of: number | null) => (n === null ? null : of ? `${n} of ${of}` : String(n));
@@ -80,7 +113,10 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
             items={[
               {
                 label: "Total",
-                value: report.totalObtained !== null && report.totalMax ? `${report.totalObtained} / ${report.totalMax}` : null,
+                value:
+                  report.totalObtained !== null && report.totalMax
+                    ? `${report.totalObtained} / ${report.totalMax}`
+                    : null,
                 hidden: !d.marks
               },
               { label: "Percentage", value: pct(report.percentage, ""), hidden: !d.percentage },
@@ -106,7 +142,12 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
         </div>
       </Card>
       <Card flush title="Subjects">
-        <DataTable columns={columns} rows={report.subjects} rowKey={l => l.subject.id} empty={<span className="muted">No subjects</span>} />
+        <DataTable
+          columns={columns}
+          rows={report.subjects}
+          rowKey={l => l.subject.id}
+          empty={<span className="muted">No subjects</span>}
+        />
       </Card>
       {report.coScholastic.length > 0 && (
         <Card flush title="Co-scholastic">
@@ -125,7 +166,11 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
                 )
               },
               { key: "remark", header: "Descriptor", render: l => l.remark ?? <span className="muted">—</span> },
-              { key: "teacherRemarks", header: "Teacher's remarks", render: l => l.teacherRemarks ?? <span className="muted">—</span> }
+              {
+                key: "teacherRemarks",
+                header: "Teacher's remarks",
+                render: l => l.teacherRemarks ?? <span className="muted">—</span>
+              }
             ]}
           />
         </Card>

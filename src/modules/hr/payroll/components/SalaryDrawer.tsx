@@ -35,7 +35,12 @@ export function SalaryDrawer({
   const [picked, setShownId] = useState<string | null>(null);
   const shownId = picked ?? currentId ?? revisions[0]?.id ?? null;
   const shown = revisions.find(r => r.id === shownId) ?? null;
-  const totals = shown && revisionTotals(shown.monthlyBasic, shown.lines.map(l => ({ kind: l.component.kind, calculation: l.component.calculation, value: l.value })));
+  const totals =
+    shown &&
+    revisionTotals(
+      shown.monthlyBasic,
+      shown.lines.map(l => ({ kind: l.component.kind, calculation: l.component.calculation, value: l.value }))
+    );
 
   const footer = canManage ? (
     shown ? (
@@ -50,7 +55,14 @@ export function SalaryDrawer({
   ) : undefined;
 
   return (
-    <Drawer open={open} onClose={onClose} wide title={name} subtitle={shown ? `Effective from ${monthLabel(monthOf(shown.effectiveFrom))}` : "No salary yet"} footer={footer}>
+    <Drawer
+      open={open}
+      onClose={onClose}
+      wide
+      title={name}
+      subtitle={shown ? `Effective from ${monthLabel(monthOf(shown.effectiveFrom))}` : "No salary yet"}
+      footer={footer}
+    >
       {!shown ? (
         <EmptyState title="No salary yet" message="Payroll leaves this employee out until a salary is added." />
       ) : (
@@ -67,7 +79,9 @@ export function SalaryDrawer({
                     <span className="row" style={{ gap: 6 }}>
                       {l.component.name}
                       <KindBadge kind={l.component.kind} />
-                      {l.component.calculation === "PERCENT_OF_BASIC" && <span className="small muted">{l.value}% of basic</span>}
+                      {l.component.calculation === "PERCENT_OF_BASIC" && (
+                        <span className="small muted">{l.value}% of basic</span>
+                      )}
                     </span>
                   </td>
                   <td style={{ color: l.component.kind === "DEDUCTION" ? "var(--danger-text)" : undefined }}>
@@ -87,7 +101,10 @@ export function SalaryDrawer({
           <DescriptionList
             columns={3}
             items={[
-              { label: "Bank account", value: shown.bankAccountNumber && <span className="mono">{shown.bankAccountNumber}</span> },
+              {
+                label: "Bank account",
+                value: shown.bankAccountNumber && <span className="mono">{shown.bankAccountNumber}</span>
+              },
               { label: "IFSC", value: shown.bankIfsc && <span className="mono">{shown.bankIfsc}</span> },
               { label: "PAN", value: shown.panNumber && <span className="mono">{shown.panNumber}</span> },
               { label: "Notes", value: shown.notes, wide: true },
@@ -109,14 +126,29 @@ export function SalaryDrawer({
                   </thead>
                   <tbody>
                     {revisions.map(r => {
-                      const t = revisionTotals(r.monthlyBasic, r.lines.map(l => ({ kind: l.component.kind, calculation: l.component.calculation, value: l.value })));
+                      const t = revisionTotals(
+                        r.monthlyBasic,
+                        r.lines.map(l => ({
+                          kind: l.component.kind,
+                          calculation: l.component.calculation,
+                          value: l.value
+                        }))
+                      );
                       return (
-                        <tr key={r.id} className={`clickable${r.id === shownId ? " selected" : ""}`} onClick={() => setShownId(r.id)}>
+                        <tr
+                          key={r.id}
+                          className={`clickable${r.id === shownId ? " selected" : ""}`}
+                          onClick={() => setShownId(r.id)}
+                        >
                           <td>{formatDate(r.effectiveFrom)}</td>
                           <td className="align-right hr-num">{money(r.monthlyBasic)}</td>
                           <td className="align-right hr-num">{money(t.net)}</td>
                           <td className="align-right">
-                            {r.id === currentId ? <Badge tone="success">Current</Badge> : r.effectiveFrom > (revisions.find(x => x.id === currentId)?.effectiveFrom ?? "") ? <Badge tone="info">Upcoming</Badge> : null}
+                            {r.id === currentId ? (
+                              <Badge tone="success">Current</Badge>
+                            ) : r.effectiveFrom > (revisions.find(x => x.id === currentId)?.effectiveFrom ?? "") ? (
+                              <Badge tone="info">Upcoming</Badge>
+                            ) : null}
                           </td>
                         </tr>
                       );

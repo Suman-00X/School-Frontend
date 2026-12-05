@@ -35,7 +35,14 @@ export type GridSlot = {
 };
 
 export type GridDay = { weekday: number; name: string; slots: GridSlot[] };
-export type GridPeriod = { id: string; periodNumber: number; name: string; startTime: string; endTime: string; isBreak: boolean };
+export type GridPeriod = {
+  id: string;
+  periodNumber: number;
+  name: string;
+  startTime: string;
+  endTime: string;
+  isBreak: boolean;
+};
 
 /* The weekly grid shared by the section, teacher and "my week" views (weekly off days left out) */
 export type TimetableGridData = { periods: GridPeriod[]; days: GridDay[] };
@@ -68,7 +75,12 @@ export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${i
 export const TIMETABLE_INVALIDATE = ["/academics/timetable", "/academics/periods", "/me/teaching/timetable"];
 
 /* GET /academics/section-subjects?sectionId=: the subjects taught in a section */
-export type SectionSubject = { id: string; sectionId: string; subjectId: string; subject: { id: string; subjectName: string; subjectCode: string } };
+export type SectionSubject = {
+  id: string;
+  sectionId: string;
+  subjectId: string;
+  subject: { id: string; subjectName: string; subjectCode: string };
+};
 
 export function useSectionSubjects(sectionId: string | null | undefined) {
   const { can } = useAuth();

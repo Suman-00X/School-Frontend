@@ -6,7 +6,13 @@ export function Fact({ label, value }: { label: string; value: ReactNode | undef
   return (
     <div className="fact">
       <span className="fact-label">{label}</span>
-      <span className="fact-value">{value === undefined ? <span className="skeleton" style={{ display: "inline-block", width: 110, height: 14 }} /> : value}</span>
+      <span className="fact-value">
+        {value === undefined ? (
+          <span className="skeleton" style={{ display: "inline-block", width: 110, height: 14 }} />
+        ) : (
+          value
+        )}
+      </span>
     </div>
   );
 }

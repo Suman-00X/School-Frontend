@@ -12,9 +12,9 @@ export type FullSection = { id: string; name: string; capacity: number; enrolled
 /* The full section of a refused admission, enrolment, move or promotion, or null */
 export function fullSectionOf(err: unknown): FullSection | null {
   if (!isApiError(err) || err.status !== 409) return null;
-  const detail = err.details.find(d => d.field === "capacityOverrideReason" || d.field.endsWith(".capacityOverrideReason")) as
-    | (typeof err.details[number] & { section?: FullSection })
-    | undefined;
+  const detail = err.details.find(
+    d => d.field === "capacityOverrideReason" || d.field.endsWith(".capacityOverrideReason")
+  ) as ((typeof err.details)[number] & { section?: FullSection }) | undefined;
   return detail?.section ?? null;
 }
 
@@ -24,7 +24,11 @@ type Asking = { section: FullSection; message: string; resolve: (reason: string 
    onError: async err => { const reason = await capacity.ask(err); if (reason) save({ ...body, capacityOverrideReason: reason }); }
    Render {capacity.dialog}. ask() answers null at once when the error is not a full section or the
    person may not override (show the error as usual then), or when they cancel. */
-export function useCapacityOverride(): { ask: (err: unknown) => Promise<string | null>; dialog: ReactNode; canOverride: boolean } {
+export function useCapacityOverride(): {
+  ask: (err: unknown) => Promise<string | null>;
+  dialog: ReactNode;
+  canOverride: boolean;
+} {
   const { can } = useAuth();
   const canOverride = can("academics.enrollments.overrideCapacity");
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -75,8 +79,9 @@ export function useCapacityOverride(): { ask: (err: unknown) => Promise<string |
       {asking && (
         <div className="stack">
           <p>
-            {asking.section.enrolled} of {asking.section.capacity} seats are taken. As an administrator you can still place the student here; the
-            reason is kept with the enrollment. Otherwise cancel and choose another section, or raise the section's capacity.
+            {asking.section.enrolled} of {asking.section.capacity} seats are taken. As an administrator you can still
+            place the student here; the reason is kept with the enrollment. Otherwise cancel and choose another section,
+            or raise the section's capacity.
           </p>
           <Textarea
             label="Reason"

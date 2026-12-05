@@ -4,8 +4,22 @@ export type Overview = {
   academicYear: { id: string; yearName: string };
   today: string;
   currency: string;
-  headcounts: { students: number; teachers: number; staff: number; sections: number; classes: number; admissionsLast30Days: number };
-  attendanceToday: { date: string; sectionsTaken: number; sectionsTotal: number; absent: number; partlyAbsent: number; presentPercentage: number | null };
+  headcounts: {
+    students: number;
+    teachers: number;
+    staff: number;
+    sections: number;
+    classes: number;
+    admissionsLast30Days: number;
+  };
+  attendanceToday: {
+    date: string;
+    sectionsTaken: number;
+    sectionsTotal: number;
+    absent: number;
+    partlyAbsent: number;
+    presentPercentage: number | null;
+  };
   fees: {
     /* received*: receipts (gross); refunded*: money paid back; netCollected*: received less refunded.
        The month is the calendar month at the school, today's. */
@@ -37,7 +51,13 @@ export type AttendanceReport = {
   to: string;
   threshold: number;
   modes: { mode: string; from: string; to: string }[];
-  bySection: { sectionId: string; section: string; daysRecorded: number; percentage: number | null; periodPercentage: number | null }[];
+  bySection: {
+    sectionId: string;
+    section: string;
+    daysRecorded: number;
+    percentage: number | null;
+    periodPercentage: number | null;
+  }[];
   trend: { date: string; absent: number; percentage: number | null }[];
   lowAttendance: { studentId: string; firstName: string; lastName: string; section: string; percentage: number }[];
 };
@@ -52,7 +72,15 @@ export type FeesReport = {
     byMethod: { method: string; amount: number; payments: number }[];
   };
   /* netCollected: what the invoices hold as paid, net of refunds (collected: older name) */
-  byClass: { classId: string; className: string; billed: number; concessions: number; collected: number; netCollected: number; outstanding: number }[];
+  byClass: {
+    classId: string;
+    className: string;
+    billed: number;
+    concessions: number;
+    collected: number;
+    netCollected: number;
+    outstanding: number;
+  }[];
   concessions: { byCategory: { category: string; amount: number; students: number }[] };
   defaulters: {
     studentId: string;
@@ -68,7 +96,15 @@ export type FeesReport = {
 
 export type AcademicsReport = {
   exam: { id: string; examName: string; resultsPublishedAt: string | null };
-  overall: { students: number; passed: number; compartment: number; failed: number; incomplete: number; passPercentage: number | null; averageGpa: number | null };
+  overall: {
+    students: number;
+    passed: number;
+    compartment: number;
+    failed: number;
+    incomplete: number;
+    passPercentage: number | null;
+    averageGpa: number | null;
+  };
   bySection: {
     section: { id: string; name: string; classId: string };
     policy: { id: string; name: string; gradingMode: string };
@@ -84,7 +120,16 @@ export type AcademicsReport = {
     averageGpa: number | null;
   }[];
   bySubject: { subject: { id: string; subjectName: string; subjectCode: string }; averageMarks: number | null }[];
-  toppers: { studentId: string; firstName: string; lastName: string; section: string; percentage: number; grade: string | null; gpa: number | null; result: string }[];
+  toppers: {
+    studentId: string;
+    firstName: string;
+    lastName: string;
+    section: string;
+    percentage: number;
+    grade: string | null;
+    gpa: number | null;
+    result: string;
+  }[];
 };
 
 export const DASHBOARDS_PATH = "/reports/dashboards";
@@ -97,4 +142,5 @@ export const DASHBOARD_TABS = [
 ] as const;
 
 /* "2026-06-01" -> "1 Jun" */
-export const shortDate = (d: string) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
+export const shortDate = (d: string) =>
+  new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });

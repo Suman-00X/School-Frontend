@@ -38,7 +38,8 @@ export type BandInput = NonNullable<GradeScaleInput["bands"]>[number];
 export const GRADE_SCALES_PATH = "/academics/grade-scales";
 
 export const createGradeScale = (body: GradeScaleInput) => api.post<GradeScale>(GRADE_SCALES_PATH, body);
-export const updateGradeScale = ({ id, ...body }: GradeScaleChanges & { id: string }) => api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${id}`, body);
+export const updateGradeScale = ({ id, ...body }: GradeScaleChanges & { id: string }) =>
+  api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${id}`, body);
 export const deleteGradeScale = (id: string) => api.delete<GradeScale>(`${GRADE_SCALES_PATH}/${id}`);
 
 export function useGradeScaleTemplates(enabled = true) {
@@ -61,7 +62,12 @@ export function useGradeScaleOptions() {
   });
   const scales = q.data;
   const options = useMemo<Option[]>(
-    () => (scales ?? []).map(s => ({ value: s.id, label: s.name, description: `${bandSummary(s.bands)}${s.isDefault ? " · school default" : ""}` })),
+    () =>
+      (scales ?? []).map(s => ({
+        value: s.id,
+        label: s.name,
+        description: `${bandSummary(s.bands)}${s.isDefault ? " · school default" : ""}`
+      })),
     [scales]
   );
   const byId = useMemo(() => new Map((scales ?? []).map(s => [s.id, s])), [scales]);
@@ -97,7 +103,8 @@ export function bandProblem(bands: BandInput[]): string | null {
   for (let i = 1; i < sorted.length; i++) {
     const prev = sorted[i - 1];
     const cur = sorted[i];
-    if (cur.minPercent < prev.maxPercent) return `Bands overlap: ${prev.grade} ends at ${prev.maxPercent}% but ${cur.grade} starts at ${cur.minPercent}%`;
+    if (cur.minPercent < prev.maxPercent)
+      return `Bands overlap: ${prev.grade} ends at ${prev.maxPercent}% but ${cur.grade} starts at ${cur.minPercent}%`;
     if (cur.minPercent > prev.maxPercent) return `Gap: nothing covers ${prev.maxPercent}% to ${cur.minPercent}%`;
   }
   if (sorted.at(-1)!.maxPercent !== 100) return "The highest band must end at 100%";

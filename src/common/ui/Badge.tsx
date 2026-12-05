@@ -5,7 +5,9 @@ import { roleLabel } from "./roleLabel";
 export type Tone = "neutral" | "success" | "warning" | "danger" | "info" | "primary";
 
 export function Badge({ tone = "neutral", dot, children }: { tone?: Tone; dot?: boolean; children: ReactNode }) {
-  return <span className={`badge${tone !== "neutral" ? " badge-" + tone : ""}${dot ? " badge-dot" : ""}`}>{children}</span>;
+  return (
+    <span className={`badge${tone !== "neutral" ? " badge-" + tone : ""}${dot ? " badge-dot" : ""}`}>{children}</span>
+  );
 }
 
 /* Common statuses across the API mapped to a colour; anything else is neutral */
@@ -48,7 +50,13 @@ export function RoleBadge({ role }: { role: string | null | undefined }) {
 
 const METHOD_TONES: Record<string, Tone> = { POST: "success", PATCH: "info", PUT: "warning", DELETE: "danger" };
 /* GET: a read recorded in the audit trail (an export, a download link, a sensitive record) */
-const METHOD_LABELS: Record<string, string> = { POST: "Create", PATCH: "Edit", PUT: "Replace", DELETE: "Remove", GET: "Read" };
+const METHOD_LABELS: Record<string, string> = {
+  POST: "Create",
+  PATCH: "Edit",
+  PUT: "Replace",
+  DELETE: "Remove",
+  GET: "Read"
+};
 
 export function MethodBadge({ method }: { method: string }) {
   return (

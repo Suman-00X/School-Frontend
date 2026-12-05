@@ -74,7 +74,15 @@ export function StudentCell({ student, link = true }: { student: StudentBrief | 
 }
 
 /* A right-aligned amount cell: tabular digits, a dash for zero when asked */
-export function Amount({ value, format, dashZero }: { value: number | null | undefined; format: (n: number) => string; dashZero?: boolean }) {
+export function Amount({
+  value,
+  format,
+  dashZero
+}: {
+  value: number | null | undefined;
+  format: (n: number) => string;
+  dashZero?: boolean;
+}) {
   if (value === null || value === undefined || (dashZero && value === 0)) return <span className="muted">—</span>;
   return <span className="amount">{format(value)}</span>;
 }

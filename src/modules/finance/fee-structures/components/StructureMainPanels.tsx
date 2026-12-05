@@ -29,10 +29,15 @@ export function StructureMainPanels({
   /* A head removed since keeps its row: the structure still names it */
   const headOptions: Option[] = useMemo(() => {
     const known = new Set(heads.options.map(o => o.value));
-    const gone = (structure?.items ?? []).filter(i => !known.has(i.feeHeadId)).map(i => ({ value: i.feeHeadId, label: i.feeHead.name, description: i.feeHead.code }));
+    const gone = (structure?.items ?? [])
+      .filter(i => !known.has(i.feeHeadId))
+      .map(i => ({ value: i.feeHeadId, label: i.feeHead.name, description: i.feeHead.code }));
     return [...heads.options, ...gone];
   }, [heads.options, structure]);
-  const classOptions: Option[] = useMemo(() => [{ value: EVERY_CLASS, label: "Every class" }, ...classes.options], [classes.options]);
+  const classOptions: Option[] = useMemo(
+    () => [{ value: EVERY_CLASS, label: "Every class" }, ...classes.options],
+    [classes.options]
+  );
   const itemsReadOnly = !canEdit || frozen;
 
   return (
@@ -64,7 +69,13 @@ export function StructureMainPanels({
             {...form.text("name")}
           />
           {structure ? (
-            <TextInput label="Class" value={structure.class?.className ?? "Every class"} disabled readOnly hint="The class can't change once created" />
+            <TextInput
+              label="Class"
+              value={structure.class?.className ?? "Every class"}
+              disabled
+              readOnly
+              hint="The class can't change once created"
+            />
           ) : (
             <Select
               label="Class"
@@ -79,13 +90,22 @@ export function StructureMainPanels({
               {...form.text("classId")}
             />
           )}
-          <Textarea label="Description" rows={2} maxLength={1000} fieldClassName="span-2" disabled={!canEdit} {...form.text("description")} />
+          <Textarea
+            label="Description"
+            rows={2}
+            maxLength={1000}
+            fieldClassName="span-2"
+            disabled={!canEdit}
+            {...form.text("description")}
+          />
         </div>
       </Card>
       {usage ? (
         <Card
           title="Charges"
-          subtitle={kind === "TRANSPORT" ? "From each student's transport assignment" : "From each student's hostel allocation"}
+          subtitle={
+            kind === "TRANSPORT" ? "From each student's transport assignment" : "From each student's hostel allocation"
+          }
         >
           <div className="stack-sm">
             <Select
@@ -102,9 +122,10 @@ export function StructureMainPanels({
               hint={frozen ? FROZEN : "Invoices list the charge under this head"}
             />
             <p className="small muted">
-              Each installment bills the months from its due date&apos;s month until the next installment, at the monthly fee of the
-              student&apos;s {kind === "TRANSPORT" ? "stop (or the stop's fee slab)" : "room"}. A month used only in part follows the
-              pro-rata rule in Finance settings, and unpaid invoices are re-priced when a student joins, leaves or moves.
+              Each installment bills the months from its due date&apos;s month until the next installment, at the
+              monthly fee of the student&apos;s {kind === "TRANSPORT" ? "stop (or the stop's fee slab)" : "room"}. A
+              month used only in part follows the pro-rata rule in Finance settings, and unpaid invoices are re-priced
+              when a student joins, leaves or moves.
             </p>
           </div>
         </Card>

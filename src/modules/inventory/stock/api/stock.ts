@@ -31,7 +31,9 @@ export type Movement = {
 };
 
 export type MovementInput = ApiBody<"/inventory/items/{itemId}/movements", "post">;
-export const recordMovement = ({ itemId, ...body }: MovementInput & { itemId: string }) => api.post<Movement>(`/inventory/items/${itemId}/movements`, body);
+export const recordMovement = ({ itemId, ...body }: MovementInput & { itemId: string }) =>
+  api.post<Movement>(`/inventory/items/${itemId}/movements`, body);
 
 /* Vendor for receipts, the person or place for issues and returns */
-export const counterparty = (m: Movement) => (m.type === "RECEIPT" ? (m.vendor?.name ?? null) : personName(m.issuedToUser) || m.issuedTo);
+export const counterparty = (m: Movement) =>
+  m.type === "RECEIPT" ? (m.vendor?.name ?? null) : personName(m.issuedToUser) || m.issuedTo;

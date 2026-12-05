@@ -72,7 +72,12 @@ export function ShortcutPanel() {
         >
           <CaseSensitive />
         </button>
-        <button className="shortcut" onClick={toggleTheme} aria-label={theme === "dark" ? "Day mode" : "Night mode"} title={theme === "dark" ? "Day mode" : "Night mode"}>
+        <button
+          className="shortcut"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Day mode" : "Night mode"}
+          title={theme === "dark" ? "Day mode" : "Night mode"}
+        >
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
       </div>

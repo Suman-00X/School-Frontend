@@ -11,7 +11,8 @@ const personName = (p: DiaryEntry["writer"]) => (p ? fullName(p) : "A teacher");
 
 /* Classwork first, then homework, reminders and notes */
 const ORDER = { CLASSWORK: 0, HOMEWORK: 1, REMINDER: 2, NOTE: 3 } as const;
-const byKind = (a: DiaryEntry, b: DiaryEntry) => ORDER[a.kind] - ORDER[b.kind] || a.createdAt.localeCompare(b.createdAt);
+const byKind = (a: DiaryEntry, b: DiaryEntry) =>
+  ORDER[a.kind] - ORDER[b.kind] || a.createdAt.localeCompare(b.createdAt);
 
 /* A day of the diary, the way a printed school diary reads: lines for the whole section,
    then each subject's classwork and homework, online homework set that day, and notes to
@@ -92,7 +93,15 @@ export function DiaryLines({
   );
 }
 
-function Line({ entry: e, onClick, showStudent }: { entry: DiaryEntry; onClick?: (e: DiaryEntry) => void; showStudent?: boolean }) {
+function Line({
+  entry: e,
+  onClick,
+  showStudent
+}: {
+  entry: DiaryEntry;
+  onClick?: (e: DiaryEntry) => void;
+  showStudent?: boolean;
+}) {
   const kind = DIARY_KIND_OF[e.kind];
   const content = (
     <>
@@ -115,7 +124,12 @@ function Line({ entry: e, onClick, showStudent }: { entry: DiaryEntry; onClick?:
   return (
     <li className="dy-line">
       {onClick ? (
-        <button type="button" className="dy-line-button" onClick={() => onClick(e)} title={e.canEdit ? "Edit this line" : "Open this line"}>
+        <button
+          type="button"
+          className="dy-line-button"
+          onClick={() => onClick(e)}
+          title={e.canEdit ? "Edit this line" : "Open this line"}
+        >
           {content}
         </button>
       ) : (
@@ -126,14 +140,46 @@ function Line({ entry: e, onClick, showStudent }: { entry: DiaryEntry; onClick?:
 }
 
 /* ‹ date › and Today, kept inside [min, max] */
-export function DateNav({ value, onChange, min, max }: { value: string; onChange: (date: string) => void; min?: string; max?: string }) {
+export function DateNav({
+  value,
+  onChange,
+  min,
+  max
+}: {
+  value: string;
+  onChange: (date: string) => void;
+  min?: string;
+  max?: string;
+}) {
   const today = todayIso();
   const clamp = (d: string) => (min && d < min ? min : max && d > max ? max : d);
   return (
     <div className="dy-datenav">
-      <Button size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Previous day" disabled={!!min && value <= min} onClick={() => onChange(clamp(addDays(value, -1)))} />
-      <TextInput aria-label="Day" type="date" className="input-sm" value={value} min={min} max={max} onChange={e => e.target.value && onChange(clamp(e.target.value))} />
-      <Button size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Next day" disabled={!!max && value >= max} onClick={() => onChange(clamp(addDays(value, 1)))} />
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<ChevronLeft />}
+        aria-label="Previous day"
+        disabled={!!min && value <= min}
+        onClick={() => onChange(clamp(addDays(value, -1)))}
+      />
+      <TextInput
+        aria-label="Day"
+        type="date"
+        className="input-sm"
+        value={value}
+        min={min}
+        max={max}
+        onChange={e => e.target.value && onChange(clamp(e.target.value))}
+      />
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<ChevronRight />}
+        aria-label="Next day"
+        disabled={!!max && value >= max}
+        onClick={() => onChange(clamp(addDays(value, 1)))}
+      />
       <Button size="sm" disabled={value === clamp(today)} onClick={() => onChange(clamp(today))}>
         Today
       </Button>

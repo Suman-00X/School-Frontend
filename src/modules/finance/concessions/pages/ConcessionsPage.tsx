@@ -6,7 +6,14 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, Select, useConfirm, useToast } from "@/common/ui";
 import { SETUP_PATHS } from "../../shared";
-import { CATEGORY_LABELS, CATEGORY_OPTIONS, CONCESSIONS_PATH, removeConcession, valueLabel, type Concession } from "../api/concessions";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_OPTIONS,
+  CONCESSIONS_PATH,
+  removeConcession,
+  valueLabel,
+  type Concession
+} from "../api/concessions";
 import { ConcessionDrawer } from "../components/ConcessionDrawer";
 
 export default function ConcessionsPage() {
@@ -44,7 +51,14 @@ export default function ConcessionsPage() {
       />
       <Card flush>
         <div className="filter-bar">
-          <Select label="Category" placeholder="All categories" options={CATEGORY_OPTIONS} value={params.category} onChange={e => setParam("category", e.target.value)} error={undefined} />
+          <Select
+            label="Category"
+            placeholder="All categories"
+            options={CATEGORY_OPTIONS}
+            value={params.category}
+            onChange={e => setParam("category", e.target.value)}
+            error={undefined}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -57,7 +71,10 @@ export default function ConcessionsPage() {
           onRowClick={c => setDrawer({ concession: c })}
           empty={
             params.category ? (
-              <EmptyState title="Nothing matches" message={`No ${CATEGORY_LABELS[params.category as keyof typeof CATEGORY_LABELS]?.toLowerCase() ?? ""} concessions.`} />
+              <EmptyState
+                title="Nothing matches"
+                message={`No ${CATEGORY_LABELS[params.category as keyof typeof CATEGORY_LABELS]?.toLowerCase() ?? ""} concessions.`}
+              />
             ) : (
               <EmptyState
                 icon={<BadgePercent />}
@@ -78,7 +95,11 @@ export default function ConcessionsPage() {
                 </div>
               )
             },
-            { key: "category", header: "Category", render: c => <Badge tone="info">{CATEGORY_LABELS[c.category]}</Badge> },
+            {
+              key: "category",
+              header: "Category",
+              render: c => <Badge tone="info">{CATEGORY_LABELS[c.category]}</Badge>
+            },
             { key: "value", header: "Takes off", render: c => <span className="amount">{valueLabel(c)}</span> },
             {
               key: "feeHeads",
@@ -116,7 +137,14 @@ export default function ConcessionsPage() {
               render: c =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ concession: c })} aria-label={`Edit ${c.name}`} title="Edit" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Pencil />}
+                      onClick={() => setDrawer({ concession: c })}
+                      aria-label={`Edit ${c.name}`}
+                      title="Edit"
+                    />
                     <Button
                       size="sm"
                       variant="ghost"

@@ -34,13 +34,18 @@ export function BedFields({
 }) {
   const currency = useSchoolCurrency();
   const ready = ISO.test(fromDate) && (!toDate || (ISO.test(toDate) && toDate >= fromDate));
-  const q = useApiGet<Availability>(ready ? AVAILABILITY_PATH : null, { fromDate, toDate: toDate || undefined, studentId: studentId || undefined });
+  const q = useApiGet<Availability>(ready ? AVAILABILITY_PATH : null, {
+    fromDate,
+    toDate: toDate || undefined,
+    studentId: studentId || undefined
+  });
 
   const rooms = useMemo(
     () =>
       (q.data?.hostels ?? []).flatMap(h =>
         h.rooms.map(r => {
-          const freeBeds = exclude && exclude.roomId === r.id ? r.freeBeds.filter(b => b !== exclude.bedNumber) : r.freeBeds;
+          const freeBeds =
+            exclude && exclude.roomId === r.id ? r.freeBeds.filter(b => b !== exclude.bedNumber) : r.freeBeds;
           return { ...r, freeBeds, hostel: h };
         })
       ),
@@ -70,7 +75,8 @@ export function BedFields({
     const free = room?.freeBeds ?? [];
     const opts = free.map(b => ({ value: String(b), label: `Bed ${b}` }));
     /* A bed chosen elsewhere (the bed board) stays visible even when it isn't free for the whole stay */
-    if (bedNumber && !free.includes(Number(bedNumber))) opts.unshift({ value: bedNumber, label: `Bed ${bedNumber} (taken during this stay)`, disabled: true } as Option);
+    if (bedNumber && !free.includes(Number(bedNumber)))
+      opts.unshift({ value: bedNumber, label: `Bed ${bedNumber} (taken during this stay)`, disabled: true } as Option);
     return opts;
   }, [room, bedNumber]);
 
@@ -88,7 +94,11 @@ export function BedFields({
         placeholder={!ready ? "Pick the dates first" : q.isLoading ? "Loading rooms…" : "Pick a room"}
         disabled={!ready}
         error={errors.roomId}
-        hint={studentId ? "Rooms this student may stay in, with the beds free for the whole stay" : "Rooms that take residents, with the beds free for the whole stay"}
+        hint={
+          studentId
+            ? "Rooms this student may stay in, with the beds free for the whole stay"
+            : "Rooms that take residents, with the beds free for the whole stay"
+        }
       />
       <Select
         label="Bed"
@@ -97,7 +107,10 @@ export function BedFields({
         options={bedOptions}
         placeholder="Lowest bed free"
         disabled={!room}
-        error={errors.bedNumber ?? (bedTaken ? `Bed ${bedNumber} is booked during these dates; pick another or leave it blank` : undefined)}
+        error={
+          errors.bedNumber ??
+          (bedTaken ? `Bed ${bedNumber} is booked during these dates; pick another or leave it blank` : undefined)
+        }
         hint="Blank takes the lowest bed free for the whole stay"
       />
     </>

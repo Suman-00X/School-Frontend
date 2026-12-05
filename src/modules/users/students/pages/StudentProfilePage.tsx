@@ -42,7 +42,14 @@ export default function StudentProfilePage() {
 
   const s = student.data;
   const header = (
-    <DrillHeader back="/users/students" backLabel="Back to students" title={<DrillName name={s ? fullName(s.user) : ""} />} tabs={tabs} value={tab} onChange={setTab} />
+    <DrillHeader
+      back="/users/students"
+      backLabel="Back to students"
+      title={<DrillName name={s ? fullName(s.user) : ""} />}
+      tabs={tabs}
+      value={tab}
+      onChange={setTab}
+    />
   );
 
   if (student.error || (!student.isLoading && !s))
@@ -150,6 +157,10 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
 function ConsentsTab({ studentId }: { studentId: string }) {
   const { can } = useAuth();
   const links = useStudentParents(studentId, can("users.students.readParents"));
-  const parents = (links.rows ?? []).map(l => ({ id: l.parentId, name: fullName(l.parent.user), relation: l.relation }));
+  const parents = (links.rows ?? []).map(l => ({
+    id: l.parentId,
+    name: fullName(l.parent.user),
+    relation: l.relation
+  }));
   return <StudentConsentsTab studentId={studentId} parents={parents} />;
 }

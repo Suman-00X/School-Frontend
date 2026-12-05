@@ -7,7 +7,13 @@ import { fail, http, ok, server, url } from "../setup/server";
 import { answerProfile, person, renderScreen, SCHOOL } from "../setup/render";
 
 const ADMIN = person("ADMIN");
-const tokens = (school = SCHOOL) => ({ accessToken: "access-new", refreshToken: "refresh-new", expiresIn: 900, user: ADMIN, school });
+const tokens = (school = SCHOOL) => ({
+  accessToken: "access-new",
+  refreshToken: "refresh-new",
+  expiresIn: 900,
+  user: ADMIN,
+  school
+});
 
 function openSignIn() {
   answerProfile(ADMIN, ["administration.settings.read"]);

@@ -13,7 +13,11 @@ export function ComponentsPanel() {
   const toast = useToast();
   const confirm = useConfirm();
   const { params, setParam, setPage } = useListParams({ kind: "" });
-  const list = useApiList<SalaryComponent>(COMPONENTS_PATH, { page: params.page, limit: params.limit, kind: params.kind || undefined });
+  const list = useApiList<SalaryComponent>(COMPONENTS_PATH, {
+    page: params.page,
+    limit: params.limit,
+    kind: params.kind || undefined
+  });
   const [drawer, setDrawer] = useState<{ component: SalaryComponent | null } | null>(null);
   const canManage = can("hr.salaryComponents.manage");
   const remove = useApiMutation(removeComponent, { invalidate: [COMPONENTS_PATH] });
@@ -24,7 +28,11 @@ export function ComponentsPanel() {
       message: `${c.name} (${c.code}) can no longer be added to salaries. A component already used in a salary revision can't be removed.`,
       confirmLabel: "Remove"
     });
-    if (ok) remove.mutate(c.id, { onSuccess: res => toast.success(res.message || `${c.name} removed`), onError: e => toast.error(e) });
+    if (ok)
+      remove.mutate(c.id, {
+        onSuccess: res => toast.success(res.message || `${c.name} removed`),
+        onError: e => toast.error(e)
+      });
   };
 
   const newButton = canManage && (
@@ -63,15 +71,29 @@ export function ComponentsPanel() {
             params.kind ? (
               <EmptyState icon={<Layers />} title={`No ${params.kind === "EARNING" ? "earnings" : "deductions"} yet`} />
             ) : (
-              <EmptyState icon={<Layers />} title="No salary components yet" message="Add allowances such as HRA and deductions such as PF; salaries pick from them." actions={newButton} />
+              <EmptyState
+                icon={<Layers />}
+                title="No salary components yet"
+                message="Add allowances such as HRA and deductions such as PF; salaries pick from them."
+                actions={newButton}
+              />
             )
           }
           columns={[
             { key: "code", header: "Code", width: 110, render: c => <span className="mono">{c.code}</span> },
             { key: "name", primary: true, header: "Name", render: c => <strong>{c.name}</strong> },
             { key: "kind", header: "Kind", render: c => <KindBadge kind={c.kind} /> },
-            { key: "calculation", header: "Calculation", render: c => (c.calculation === "FIXED" ? "Fixed amount" : "Percent of basic") },
-            { key: "default", header: "Default", align: "right", render: c => <CalculationText calculation={c.calculation} value={c.defaultValue} /> },
+            {
+              key: "calculation",
+              header: "Calculation",
+              render: c => (c.calculation === "FIXED" ? "Fixed amount" : "Percent of basic")
+            },
+            {
+              key: "default",
+              header: "Default",
+              align: "right",
+              render: c => <CalculationText calculation={c.calculation} value={c.defaultValue} />
+            },
             {
               key: "actions",
               header: "",
@@ -80,15 +102,34 @@ export function ComponentsPanel() {
               render: c =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ component: c })} aria-label={`Edit ${c.name}`} title="Edit" />
-                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove ${c.name}`} title="Remove" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Pencil />}
+                      onClick={() => setDrawer({ component: c })}
+                      aria-label={`Edit ${c.name}`}
+                      title="Edit"
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(c)}
+                      aria-label={`Remove ${c.name}`}
+                      title="Remove"
+                    />
                   </div>
                 )
             }
           ]}
         />
       </Card>
-      <ComponentDrawer open={!!drawer} component={drawer?.component ?? null} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <ComponentDrawer
+        open={!!drawer}
+        component={drawer?.component ?? null}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </>
   );
 }

@@ -3,9 +3,16 @@ import { useApiGet } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
 import type { InstallmentPlan } from "../../installment-plans";
 
-export type StructureItem = { id: string; feeHeadId: string; amount: number; feeHead: { id: string; name: string; code: string } };
+export type StructureItem = {
+  id: string;
+  feeHeadId: string;
+  amount: number;
+  feeHead: { id: string; name: string; code: string };
+};
 
-export type OfferedPlan = Pick<InstallmentPlan, "id" | "name" | "academicYearId" | "installments"> & { isDefault: boolean };
+export type OfferedPlan = Pick<InstallmentPlan, "id" | "name" | "academicYearId" | "installments"> & {
+  isDefault: boolean;
+};
 
 /* What a class pays in a year (annual amounts per fee head), its plans and late-fee rule.
    classId null = every class. chargesLateFee true with no rule = the school's default rule. */
@@ -51,4 +58,5 @@ export const removeStructure = (id: string) => api.delete<unknown>(`${STRUCTURES
 export const useStructure = (id: string | null) => useApiGet<FeeStructure>(id ? `${STRUCTURES_PATH}/${id}` : null);
 
 /* "School default", the rule's name, or "None" */
-export const lateFeeLabel = (s: Pick<FeeStructure, "chargesLateFee" | "lateFeeRule">) => (!s.chargesLateFee ? "None" : (s.lateFeeRule?.name ?? "School default"));
+export const lateFeeLabel = (s: Pick<FeeStructure, "chargesLateFee" | "lateFeeRule">) =>
+  !s.chargesLateFee ? "None" : (s.lateFeeRule?.name ?? "School default");

@@ -1,7 +1,22 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Alert, Badge, Button, DescriptionList, Drawer, ErrorState, Field, RadioGroup, Select, SkeletonBlock, Switch, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  DescriptionList,
+  Drawer,
+  ErrorState,
+  Field,
+  RadioGroup,
+  Select,
+  SkeletonBlock,
+  Switch,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import {
@@ -39,7 +54,17 @@ type Values = {
   actionTaken: string;
 };
 
-const EMPTY: Values = { studentId: "", occurredOn: "", kind: "", severity: "", categoryId: "", points: "", staffOnly: false, remark: "", actionTaken: "" };
+const EMPTY: Values = {
+  studentId: "",
+  occurredOn: "",
+  kind: "",
+  severity: "",
+  categoryId: "",
+  points: "",
+  staffOnly: false,
+  remark: "",
+  actionTaken: ""
+};
 
 const toValues = (r: BehaviourRemark): Values => ({
   studentId: r.studentId,
@@ -106,7 +131,8 @@ export function RemarkDrawer({
   const categoryOptions = useMemo(() => {
     const rows = (categories.data ?? []).filter(c => !kind || suits(c.polarity, kind));
     const options = rows.map(c => ({ value: c.id, label: c.label, description: c.description ?? undefined }));
-    if (current?.category && !options.some(o => o.value === current.categoryId)) options.push({ value: current.categoryId, label: current.category.label, description: "No longer offered" });
+    if (current?.category && !options.some(o => o.value === current.categoryId))
+      options.push({ value: current.categoryId, label: current.category.label, description: "No longer offered" });
     return options;
   }, [categories.data, kind, current]);
 
@@ -134,7 +160,8 @@ export function RemarkDrawer({
     if (!values.studentId) e.studentId = "Pick the student";
     if (!values.occurredOn) e.occurredOn = "Pick the day it happened";
     else if (values.occurredOn > today) e.occurredOn = "Can't be in the future";
-    else if (selected && (values.occurredOn < selected.startDate || values.occurredOn > selected.endDate)) e.occurredOn = `Must be within ${selected.yearName}`;
+    else if (selected && (values.occurredOn < selected.startDate || values.occurredOn > selected.endDate))
+      e.occurredOn = `Must be within ${selected.yearName}`;
     if (!values.kind) e.kind = "Pick what kind of remark it is";
     if (negative && !values.severity) e.severity = "Pick how serious it is";
     if (!values.categoryId) e.categoryId = "Pick what it is about";
@@ -143,7 +170,8 @@ export function RemarkDrawer({
       const sign = pointsSign(kind);
       if (values.points.trim() === "" || !Number.isInteger(n)) e.points = "Give whole points";
       else if (sign > 0 && (n < 0 || n > MAX_POINTS)) e.points = `Appreciation earns 0 to ${MAX_POINTS} points`;
-      else if (sign < 0 && (n > 0 || n < -MAX_POINTS)) e.points = `A concern or incident loses 0 to −${MAX_POINTS} points`;
+      else if (sign < 0 && (n > 0 || n < -MAX_POINTS))
+        e.points = `A concern or incident loses 0 to −${MAX_POINTS} points`;
     }
     if (!values.remark.trim()) e.remark = "Write the remark";
     form.setErrors(e);
@@ -189,7 +217,9 @@ export function RemarkDrawer({
     update.mutate(patch, { onSuccess: done, onError: err => form.setServerErrors(err) });
   };
 
-  const studentName = current?.student ? `${current.student.user.firstName} ${current.student.user.lastName}` : undefined;
+  const studentName = current?.student
+    ? `${current.student.user.firstName} ${current.student.user.lastName}`
+    : undefined;
   const extras = detail.data && (
     <>
       <FollowUpPanel remark={detail.data} />
@@ -200,33 +230,60 @@ export function RemarkDrawer({
   if (id && !current)
     return (
       <Drawer open={open} onClose={onClose} title="Behaviour remark" footer={<Button onClick={onClose}>Close</Button>}>
-        {detail.error ? <ErrorState error={detail.error} onRetry={() => void detail.refetch()} /> : <SkeletonBlock lines={8} />}
+        {detail.error ? (
+          <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />
+        ) : (
+          <SkeletonBlock lines={8} />
+        )}
       </Drawer>
     );
 
   if (current && !editable)
     return (
-      <Drawer open={open} onClose={onClose} wide title="Behaviour remark" subtitle={studentName} footer={<Button onClick={onClose}>Close</Button>}>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        wide
+        title="Behaviour remark"
+        subtitle={studentName}
+        footer={<Button onClick={onClose}>Close</Button>}
+      >
         <div className="stack">
           <DescriptionList
             columns={2}
             items={[
               { label: "Kind", value: <Badge tone={KIND_OF[current.kind].tone}>{KIND_OF[current.kind].label}</Badge> },
-              { label: "Severity", value: current.severity ? <Badge tone={SEVERITY_OF[current.severity].tone}>{SEVERITY_OF[current.severity].label}</Badge> : "—" },
+              {
+                label: "Severity",
+                value: current.severity ? (
+                  <Badge tone={SEVERITY_OF[current.severity].tone}>{SEVERITY_OF[current.severity].label}</Badge>
+                ) : (
+                  "—"
+                )
+              },
               { label: "About", value: current.category?.label ?? "—" },
               { label: "Merit points", value: formatPoints(current.points) },
               { label: "Happened on", value: formatDate(current.occurredOn) },
-              { label: "Written by", value: current.recorder ? `${current.recorder.firstName} ${current.recorder.lastName}` : "—" },
+              {
+                label: "Written by",
+                value: current.recorder ? `${current.recorder.firstName} ${current.recorder.lastName}` : "—"
+              },
               { label: "Remark", value: <span style={{ whiteSpace: "pre-wrap" }}>{current.remark}</span>, wide: true },
               { label: "Action taken", value: current.actionTaken ?? "—", wide: true },
               {
                 label: "Family",
-                value: current.staffOnly ? "Staff only: not shown to the student or the parents" : current.acknowledgedAt ? `Acknowledged ${formatDate(current.acknowledgedAt)}` : "Not yet acknowledged",
+                value: current.staffOnly
+                  ? "Staff only: not shown to the student or the parents"
+                  : current.acknowledgedAt
+                    ? `Acknowledged ${formatDate(current.acknowledgedAt)}`
+                    : "Not yet acknowledged",
                 wide: true
               }
             ]}
           />
-          {!readOnly && <p className="small muted">Only the teacher who wrote it, the principal or an admin can change it.</p>}
+          {!readOnly && (
+            <p className="small muted">Only the teacher who wrote it, the principal or an admin can change it.</p>
+          )}
           {extras}
         </div>
       </Drawer>
@@ -238,7 +295,13 @@ export function RemarkDrawer({
       onClose={onClose}
       wide={!!current}
       title={current ? "Edit remark" : "Write a remark"}
-      subtitle={current ? studentName : values.staffOnly ? "Staff only: the student and their parents won't see it." : "The student and their parents see it in the app."}
+      subtitle={
+        current
+          ? studentName
+          : values.staffOnly
+            ? "Staff only: the student and their parents won't see it."
+            : "The student and their parents see it in the app."
+      }
       footerStatus={form.formError}
       footer={
         <>
@@ -252,7 +315,10 @@ export function RemarkDrawer({
       <div className="stack">
         <form id="remark-form" className="stack" onSubmit={submit} noValidate>
           {current?.acknowledgedAt && !current.staffOnly && (
-            <Alert tone="info">A parent acknowledged this on {formatDate(current.acknowledgedAt)}. Saving a change asks them to acknowledge it again.</Alert>
+            <Alert tone="info">
+              A parent acknowledged this on {formatDate(current.acknowledgedAt)}. Saving a change asks them to
+              acknowledge it again.
+            </Alert>
           )}
           {!current &&
             (studentId ? (
@@ -267,11 +333,23 @@ export function RemarkDrawer({
               />
             ))}
           <Field label="Kind" required error={errors.kind}>
-            <RadioGroup name="kind" aria-label="Kind" options={REMARK_KINDS.map(k => ({ value: k.value, label: k.label, description: k.description }))} value={values.kind} onChange={setKind} />
+            <RadioGroup
+              name="kind"
+              aria-label="Kind"
+              options={REMARK_KINDS.map(k => ({ value: k.value, label: k.label, description: k.description }))}
+              value={values.kind}
+              onChange={setKind}
+            />
           </Field>
           {negative && (
             <Field label="Severity" required error={errors.severity}>
-              <RadioGroup name="severity" aria-label="Severity" options={SEVERITIES} value={values.severity} onChange={v => form.set("severity", v)} />
+              <RadioGroup
+                name="severity"
+                aria-label="Severity"
+                options={SEVERITIES}
+                value={values.severity}
+                onChange={v => form.set("severity", v)}
+              />
             </Field>
           )}
           <div className="form-grid">
@@ -287,7 +365,14 @@ export function RemarkDrawer({
               placeholder={categories.isLoading ? "Loading categories…" : "Pick a category"}
               hint={kind ? undefined : "Pick the kind first to see the categories that fit"}
             />
-            <TextInput label="Happened on" required type="date" min={selected?.startDate} max={maxDate} {...form.text("occurredOn")} />
+            <TextInput
+              label="Happened on"
+              required
+              type="date"
+              min={selected?.startDate}
+              max={maxDate}
+              {...form.text("occurredOn")}
+            />
           </div>
           {kind && kind !== "NOTE" && (
             <TextInput
@@ -314,10 +399,22 @@ export function RemarkDrawer({
             rows={4}
             maxLength={2000}
             {...form.text("remark")}
-            placeholder={values.staffOnly ? "What happened (only staff read this)" : "What happened, in words the family will read"}
+            placeholder={
+              values.staffOnly ? "What happened (only staff read this)" : "What happened, in words the family will read"
+            }
           />
-          <Textarea label="Action taken" rows={2} maxLength={1000} {...form.text("actionTaken")} placeholder="Optional: spoke to the student, parents called, detention…" />
-          <Switch label="Staff only: hide from the student and the parents (no notice, no acknowledgement)" checked={values.staffOnly} onChange={v => form.set("staffOnly", v)} />
+          <Textarea
+            label="Action taken"
+            rows={2}
+            maxLength={1000}
+            {...form.text("actionTaken")}
+            placeholder="Optional: spoke to the student, parents called, detention…"
+          />
+          <Switch
+            label="Staff only: hide from the student and the parents (no notice, no acknowledgement)"
+            checked={values.staffOnly}
+            onChange={v => form.set("staffOnly", v)}
+          />
         </form>
         {extras}
       </div>

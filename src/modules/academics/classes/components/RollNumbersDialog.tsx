@@ -5,13 +5,21 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Skeleton, useToast } from "@/common/ui";
 import { plural } from "@/common/utils/format";
-import { assignRollNumbers, ENROLLMENTS_PATH, orderLabel, type RollAssignment, type RollTarget } from "../api/rollNumbers";
+import {
+  assignRollNumbers,
+  ENROLLMENTS_PATH,
+  orderLabel,
+  type RollAssignment,
+  type RollTarget
+} from "../api/rollNumbers";
 
 /* One line: the rule, what is covered and how many numbers change */
 function summaryOf(p: RollAssignment) {
   const parts = [orderLabel(p.rule)];
   if (p.rule === "RESULT_RANK")
-    parts.push(p.previousAcademicYear ? `results of ${p.previousAcademicYear.yearName}` : "no earlier year, so alphabetical");
+    parts.push(
+      p.previousAcademicYear ? `results of ${p.previousAcademicYear.yearName}` : "no earlier year, so alphabetical"
+    );
   if (p.totals.sections > 1) parts.push(plural(p.totals.sections, "section"));
   parts.push(plural(p.totals.students, "student"));
   parts.push(p.totals.changed ? `${p.totals.changed} will change` : "nothing changes");
@@ -21,7 +29,15 @@ function summaryOf(p: RollAssignment) {
 /* "Assign roll numbers": previews the new order (dryRun) for a section, a class or the whole year,
    then renumbers. Fixed body height: a reserved summary line and a scrolling table; errors go in
    the footer. Mount it when opened. */
-export function RollNumbersDialog({ target, label, onClose }: { target: RollTarget; label: string; onClose: () => void }) {
+export function RollNumbersDialog({
+  target,
+  label,
+  onClose
+}: {
+  target: RollTarget;
+  label: string;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const { selected: year } = useAcademicYear();
   /* Not under /academics/enrollments, so assigning doesn't refetch the preview it replaces */
@@ -72,8 +88,8 @@ export function RollNumbersDialog({ target, label, onClose }: { target: RollTarg
           {p ? summaryOf(p) : preview.error ? "No preview" : <Skeleton width={320} />}
         </div>
         <p className="small muted roll-note">
-          Each section is numbered from 1 in this order. Students who join later get the next number at the end; nobody is renumbered
-          unless you assign again.
+          Each section is numbered from 1 in this order. Students who join later get the next number at the end; nobody
+          is renumbered unless you assign again.
         </p>
         <div className="roll-table-wrap">
           <table className="table roll-table">
@@ -124,10 +140,16 @@ export function RollNumbersDialog({ target, label, onClose }: { target: RollTarg
                             </td>
                             <td>{r.name}</td>
                             <td className="mono">{r.admissionNumber ?? "—"}</td>
-                            <td className="mono muted">{changed ? <s>{r.currentRollNumber ?? "—"}</s> : r.currentRollNumber}</td>
+                            <td className="mono muted">
+                              {changed ? <s>{r.currentRollNumber ?? "—"}</s> : r.currentRollNumber}
+                            </td>
                             {ranked && (
                               <td className="align-right">
-                                {r.previousResult ? `${r.previousResult.percentage.toFixed(1)}%` : <span className="muted">No result</span>}
+                                {r.previousResult ? (
+                                  `${r.previousResult.percentage.toFixed(1)}%`
+                                ) : (
+                                  <span className="muted">No result</span>
+                                )}
                               </td>
                             )}
                           </tr>

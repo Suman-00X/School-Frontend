@@ -28,8 +28,22 @@ export default function IncomeSummaryPage() {
       <PageHeader title="Income summary" subtitle="What the school earned and spent in a period, from the books." />
       <Card flush>
         <div className="filter-bar">
-          <TextInput label="From" type="date" className="input-sm" value={from} max={to} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={to} min={from} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={from}
+            max={to}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={to}
+            min={from}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <div className="card-body">
           {from > to ? (

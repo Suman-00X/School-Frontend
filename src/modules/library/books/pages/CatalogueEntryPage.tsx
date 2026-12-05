@@ -17,7 +17,17 @@ export default function CatalogueEntryPage() {
       back="/library/catalogue"
       backLabel="Back to the catalogue"
       title={
-        <span style={{ display: "inline-block", width: "min(320px, 50vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }} title={b?.title}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(320px, 50vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+          title={b?.title}
+        >
           {b?.title ?? "Book"}
         </span>
       }
@@ -42,7 +52,9 @@ export default function CatalogueEntryPage() {
               <ItemTypeBadge type={b.itemType} />
               {b.category && <Badge>{b.category}</Badge>}
               {!b.canBeBorrowed && b.itemType !== "REFERENCE" && <Badge tone="warning">Not for loan</Badge>}
-              <span className={b.availability.available ? "text-success" : "muted"}>{availabilityLine(b.availability)}</span>
+              <span className={b.availability.available ? "text-success" : "muted"}>
+                {availabilityLine(b.availability)}
+              </span>
             </div>
             <DescriptionList
               columns={3}
@@ -71,7 +83,11 @@ export default function CatalogueEntryPage() {
             { key: "accessionNumber", header: "Copy", render: c => <span className="mono">{c.accessionNumber}</span> },
             { key: "status", header: "Status", render: c => <CopyStatusBadge status={c.status} /> },
             { key: "itemType", header: "Type", render: c => ITEM_TYPE_LABELS[c.itemType] },
-            { key: "dueDate", header: "Due back", render: c => (c.dueDate ? formatDate(c.dueDate) : <span className="muted">—</span>) }
+            {
+              key: "dueDate",
+              header: "Due back",
+              render: c => (c.dueDate ? formatDate(c.dueDate) : <span className="muted">—</span>)
+            }
           ]}
         />
       </Card>

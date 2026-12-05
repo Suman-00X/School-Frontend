@@ -10,4 +10,11 @@ import { routes as queueRoutes } from "./queue/routes";
    suggestions. My tickets (HD-01/02), the handlers' queue and ticket page (HD-03/04), the
    dashboard (HD-05), categories (HD-06), the activity log (HD-07) and the FAQs (HD-08). The
    portal's PO-16 reuses the raiser's pieces exported below. */
-export const routes: RouteObject[] = [...myTicketRoutes, ...queueRoutes, ...dashboardRoutes, ...categoryRoutes, ...activityRoutes, ...faqRoutes];
+export const routes: RouteObject[] = [
+  ...myTicketRoutes,
+  ...queueRoutes,
+  ...dashboardRoutes,
+  ...categoryRoutes,
+  ...activityRoutes,
+  ...faqRoutes
+];

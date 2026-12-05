@@ -3,7 +3,17 @@ import { createPortal } from "react-dom";
 import { Printer, Ticket } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Alert, Button, Checkbox, DataTable, Dialog, roleLabel, useConfirm, useToast, type ButtonProps } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  DataTable,
+  Dialog,
+  roleLabel,
+  useConfirm,
+  useToast,
+  type ButtonProps
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { hasPasswordSkip, issueSlips, SLIP_BATCH_MAX, type Slip, type SlipBatch } from "../api/slips";
 import "./slips.css";
@@ -46,11 +56,16 @@ export function SlipsButton({
         icon={<Ticket />}
         loading={issue.isPending && !batch}
         disabled={!userIds.length}
-        title={userIds.length > SLIP_BATCH_MAX ? `At most ${SLIP_BATCH_MAX} at a time: the first ${SLIP_BATCH_MAX} are issued` : undefined}
+        title={
+          userIds.length > SLIP_BATCH_MAX
+            ? `At most ${SLIP_BATCH_MAX} at a time: the first ${SLIP_BATCH_MAX} are issued`
+            : undefined
+        }
         onClick={() => void run()}
         {...buttonProps}
       >
-        {label ?? (many ? `Print ${Math.min(userIds.length, SLIP_BATCH_MAX)} sign-in slips` : "Print first sign-in slip")}
+        {label ??
+          (many ? `Print ${Math.min(userIds.length, SLIP_BATCH_MAX)} sign-in slips` : "Print first sign-in slip")}
       </Button>
       {batch && (
         <SlipSheet
@@ -60,7 +75,14 @@ export function SlipsButton({
             try {
               const res = await issue.mutateAsync({ ids, reissue: true });
               /* The new slips join the sheet; what is still skipped replaces the old skipped list */
-              setBatch(b => b && { ...b, slips: [...b.slips, ...res.data.slips], skipped: [...b.skipped.filter(s => !ids.includes(s.userId)), ...res.data.skipped] });
+              setBatch(
+                b =>
+                  b && {
+                    ...b,
+                    slips: [...b.slips, ...res.data.slips],
+                    skipped: [...b.skipped.filter(s => !ids.includes(s.userId)), ...res.data.skipped]
+                  }
+              );
             } catch (e) {
               toast.error(e);
             }
@@ -163,7 +185,8 @@ function SlipSheet({
         <div className="stack">
           {count > 0 && (
             <Alert tone="warning" title="Print the slips now">
-              The codes are shown only this once. Each works once, until its date; issuing a new slip for the same person replaces it.
+              The codes are shown only this once. Each works once, until its date; issuing a new slip for the same
+              person replaces it.
             </Alert>
           )}
           {count > 0 ? (
@@ -193,7 +216,12 @@ function SlipSheet({
                     onChange={e => setReplace(e.target.checked)}
                     label={`Issue anyway for the ${withPassword.length === 1 ? "account" : `${withPassword.length} accounts`} with a password (replaces the password when used)`}
                   />
-                  <Button size="sm" disabled={!replace} loading={reissuing} onClick={() => void onReissue(withPassword.map(s => s.userId)).then(() => setReplace(false))}>
+                  <Button
+                    size="sm"
+                    disabled={!replace}
+                    loading={reissuing}
+                    onClick={() => void onReissue(withPassword.map(s => s.userId)).then(() => setReplace(false))}
+                  >
                     Issue
                   </Button>
                 </div>

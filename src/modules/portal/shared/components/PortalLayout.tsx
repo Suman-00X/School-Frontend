@@ -48,7 +48,11 @@ export function PortalLayout() {
         { label: "Admit cards", to: `${base}/admit-cards` },
         { label: "Certificates", to: `${base}/certificates`, hidden: !can("portal.certificates.read") },
         { label: "Fees", to: `${base}/fees`, hidden: !can("portal.fees.read") },
-        { label: "Transport & hostel", to: `${base}/transport-hostel`, hidden: !canAny("transport.myTransport.read", "hostel.myHostel.read") },
+        {
+          label: "Transport & hostel",
+          to: `${base}/transport-hostel`,
+          hidden: !canAny("transport.myTransport.read", "hostel.myHostel.read")
+        },
         { label: "Helpdesk", to: `${base}/helpdesk`, hidden: !can("portal.helpdesk.raise") },
         { label: "Privacy", to: `${base}/privacy`, hidden: !can("portal.privacy.readConsents") }
       ]
@@ -63,7 +67,15 @@ export function PortalLayout() {
   else
     content = (
       <Outlet
-        context={{ student, students: students.data, year, academicYearId: readOnly ? year?.academicYearId : undefined, readOnly } satisfies PortalContext}
+        context={
+          {
+            student,
+            students: students.data,
+            year,
+            academicYearId: readOnly ? year?.academicYearId : undefined,
+            readOnly
+          } satisfies PortalContext
+        }
       />
     );
 
@@ -92,7 +104,15 @@ export function PortalLayout() {
 
 /* The years the child was enrolled in (GET /me/students), newest first. Earlier years are read-only.
    Shown once there is a year other than the current one (also for a child not enrolled this year). */
-function YearPicker({ years, value, onChange }: { years: PortalYear[]; value: string; onChange: (academicYearId: string) => void }) {
+function YearPicker({
+  years,
+  value,
+  onChange
+}: {
+  years: PortalYear[];
+  value: string;
+  onChange: (academicYearId: string) => void;
+}) {
   if (!years.some(y => !y.isCurrent)) return null;
   const picked = years.find(y => y.academicYearId === value);
   return (
@@ -106,7 +126,9 @@ function YearPicker({ years, value, onChange }: { years: PortalYear[]; value: st
         options={years.map(y => ({
           value: y.academicYearId,
           label: y.yearName + (y.isCurrent ? " (current)" : ""),
-          description: [y.section, y.rollNumber && `roll ${y.rollNumber}`, y.status === "LEFT" && "left"].filter(Boolean).join(" · ")
+          description: [y.section, y.rollNumber && `roll ${y.rollNumber}`, y.status === "LEFT" && "left"]
+            .filter(Boolean)
+            .join(" · ")
         }))}
         onChange={e => onChange(e.target.value)}
       />

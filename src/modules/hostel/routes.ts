@@ -6,4 +6,10 @@ import { routes as resourceAssignmentRoutes } from "./resource-assignments/route
 import { routes as activityRoutes } from "./activity/routes";
 
 /* Routes of the hostel module: HO-01 to HO-04 and its activity tab (MA-01). Rooms live inside a hostel's page. */
-export const routes: RouteObject[] = [...hostelRoutes, ...allocationRoutes, ...resourceRoutes, ...resourceAssignmentRoutes, ...activityRoutes];
+export const routes: RouteObject[] = [
+  ...hostelRoutes,
+  ...allocationRoutes,
+  ...resourceRoutes,
+  ...resourceAssignmentRoutes,
+  ...activityRoutes
+];

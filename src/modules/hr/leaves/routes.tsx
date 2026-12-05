@@ -4,7 +4,14 @@ import { LeavePage, LeaveTypesPage } from "./pages/lazy";
 
 /* hr/leaves: leave types (HR-01), requests and balances (HR-04) */
 export const routes: RouteObject[] = [
-  { path: "/hr/leave-types", element: <RequirePermission permission="hr.leaveTypes.manage"><LeaveTypesPage /></RequirePermission> },
+  {
+    path: "/hr/leave-types",
+    element: (
+      <RequirePermission permission="hr.leaveTypes.manage">
+        <LeaveTypesPage />
+      </RequirePermission>
+    )
+  },
   {
     path: "/hr/leave-requests",
     element: (

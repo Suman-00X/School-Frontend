@@ -3,7 +3,22 @@ import { ChevronDown, Download, FileUp, GraduationCap, UserPlus } from "lucide-r
 import { useAuth } from "@/common/auth";
 import { useDebounce, useListParams } from "@/common/hooks";
 import { api } from "@/common/api";
-import { Button, ButtonLink, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageHeader, PersonCell, SearchInput, Switch, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageHeader,
+  PersonCell,
+  SearchInput,
+  Switch,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
 import { useStudents, type Student } from "../api/students";
@@ -13,15 +28,25 @@ import { SectionPickers, SectionRosterTable } from "../components/SectionRoster"
    current roll number; or one section's roster */
 export default function StudentsListPage() {
   const { can } = useAuth();
-  const { params, setParam, setParams, setPage } = useListParams({ view: "", classId: "", sectionId: "", search: "", sort: "" });
+  const { params, setParam, setParams, setPage } = useListParams({
+    view: "",
+    classId: "",
+    sectionId: "",
+    search: "",
+    sort: ""
+  });
   const bySection = params.view === "section";
-  const canBrowse = can("academics.enrollments.read") && can("academics.classes.read") && can("academics.sections.read");
+  const canBrowse =
+    can("academics.enrollments.read") && can("academics.classes.read") && can("academics.sections.read");
   const [search, setSearch] = useState(params.search);
   const debounced = useDebounce(search.trim(), 300);
   useEffect(() => {
     if (debounced !== params.search) setParam("search", debounced);
   }, [debounced, params.search, setParam]);
-  const list = useStudents({ page: params.page, limit: params.limit, search: params.search, sort: params.sort }, !bySection);
+  const list = useStudents(
+    { page: params.page, limit: params.limit, search: params.search, sort: params.sort },
+    !bySection
+  );
 
   /* Selection is by account (what invitations take); names label the skipped dialog across pages */
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -32,9 +57,21 @@ export default function StudentsListPage() {
   };
 
   const columns: Column<Student>[] = [
-    { key: "studentCode", sortKey: "studentCode", header: "Student code", width: 150, render: s => <span className="mono">{s.studentCode}</span> },
+    {
+      key: "studentCode",
+      sortKey: "studentCode",
+      header: "Student code",
+      width: 150,
+      render: s => <span className="mono">{s.studentCode}</span>
+    },
     { key: "admissionNumber", sortKey: "admissionNumber", header: "Admission no.", width: 130 },
-    { key: "name", primary: true, sortKey: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    {
+      key: "name",
+      primary: true,
+      sortKey: "name",
+      header: "Name",
+      render: s => <PersonCell name={fullName(s.user)} />
+    },
     /* Contact columns only for those who may read them (users.students.readContact) */
     ...(can("users.students.readContact")
       ? ([
@@ -42,7 +79,14 @@ export default function StudentsListPage() {
           { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> }
         ] satisfies Column<Student>[])
       : []),
-    { key: "admissionDate", sortKey: "admissionDate", sortFirst: "desc", header: "Admitted", width: 120, render: s => (s.admissionDate ? formatDate(s.admissionDate) : <span className="muted">—</span>) }
+    {
+      key: "admissionDate",
+      sortKey: "admissionDate",
+      sortFirst: "desc",
+      header: "Admitted",
+      width: 120,
+      render: s => (s.admissionDate ? formatDate(s.admissionDate) : <span className="muted">—</span>)
+    }
   ];
 
   const admitButton = (primary: boolean) =>
@@ -87,7 +131,12 @@ export default function StudentsListPage() {
                   />
                 </div>
               </div>
-              <SectionPickers visible={bySection} classId={params.classId} sectionId={params.sectionId} onChange={setParams} />
+              <SectionPickers
+                visible={bySection}
+                classId={params.classId}
+                sectionId={params.sectionId}
+                onChange={setParams}
+              />
             </>
           )}
           <div
@@ -96,7 +145,11 @@ export default function StudentsListPage() {
             aria-hidden={bySection || undefined}
           >
             <SearchInput
-              placeholder={can("users.students.readContact") ? "Name, admission, roll number or email" : "Name, admission or roll number"}
+              placeholder={
+                can("users.students.readContact")
+                  ? "Name, admission, roll number or email"
+                  : "Name, admission or roll number"
+              }
               value={search}
               onChange={e => setSearch(e.target.value)}
               aria-label="Search students"
@@ -118,7 +171,9 @@ export default function StudentsListPage() {
             sort={params.sort}
             onSortChange={s => setParam("sort", s)}
             rowHref={s => `/users/students/${s.id}`}
-            selection={can("auth.credentials.invite") || can("auth.slips.issue") ? { selected, onChange: select } : undefined}
+            selection={
+              can("auth.credentials.invite") || can("auth.slips.issue") ? { selected, onChange: select } : undefined
+            }
             bulkActions={
               <>
                 <InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />
@@ -128,7 +183,11 @@ export default function StudentsListPage() {
             }
             empty={
               params.search ? (
-                <EmptyState icon={<GraduationCap />} title="No students match" message="Try part of the name, the admission or roll number, or the email." />
+                <EmptyState
+                  icon={<GraduationCap />}
+                  title="No students match"
+                  message="Try part of the name, the admission or roll number, or the email."
+                />
               ) : (
                 <EmptyState
                   icon={<GraduationCap />}

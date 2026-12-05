@@ -8,7 +8,12 @@ export const FINANCE_MODULE: NavModule = {
   /* Order: Collect, Invoices, Payments, Ledger, Setup, Activity */
   tabs: [
     { label: "Collect", to: "/finance/counter", permissions: ["finance.payments.collect"] },
-    { label: "Invoices", to: "/finance/invoices", permissions: ["finance.invoices.read"], match: ["/finance/students"] },
+    {
+      label: "Invoices",
+      to: "/finance/invoices",
+      permissions: ["finance.invoices.read"],
+      match: ["/finance/students"]
+    },
     {
       label: "Payments",
       to: "/finance/payments",

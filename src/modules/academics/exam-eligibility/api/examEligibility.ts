@@ -59,10 +59,17 @@ export const removeExemption = ({ examId, studentId }: { examId: string; student
   api.delete(`/academics/exams/${examId}/eligibility-exemptions/${studentId}`);
 
 /* "Attendance at least 75% and no overdue fees" */
-export const rulesSentence = (p: Pick<ExamEligibilityPolicy, "attendanceRuleEnabled" | "minAttendancePercentage" | "duesRuleEnabled" | "maxOverdueAmount">, money: (n: number) => string) => {
+export const rulesSentence = (
+  p: Pick<
+    ExamEligibilityPolicy,
+    "attendanceRuleEnabled" | "minAttendancePercentage" | "duesRuleEnabled" | "maxOverdueAmount"
+  >,
+  money: (n: number) => string
+) => {
   const parts = [
     p.attendanceRuleEnabled && `attendance of at least ${p.minAttendancePercentage}%`,
-    p.duesRuleEnabled && (p.maxOverdueAmount > 0 ? `overdue fees of at most ${money(p.maxOverdueAmount)}` : "no overdue fees")
+    p.duesRuleEnabled &&
+      (p.maxOverdueAmount > 0 ? `overdue fees of at most ${money(p.maxOverdueAmount)}` : "no overdue fees")
   ].filter(Boolean) as string[];
   return parts.length ? `Students need ${parts.join(" and ")}.` : "No rules are on: every student may sit exams.";
 };

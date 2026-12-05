@@ -28,7 +28,10 @@ export function RecordHeader({
             <div className="row" style={{ gap: 8, minHeight: 22, flexWrap: "nowrap", overflow: "hidden" }}>
               {loading ? <InlineSkeleton width={180} /> : facts}
             </div>
-            <div className="row small muted" style={{ gap: 14, minHeight: 20, flexWrap: "nowrap", overflow: "hidden", whiteSpace: "nowrap" }}>
+            <div
+              className="row small muted"
+              style={{ gap: 14, minHeight: 20, flexWrap: "nowrap", overflow: "hidden", whiteSpace: "nowrap" }}
+            >
               {loading ? <InlineSkeleton width={240} /> : contact}
             </div>
           </div>

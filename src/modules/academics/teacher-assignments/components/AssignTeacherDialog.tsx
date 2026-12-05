@@ -9,7 +9,13 @@ import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { SETUP_PATHS } from "../../shared/utils/paths";
 import { useSectionSubjects } from "../../section-subjects/api/sectionSubjects";
-import { assignTeacher, changeTeacher, TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../api/teacherAssignments";
+import {
+  assignTeacher,
+  changeTeacher,
+  TEACHER_ASSIGNMENTS_PATH,
+  teacherName,
+  type TeacherAssignment
+} from "../api/teacherAssignments";
 
 /* Assign a teacher to a subject in a section, or change the teacher of an assignment.
    Whatever is known (the section, the subject, the teacher) comes in fixed; the rest is picked.
@@ -46,7 +52,8 @@ export function AssignTeacherDialog({
 
   const section = sections.byId.get(sectionId);
   const sectionLabel = section ? sectionTitle(section) : change ? change.section.sectionName : "the section";
-  const subjectName = change?.subject.subjectName ?? subjects.rows?.find(s => s.subjectId === subjectId)?.subject.subjectName;
+  const subjectName =
+    change?.subject.subjectName ?? subjects.rows?.find(s => s.subjectId === subjectId)?.subject.subjectName;
   const subjectOptions = (subjects.rows ?? []).map(s => ({
     value: s.subjectId,
     label: s.subject.subjectName,
@@ -80,7 +87,11 @@ export function AssignTeacherDialog({
       onClose();
     };
     if (change) swap.mutate({ assignment: change, teacherId }, { onSuccess: done, onError });
-    else add.mutate({ sectionId, subjectId, teacherId, ...(description.trim() ? { description: description.trim() } : {}) }, { onSuccess: done, onError });
+    else
+      add.mutate(
+        { sectionId, subjectId, teacherId, ...(description.trim() ? { description: description.trim() } : {}) },
+        { onSuccess: done, onError }
+      );
   };
 
   const newName = teachers.options.find(o => o.value === teacherId)?.label;
@@ -128,7 +139,15 @@ export function AssignTeacherDialog({
             options={subjectOptions}
             value={subjectId}
             disabled={!sectionId}
-            placeholder={!sectionId ? "Pick the section first" : subjects.isLoading ? "Loading subjects…" : subjectOptions.length ? "Pick a subject" : "No subjects in this section yet"}
+            placeholder={
+              !sectionId
+                ? "Pick the section first"
+                : subjects.isLoading
+                  ? "Loading subjects…"
+                  : subjectOptions.length
+                    ? "Pick a subject"
+                    : "No subjects in this section yet"
+            }
             hint="Only the section's subjects can have a teacher"
             error={errors.subjectId}
             onChange={e => setSubjectId(e.target.value)}
@@ -142,12 +161,26 @@ export function AssignTeacherDialog({
             options={teacherOptions}
             value={teacherId}
             placeholder={teachers.isLoading ? "Loading teachers…" : "Pick a teacher"}
-            hint={change && newName ? `${teacherName(change.teacher)} stops teaching it; ${newName} takes over.` : change ? `Now: ${teacherName(change.teacher)}` : undefined}
+            hint={
+              change && newName
+                ? `${teacherName(change.teacher)} stops teaching it; ${newName} takes over.`
+                : change
+                  ? `Now: ${teacherName(change.teacher)}`
+                  : undefined
+            }
             error={errors.teacherId}
             onChange={e => setTeacherId(e.target.value)}
           />
         )}
-        {!change && <Textarea label="Note" rows={2} maxLength={1000} value={description} onChange={e => setDescription(e.target.value)} />}
+        {!change && (
+          <Textarea
+            label="Note"
+            rows={2}
+            maxLength={1000}
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+          />
+        )}
       </form>
     </Dialog>
   );

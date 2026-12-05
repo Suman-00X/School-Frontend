@@ -46,7 +46,12 @@ export function ApplyCreditDialog({
   }
 
   const options = useMemo(
-    () => invoices.map(i => ({ value: i.id, label: i.invoiceNumber, description: `Balance ${money(i.balance)} · due ${formatDate(i.dueDate)}` })),
+    () =>
+      invoices.map(i => ({
+        value: i.id,
+        label: i.invoiceNumber,
+        description: `Balance ${money(i.balance)} · due ${formatDate(i.dueDate)}`
+      })),
     [invoices, money]
   );
 

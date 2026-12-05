@@ -15,22 +15,43 @@ const METHOD_HINTS: Record<RefundMethod, string> = {
 };
 
 /* FI-09 refund dialog: part or all of what is still refundable on a payment */
-export function RefundPaymentDialog({ payment, open, onClose }: { payment: Payment; open: boolean; onClose: () => void }) {
+export function RefundPaymentDialog({
+  payment,
+  open,
+  onClose
+}: {
+  payment: Payment;
+  open: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const money = useMoney();
   const outcome = useRefundOutcome();
   const online = payment.method === "ONLINE";
   const max = refundable(payment);
-  const form = useForm({ amount: String(max), method: (online ? "ORIGINAL" : "") as RefundMethod | "", reference: "", reason: "" });
+  const form = useForm({
+    amount: String(max),
+    method: (online ? "ORIGINAL" : "") as RefundMethod | "",
+    reference: "",
+    reason: ""
+  });
   const { reset } = form;
   const refund = useApiMutation(refundPayment, { invalidate: ["/finance/"] });
   const keyFor = useIdempotencyKey();
 
   useEffect(() => {
-    if (open) reset({ amount: String(refundable(payment)), method: payment.method === "ONLINE" ? "ORIGINAL" : "", reference: "", reason: "" });
+    if (open)
+      reset({
+        amount: String(refundable(payment)),
+        method: payment.method === "ONLINE" ? "ORIGINAL" : "",
+        reference: "",
+        reason: ""
+      });
   }, [open, payment, reset]);
 
-  const methods: RefundMethod[] = online ? ["ORIGINAL", "CASH", "CHEQUE", "UPI", "BANK_TRANSFER"] : ["CASH", "CHEQUE", "UPI", "BANK_TRANSFER"];
+  const methods: RefundMethod[] = online
+    ? ["ORIGINAL", "CASH", "CHEQUE", "UPI", "BANK_TRANSFER"]
+    : ["CASH", "CHEQUE", "UPI", "BANK_TRANSFER"];
   const method = form.values.method;
   const needsRef = method === "CHEQUE" || method === "UPI" || method === "BANK_TRANSFER";
   const amount = parseAmount(form.values.amount);
@@ -41,7 +62,8 @@ export function RefundPaymentDialog({ payment, open, onClose }: { payment: Payme
     else if (hasTooManyDecimals(form.values.amount)) errors.amount = "At most 2 decimals";
     else if (amount > max) errors.amount = `At most ${money(max)} can still be refunded`;
     if (!method) errors.method = "Pick how the money goes back";
-    if (needsRef && !form.values.reference.trim()) errors.reference = "Enter the cheque number or transaction reference";
+    if (needsRef && !form.values.reference.trim())
+      errors.reference = "Enter the cheque number or transaction reference";
     if (!form.values.reason.trim()) errors.reason = "Write a reason";
     if (Object.keys(errors).length) {
       form.setErrors(errors);

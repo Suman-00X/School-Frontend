@@ -14,10 +14,17 @@ describe("API client", () => {
       http.get(url("/academics/classes"), ({ request }) => {
         seen = request.headers;
         expect(new URL(request.url).searchParams.get("limit")).toBe("5");
-        return ok([{ id: "c1" }], { message: "Classes retrieved", meta: { page: 1, limit: 5, total: 1, totalPages: 1 } });
+        return ok([{ id: "c1" }], {
+          message: "Classes retrieved",
+          meta: { page: 1, limit: 5, total: 1, totalPages: 1 }
+        });
       })
     );
-    const res = await api.get<{ id: string }[]>("/academics/classes", { limit: 5, search: "" }, { academicYearId: "year-2025" });
+    const res = await api.get<{ id: string }[]>(
+      "/academics/classes",
+      { limit: 5, search: "" },
+      { academicYearId: "year-2025" }
+    );
     expect(res.data).toEqual([{ id: "c1" }]);
     expect(res.meta?.total).toBe(1);
     expect(res.message).toBe("Classes retrieved");
@@ -61,7 +68,10 @@ describe("API client", () => {
     signInAs(person("ADMIN"));
     server.use(
       http.post(url("/academics/classes"), () =>
-        fail(400, "Invalid request: className is required", { code: "VALIDATION_ERROR", details: [{ field: "className", message: "is required" }] })
+        fail(400, "Invalid request: className is required", {
+          code: "VALIDATION_ERROR",
+          details: [{ field: "className", message: "is required" }]
+        })
       )
     );
     const err = await api.post("/academics/classes", {}).catch(e => e);
@@ -84,11 +94,21 @@ describe("route guards", () => {
         <h1>Fee counter</h1>
       </RequirePermission>
     );
-    const { unmount } = renderScreen(page, { route: "/counter", path: "/counter", as: person("ACCOUNTANT"), permissions: ["finance.payments.create"] });
+    const { unmount } = renderScreen(page, {
+      route: "/counter",
+      path: "/counter",
+      as: person("ACCOUNTANT"),
+      permissions: ["finance.payments.create"]
+    });
     expect(await screen.findByRole("heading", { name: "Fee counter" })).toBeInTheDocument();
     unmount();
 
-    renderScreen(page, { route: "/counter", path: "/counter", as: person("TEACHER"), permissions: ["academics.attendance.mark"] });
+    renderScreen(page, {
+      route: "/counter",
+      path: "/counter",
+      as: person("TEACHER"),
+      permissions: ["academics.attendance.mark"]
+    });
     await waitFor(() => expect(screen.queryByText("Loading your school…")).not.toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Fee counter" })).not.toBeInTheDocument();
     expect(screen.getByText(/don.t have access/i)).toBeInTheDocument();

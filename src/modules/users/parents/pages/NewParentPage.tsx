@@ -3,7 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
 import { Button, ButtonLink, Card, FormActions, Page, PageHeader, useToast } from "@/common/ui";
-import { DeactivatedAccountAlert, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, validatePerson } from "@/modules/users/shared";
+import {
+  DeactivatedAccountAlert,
+  PERSON_KEYS,
+  PersonFields,
+  emptyPerson,
+  nestedFieldMap,
+  personPayload,
+  validatePerson
+} from "@/modules/users/shared";
 import { createParent } from "../api/parents";
 import { ParentProfileFields } from "../components/ParentProfileFields";
 import { PARENT_PROFILE_KEYS, emptyParentProfile, parentProfilePayload, validateParentProfile } from "../utils/profile";
@@ -45,7 +53,8 @@ export default function NewParentPage() {
             return;
           }
           person.setServerErrors(err, nestedFieldMap("user", PERSON_KEYS));
-          if (isApiError(err) && err.isValidation) profile.setServerErrors(err, nestedFieldMap("profile", PARENT_PROFILE_KEYS));
+          if (isApiError(err) && err.isValidation)
+            profile.setServerErrors(err, nestedFieldMap("profile", PARENT_PROFILE_KEYS));
         }
       }
     );
@@ -53,9 +62,15 @@ export default function NewParentPage() {
 
   return (
     <Page>
-      <PageHeader title="New parent" breadcrumbs={[{ label: "Parents", to: "/users/parents" }, { label: "New parent" }]} />
+      <PageHeader
+        title="New parent"
+        breadcrumbs={[{ label: "Parents", to: "/users/parents" }, { label: "New parent" }]}
+      />
       <form className="stack" onSubmit={submit} noValidate style={{ maxWidth: 820 }}>
-        <Card title="Personal details" subtitle="Creates the parent's account. With an email, send an invitation afterwards; with only a mobile number, they sign in with a code by SMS (or print a slip).">
+        <Card
+          title="Personal details"
+          subtitle="Creates the parent's account. With an email, send an invitation afterwards; with only a mobile number, they sign in with a code by SMS (or print a slip)."
+        >
           <PersonFields form={person} disabled={create.isPending} contact="emailOrPhone" />
         </Card>
         <Card title="Profile">

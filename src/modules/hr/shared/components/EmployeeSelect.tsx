@@ -35,7 +35,8 @@ export function EmployeeSelect({
   const { employees, complete, isLoading } = useHrEmployees();
   const pool = useMemo(() => {
     const byId = new Map<string, Employee>();
-    for (const e of [...employees, ...known]) if (!byId.has(e.userId) && !exclude.includes(e.userId)) byId.set(e.userId, e);
+    for (const e of [...employees, ...known])
+      if (!byId.has(e.userId) && !exclude.includes(e.userId)) byId.set(e.userId, e);
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [employees, known, exclude]);
 
@@ -45,7 +46,10 @@ export function EmployeeSelect({
     description: [e.employeeCode, e.designation ?? roleLabel(e.role)].filter(Boolean).join(" · ") || undefined
   }));
 
-  const fieldProps = label !== undefined || hint !== undefined || error !== undefined ? { label, error, hint: hint ?? (!complete ? "Not listed? Paste their user id." : undefined) } : {};
+  const fieldProps =
+    label !== undefined || hint !== undefined || error !== undefined
+      ? { label, error, hint: hint ?? (!complete ? "Not listed? Paste their user id." : undefined) }
+      : {};
 
   return (
     <Select

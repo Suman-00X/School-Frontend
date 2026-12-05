@@ -16,7 +16,15 @@ import { SectionDrawer } from "./SectionDrawer";
 const dash = <span className="muted">—</span>;
 
 /* The selected class's sections in the header's academic year */
-export function SectionsPanel({ klass, classes, onEdit }: { klass: SchoolClass; classes: SchoolClass[]; onEdit?: () => void }) {
+export function SectionsPanel({
+  klass,
+  classes,
+  onEdit
+}: {
+  klass: SchoolClass;
+  classes: SchoolClass[];
+  onEdit?: () => void;
+}) {
   const { can } = useAuth();
   const { selected, readOnly } = useAcademicYear();
   const teachers = useTeacherOptions();
@@ -60,7 +68,11 @@ export function SectionsPanel({ klass, classes, onEdit }: { klass: SchoolClass; 
               variant="ghost"
               icon={<ListOrdered />}
               disabled={!hasSections}
-              title={hasSections ? `Renumber every section of ${klass.className} by the school's rule` : `${klass.className} has no sections in ${yearName}`}
+              title={
+                hasSections
+                  ? `Renumber every section of ${klass.className} by the school's rule`
+                  : `${klass.className} has no sections in ${yearName}`
+              }
               onClick={() => setRoll({ target: { classId: klass.id }, label: klass.className })}
             >
               Roll numbers
@@ -80,7 +92,11 @@ export function SectionsPanel({ klass, classes, onEdit }: { klass: SchoolClass; 
           <Alert
             tone="warning"
             title="No academic year to show sections for"
-            action={can("academics.academicYears.read") ? <Link to="/academics/academic-years">Academic years</Link> : undefined}
+            action={
+              can("academics.academicYears.read") ? (
+                <Link to="/academics/academic-years">Academic years</Link>
+              ) : undefined
+            }
           >
             {list.error instanceof Error ? list.error.message : null}
           </Alert>
@@ -138,7 +154,16 @@ export function SectionsPanel({ klass, classes, onEdit }: { klass: SchoolClass; 
         />
       )}
 
-      {open && <SectionDrawer open section={open} classes={classes} yearName={yearName} canEdit={canUpdate} onClose={() => setOpen(null)} />}
+      {open && (
+        <SectionDrawer
+          open
+          section={open}
+          classes={classes}
+          yearName={yearName}
+          canEdit={canUpdate}
+          onClose={() => setOpen(null)}
+        />
+      )}
       {roll && <RollNumbersDialog target={roll.target} label={roll.label} onClose={() => setRoll(null)} />}
       {bulkOpen && (
         <BulkSectionsDialog

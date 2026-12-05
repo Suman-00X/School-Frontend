@@ -17,7 +17,15 @@ import { ReportCardView } from "./ReportCardView";
 import { ResultBadge } from "./ResultBits";
 
 /* AC-15 Snapshots: report cards exactly as published, every version (sealed; a changed one is refused) */
-export function SnapshotsPanel({ source, sectionId, versions }: { source: Source; sectionId: string; versions: Publication[] }) {
+export function SnapshotsPanel({
+  source,
+  sectionId,
+  versions
+}: {
+  source: Source;
+  sectionId: string;
+  versions: Publication[];
+}) {
   const toast = useToast();
   const { params, setParam, setPage } = useListParams({ studentId: "", version: "" });
   const list = useApiList<Snapshot>(SNAPSHOTS_PATH, {
@@ -53,18 +61,25 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
       render: s => (
         <div>
           <div className="nowrap">{fullName(s.student)}</div>
-          <div className="small muted nowrap">{[s.student.rollNumber, s.student.section.name].filter(Boolean).join(" · ")}</div>
+          <div className="small muted nowrap">
+            {[s.student.rollNumber, s.student.section.name].filter(Boolean).join(" · ")}
+          </div>
         </div>
       )
     },
     { key: "version", header: "Version", render: s => <strong>v{s.version}</strong> },
-    { key: "publishedAt", header: "Published", render: s => <span className="nowrap small">{formatDateTime(s.publishedAt)}</span> },
+    {
+      key: "publishedAt",
+      header: "Published",
+      render: s => <span className="nowrap small">{formatDateTime(s.publishedAt)}</span>
+    },
     { key: "result", header: "Result", render: s => <ResultBadge result={s.report.result} /> },
     {
       key: "pct",
       header: "%",
       align: "right",
-      render: s => (s.report.display?.percentage ? pct(s.report.percentage, "") : "") || <span className="muted">—</span>
+      render: s =>
+        (s.report.display?.percentage ? pct(s.report.percentage, "") : "") || <span className="muted">—</span>
     },
     {
       key: "status",
@@ -93,7 +108,11 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
             icon={<FileDown />}
             loading={downloading === s.id}
             disabled={s.integrity !== "VERIFIED"}
-            title={s.integrity !== "VERIFIED" ? "This copy failed its integrity check and can't be printed" : "Download the published PDF"}
+            title={
+              s.integrity !== "VERIFIED"
+                ? "This copy failed its integrity check and can't be printed"
+                : "Download the published PDF"
+            }
             onClick={() => void pdf(s)}
           >
             PDF
@@ -145,7 +164,11 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
           <EmptyState
             icon={<Archive />}
             title={params.studentId || params.version ? "No published copies match." : "Nothing published yet"}
-            message={params.studentId || params.version ? undefined : "Each publication keeps a sealed copy of every report card here."}
+            message={
+              params.studentId || params.version
+                ? undefined
+                : "Each publication keeps a sealed copy of every report card here."
+            }
           />
         }
       />
@@ -154,7 +177,11 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
         onClose={() => setOpenId(null)}
         wide
         title={snap ? fullName(snap.student) : "Published report card"}
-        subtitle={snap ? `${snap.sourceName} · version ${snap.version} · published ${formatDateTime(snap.publishedAt)}` : undefined}
+        subtitle={
+          snap
+            ? `${snap.sourceName} · version ${snap.version} · published ${formatDateTime(snap.publishedAt)}`
+            : undefined
+        }
       >
         {snap?.integrity === "TAMPERED" ? (
           <EmptyState

@@ -21,7 +21,17 @@ import {
 } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { monthOf } from "@/common/utils/dates";
-import { categoryLabel, closedReason, EVENT_TYPES, EVENTS_PATH, eventTone, eventTypeLabel, useEventsBetween, useWorkingDays, type CalendarEvent } from "../api/calendar";
+import {
+  categoryLabel,
+  closedReason,
+  EVENT_TYPES,
+  EVENTS_PATH,
+  eventTone,
+  eventTypeLabel,
+  useEventsBetween,
+  useWorkingDays,
+  type CalendarEvent
+} from "../api/calendar";
 import { EventDrawer } from "../components/EventDrawer";
 import { eventDates } from "../utils/eventForm";
 import "../../shared/components/setup.css";
@@ -42,7 +52,8 @@ export default function CalendarPage() {
   const today = todayIso();
   const minMonth = year ? monthOf(year.startDate) : undefined;
   const maxMonth = year ? monthOf(year.endDate) : undefined;
-  const fallback = !year || (today >= year.startDate && today <= year.endDate) ? monthOf(today) : monthOf(year.startDate);
+  const fallback =
+    !year || (today >= year.startDate && today <= year.endDate) ? monthOf(today) : monthOf(year.startDate);
   const month = /^\d{4}-\d{2}$/.test(params.month) ? params.month : fallback;
 
   const typeFilter = (
@@ -89,7 +100,15 @@ export default function CalendarPage() {
           onEvent={e => setDrawer({ event: e })}
         />
       ) : (
-        <ListView type={params.type} filter={typeFilter} page={params.page} limit={params.limit} onPage={setPage} onOpen={e => setDrawer({ event: e })} onCreate={canCreate ? () => setDrawer({ event: null }) : undefined} />
+        <ListView
+          type={params.type}
+          filter={typeFilter}
+          page={params.page}
+          limit={params.limit}
+          onPage={setPage}
+          onOpen={e => setDrawer({ event: e })}
+          onCreate={canCreate ? () => setDrawer({ event: null }) : undefined}
+        />
       )}
       <EventDrawer
         open={!!drawer}
@@ -155,14 +174,26 @@ function MonthView({
           onMonthChange={onMonth}
           minMonth={minMonth}
           maxMonth={maxMonth}
-          events={(events.data ?? []).map(e => ({ id: e.id, title: e.title, startDate: e.startDate, endDate: e.endDate, tone: eventTone(e.eventType) }))}
+          events={(events.data ?? []).map(e => ({
+            id: e.id,
+            title: e.title,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            tone: eventTone(e.eventType)
+          }))}
           closedDays={closedDays}
           onDayClick={onDay ? d => inYear(d) && onDay(d) : undefined}
           onEventClick={id => {
             const e = byId.get(id);
             if (e) onEvent(e);
           }}
-          summary={working !== null ? `${working} working day${working === 1 ? "" : "s"}` : events.error || days.error ? "Couldn't load this month" : ""}
+          summary={
+            working !== null
+              ? `${working} working day${working === 1 ? "" : "s"}`
+              : events.error || days.error
+                ? "Couldn't load this month"
+                : ""
+          }
           actions={filter}
         />
         <CalendarLegend items={EVENT_TYPES.map(t => ({ tone: t.tone, label: t.label }))} />
@@ -215,7 +246,11 @@ function ListView({
           <EmptyState
             icon={<CalendarDays />}
             title={type ? `No ${eventTypeLabel(type).toLowerCase()} events this year` : "Nothing on the calendar yet"}
-            message={type ? undefined : "Add the year's holidays, vacations and exam weeks so attendance knows which days are school days."}
+            message={
+              type
+                ? undefined
+                : "Add the year's holidays, vacations and exam weeks so attendance knows which days are school days."
+            }
             actions={
               onCreate &&
               !type && (
@@ -235,7 +270,11 @@ function ListView({
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 550 }}>{e.title}</div>
                 {(e.startTime || e.venue) && (
-                  <div className="small muted">{[e.startTime && `${e.startTime.slice(0, 5)}–${e.endTime?.slice(0, 5)}`, e.venue].filter(Boolean).join(" · ")}</div>
+                  <div className="small muted">
+                    {[e.startTime && `${e.startTime.slice(0, 5)}–${e.endTime?.slice(0, 5)}`, e.venue]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
                 )}
                 {e.description && <div className="small muted">{e.description}</div>}
               </div>
@@ -251,7 +290,11 @@ function ListView({
               </div>
             )
           },
-          { key: "closed", header: "School", render: e => (e.isHoliday ? <Badge tone="warning">Closed</Badge> : <span className="muted">Open</span>) }
+          {
+            key: "closed",
+            header: "School",
+            render: e => (e.isHoliday ? <Badge tone="warning">Closed</Badge> : <span className="muted">Open</span>)
+          }
         ]}
       />
     </Card>

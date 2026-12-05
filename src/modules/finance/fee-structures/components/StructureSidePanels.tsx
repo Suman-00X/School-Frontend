@@ -26,8 +26,16 @@ export function StructureSidePanels({
   const rules = useRuleOptions();
   const ruleOptions: Option[] = useMemo(
     () => [
-      { value: "", label: rules.defaultRule ? `School default (${rules.defaultRule.name})` : "School default", description: rules.defaultRule ? undefined : "No rule is the school default yet: nothing is charged" },
-      ...rules.rules.map(r => ({ value: r.id, label: r.name, description: r.isDefault ? "The school default" : (r.description ?? undefined) }))
+      {
+        value: "",
+        label: rules.defaultRule ? `School default (${rules.defaultRule.name})` : "School default",
+        description: rules.defaultRule ? undefined : "No rule is the school default yet: nothing is charged"
+      },
+      ...rules.rules.map(r => ({
+        value: r.id,
+        label: r.name,
+        description: r.isDefault ? "The school default" : (r.description ?? undefined)
+      }))
     ],
     [rules.rules, rules.defaultRule]
   );
@@ -54,7 +62,12 @@ export function StructureSidePanels({
       <Card title="Late fee" subtitle="Charged on overdue invoices by the daily run">
         <div className="stack-sm">
           <Field hint={chargesLateFee ? undefined : "Invoices from this structure are never charged a late fee"}>
-            <Switch label="Charge late fees" checked={chargesLateFee} disabled={!canEdit} onChange={setChargesLateFee} />
+            <Switch
+              label="Charge late fees"
+              checked={chargesLateFee}
+              disabled={!canEdit}
+              onChange={setChargesLateFee}
+            />
           </Field>
           <Select
             label="Rule"

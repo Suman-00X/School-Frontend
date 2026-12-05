@@ -8,7 +8,15 @@ import { FINE_METHOD_LABELS, isMoney } from "../../shared/utils/labels";
 import { useAccount, usePayFine } from "../api/loans";
 
 /* Collect a loan's fine (in part or in full), by cash, UPI, card or library credit */
-export function CollectFineDialog({ loan, onClose, onDone }: { loan: Loan | null; onClose: () => void; onDone: (l: Loan, message: string) => void }) {
+export function CollectFineDialog({
+  loan,
+  onClose,
+  onDone
+}: {
+  loan: Loan | null;
+  onClose: () => void;
+  onDone: (l: Loan, message: string) => void;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const money = useMoney();
@@ -37,10 +45,16 @@ export function CollectFineDialog({ loan, onClose, onDone }: { loan: Loan | null
     e.preventDefault();
     const amount = form.values.amount.trim();
     if (!isMoney(amount) || Number(amount) <= 0) return form.setErrors({ amount: "must be an amount above 0" });
-    if (Number(amount) > loan.fineOutstanding) return form.setErrors({ amount: `must be at most ${money(loan.fineOutstanding)}` });
+    if (Number(amount) > loan.fineOutstanding)
+      return form.setErrors({ amount: `must be at most ${money(loan.fineOutstanding)}` });
     form.setFormError(null);
     pay.mutate(
-      { id: loan.id, amount: Number(amount), method, ...(form.values.reference.trim() ? { reference: form.values.reference.trim() } : {}) },
+      {
+        id: loan.id,
+        amount: Number(amount),
+        method,
+        ...(form.values.reference.trim() ? { reference: form.values.reference.trim() } : {})
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -69,10 +83,20 @@ export function CollectFineDialog({ loan, onClose, onDone }: { loan: Loan | null
       <form id="pay-form" className="stack" onSubmit={submit} noValidate>
         <p className="muted">
           {loan.book.title} · {money(loan.fineOutstanding)} outstanding
-          {loan.status === "ISSUED" && !loan.fineIsFinal ? " so far (the book is still out; the fine can be paid now)" : ""}.
+          {loan.status === "ISSUED" && !loan.fineIsFinal
+            ? " so far (the book is still out; the fine can be paid now)"
+            : ""}
+          .
         </p>
         <div className="form-grid">
-          <TextInput label={`Amount (${currency})`} required autoFocus inputMode="decimal" {...form.text("amount")} hint="May be less than what is owed" />
+          <TextInput
+            label={`Amount (${currency})`}
+            required
+            autoFocus
+            inputMode="decimal"
+            {...form.text("amount")}
+            hint="May be less than what is owed"
+          />
           <TextInput
             label="Reference"
             maxLength={100}
@@ -81,8 +105,16 @@ export function CollectFineDialog({ loan, onClose, onDone }: { loan: Loan | null
             hint={method === "UPI" || method === "CARD" ? "Transaction id, optional" : "For UPI and card payments"}
           />
         </div>
-        <Field label="Paid by" hint={credit > 0 ? `${money(credit)} library credit available` : "No library credit on this account"}>
-          <RadioGroup<FineMethod> aria-label="Paid by" value={method} onChange={setMethod} options={methods.map(m => ({ value: m, label: FINE_METHOD_LABELS[m] }))} />
+        <Field
+          label="Paid by"
+          hint={credit > 0 ? `${money(credit)} library credit available` : "No library credit on this account"}
+        >
+          <RadioGroup<FineMethod>
+            aria-label="Paid by"
+            value={method}
+            onChange={setMethod}
+            options={methods.map(m => ({ value: m, label: FINE_METHOD_LABELS[m] }))}
+          />
         </Field>
       </form>
     </Dialog>

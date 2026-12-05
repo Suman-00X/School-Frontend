@@ -89,7 +89,13 @@ export function ReplyBox({
           placeholder={disabledReason ?? (note ? "Only handlers see this note…" : placeholder)}
           value={body}
           disabled={!!disabledReason || busy}
-          hint={note ? "Handlers and managers only; never shown to the raiser" : body.length > 4500 ? `${5000 - body.length} characters left` : undefined}
+          hint={
+            note
+              ? "Handlers and managers only; never shown to the raiser"
+              : body.length > 4500
+                ? `${5000 - body.length} characters left`
+                : undefined
+          }
           onChange={e => {
             setBody(e.target.value);
             setError(null);
@@ -97,7 +103,13 @@ export function ReplyBox({
         />
         {!disabledReason && <FilePicker files={files} onChange={setFiles} max={MAX_REPLY_FILES} onReject={setError} />}
         <FormActions error={error}>
-          <Button variant="primary" icon={note ? <Lock /> : <Send />} loading={busy} disabled={!!disabledReason} onClick={() => void submit()}>
+          <Button
+            variant="primary"
+            icon={note ? <Lock /> : <Send />}
+            loading={busy}
+            disabled={!!disabledReason}
+            onClick={() => void submit()}
+          >
             {note ? "Add note" : "Send reply"}
           </Button>
         </FormActions>

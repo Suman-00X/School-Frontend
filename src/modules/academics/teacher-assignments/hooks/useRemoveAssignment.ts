@@ -2,7 +2,12 @@ import { useApiMutation } from "@/common/hooks";
 import { useConfirm, useToast } from "@/common/ui";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
-import { removeAssignment, TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../api/teacherAssignments";
+import {
+  removeAssignment,
+  TEACHER_ASSIGNMENTS_PATH,
+  teacherName,
+  type TeacherAssignment
+} from "../api/teacherAssignments";
 
 export function useRemoveAssignment() {
   const toast = useToast();

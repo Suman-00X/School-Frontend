@@ -86,7 +86,14 @@ export function MarksGrid({
     return false;
   };
 
-  const marksKeys = (e: KeyboardEvent<HTMLInputElement>, r: number, c: number, s: GridStudent, p: ExamPaper, cell: Cell) => {
+  const marksKeys = (
+    e: KeyboardEvent<HTMLInputElement>,
+    r: number,
+    c: number,
+    s: GridStudent,
+    p: ExamPaper,
+    cell: Cell
+  ) => {
     if (move(e, r, c)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const reason = ABSENCE_KEYS[e.key.toLowerCase()];
@@ -129,7 +136,9 @@ export function MarksGrid({
               <th key={p.id} className="mg-paper" title={p.displayCode}>
                 <div className="mg-paper-name">
                   {detail ? (p.gradingType === "GRADE" ? "Grade" : "Marks") : p.subject.subjectCode}
-                  {!detail && p.component && <span className="muted"> · {componentLabel(p.component).slice(0, 4)}</span>}
+                  {!detail && p.component && (
+                    <span className="muted"> · {componentLabel(p.component).slice(0, 4)}</span>
+                  )}
                 </div>
                 <div className="mg-paper-max">{p.gradingType === "GRADE" ? "graded" : `out of ${p.maxMarks}`}</div>
               </th>
@@ -142,7 +151,10 @@ export function MarksGrid({
           {students.map((s, r) => {
             const error = rowErrors[s.studentId];
             return (
-              <tr key={s.studentId} className={[error && "mg-row-error", s.left && "mg-row-left"].filter(Boolean).join(" ") || undefined}>
+              <tr
+                key={s.studentId}
+                className={[error && "mg-row-error", s.left && "mg-row-left"].filter(Boolean).join(" ") || undefined}
+              >
                 <td className="mg-roll mono small">{s.rollNumber ?? "—"}</td>
                 <td className="mg-name">
                   {onOpenStudent ? (

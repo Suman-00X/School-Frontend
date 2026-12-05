@@ -23,7 +23,17 @@ const starterRows = () => [newRow({ name: "Term 1", share: "50" }), newRow({ nam
 
 /* FI-02 drawer: create (plan = null), edit, or view a plan of the header's year.
    Once invoices exist under the plan its installments are locked; name and description stay editable. */
-export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; plan: InstallmentPlan | null; canEdit: boolean; onClose: () => void }) {
+export function PlanDrawer({
+  open,
+  plan,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  plan: InstallmentPlan | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const { selected: year } = useAcademicYear();
   const form = useForm<Values>({ name: "", description: "" });
@@ -50,7 +60,13 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
 
   if (plan && !canEdit)
     return (
-      <Drawer open={open} onClose={onClose} title={`${plan.name} plan`} subtitle={installmentsLabel(plan.installmentCount)} wide>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title={`${plan.name} plan`}
+        subtitle={installmentsLabel(plan.installmentCount)}
+        wide
+      >
         <div className="stack">
           <DescriptionList
             columns={1}
@@ -60,7 +76,15 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
             ]}
           />
           <PlanTimeline plan={plan} />
-          <InstallmentGrid rows={rowsFrom(plan.installments)} onChange={() => undefined} errors={{}} message={null} locked year={null} note="" />
+          <InstallmentGrid
+            rows={rowsFrom(plan.installments)}
+            onChange={() => undefined}
+            errors={{}}
+            message={null}
+            locked
+            year={null}
+            note=""
+          />
         </div>
       </Drawer>
     );
@@ -69,7 +93,8 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
   const installmentsChanged = !plan || JSON.stringify(toInput(rows)) !== original;
   const body: Partial<PlanInput> = {};
   if (!plan || form.values.name.trim() !== plan.name) body.name = form.values.name.trim();
-  if (!plan ? form.values.description.trim() : form.values.description.trim() !== (plan.description ?? "")) body.description = form.values.description.trim();
+  if (!plan ? form.values.description.trim() : form.values.description.trim() !== (plan.description ?? ""))
+    body.description = form.values.description.trim();
   if (installmentsChanged && !locked) body.installments = toInput(rows);
   const dirty = Object.keys(body).length > 0;
 
@@ -144,7 +169,13 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="plan-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!plan && !dirty}>
+          <Button
+            type="submit"
+            form="plan-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!plan && !dirty}
+          >
             {plan ? "Save changes" : "Create plan"}
           </Button>
         </>
@@ -152,8 +183,20 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
     >
       <form id="plan-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!plan} maxLength={100} placeholder="Quarterly" {...form.text("name")} />
-          <TextInput label="Description" maxLength={1000} placeholder="Four equal installments" {...form.text("description")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!plan}
+            maxLength={100}
+            placeholder="Quarterly"
+            {...form.text("name")}
+          />
+          <TextInput
+            label="Description"
+            maxLength={1000}
+            placeholder="Four equal installments"
+            {...form.text("description")}
+          />
         </div>
         <Field label="Installments" required>
           <InstallmentGrid
@@ -161,7 +204,9 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
             onChange={next => {
               setRows(next);
               setGridError(null);
-              form.setErrors(e => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("installments."))));
+              form.setErrors(e =>
+                Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("installments.")))
+              );
             }}
             errors={form.errors}
             message={gridError ?? problem}
@@ -173,4 +218,3 @@ export function PlanDrawer({ open, plan, canEdit, onClose }: { open: boolean; pl
     </Drawer>
   );
 }
-

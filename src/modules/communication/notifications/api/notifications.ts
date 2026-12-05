@@ -38,7 +38,8 @@ export const INBOX_PATH = "/me/notifications";
 export const UNREAD_PATH = "/me/notifications/unread-count";
 export const INBOX_KEY = "communication.notifications.inbox";
 
-export const markNotification = ({ id, read }: { id: string; read: boolean }) => api.patch<Notification>(`${INBOX_PATH}/${id}`, { read });
+export const markNotification = ({ id, read }: { id: string; read: boolean }) =>
+  api.patch<Notification>(`${INBOX_PATH}/${id}`, { read });
 
 export const markAllRead = () => api.post<ApiData<"/me/notifications/read-all", "post">>(`${INBOX_PATH}/read-all`);
 
@@ -51,7 +52,8 @@ export function useUnreadCount() {
     refetchInterval: 60_000,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
-    queryFn: async ({ signal }) => (await api.get<ApiData<"/me/notifications/unread-count">>(UNREAD_PATH, undefined, { signal })).data.unread
+    queryFn: async ({ signal }) =>
+      (await api.get<ApiData<"/me/notifications/unread-count">>(UNREAD_PATH, undefined, { signal })).data.unread
   });
   return q.data;
 }

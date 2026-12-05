@@ -37,7 +37,13 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
           actions.length ? (
             <>
               {actions.map(a => (
-                <Button key={a.id} icon={a.icon} onClick={a.run} loading={a.id === "renew" && renewing} variant={a.id === "return" ? "primary" : "default"}>
+                <Button
+                  key={a.id}
+                  icon={a.icon}
+                  onClick={a.run}
+                  loading={a.id === "renew" && renewing}
+                  variant={a.id === "return" ? "primary" : "default"}
+                >
                   {a.label}
                 </Button>
               ))}
@@ -86,7 +92,11 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                 { label: "Returned", value: formatDate(loan.returnedOn), hidden: !loan.returnedOn },
                 { label: "Lost", value: formatDate(loan.lostOn), hidden: !loan.lostOn },
                 { label: "Found", value: formatDate(loan.foundOn), hidden: !loan.foundOn },
-                { label: "Condition on return", value: loan.returnCondition === "OK" ? "Fine" : loan.returnCondition?.toLowerCase(), hidden: !loan.returnCondition }
+                {
+                  label: "Condition on return",
+                  value: loan.returnCondition === "OK" ? "Fine" : loan.returnCondition?.toLowerCase(),
+                  hidden: !loan.returnCondition
+                }
               ]}
             />
             <div className="section-title">Terms at issue</div>
@@ -99,7 +109,10 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                 { label: "Most the late fine can be", value: loan.fineCap === null ? "No cap" : money(loan.fineCap) }
               ]}
             />
-            <div className="section-title">Money{!loan.fineIsFinal && <span className="muted"> · the late fine still grows while the book is out</span>}</div>
+            <div className="section-title">
+              Money
+              {!loan.fineIsFinal && <span className="muted"> · the late fine still grows while the book is out</span>}
+            </div>
             <DescriptionList
               columns={3}
               items={[
@@ -112,7 +125,11 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                 { label: "Credited", value: m(loan.fineCredited), hidden: !loan.fineCredited },
                 {
                   label: "Outstanding",
-                  value: <strong className={loan.fineOutstanding ? "text-danger" : undefined}>{money(loan.fineOutstanding)}</strong>
+                  value: (
+                    <strong className={loan.fineOutstanding ? "text-danger" : undefined}>
+                      {money(loan.fineOutstanding)}
+                    </strong>
+                  )
                 }
               ]}
             />
@@ -123,7 +140,11 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                   columns={1}
                   items={[
                     { label: "Back-dated because", value: loan.backdateReason, hidden: !loan.backdateReason },
-                    { label: "Block overridden because", value: loan.blockOverrideReason, hidden: !loan.blockOverrideReason },
+                    {
+                      label: "Block overridden because",
+                      value: loan.blockOverrideReason,
+                      hidden: !loan.blockOverrideReason
+                    },
                     { label: "Return notes", value: loan.returnNotes, hidden: !loan.returnNotes }
                   ]}
                 />
@@ -136,10 +157,23 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                   rows={loan.payments}
                   rowKey={p => p.id}
                   columns={[
-                    { key: "receiptNumber", header: "Receipt", render: p => <span className="mono">{p.receiptNumber}</span> },
+                    {
+                      key: "receiptNumber",
+                      header: "Receipt",
+                      render: p => <span className="mono">{p.receiptNumber}</span>
+                    },
                     { key: "paidAt", header: "Paid", render: p => formatDateTime(p.paidAt) },
-                    { key: "method", header: "Method", render: p => FINE_METHOD_LABELS[p.method] + (p.reference ? ` · ${p.reference}` : "") },
-                    { key: "amount", header: "Amount", align: "right", render: p => <span className="num">{money(p.amount)}</span> }
+                    {
+                      key: "method",
+                      header: "Method",
+                      render: p => FINE_METHOD_LABELS[p.method] + (p.reference ? ` · ${p.reference}` : "")
+                    },
+                    {
+                      key: "amount",
+                      header: "Amount",
+                      align: "right",
+                      render: p => <span className="num">{money(p.amount)}</span>
+                    }
                   ]}
                 />
               </>
@@ -153,7 +187,12 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                   columns={[
                     { key: "waivedAt", header: "When", render: w => formatDateTime(w.waivedAt) },
                     { key: "reason", header: "Reason" },
-                    { key: "amount", header: "Amount", align: "right", render: w => <span className="num">{money(w.amount)}</span> }
+                    {
+                      key: "amount",
+                      header: "Amount",
+                      align: "right",
+                      render: w => <span className="num">{money(w.amount)}</span>
+                    }
                   ]}
                 />
               </>

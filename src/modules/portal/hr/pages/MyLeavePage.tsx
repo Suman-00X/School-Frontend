@@ -3,9 +3,31 @@ import { CalendarPlus, Plane } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, Textarea, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonBlock,
+  Textarea,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { enumLabel, formatDate, plural } from "@/common/utils/format";
-import { LEAVE_STATUS_TONES, MY_BALANCES_PATH, MY_LEAVE_PATH, cancelLeave, type LeaveRequest, type MyLeaveBalances } from "../api/hr";
+import {
+  LEAVE_STATUS_TONES,
+  MY_BALANCES_PATH,
+  MY_LEAVE_PATH,
+  cancelLeave,
+  type LeaveRequest,
+  type MyLeaveBalances
+} from "../api/hr";
 import { ApplyLeaveDrawer } from "../components/ApplyLeaveDrawer";
 import "../../shared/portal.css";
 
@@ -19,8 +41,14 @@ export default function MyLeavePage() {
   /* The year when the page opened */
   const [thisYear] = useState(() => new Date().getFullYear());
   const { params, setParams, setPage } = useListParams({ year: String(thisYear), status: "" });
-  const balances = useApiGet<MyLeaveBalances>(can("hr.leaveBalances.readOwn") ? MY_BALANCES_PATH : null, { year: params.year });
-  const list = useApiList<LeaveRequest>(MY_LEAVE_PATH, { status: params.status, page: params.page, limit: params.limit }, { enabled: can("hr.leaveRequests.readOwn") });
+  const balances = useApiGet<MyLeaveBalances>(can("hr.leaveBalances.readOwn") ? MY_BALANCES_PATH : null, {
+    year: params.year
+  });
+  const list = useApiList<LeaveRequest>(
+    MY_LEAVE_PATH,
+    { status: params.status, page: params.page, limit: params.limit },
+    { enabled: can("hr.leaveRequests.readOwn") }
+  );
   const [applying, setApplying] = useState(false);
   const [cancelling, setCancelling] = useState<LeaveRequest | null>(null);
   const [reason, setReason] = useState("");
@@ -70,7 +98,11 @@ export default function MyLeavePage() {
     {
       key: "note",
       header: "Note",
-      render: r => <span className="muted" title={r.decisionNote ?? r.cancelReason ?? r.reason}>{r.decisionNote ?? r.cancelReason ?? r.reason}</span>
+      render: r => (
+        <span className="muted" title={r.decisionNote ?? r.cancelReason ?? r.reason}>
+          {r.decisionNote ?? r.cancelReason ?? r.reason}
+        </span>
+      )
     },
     {
       key: "actions",
@@ -103,13 +135,29 @@ export default function MyLeavePage() {
       />
 
       {can("hr.leaveBalances.readOwn") && (
-        <Card title="Balances" actions={<Select aria-label="Year" className="select-sm" required value={params.year} options={years} onChange={e => setParams({ year: e.target.value })} />}>
+        <Card
+          title="Balances"
+          actions={
+            <Select
+              aria-label="Year"
+              className="select-sm"
+              required
+              value={params.year}
+              options={years}
+              onChange={e => setParams({ year: e.target.value })}
+            />
+          }
+        >
           {balances.error ? (
             <ErrorState error={balances.error} onRetry={() => void balances.refetch()} />
           ) : !b ? (
             <SkeletonBlock lines={3} />
           ) : b.balances.length === 0 ? (
-            <EmptyState icon={<Plane />} title="No leave types set up yet" message="HR adds the types of leave and their yearly quota." />
+            <EmptyState
+              icon={<Plane />}
+              title="No leave types set up yet"
+              message="HR adds the types of leave and their yearly quota."
+            />
           ) : (
             <div className="kpis">
               {b.balances.map(x => (
@@ -136,7 +184,14 @@ export default function MyLeavePage() {
       {can("hr.leaveRequests.readOwn") && (
         <Card title="Requests" flush>
           <div className="filter-bar">
-            <Select label="Status" className="select-sm" value={params.status} placeholder="Any status" options={STATUS_OPTIONS} onChange={e => setParams({ status: e.target.value })} />
+            <Select
+              label="Status"
+              className="select-sm"
+              value={params.status}
+              placeholder="Any status"
+              options={STATUS_OPTIONS}
+              onChange={e => setParams({ status: e.target.value })}
+            />
           </div>
           <DataTable
             rows={list.rows}
@@ -147,7 +202,12 @@ export default function MyLeavePage() {
             columns={columns}
             meta={list.meta}
             onPageChange={setPage}
-            empty={<EmptyState icon={<Plane />} title={params.status ? "No requests with this status" : "No leave requests"} />}
+            empty={
+              <EmptyState
+                icon={<Plane />}
+                title={params.status ? "No requests with this status" : "No leave requests"}
+              />
+            }
           />
         </Card>
       )}
@@ -161,7 +221,9 @@ export default function MyLeavePage() {
           setCancelError(null);
           setReason("");
         }}
-        title={cancelling ? `Cancel ${cancelling.leaveType?.name ?? "leave"} from ${formatDate(cancelling.fromDate)}?` : ""}
+        title={
+          cancelling ? `Cancel ${cancelling.leaveType?.name ?? "leave"} from ${formatDate(cancelling.fromDate)}?` : ""
+        }
         footerStatus={cancelError}
         footer={
           <>
@@ -181,8 +243,19 @@ export default function MyLeavePage() {
         }
       >
         <div className="stack-sm">
-          <p>{cancelling ? `The request for ${days(cancelling.days)} is withdrawn and the days go back to your balance.` : ""}</p>
-          <Textarea label="Reason" rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} hint="Optional" />
+          <p>
+            {cancelling
+              ? `The request for ${days(cancelling.days)} is withdrawn and the days go back to your balance.`
+              : ""}
+          </p>
+          <Textarea
+            label="Reason"
+            rows={3}
+            maxLength={500}
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            hint="Optional"
+          />
         </div>
       </Dialog>
     </Page>

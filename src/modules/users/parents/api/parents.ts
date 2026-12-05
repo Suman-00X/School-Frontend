@@ -16,9 +16,14 @@ export type NewParentBody = ApiBody<"/users/parents", "post">;
 export type ParentFilters = ApiQuery<"/users/parents">;
 
 export const useParents = (query: ParentFilters) => useApiList<Parent>(PARENTS_PATH, query);
-export const useParent = (parentId: string | null) => useApiGet<Parent>(parentId ? `${PARENTS_PATH}/${parentId}` : null);
+export const useParent = (parentId: string | null) =>
+  useApiGet<Parent>(parentId ? `${PARENTS_PATH}/${parentId}` : null);
 
 export const createParent = (body: NewParentBody) => api.post<Parent>(PARENTS_PATH, body);
 
-export const updateParent = ({ parentId, version, ...body }: ParentProfileBody & { parentId: string; version?: string }) =>
+export const updateParent = ({
+  parentId,
+  version,
+  ...body
+}: ParentProfileBody & { parentId: string; version?: string }) =>
   api.patch<ParentProfile>(`${PARENTS_PATH}/${parentId}`, body, { version });

@@ -47,7 +47,9 @@ export function Report({ id, about }: { id: ReportId; about: string }) {
   const paged = PAGED.has(id);
   const valid = !Object.keys(errors).length;
   const path = `/library/reports/${id}`;
-  const q = useApiList<unknown>(path, paged ? { ...query, page: params.page, limit: params.limit } : query, { enabled: valid });
+  const q = useApiList<unknown>(path, paged ? { ...query, page: params.page, limit: params.limit } : query, {
+    enabled: valid
+  });
   /* The server's own field errors (e.g. to before from) next to the field */
   const serverField = isApiError(q.error) && q.error.isValidation ? q.error.fieldErrors() : {};
   const fieldError = (k: string) => errors[k] ?? serverField[k];
@@ -66,8 +68,26 @@ export function Report({ id, about }: { id: ReportId; about: string }) {
   const bar: ReactNode[] = [];
   if (PERIOD.has(id))
     bar.push(
-      <TextInput key="from" label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} error={fieldError("from")} />,
-      <TextInput key="to" label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} error={fieldError("to")} />
+      <TextInput
+        key="from"
+        label="From"
+        type="date"
+        className="input-sm"
+        value={params.from}
+        max={params.to || undefined}
+        onChange={e => setParam("from", e.target.value)}
+        error={fieldError("from")}
+      />,
+      <TextInput
+        key="to"
+        label="To"
+        type="date"
+        className="input-sm"
+        value={params.to}
+        min={params.from || undefined}
+        onChange={e => setParam("to", e.target.value)}
+        error={fieldError("to")}
+      />
     );
   if (id === "most-borrowed")
     bar.push(
@@ -83,7 +103,16 @@ export function Report({ id, about }: { id: ReportId; about: string }) {
     );
   if (id === "inactive-borrowers")
     bar.push(
-      <TextInput key="since" label="No loan since" type="date" className="input-sm" value={params.since} max={todayIso()} onChange={e => setParam("since", e.target.value)} error={fieldError("since")} />,
+      <TextInput
+        key="since"
+        label="No loan since"
+        type="date"
+        className="input-sm"
+        value={params.since}
+        max={todayIso()}
+        onChange={e => setParam("since", e.target.value)}
+        error={fieldError("since")}
+      />,
       <Select
         key="role"
         label="Who"
@@ -105,10 +134,20 @@ export function Report({ id, about }: { id: ReportId; about: string }) {
           {about}
         </p>
         <div className="row lib-intro-actions">
-          <Button icon={<FileDown />} onClick={() => void download("csv")} loading={exporting === "csv"} disabled={!valid}>
+          <Button
+            icon={<FileDown />}
+            onClick={() => void download("csv")}
+            loading={exporting === "csv"}
+            disabled={!valid}
+          >
             Export CSV
           </Button>
-          <Button icon={<FileDown />} onClick={() => void download("xlsx")} loading={exporting === "xlsx"} disabled={!valid}>
+          <Button
+            icon={<FileDown />}
+            onClick={() => void download("xlsx")}
+            loading={exporting === "xlsx"}
+            disabled={!valid}
+          >
             Export Excel
           </Button>
         </div>

@@ -25,7 +25,13 @@ export function ResultsTab({ studentId }: { studentId: string }) {
 
   if (cards.isLoading) return <SkeletonBlock lines={4} />;
   if (isApiError(cards.error) && cards.error.status === 404)
-    return <EmptyState icon={<GraduationCap />} title="Not enrolled this year" message="Report cards follow the student's enrollment in the academic year." />;
+    return (
+      <EmptyState
+        icon={<GraduationCap />}
+        title="Not enrolled this year"
+        message="Report cards follow the student's enrollment in the academic year."
+      />
+    );
   if (cards.error) return <TabError error={cards.error} what="results" onRetry={() => void cards.refetch()} />;
 
   const data = cards.data!;
@@ -48,21 +54,46 @@ export function ResultsTab({ studentId }: { studentId: string }) {
               </div>
             )
           },
-          { key: "marks", header: "Marks", align: "right", render: r => (r.totalMax ? `${r.totalObtained ?? 0} / ${r.totalMax}` : <span className="muted">—</span>) },
-          { key: "percentage", header: "%", align: "right", render: r => (r.percentage ?? <span className="muted">—</span>) },
+          {
+            key: "marks",
+            header: "Marks",
+            align: "right",
+            render: r => (r.totalMax ? `${r.totalObtained ?? 0} / ${r.totalMax}` : <span className="muted">—</span>)
+          },
+          {
+            key: "percentage",
+            header: "%",
+            align: "right",
+            render: r => r.percentage ?? <span className="muted">—</span>
+          },
           { key: "grade", header: "Grade", render: r => r.grade ?? <span className="muted">—</span> },
-          { key: "result", header: "Result", render: r => (r.result ? enumLabel(r.result) : <span className="muted">—</span>) },
+          {
+            key: "result",
+            header: "Result",
+            render: r => (r.result ? enumLabel(r.result) : <span className="muted">—</span>)
+          },
           {
             key: "published",
             header: "",
-            render: r => (r.exam.resultsPublishedAt ? <Badge tone="success">Published</Badge> : <Badge tone="warning">Provisional</Badge>)
+            render: r =>
+              r.exam.resultsPublishedAt ? (
+                <Badge tone="success">Published</Badge>
+              ) : (
+                <Badge tone="warning">Provisional</Badge>
+              )
           },
           {
             key: "pdf",
             header: "",
             align: "right",
             render: r => (
-              <Button size="sm" variant="ghost" icon={<FileDown />} loading={busy === r.exam.id} onClick={() => void pdf(r.exam.id)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<FileDown />}
+                loading={busy === r.exam.id}
+                onClick={() => void pdf(r.exam.id)}
+              >
                 PDF
               </Button>
             )

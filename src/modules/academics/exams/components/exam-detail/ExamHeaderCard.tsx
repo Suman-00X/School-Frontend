@@ -7,7 +7,15 @@ import { examDates } from "../../utils/dates";
 import { ResultsBadge } from "../ExamBits";
 
 /* The exam's type, results state, dates and grade scale, with its actions */
-export function ExamHeaderCard({ exam, onEdit, onRemove }: { exam: Exam | undefined; onEdit?: () => void; onRemove?: () => void }) {
+export function ExamHeaderCard({
+  exam,
+  onEdit,
+  onRemove
+}: {
+  exam: Exam | undefined;
+  onEdit?: () => void;
+  onRemove?: () => void;
+}) {
   const { can } = useAuth();
   const scales = useGradeScales();
   const scaleName = exam?.gradeScaleId ? scales.byId.get(exam.gradeScaleId)?.name : null;
@@ -18,7 +26,11 @@ export function ExamHeaderCard({ exam, onEdit, onRemove }: { exam: Exam | undefi
           <div className="row" style={{ gap: 8, minHeight: 22 }}>
             {exam ? (
               <>
-                {exam.examType && <Badge tone={exam.examType === "FINAL" ? "primary" : "neutral"}>{EXAM_TYPE_LABELS[exam.examType]}</Badge>}
+                {exam.examType && (
+                  <Badge tone={exam.examType === "FINAL" ? "primary" : "neutral"}>
+                    {EXAM_TYPE_LABELS[exam.examType]}
+                  </Badge>
+                )}
                 <ResultsBadge exam={exam} />
               </>
             ) : (

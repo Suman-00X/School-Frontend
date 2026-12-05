@@ -3,21 +3,50 @@ import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm, useMoney } from "@/common/hooks";
-import { Button, DataTable, DescriptionList, Drawer, EmptyState, Tabs, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  DataTable,
+  DescriptionList,
+  Drawer,
+  EmptyState,
+  Tabs,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { qty } from "../../shared/utils/format";
 import type { Movement } from "../../stock/api/stock";
 import { createVendor, updateVendor, VENDORS_PATH, type Vendor, type VendorInput } from "../api/vendors";
 
-type Values = { name: string; contactPerson: string; phone: string; email: string; taxId: string; address: string; notes: string };
+type Values = {
+  name: string;
+  contactPerson: string;
+  phone: string;
+  email: string;
+  taxId: string;
+  address: string;
+  notes: string;
+};
 const KEYS = ["name", "contactPerson", "phone", "email", "taxId", "address", "notes"] as const;
 /* An empty value fails their format, so emptying one of these sends null (clears it) */
 const NULL_WHEN_EMPTY: readonly string[] = ["phone", "email", "taxId"];
 
-const toValues = (v: Vendor | null): Values => Object.fromEntries(KEYS.map(k => [k, (v?.[k] as string | null) ?? ""])) as Values;
+const toValues = (v: Vendor | null): Values =>
+  Object.fromEntries(KEYS.map(k => [k, (v?.[k] as string | null) ?? ""])) as Values;
 
 /* IN-02 drawer: Details (form, or read-only) and Receipts from this vendor */
-export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean; vendor: Vendor | null; canEdit: boolean; onClose: () => void }) {
+export function VendorDrawer({
+  open,
+  vendor,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  vendor: Vendor | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const form = useForm<Values>(toValues(null));
@@ -66,7 +95,8 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
     }
     const changes: Partial<VendorInput> = {};
     for (const k of KEYS)
-      if (v[k] !== ((vendor[k] as string | null) ?? "")) (changes as Record<string, string | null>)[k] = !v[k] && NULL_WHEN_EMPTY.includes(k) ? null : v[k];
+      if (v[k] !== ((vendor[k] as string | null) ?? ""))
+        (changes as Record<string, string | null>)[k] = !v[k] && NULL_WHEN_EMPTY.includes(k) ? null : v[k];
     if (!Object.keys(changes).length) return onClose();
     update.mutate({ id: vendor.id, ...changes }, { onSuccess: done, onError });
   };
@@ -116,7 +146,13 @@ export function VendorDrawer({ open, vendor, canEdit, onClose }: { open: boolean
         editing ? (
           <>
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="vendor-form" variant="primary" disabled={tab !== "details"} loading={create.isPending || update.isPending}>
+            <Button
+              type="submit"
+              form="vendor-form"
+              variant="primary"
+              disabled={tab !== "details"}
+              loading={create.isPending || update.isPending}
+            >
               {vendor ? "Save changes" : "Add vendor"}
             </Button>
           </>
@@ -161,7 +197,12 @@ function VendorReceipts({ vendor }: { vendor: Vendor }) {
             { key: "number", header: "Number", render: m => <span className="mono small">{m.movementNumber}</span> },
             { key: "date", header: "Date", render: m => <span className="nowrap">{formatDate(m.movementDate)}</span> },
             { key: "item", header: "Item", render: m => m.item?.name ?? "—" },
-            { key: "qty", header: "Quantity", align: "right", render: m => <span className="nowrap">{qty(m.quantityChange, m.item?.unit)}</span> },
+            {
+              key: "qty",
+              header: "Quantity",
+              align: "right",
+              render: m => <span className="nowrap">{qty(m.quantityChange, m.item?.unit)}</span>
+            },
             { key: "cost", header: "Unit cost", align: "right", render: m => money(m.unitCost) },
             { key: "value", header: "Value", align: "right", render: m => <strong>{money(m.totalValue)}</strong> }
           ]}

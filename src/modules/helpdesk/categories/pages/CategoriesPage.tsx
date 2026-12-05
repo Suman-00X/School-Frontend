@@ -6,7 +6,13 @@ import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, useConfirm
 import { useAuth } from "@/common/auth";
 import { groupLabel, personName } from "../../shared/api/helpdesk";
 import "../../shared/components/helpdesk.css";
-import { CATEGORIES_PATH, removeCategory, reorderCategories, updateCategory, type HelpdeskCategory } from "../api/categories";
+import {
+  CATEGORIES_PATH,
+  removeCategory,
+  reorderCategories,
+  updateCategory,
+  type HelpdeskCategory
+} from "../api/categories";
 import { CategoryDrawer } from "../components/CategoryDrawer";
 
 const INVALIDATE = [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories"];
@@ -36,15 +42,28 @@ export default function CategoriesPage() {
   };
 
   const askRemove = async (c: HelpdeskCategory) => {
-    const ok = await confirm({ title: `Remove ${c.name}?`, message: "Only a category that never had a ticket can be removed. Otherwise, disable it.", confirmLabel: "Remove" });
+    const ok = await confirm({
+      title: `Remove ${c.name}?`,
+      message: "Only a category that never had a ticket can be removed. Otherwise, disable it.",
+      confirmLabel: "Remove"
+    });
     if (!ok) return;
     remove.mutate(c.id, {
       onSuccess: res => toast.success(res.message),
       onError: async err => {
         if (!isApiError(err) || err.status !== 409 || !c.isEnabled) return toast.error(err);
         /* It has tickets: offer to disable it instead */
-        const disable = await confirm({ title: `${c.name} can't be removed`, message: err.message, confirmLabel: "Disable it", tone: "primary" });
-        if (disable) update.mutate({ id: c.id, isEnabled: false }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+        const disable = await confirm({
+          title: `${c.name} can't be removed`,
+          message: err.message,
+          confirmLabel: "Disable it",
+          tone: "primary"
+        });
+        if (disable)
+          update.mutate(
+            { id: c.id, isEnabled: false },
+            { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+          );
       }
     });
   };
@@ -57,7 +76,9 @@ export default function CategoriesPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>What tickets are about, who may raise them and who handles them. Raisers see them in this order.</PageIntro>
+      <PageIntro actions={newButton}>
+        What tickets are about, who may raise them and who handles them. Raisers see them in this order.
+      </PageIntro>
       <Card flush>
         <DataTable
           rows={list.data}
@@ -66,7 +87,16 @@ export default function CategoriesPage() {
           error={list.error}
           onRetry={() => void list.refetch()}
           onRowClick={c => setDrawer({ category: c })}
-          empty={<EmptyState icon={<FolderTree />} title="No categories" message={canCreate ? "Add one so people can raise tickets." : "A helpdesk manager or an admin adds categories."} actions={newButton} />}
+          empty={
+            <EmptyState
+              icon={<FolderTree />}
+              title="No categories"
+              message={
+                canCreate ? "Add one so people can raise tickets." : "A helpdesk manager or an admin adds categories."
+              }
+              actions={newButton}
+            />
+          }
           columns={[
             {
               key: "order",
@@ -76,8 +106,24 @@ export default function CategoriesPage() {
                 const i = rows.findIndex(r => r.id === c.id);
                 return (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" icon={<ArrowUp />} disabled={i === 0 || reorder.isPending} onClick={() => move(i, -1)} aria-label={`Move ${c.name} up`} title="Move up" />
-                    <Button size="sm" variant="ghost" icon={<ArrowDown />} disabled={i === rows.length - 1 || reorder.isPending} onClick={() => move(i, 1)} aria-label={`Move ${c.name} down`} title="Move down" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<ArrowUp />}
+                      disabled={i === 0 || reorder.isPending}
+                      onClick={() => move(i, -1)}
+                      aria-label={`Move ${c.name} up`}
+                      title="Move up"
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<ArrowDown />}
+                      disabled={i === rows.length - 1 || reorder.isPending}
+                      onClick={() => move(i, 1)}
+                      aria-label={`Move ${c.name} down`}
+                      title="Move down"
+                    />
                   </div>
                 );
               }
@@ -95,22 +141,43 @@ export default function CategoriesPage() {
                 </span>
               )
             },
-            { key: "raisers", header: "Who may raise", render: c => <span className="small">{c.raiserGroups.map(groupLabel).join(", ")}</span> },
+            {
+              key: "raisers",
+              header: "Who may raise",
+              render: c => <span className="small">{c.raiserGroups.map(groupLabel).join(", ")}</span>
+            },
             {
               key: "handlers",
               header: "Handlers",
               render: c =>
                 c.handlers.length ? (
                   <span className="small" title={c.handlers.map(personName).join(", ")}>
-                    {c.handlers.length <= 2 ? c.handlers.map(personName).join(", ") : `${personName(c.handlers[0])} and ${c.handlers.length - 1} more`}
+                    {c.handlers.length <= 2
+                      ? c.handlers.map(personName).join(", ")
+                      : `${personName(c.handlers[0])} and ${c.handlers.length - 1} more`}
                   </span>
                 ) : (
                   <Badge tone="warning">None yet</Badge>
                 )
             },
             /* SLA disabled (D-89): a "Reply / resolve within" column */
-            { key: "anonymous", header: "Anonymous", render: c => (c.allowAnonymous ? <Badge tone="info">Allowed</Badge> : <span className="muted">No</span>) },
-            { key: "status", header: "Status", render: c => (c.isEnabled ? <Badge tone="success" dot>Enabled</Badge> : <Badge dot>Disabled</Badge>) },
+            {
+              key: "anonymous",
+              header: "Anonymous",
+              render: c => (c.allowAnonymous ? <Badge tone="info">Allowed</Badge> : <span className="muted">No</span>)
+            },
+            {
+              key: "status",
+              header: "Status",
+              render: c =>
+                c.isEnabled ? (
+                  <Badge tone="success" dot>
+                    Enabled
+                  </Badge>
+                ) : (
+                  <Badge dot>Disabled</Badge>
+                )
+            },
             {
               key: "actions",
               header: "",
@@ -118,8 +185,24 @@ export default function CategoriesPage() {
               width: 84,
               render: c => (
                 <div className="row-actions" onClick={e => e.stopPropagation()}>
-                  <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ category: c })} aria-label={`Edit ${c.name}`} title="Edit" />
-                  {canRemove && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove ${c.name}`} title="Remove" />}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Pencil />}
+                    onClick={() => setDrawer({ category: c })}
+                    aria-label={`Edit ${c.name}`}
+                    title="Edit"
+                  />
+                  {canRemove && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(c)}
+                      aria-label={`Remove ${c.name}`}
+                      title="Remove"
+                    />
+                  )}
                 </div>
               )
             }

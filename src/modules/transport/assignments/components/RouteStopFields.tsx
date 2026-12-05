@@ -36,7 +36,10 @@ export function RouteStopFields({
         return {
           value: r.id,
           label: `${r.code} · ${r.name}`,
-          description: r.occupancy.capacity !== null && r.occupancy.available === 0 ? `Full (${r.occupancy.assigned} of ${r.occupancy.capacity} seats)` : seatsFreeLabel(r.occupancy),
+          description:
+            r.occupancy.capacity !== null && r.occupancy.available === 0
+              ? `Full (${r.occupancy.assigned} of ${r.occupancy.capacity} seats)`
+              : seatsFreeLabel(r.occupancy),
           disabled: full && r.id !== keepRouteId
         };
       }),
@@ -50,7 +53,13 @@ export function RouteStopFields({
         .map(s => ({
           value: s.id,
           label: `${s.sequence}. ${s.name}`,
-          description: [timesLabel(s.pickupTime, s.dropTime), (s.effectiveMonthlyFee ?? s.monthlyFee) ? `${formatMoney(s.effectiveMonthlyFee ?? s.monthlyFee, currency)} a month` : null, s.landmark]
+          description: [
+            timesLabel(s.pickupTime, s.dropTime),
+            (s.effectiveMonthlyFee ?? s.monthlyFee)
+              ? `${formatMoney(s.effectiveMonthlyFee ?? s.monthlyFee, currency)} a month`
+              : null,
+            s.landmark
+          ]
             .filter(Boolean)
             .join(" · ")
         })),
@@ -67,7 +76,11 @@ export function RouteStopFields({
         options={routeOptions}
         placeholder={routes.isLoading ? "Loading routes…" : "Pick a route"}
         error={errors.routeId}
-        hint={route ? seatsFreeLabel(route.occupancy) + (route.occupancy.yearName ? ` in ${route.occupancy.yearName}` : "") : "Seats free are counted in the selected year"}
+        hint={
+          route
+            ? seatsFreeLabel(route.occupancy) + (route.occupancy.yearName ? ` in ${route.occupancy.yearName}` : "")
+            : "Seats free are counted in the selected year"
+        }
         disabled={disabled}
       />
       <Select

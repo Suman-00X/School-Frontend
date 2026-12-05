@@ -7,8 +7,10 @@ export function useExamRules(exam: Exam) {
   const [values, setValues] = useState<ExamRuleValues>(() => valuesFor(exam));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const set = <K extends keyof ExamRuleValues>(key: K, value: ExamRuleValues[K]) => setValues(v => ({ ...v, [key]: value }));
-  const setSitting = (key: string, patch: Partial<SittingRow>) => setValues(v => ({ ...v, sessions: v.sessions.map(s => (s.key === key ? { ...s, ...patch } : s)) }));
+  const set = <K extends keyof ExamRuleValues>(key: K, value: ExamRuleValues[K]) =>
+    setValues(v => ({ ...v, [key]: value }));
+  const setSitting = (key: string, patch: Partial<SittingRow>) =>
+    setValues(v => ({ ...v, sessions: v.sessions.map(s => (s.key === key ? { ...s, ...patch } : s)) }));
   const removeSitting = (key: string) =>
     setValues(v => {
       const sessions = v.sessions.filter(s => s.key !== key);

@@ -30,7 +30,12 @@ export function ModuleSwitchboard({
             {on.size} of {addOns.length} switched on
           </span>
           <span className="row" style={{ marginLeft: "auto" }}>
-            <Button size="sm" variant="ghost" disabled={disabled || on.size === addOns.length} onClick={() => onChange(addOns.map(m => m.key))}>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={disabled || on.size === addOns.length}
+              onClick={() => onChange(addOns.map(m => m.key))}
+            >
               Switch all on
             </Button>
             <Button size="sm" variant="ghost" disabled={disabled || on.size === 0} onClick={() => onChange([])}>
@@ -40,7 +45,10 @@ export function ModuleSwitchboard({
         </div>
         <div className="module-grid">
           {addOns.map(m => (
-            <label key={m.key} className={`module-tile${on.has(m.key) ? " is-on" : ""}${disabled ? " is-disabled" : ""}`}>
+            <label
+              key={m.key}
+              className={`module-tile${on.has(m.key) ? " is-on" : ""}${disabled ? " is-disabled" : ""}`}
+            >
               <span className="module-tile-text">
                 <span className="module-tile-name">{m.label}</span>
                 <span className="module-tile-desc">{m.description}</span>

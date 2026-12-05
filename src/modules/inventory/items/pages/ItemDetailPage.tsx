@@ -6,7 +6,23 @@ import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
 import { useApiGet, useApiList, useApiMutation, useListParams, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, Card, DescriptionList, EmptyState, ErrorState, Page, Select, StatTile, StatTiles, TextInput, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DescriptionList,
+  EmptyState,
+  ErrorState,
+  Page,
+  Select,
+  StatTile,
+  StatTiles,
+  TextInput,
+  useConfirm,
+  useTabParam,
+  useToast,
+  type TabItem
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { MOVEMENT_LABELS, MOVEMENT_TYPES, qty, UNIT_LABELS, type MovementType } from "../../shared/utils/format";
 import type { Movement } from "../../stock/api/stock";
@@ -42,7 +58,16 @@ export default function ItemDetailPage() {
   const switchTab = (id: string) => setSearch(id === first ? {} : { tab: id }, { replace: true });
 
   const i = item.data;
-  const header = <DrillHeader back={ITEMS_PATH} backLabel="Back to items" title={i?.name ?? "Item"} tabs={tabs} value={tab} onChange={switchTab} />;
+  const header = (
+    <DrillHeader
+      back={ITEMS_PATH}
+      backLabel="Back to items"
+      title={i?.name ?? "Item"}
+      tabs={tabs}
+      value={tab}
+      onChange={switchTab}
+    />
+  );
 
   if (item.error)
     return (
@@ -74,7 +99,12 @@ export default function ItemDetailPage() {
     <div className="row">
       {canMove && (
         <>
-          <Button icon={<ArrowDownToLine />} disabled={!i || i.discontinued} title={i?.discontinued ? "Discontinued items take no new stock" : undefined} onClick={() => setMoving("RECEIPT")}>
+          <Button
+            icon={<ArrowDownToLine />}
+            disabled={!i || i.discontinued}
+            title={i?.discontinued ? "Discontinued items take no new stock" : undefined}
+            onClick={() => setMoving("RECEIPT")}
+          >
             Receive
           </Button>
           <Button icon={<ArrowUpFromLine />} disabled={!i} onClick={() => setMoving("ISSUE")}>
@@ -95,7 +125,15 @@ export default function ItemDetailPage() {
           <Button variant="ghost" icon={<Pencil />} disabled={!i} onClick={() => setEditing(true)}>
             Edit
           </Button>
-          <Button variant="ghost" icon={<Trash2 />} disabled={!i} loading={remove.isPending} onClick={() => void askRemove()} aria-label="Remove item" title="Remove item" />
+          <Button
+            variant="ghost"
+            icon={<Trash2 />}
+            disabled={!i}
+            loading={remove.isPending}
+            onClick={() => void askRemove()}
+            aria-label="Remove item"
+            title="Remove item"
+          />
         </>
       )}
     </div>
@@ -128,12 +166,30 @@ export default function ItemDetailPage() {
             <StatTile
               label="In stock"
               value={i && qty(i.stockOnHand, i.unit)}
-              hint={i ? (i.isLowStock ? "At or below the reorder level" : i.discontinued ? "Discontinued" : "Above the reorder level") : undefined}
+              hint={
+                i
+                  ? i.isLowStock
+                    ? "At or below the reorder level"
+                    : i.discontinued
+                      ? "Discontinued"
+                      : "Above the reorder level"
+                  : undefined
+              }
               hintTone={i?.isLowStock ? "bad" : undefined}
               loading={!i}
             />
-            <StatTile label="Reorder level" value={i && qty(i.reorderLevel, i.unit)} hint="Low stock at or below this" loading={!i} />
-            <StatTile label="Average unit cost" value={i && money(i.averageUnitCost)} hint="Re-averaged on each receipt" loading={!i} />
+            <StatTile
+              label="Reorder level"
+              value={i && qty(i.reorderLevel, i.unit)}
+              hint="Low stock at or below this"
+              loading={!i}
+            />
+            <StatTile
+              label="Average unit cost"
+              value={i && money(i.averageUnitCost)}
+              hint="Re-averaged on each receipt"
+              loading={!i}
+            />
             <StatTile label="Stock value" value={i && money(i.stockValue)} hint="Stock × average cost" loading={!i} />
           </StatTiles>
         </div>
@@ -151,7 +207,10 @@ export default function ItemDetailPage() {
               { label: "Counted in", value: `${UNIT_LABELS[i.unit]} (${i.unit})` },
               { label: "Reorder level", value: qty(i.reorderLevel, i.unit) },
               { label: "Location", value: i.location },
-              { label: "Discontinued", value: i.discontinued ? "Yes: takes no new stock, left out of low stock" : "No" },
+              {
+                label: "Discontinued",
+                value: i.discontinued ? "Yes: takes no new stock, left out of low stock" : "No"
+              },
               { label: "Added", value: formatDateTime(i.createdAt) },
               { label: "Last changed", value: formatDateTime(i.updatedAt) },
               { label: "Description", value: i.description, wide: true }
@@ -159,9 +218,23 @@ export default function ItemDetailPage() {
           />
         </Card>
       )}
-      {i && tab === "history" && <ActivityLog basePath="/inventory/activity" module="inventory" fixed={{ entityId: i.id }} compact title="History" />}
+      {i && tab === "history" && (
+        <ActivityLog
+          basePath="/inventory/activity"
+          module="inventory"
+          fixed={{ entityId: i.id }}
+          compact
+          title="History"
+        />
+      )}
 
-      {i && <MovementDrawer open={!!moving} preset={{ item: i, type: moving ?? undefined }} onClose={() => setMoving(null)} />}
+      {i && (
+        <MovementDrawer
+          open={!!moving}
+          preset={{ item: i, type: moving ?? undefined }}
+          onClose={() => setMoving(null)}
+        />
+      )}
       {i && <ItemFormDrawer open={editing} item={i} onClose={() => setEditing(false)} />}
     </Page>
   );
@@ -190,8 +263,21 @@ function ItemLedger({ item }: { item: Item }) {
           options={MOVEMENT_TYPES.map(t => ({ value: t, label: MOVEMENT_LABELS[t] }))}
           onChange={e => setParam("type", e.target.value)}
         />
-        <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
-        <TextInput label="To" type="date" className="input-sm" min={params.from || undefined} value={params.to} onChange={e => setParam("to", e.target.value)} />
+        <TextInput
+          label="From"
+          type="date"
+          className="input-sm"
+          value={params.from}
+          onChange={e => setParam("from", e.target.value)}
+        />
+        <TextInput
+          label="To"
+          type="date"
+          className="input-sm"
+          min={params.from || undefined}
+          value={params.to}
+          onChange={e => setParam("to", e.target.value)}
+        />
       </div>
       <LedgerTable
         withItem={false}
@@ -202,7 +288,12 @@ function ItemLedger({ item }: { item: Item }) {
         onRetry={() => void list.refetch()}
         onPageChange={setPage}
         onRowClick={setOpen}
-        empty={<EmptyState title={filtered ? "No movements match these filters" : "No movements yet"} message={filtered ? undefined : "Receive stock to start this item's ledger."} />}
+        empty={
+          <EmptyState
+            title={filtered ? "No movements match these filters" : "No movements yet"}
+            message={filtered ? undefined : "Receive stock to start this item's ledger."}
+          />
+        }
       />
       <MovementDetailDrawer movement={open} onClose={() => setOpen(null)} />
     </Card>

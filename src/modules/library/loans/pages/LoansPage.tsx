@@ -22,14 +22,25 @@ const VIEWS = [
 ];
 
 const queryFor = (view: string, status: string) =>
-  view === "overdue" ? { overdue: "true" } : view === "fines" ? { withFine: "true" } : view === "all" ? { status } : { status: "ISSUED" };
+  view === "overdue"
+    ? { overdue: "true" }
+    : view === "fines"
+      ? { withFine: "true" }
+      : view === "all"
+        ? { status }
+        : { status: "ISSUED" };
 
 export default function LoansPage() {
   const { can } = useAuth();
   const navigate = useNavigate();
   const { search } = useLocation();
   const { loanId } = useParams();
-  const { params, setParams, setParam, setPage } = useListParams({ view: "on-loan", status: "", borrowerUserId: "", bookId: "" });
+  const { params, setParams, setParam, setPage } = useListParams({
+    view: "on-loan",
+    status: "",
+    borrowerUserId: "",
+    bookId: ""
+  });
   const view = VIEWS.some(v => v.id === params.view) ? params.view : "on-loan";
   const list = useApiList<Loan>(LOANS_PATH, {
     ...queryFor(view, params.status),
@@ -42,7 +53,8 @@ export default function LoansPage() {
   const known = (list.rows ?? []).map(l => ({ userId: l.borrowerUserId, name: l.borrower.name, role: l.borrowerRole }));
 
   /* The drawer has its own URL (/library/loans/:loanId) and keeps the list's filters */
-  const openLoan = (id: string | null) => navigate({ pathname: id ? `/library/loans/${id}` : "/library/loans", search }, { replace: !!loanId });
+  const openLoan = (id: string | null) =>
+    navigate({ pathname: id ? `/library/loans/${id}` : "/library/loans", search }, { replace: !!loanId });
 
   const columns: Column<Loan>[] = [
     {
@@ -87,9 +99,20 @@ export default function LoansPage() {
       key: "fineOutstanding",
       header: "Outstanding",
       align: "right",
-      render: l => (l.fineOutstanding ? <strong className="num text-danger">{<FineAmount loan={l} value={l.fineOutstanding} />}</strong> : <span className="muted">—</span>)
+      render: l =>
+        l.fineOutstanding ? (
+          <strong className="num text-danger">{<FineAmount loan={l} value={l.fineOutstanding} />}</strong>
+        ) : (
+          <span className="muted">—</span>
+        )
     },
-    { key: "actions", header: "", align: "right", width: 150, render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} /> }
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      width: 150,
+      render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} />
+    }
   ];
 
   const filtered = !!(params.borrowerUserId || params.bookId || (view === "all" && params.status));
@@ -139,7 +162,13 @@ export default function LoansPage() {
             placeholder="Any borrower"
             known={known}
           />
-          <BookSelect label="Book" className="select-sm" value={params.bookId} onChange={e => setParam("bookId", e.target.value)} placeholder="Any book" />
+          <BookSelect
+            label="Book"
+            className="select-sm"
+            value={params.bookId}
+            onChange={e => setParam("bookId", e.target.value)}
+            placeholder="Any book"
+          />
           <Select
             label="Status"
             className="select-sm"

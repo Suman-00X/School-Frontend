@@ -21,7 +21,8 @@ export const STUDENT_LOGIN_OPTIONS: { value: StudentLoginMode; label: string; de
   { value: "ALLOWED", label: "Allowed", description: "The student has their own sign-in" },
   { value: "NONE", label: "No own sign-in", description: "Parents follow the child through their account" }
 ];
-export const studentLoginLabel = (mode: StudentLoginMode | undefined) => STUDENT_LOGIN_OPTIONS.find(o => o.value === (mode ?? "CLASS"))!.label;
+export const studentLoginLabel = (mode: StudentLoginMode | undefined) =>
+  STUDENT_LOGIN_OPTIONS.find(o => o.value === (mode ?? "CLASS"))!.label;
 
 /* A student ↔ parent link */
 export type ParentLink = Schemas["StudentParentLink"];
@@ -58,7 +59,16 @@ export const STUDENT_PROFILE_KEYS = [
   "studentLogin"
 ];
 /* Fields that may be emptied on edit (the admission date can't be cleared once set) */
-export const STUDENT_PROFILE_TEXT_KEYS = ["bloodGroup", "category", "religion", "motherTongue", "pen", "apaarId", "apaarConsentOn", "description"];
+export const STUDENT_PROFILE_TEXT_KEYS = [
+  "bloodGroup",
+  "category",
+  "religion",
+  "motherTongue",
+  "pen",
+  "apaarId",
+  "apaarConsentOn",
+  "description"
+];
 /* Emptied by sending null (an id entered by mistake) */
 export const STUDENT_PROFILE_NULLABLE_KEYS = ["pen", "apaarId", "apaarConsentOn"];
 
@@ -75,15 +85,25 @@ export type AdmissionResult = Schemas["StudentAdmission"];
 export type StudentProfileBody = ApiBody<"/users/students/{studentId}", "patch">;
 export type LinkParentBody = ApiBody<"/users/students/{studentId}/parents", "post">;
 
-export const useStudents = (query: StudentFilters, enabled = true) => useApiList<Student>(STUDENTS_PATH, query, { enabled });
-export const useStudent = (studentId: string | undefined) => useApiGet<Student>(studentId ? `${STUDENTS_PATH}/${studentId}` : null);
+export const useStudents = (query: StudentFilters, enabled = true) =>
+  useApiList<Student>(STUDENTS_PATH, query, { enabled });
+export const useStudent = (studentId: string | undefined) =>
+  useApiGet<Student>(studentId ? `${STUDENTS_PATH}/${studentId}` : null);
 
 export const useStudentParents = (studentId: string | null | undefined, enabled = true) =>
-  useApiList<StudentParent>(`${STUDENTS_PATH}/${studentId}/parents`, { limit: 100 }, { enabled: !!studentId && enabled });
+  useApiList<StudentParent>(
+    `${STUDENTS_PATH}/${studentId}/parents`,
+    { limit: 100 },
+    { enabled: !!studentId && enabled }
+  );
 
 export const admitStudent = (body: AdmissionBody) => api.post<AdmissionResult>(STUDENTS_PATH, body);
 
-export const updateStudent = ({ studentId, version, ...body }: StudentProfileBody & { studentId: string; version?: string }) =>
+export const updateStudent = ({
+  studentId,
+  version,
+  ...body
+}: StudentProfileBody & { studentId: string; version?: string }) =>
   api.patch<StudentProfile>(`${STUDENTS_PATH}/${studentId}`, body, { version });
 
 export const linkParent = ({ studentId, ...body }: LinkParentBody & { studentId: string }) =>

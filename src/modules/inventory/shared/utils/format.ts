@@ -31,10 +31,12 @@ export const MOVEMENT_LABELS: Record<MovementType, string> = {
 };
 
 /* "3 PCS", "2.5 KG" (as the API words it) */
-export const qty = (n: number | null | undefined, unit?: string | null) => `${Number(n ?? 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}${unit ? ` ${unit}` : ""}`;
+export const qty = (n: number | null | undefined, unit?: string | null) =>
+  `${Number(n ?? 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}${unit ? ` ${unit}` : ""}`;
 
 /* "+5", "−2" */
-export const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 3 })}`;
+export const signed = (n: number) =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString(undefined, { maximumFractionDigits: 3 })}`;
 
 /* Whole numbers for countable units, up to 3 decimals otherwise */
 export const quantityProblem = (n: number, unit: string | undefined, { allowNegative = false } = {}) => {

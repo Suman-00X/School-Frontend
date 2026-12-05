@@ -2,7 +2,17 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, DescriptionList, Drawer, Field, RadioGroup, Select, Textarea, useConfirm, useToast } from "@/common/ui";
+import {
+  Button,
+  DescriptionList,
+  Drawer,
+  Field,
+  RadioGroup,
+  Select,
+  Textarea,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionSubjects } from "../../timetable/api/timetable";
 import {
@@ -65,7 +75,13 @@ export function DiaryEntryDrawer({
   const fill = useEffectEvent(() => {
     form.reset(
       entry
-        ? { kind: entry.kind, subjectId: entry.subjectId ?? "", audience: entry.studentId ? "STUDENT" : "SECTION", studentId: entry.studentId ?? "", body: entry.body }
+        ? {
+            kind: entry.kind,
+            subjectId: entry.subjectId ?? "",
+            audience: entry.studentId ? "STUDENT" : "SECTION",
+            studentId: entry.studentId ?? "",
+            body: entry.body
+          }
         : { kind: "", subjectId: "", audience: "SECTION", studentId: "", body: "" }
     );
   });
@@ -85,7 +101,8 @@ export function DiaryEntryDrawer({
   const validate = () => {
     const e: Record<string, string> = {};
     if (!values.kind) e.kind = "Pick what kind of line it is";
-    if (needsSubject && !values.subjectId) e.subjectId = leads ? "Classwork and homework need a subject" : "Pick the subject you teach";
+    if (needsSubject && !values.subjectId)
+      e.subjectId = leads ? "Classwork and homework need a subject" : "Pick the subject you teach";
     if (values.kind === "NOTE" && values.audience === "STUDENT" && !values.studentId) e.studentId = "Pick the student";
     if (!values.body.trim()) e.body = "Write the line";
     form.setErrors(e);
@@ -119,12 +136,20 @@ export function DiaryEntryDrawer({
 
   const onDelete = async () => {
     if (!entry) return;
-    const ok = await confirm({ title: "Remove this line?", message: "Families will no longer see it in the diary.", confirmLabel: "Remove" });
+    const ok = await confirm({
+      title: "Remove this line?",
+      message: "Families will no longer see it in the diary.",
+      confirmLabel: "Remove"
+    });
     if (ok) remove.mutate(entry.id, { onSuccess: done, onError: err => toast.error(err) });
   };
 
   /* A line for one family stays a note; a line for the section can't become one */
-  const kindOptions = DIARY_KINDS.filter(k => !entry?.studentId || k.value === "NOTE").map(k => ({ value: k.value, label: k.label, description: k.description }));
+  const kindOptions = DIARY_KINDS.filter(k => !entry?.studentId || k.value === "NOTE").map(k => ({
+    value: k.value,
+    label: k.label,
+    description: k.description
+  }));
 
   return (
     <Drawer
@@ -137,12 +162,23 @@ export function DiaryEntryDrawer({
         editable ? (
           <>
             {entry && (
-              <Button variant="ghost" icon={<Trash2 />} onClick={() => void onDelete()} loading={remove.isPending} style={{ marginRight: "auto" }}>
+              <Button
+                variant="ghost"
+                icon={<Trash2 />}
+                onClick={() => void onDelete()}
+                loading={remove.isPending}
+                style={{ marginRight: "auto" }}
+              >
                 Remove
               </Button>
             )}
             <Button onClick={onClose}>Cancel</Button>
-            <Button variant="primary" type="submit" form="diary-entry-form" loading={create.isPending || update.isPending}>
+            <Button
+              variant="primary"
+              type="submit"
+              form="diary-entry-form"
+              loading={create.isPending || update.isPending}
+            >
               {entry ? "Save" : "Write"}
             </Button>
           </>
@@ -156,7 +192,12 @@ export function DiaryEntryDrawer({
           items={[
             { label: "Kind", value: DIARY_KIND_OF[entry.kind].label },
             { label: "Subject", value: entry.subject?.subjectName ?? "—" },
-            { label: "For", value: entry.student ? `${entry.student.user.firstName} ${entry.student.user.lastName}'s family` : "Every family in the section" },
+            {
+              label: "For",
+              value: entry.student
+                ? `${entry.student.user.firstName} ${entry.student.user.lastName}'s family`
+                : "Every family in the section"
+            },
             { label: "Written by", value: entry.writer ? `${entry.writer.firstName} ${entry.writer.lastName}` : "—" },
             { label: "Line", value: <span style={{ whiteSpace: "pre-wrap" }}>{entry.body}</span> }
           ]}
@@ -179,19 +220,40 @@ export function DiaryEntryDrawer({
             required={needsSubject}
             {...form.text("subjectId")}
             options={subjectOptions}
-            placeholder={subjects.isLoading ? "Loading subjects…" : needsSubject ? "Pick a subject" : "No subject (for the whole class)"}
+            placeholder={
+              subjects.isLoading
+                ? "Loading subjects…"
+                : needsSubject
+                  ? "Pick a subject"
+                  : "No subject (for the whole class)"
+            }
             hint={teaching.scoped && !leads ? "The subjects you teach in this section" : undefined}
           />
           {values.kind === "NOTE" && !entry && (
             <Field label="For">
-              <RadioGroup aria-label="For" options={AUDIENCES} value={values.audience} onChange={v => form.set("audience", v)} />
+              <RadioGroup
+                aria-label="For"
+                options={AUDIENCES}
+                value={values.audience}
+                onChange={v => form.set("audience", v)}
+              />
             </Field>
           )}
           {values.kind === "NOTE" && values.audience === "STUDENT" && !entry && (
-            <Select label="Student" required {...form.text("studentId")} options={students} placeholder="Pick the student" />
+            <Select
+              label="Student"
+              required
+              {...form.text("studentId")}
+              options={students}
+              placeholder="Pick the student"
+            />
           )}
           {entry?.student && (
-            <DescriptionList items={[{ label: "For", value: `${entry.student.user.firstName} ${entry.student.user.lastName}'s family` }]} />
+            <DescriptionList
+              items={[
+                { label: "For", value: `${entry.student.user.firstName} ${entry.student.user.lastName}'s family` }
+              ]}
+            />
           )}
           <Textarea
             label="Line"

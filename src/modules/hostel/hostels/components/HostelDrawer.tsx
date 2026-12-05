@@ -8,7 +8,14 @@ import { PersonPicker, type Person } from "@/modules/administration";
 import { GENDER_LABELS, RESIDENT_GENDERS, type ResidentGender } from "../../shared/utils/format";
 import { createHostel, updateHostel, useAllHostels, wardenName, type Hostel, type HostelInput } from "../api/hostels";
 
-type Values = { name: string; code: string; residentGender: ResidentGender | ""; address: string; contactPhone: string; description: string };
+type Values = {
+  name: string;
+  code: string;
+  residentGender: ResidentGender | "";
+  address: string;
+  contactPhone: string;
+  description: string;
+};
 
 const GENDER_OPTIONS = RESIDENT_GENDERS.map(g => ({
   value: g,
@@ -16,7 +23,12 @@ const GENDER_OPTIONS = RESIDENT_GENDERS.map(g => ({
   description: g === "BOYS" ? "Male students only" : g === "GIRLS" ? "Female students only" : "Any student"
 }));
 
-const toPerson = (w: NonNullable<Hostel["warden"]>): Person => ({ id: w.id, name: wardenName(w), email: w.email, role: w.role });
+const toPerson = (w: NonNullable<Hostel["warden"]>): Person => ({
+  id: w.id,
+  name: wardenName(w),
+  email: w.email,
+  role: w.role
+});
 
 /* Refusals that belong to one field */
 function fieldOf(err: unknown): string | null {
@@ -35,7 +47,14 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
   const navigate = useNavigate();
   const { me } = useAuth();
   const all = useAllHostels(open);
-  const form = useForm<Values>({ name: "", code: "", residentGender: "", address: "", contactPhone: "", description: "" });
+  const form = useForm<Values>({
+    name: "",
+    code: "",
+    residentGender: "",
+    address: "",
+    contactPhone: "",
+    description: ""
+  });
   const [warden, setWarden] = useState<Person | null>(null);
   const create = useApiMutation(createHostel, { invalidate: ["/hostel"] });
   const update = useApiMutation(updateHostel, { invalidate: ["/hostel"] });
@@ -45,7 +64,13 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
   const known = useMemo(() => {
     const byId = new Map<string, Person>();
     for (const h of all.rows ?? []) if (h.warden) byId.set(h.warden.id, toPerson(h.warden));
-    if (me?.account) byId.set(me.account.id, { id: me.account.id, name: `${me.account.firstName} ${me.account.lastName}`.trim(), email: me.account.email ?? undefined, role: me.account.role });
+    if (me?.account)
+      byId.set(me.account.id, {
+        id: me.account.id,
+        name: `${me.account.firstName} ${me.account.lastName}`.trim(),
+        email: me.account.email ?? undefined,
+        role: me.account.role
+      });
     return [...byId.values()];
   }, [all.rows, me]);
 
@@ -78,7 +103,8 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
     const name = values.name.trim().replace(/\s+/g, " ");
     if (name !== before.name) out.name = name;
     if (values.code.trim().toUpperCase() !== before.code) out.code = values.code.trim().toUpperCase();
-    if (values.residentGender && values.residentGender !== before.residentGender) out.residentGender = values.residentGender;
+    if (values.residentGender && values.residentGender !== before.residentGender)
+      out.residentGender = values.residentGender;
     if ((warden?.id ?? null) !== hostel.wardenUserId) out.wardenUserId = warden?.id ?? null;
     if (values.address.trim() !== before.address) out.address = values.address.trim();
     /* An emptied phone is cleared (null) */
@@ -151,7 +177,13 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="hostel-form" variant="primary" loading={create.isPending || update.isPending} disabled={unchanged}>
+          <Button
+            type="submit"
+            form="hostel-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={unchanged}
+          >
             {hostel ? "Save changes" : "Add hostel"}
           </Button>
         </>
@@ -159,7 +191,14 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
     >
       <form id="hostel-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!hostel} maxLength={100} placeholder="e.g. Aravali House" {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!hostel}
+            maxLength={100}
+            placeholder="e.g. Aravali House"
+            {...form.text("name")}
+          />
           <TextInput
             label="Code"
             maxLength={20}
@@ -169,8 +208,18 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
             {...form.text("code")}
           />
         </div>
-        <Field label="Residents" required error={errors.residentGender} hint="Checked against each student's gender when a bed is allocated">
-          <RadioGroup aria-label="Residents" options={GENDER_OPTIONS} value={values.residentGender} onChange={v => form.set("residentGender", v)} />
+        <Field
+          label="Residents"
+          required
+          error={errors.residentGender}
+          hint="Checked against each student's gender when a bed is allocated"
+        >
+          <RadioGroup
+            aria-label="Residents"
+            options={GENDER_OPTIONS}
+            value={values.residentGender}
+            onChange={v => form.set("residentGender", v)}
+          />
         </Field>
         <PersonPicker
           label="Warden"

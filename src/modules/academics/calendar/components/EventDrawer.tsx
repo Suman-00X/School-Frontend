@@ -23,7 +23,16 @@ import {
   WORKING_DAYS_PATH,
   type CalendarEvent
 } from "../api/calendar";
-import { blank, createBody, eventChanges, eventDates, eventFieldErrors, eventShape, toValues, type EventValues } from "../utils/eventForm";
+import {
+  blank,
+  createBody,
+  eventChanges,
+  eventDates,
+  eventFieldErrors,
+  eventShape,
+  toValues,
+  type EventValues
+} from "../utils/eventForm";
 import { EventDetailsFields } from "./event/EventDetailsFields";
 import { EventKindFields } from "./event/EventKindFields";
 import { EventReadOnly } from "./event/EventReadOnly";
@@ -66,14 +75,23 @@ export function EventDrawer({
 
   /* Exams of the year, those already on the calendar, their papers, sections and closed days */
   const exams = useAllExams(open && isExam);
-  const examEvents = useEventsBetween(year?.startDate ?? "", year?.endDate ?? "", "EXAM", year?.id, open && isExam && !event);
+  const examEvents = useEventsBetween(
+    year?.startDate ?? "",
+    year?.endDate ?? "",
+    "EXAM",
+    year?.id,
+    open && isExam && !event
+  );
   const papers = useExamPapers(open && isExam ? values.examId : null);
   const sections = useSectionOptions(open && isExam);
   const closedDays = useWorkingDays(year?.startDate ?? "", year?.endDate ?? "", year?.id, open && isExam);
   const classes = useApiList<SchoolClass>(CLASSES_PATH, { limit: 100 }, { enabled: open && !!rules?.classes });
 
   const groups = useMemo(() => groupPapers(papers.data ?? [], sections.byId), [papers.data, sections.byId]);
-  const closedOn = useMemo(() => new Map((closedDays.data?.closedDays ?? []).map(c => [c.date, closedReason(c)])), [closedDays.data]);
+  const closedOn = useMemo(
+    () => new Map((closedDays.data?.closedDays ?? []).map(c => [c.date, closedReason(c)])),
+    [closedDays.data]
+  );
 
   /* Opening the drawer (on another event or day) starts the form over; done while rendering, so
      the form never shows the previous event's values */
@@ -113,7 +131,10 @@ export function EventDrawer({
       });
   };
 
-  const classOptions = (classes.rows ? [...classes.rows].sort(byClassOrder) : []).map(c => ({ value: c.id, label: c.className }));
+  const classOptions = (classes.rows ? [...classes.rows].sort(byClassOrder) : []).map(c => ({
+    value: c.id,
+    label: c.className
+  }));
   const classNames = (ids: string[] | null) => {
     if (!ids?.length) return "Whole school";
     const byId = new Map((classes.rows ?? []).map(c => [c.id, c.className]));
@@ -144,12 +165,19 @@ export function EventDrawer({
   const takenExams = new Set((examEvents.data ?? []).map(e => e.examId).filter(Boolean));
   const examOptions = exams.exams
     .filter(x => !takenExams.has(x.id) || x.id === event?.examId)
-    .map(x => ({ value: x.id, label: x.examName, description: x.startDate ? eventDates({ startDate: x.startDate, endDate: x.endDate ?? x.startDate }) : "No dates yet" }));
+    .map(x => ({
+      value: x.id,
+      label: x.examName,
+      description: x.startDate
+        ? eventDates({ startDate: x.startDate, endDate: x.endDate ?? x.startDate })
+        : "No dates yet"
+    }));
   const pickedExam = exams.exams.find(x => x.id === values.examId);
 
   const setStart = (v: string) => {
     form.set("startDate", v);
-    if (rules?.dates === "day" || !values.endDate || values.endDate < v || values.endDate === values.startDate) form.set("endDate", v);
+    if (rules?.dates === "day" || !values.endDate || values.endDate < v || values.endDate === values.startDate)
+      form.set("endDate", v);
   };
 
   const validate = () => {
@@ -166,7 +194,13 @@ export function EventDrawer({
 
   const timetableChanged = groups.some(g => {
     const s = slots[g.key];
-    return g.differs || !s || s.examDate !== g.initial.examDate || s.startTime !== g.initial.startTime || s.endTime !== g.initial.endTime;
+    return (
+      g.differs ||
+      !s ||
+      s.examDate !== g.initial.examDate ||
+      s.startTime !== g.initial.startTime ||
+      s.endTime !== g.initial.endTime
+    );
   });
 
   const changes = () => eventChanges(event, values, shape, { groups, slots, timetableChanged });
@@ -212,7 +246,13 @@ export function EventDrawer({
             </Button>
           )}
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="event-form" variant="primary" loading={create.isPending || update.isPending} disabled={unchanged}>
+          <Button
+            type="submit"
+            form="event-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={unchanged}
+          >
             {event ? "Save changes" : isExam ? "Add exam to calendar" : "Add to calendar"}
           </Button>
         </>
@@ -220,22 +260,51 @@ export function EventDrawer({
     >
       <form id="event-form" className="stack" onSubmit={submit} noValidate>
         {/* 1. The type (fixed once the event exists), 2. what kind, or which exam */}
-        <EventKindFields form={form} shape={shape} event={event} examOptions={examOptions} examsLoading={exams.isLoading} examLink={examLink} />
+        <EventKindFields
+          form={form}
+          shape={shape}
+          event={event}
+          examOptions={examOptions}
+          examsLoading={exams.isLoading}
+          examLink={examLink}
+        />
 
         {rules && <p className="small muted">{rules.hint}</p>}
 
-        {rules && !isExam && <EventDetailsFields form={form} shape={shape} rules={rules} yearStart={year?.startDate} yearEnd={year?.endDate} classOptions={classOptions} onStartChange={setStart} />}
+        {rules && !isExam && (
+          <EventDetailsFields
+            form={form}
+            shape={shape}
+            rules={rules}
+            yearStart={year?.startDate}
+            yearEnd={year?.endDate}
+            classOptions={classOptions}
+            onStartChange={setStart}
+          />
+        )}
 
         {isExam && values.examId && (
-          <Field label="Timetable" required hint="Every paper needs a day and time; the exam's days on the calendar are its first and last paper's">
+          <Field
+            label="Timetable"
+            required
+            hint="Every paper needs a day and time; the exam's days on the calendar are its first and last paper's"
+          >
             {papers.isLoading || sections.isLoading ? (
               <SkeletonBlock lines={4} />
             ) : groups.length ? (
-              <ExamTimetableEditor groups={groups} slots={slots} onChange={setSlots} errors={slotErrors} min={year?.startDate} max={year?.endDate} />
+              <ExamTimetableEditor
+                groups={groups}
+                slots={slots}
+                onChange={setSlots}
+                errors={slotErrors}
+                min={year?.startDate}
+                max={year?.endDate}
+              />
             ) : (
               <p className="small">
-                {pickedExam?.examName ?? "The exam"} has no papers yet. Add its papers on <Link to={examPath(values.examId)}>the exam&apos;s page</Link> first, then
-                come back to set its timetable.
+                {pickedExam?.examName ?? "The exam"} has no papers yet. Add its papers on{" "}
+                <Link to={examPath(values.examId)}>the exam&apos;s page</Link> first, then come back to set its
+                timetable.
               </p>
             )}
           </Field>

@@ -17,7 +17,13 @@ import "./GridEditor.css";
 export type GridChoice = { value: string; label: string; short: string; key?: string; tone?: Tone };
 export type GridRow = { id: string; label: ReactNode; sub?: ReactNode; error?: string | null };
 export type GridColumn = { key: string; label: ReactNode; title?: string; readOnly?: boolean };
-export type GridExtraColumn = { key: string; header: ReactNode; render: (row: GridRow) => ReactNode; width?: number | string; align?: "left" | "right" | "center" };
+export type GridExtraColumn = {
+  key: string;
+  header: ReactNode;
+  render: (row: GridRow) => ReactNode;
+  width?: number | string;
+  align?: "left" | "right" | "center";
+};
 
 export function GridEditor({
   rows,
@@ -127,7 +133,11 @@ export function GridEditor({
           else cells.current.delete(`${r}:${c}`);
         }}
         tabIndex={isActive ? 0 : -1}
-        aria-label={typeof col.label === "string" ? `${col.label}: ${chosen?.label ?? "not marked"}` : chosen?.label ?? "Not marked"}
+        aria-label={
+          typeof col.label === "string"
+            ? `${col.label}: ${chosen?.label ?? "not marked"}`
+            : (chosen?.label ?? "Not marked")
+        }
         className={`ge-cell ge-${layout}${canEdit ? "" : " is-readonly"}`}
         onFocus={() => setActive({ r, c })}
         onKeyDown={e => onKey(e, r, c)}
@@ -216,7 +226,12 @@ export function GridEditor({
           ))}
           {onChange && !readOnly && (
             <span className="ge-keys">
-              Keys: {pickable.filter(ch => ch.key).map(ch => ch.key!.toUpperCase()).join(" ")} to mark and move down · arrows to move · Space to cycle
+              Keys:{" "}
+              {pickable
+                .filter(ch => ch.key)
+                .map(ch => ch.key!.toUpperCase())
+                .join(" ")}{" "}
+              to mark and move down · arrows to move · Space to cycle
               {allowClear ? " · Delete to clear" : ""}
             </span>
           )}

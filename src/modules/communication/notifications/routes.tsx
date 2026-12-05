@@ -4,6 +4,20 @@ import { InboxPage, SendMessagePage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [
-  { path: "/me/notifications", element: <RequirePermission permission="communication.notifications.inbox"><InboxPage /></RequirePermission> },
-  { path: "/communication/messages/new", element: <RequirePermission permission="communication.notifications.send"><SendMessagePage /></RequirePermission> }
+  {
+    path: "/me/notifications",
+    element: (
+      <RequirePermission permission="communication.notifications.inbox">
+        <InboxPage />
+      </RequirePermission>
+    )
+  },
+  {
+    path: "/communication/messages/new",
+    element: (
+      <RequirePermission permission="communication.notifications.send">
+        <SendMessagePage />
+      </RequirePermission>
+    )
+  }
 ];

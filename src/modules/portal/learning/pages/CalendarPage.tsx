@@ -19,7 +19,14 @@ import {
 } from "@/common/ui";
 import { formatDate, monthLabel, todayIso } from "@/common/utils/format";
 import { addMonths, monthOf } from "@/common/utils/dates";
-import { CALENDAR_PATH, EVENT_LABELS, EVENT_TONES, EVENT_TYPES, type CalendarEvent, type EventType } from "../api/learning";
+import {
+  CALENDAR_PATH,
+  EVENT_LABELS,
+  EVENT_TONES,
+  EVENT_TYPES,
+  type CalendarEvent,
+  type EventType
+} from "../api/learning";
 import "../../shared/portal.css";
 
 const VIEWS = [
@@ -27,7 +34,10 @@ const VIEWS = [
   { id: "list", label: "List" }
 ];
 
-const dateSpan = (e: CalendarEvent) => (e.endDate && e.endDate !== e.startDate ? `${formatDate(e.startDate)} – ${formatDate(e.endDate)}` : formatDate(e.startDate));
+const dateSpan = (e: CalendarEvent) =>
+  e.endDate && e.endDate !== e.startDate
+    ? `${formatDate(e.startDate)} – ${formatDate(e.endDate)}`
+    : formatDate(e.startDate);
 
 /* Every day from start to end (inclusive) */
 function daysOf(start: string, end: string) {
@@ -51,11 +61,15 @@ export default function CalendarPage() {
   const [open, setOpen] = useState<CalendarEvent | null>(null);
 
   const picked = useMemo(() => new Set((params.types ? params.types.split(",") : []) as EventType[]), [params.types]);
-  const shown = useMemo(() => (list.rows ?? []).filter(e => !picked.size || picked.has(e.eventType)), [list.rows, picked]);
+  const shown = useMemo(
+    () => (list.rows ?? []).filter(e => !picked.size || picked.has(e.eventType)),
+    [list.rows, picked]
+  );
 
   const closedDays = useMemo(() => {
     const out: Record<string, string> = {};
-    for (const e of list.rows ?? []) if (e.isHoliday) for (const d of daysOf(e.startDate, e.endDate ?? e.startDate)) out[d] = e.title;
+    for (const e of list.rows ?? [])
+      if (e.isHoliday) for (const d of daysOf(e.startDate, e.endDate ?? e.startDate)) out[d] = e.title;
     return out;
   }, [list.rows]);
 
@@ -78,7 +92,13 @@ export default function CalendarPage() {
         <div className="filter-bar" style={{ alignItems: "center" }}>
           <div className="po-chips" role="group" aria-label="Event types">
             {EVENT_TYPES.map(t => (
-              <button key={t} type="button" className="po-toggle" aria-pressed={picked.has(t)} onClick={() => toggle(t)}>
+              <button
+                key={t}
+                type="button"
+                className="po-toggle"
+                aria-pressed={picked.has(t)}
+                onClick={() => toggle(t)}
+              >
                 {EVENT_LABELS[t]}
               </button>
             ))}
@@ -93,8 +113,20 @@ export default function CalendarPage() {
               <div className="row-between">
                 <h3>{monthLabel(month)}</h3>
                 <div className="row">
-                  <Button size="sm" variant="ghost" icon={<ChevronLeft />} onClick={() => setMonth(addMonths(month, -1))} aria-label="Previous month" />
-                  <Button size="sm" variant="ghost" icon={<ChevronRight />} onClick={() => setMonth(addMonths(month, 1))} aria-label="Next month" />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<ChevronLeft />}
+                    onClick={() => setMonth(addMonths(month, -1))}
+                    aria-label="Previous month"
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<ChevronRight />}
+                    onClick={() => setMonth(addMonths(month, 1))}
+                    aria-label="Next month"
+                  />
                 </div>
               </div>
               <DataTable
@@ -107,7 +139,11 @@ export default function CalendarPage() {
                 empty={<EmptyState icon={<CalendarDays />} title="No events this month" />}
                 columns={[
                   { key: "date", header: "Date", render: e => <span className="nowrap">{dateSpan(e)}</span> },
-                  { key: "title", header: "Event", render: e => <strong style={{ fontWeight: 550 }}>{e.title}</strong> },
+                  {
+                    key: "title",
+                    header: "Event",
+                    render: e => <strong style={{ fontWeight: 550 }}>{e.title}</strong>
+                  },
                   {
                     key: "type",
                     header: "Type",
@@ -117,7 +153,11 @@ export default function CalendarPage() {
                       </Badge>
                     )
                   },
-                  { key: "closed", header: "School", render: e => (e.isHoliday ? "Closed" : <span className="muted">Open</span>) }
+                  {
+                    key: "closed",
+                    header: "School",
+                    render: e => (e.isHoliday ? "Closed" : <span className="muted">Open</span>)
+                  }
                 ]}
               />
             </div>
@@ -126,10 +166,22 @@ export default function CalendarPage() {
               <MonthCalendar
                 month={month}
                 onMonthChange={setMonth}
-                events={shown.map(e => ({ id: e.id, title: e.title, startDate: e.startDate, endDate: e.endDate, tone: EVENT_TONES[e.eventType] }))}
+                events={shown.map(e => ({
+                  id: e.id,
+                  title: e.title,
+                  startDate: e.startDate,
+                  endDate: e.endDate,
+                  tone: EVENT_TONES[e.eventType]
+                }))}
                 closedDays={closedDays}
                 onEventClick={id => setOpen(shown.find(e => e.id === id) ?? null)}
-                summary={list.rows ? (inMonth.length ? `${inMonth.length} event${inMonth.length === 1 ? "" : "s"}` : "No events this month") : undefined}
+                summary={
+                  list.rows
+                    ? inMonth.length
+                      ? `${inMonth.length} event${inMonth.length === 1 ? "" : "s"}`
+                      : "No events this month"
+                    : undefined
+                }
               />
               <CalendarLegend items={EVENT_TYPES.map(t => ({ tone: EVENT_TONES[t], label: EVENT_LABELS[t] }))} />
             </div>

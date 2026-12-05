@@ -51,7 +51,8 @@ export default function RoutesPage() {
   return (
     <Page>
       <PageIntro as="div" actions={newButton}>
-        Routes, the vehicle that runs each one and its stops in order. Seats used are counted in {selected?.yearName ?? "the current year"}.
+        Routes, the vehicle that runs each one and its stops in order. Seats used are counted in{" "}
+        {selected?.yearName ?? "the current year"}.
       </PageIntro>
       <Card flush>
         {can("transport.vehicles.read") && (
@@ -62,7 +63,11 @@ export default function RoutesPage() {
               value={params.vehicleId}
               onChange={e => setParam("vehicleId", e.target.value)}
               placeholder="All vehicles"
-              options={(vehicles.rows ?? []).map(v => ({ value: v.id, label: v.registrationNumber, description: [v.make, v.model].filter(Boolean).join(" ") }))}
+              options={(vehicles.rows ?? []).map(v => ({
+                value: v.id,
+                label: v.registrationNumber,
+                description: [v.make, v.model].filter(Boolean).join(" ")
+              }))}
             />
           </div>
         )}
@@ -80,7 +85,12 @@ export default function RoutesPage() {
             params.vehicleId ? (
               <EmptyState icon={<RouteIcon />} title="This vehicle serves no route" />
             ) : (
-              <EmptyState icon={<RouteIcon />} title="No routes yet" message="Create a route with its stops, then give it a vehicle so students can be assigned." actions={newButton} />
+              <EmptyState
+                icon={<RouteIcon />}
+                title="No routes yet"
+                message="Create a route with its stops, then give it a vehicle so students can be assigned."
+                actions={newButton}
+              />
             )
           }
         />

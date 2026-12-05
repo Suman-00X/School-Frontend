@@ -31,7 +31,12 @@ export type StudentLeave = {
   cancelledAt: string | null;
   canceller: Person | null;
   cancelReason: string | null;
-  student: { id: string; admissionNumber: string; studentCode: string; user: { firstName: string; lastName: string } } | null;
+  student: {
+    id: string;
+    admissionNumber: string;
+    studentCode: string;
+    user: { firstName: string; lastName: string };
+  } | null;
   section: { id: string; sectionName: string; class: { id: string; className: string } | null } | null;
   createdAt: string;
   /* Staff API: pending, and the caller is the class teacher or deputy, the principal or an admin */
@@ -68,7 +73,11 @@ export const LEAVE_REASONS = [
 
 export const reasonLabel = (key: string) => LEAVE_REASONS.find(r => r.value === key)?.label ?? key;
 
-export const SESSION_LABELS: Record<StudentLeaveSession, string> = { FULL_DAY: "Full day", FORENOON: "Forenoon", AFTERNOON: "Afternoon" };
+export const SESSION_LABELS: Record<StudentLeaveSession, string> = {
+  FULL_DAY: "Full day",
+  FORENOON: "Forenoon",
+  AFTERNOON: "Afternoon"
+};
 
 export const LEAVE_STATUS_OPTIONS = [
   { value: "PENDING", label: "Pending", description: "Waiting for a decision" },
@@ -88,9 +97,14 @@ export const leaveDates = (l: Pick<StudentLeave, "fromDate" | "toDate" | "sessio
 export const leaveDays = (days: number) => (days === 0.5 ? "½ day" : plural(days, "day"));
 
 export const studentName = (l: StudentLeave) => (l.student?.user ? fullName(l.student.user) : "Student");
-export const sectionName = (l: StudentLeave) => (l.section ? `${l.section.class?.className ?? ""}-${l.section.sectionName}` : "—");
+export const sectionName = (l: StudentLeave) =>
+  l.section ? `${l.section.class?.className ?? ""}-${l.section.sectionName}` : "—";
 
-export const decideLeave = ({ id, decision, note }: ApiBody<"/academics/student-leaves/{requestId}/decision", "post"> & { id: string }) =>
+export const decideLeave = ({
+  id,
+  decision,
+  note
+}: ApiBody<"/academics/student-leaves/{requestId}/decision", "post"> & { id: string }) =>
   api.post<StudentLeave>(`${STUDENT_LEAVES_PATH}/${id}/decision`, { decision, ...(note && { note }) });
 
 /* Students on leave in a section on a date, for the register */

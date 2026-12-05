@@ -7,4 +7,11 @@ import { routes as activityRoutes } from "./activity/routes";
 import { routes as feeSlabRoutes } from "./fee-slabs/routes";
 
 /* Routes of the transport module: TR-01 to TR-05 and its activity tab (MA-01) */
-export const routes: RouteObject[] = [...vehicleRoutes, ...routeRoutes, ...assignmentRoutes, ...rosterRoutes, ...activityRoutes, ...feeSlabRoutes];
+export const routes: RouteObject[] = [
+  ...vehicleRoutes,
+  ...routeRoutes,
+  ...assignmentRoutes,
+  ...rosterRoutes,
+  ...activityRoutes,
+  ...feeSlabRoutes
+];

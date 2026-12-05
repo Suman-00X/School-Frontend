@@ -42,7 +42,10 @@ export function NotificationRow({
             {n.body.split("\n")[0]}
           </span>
           <span className="notif-meta">
-            {TYPE_META[n.type]?.label ?? n.type} · <time dateTime={n.createdAt} title={formatDateTime(n.createdAt)}>{relativeTime(n.createdAt)}</time>
+            {TYPE_META[n.type]?.label ?? n.type} ·{" "}
+            <time dateTime={n.createdAt} title={formatDateTime(n.createdAt)}>
+              {relativeTime(n.createdAt)}
+            </time>
           </span>
         </span>
       </button>

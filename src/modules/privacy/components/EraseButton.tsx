@@ -4,7 +4,13 @@ import { Eraser } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Button, Checkbox, Dialog, Field, Select, SkeletonBlock, TextInput, useToast } from "@/common/ui";
-import { ERASURE_REASONS, eraseSubject, useErasurePreview, type ErasureInput, type ErasureSubjectType } from "../api/privacy";
+import {
+  ERASURE_REASONS,
+  eraseSubject,
+  useErasurePreview,
+  type ErasureInput,
+  type ErasureSubjectType
+} from "../api/privacy";
 
 /* AUD-016: erase a person's data (ADMIN). Not the same as disabling sign-in (the account) or
    leaving the school (the enrolment): what goes, what the law makes the school keep, and what
@@ -28,7 +34,15 @@ export function EraseButton({
       <Button variant="danger" icon={<Eraser />} onClick={() => setOpen(true)}>
         Erase data
       </Button>
-      {open && <EraseDialog subjectType={subjectType} subjectId={subjectId} name={name} backTo={backTo} onClose={() => setOpen(false)} />}
+      {open && (
+        <EraseDialog
+          subjectType={subjectType}
+          subjectId={subjectId}
+          name={name}
+          backTo={backTo}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
@@ -62,7 +76,14 @@ function EraseDialog({
     if (typed !== "ERASE") return setError("Type ERASE to confirm.");
     setError(null);
     erase.mutate(
-      { subjectType, subjectId, reason: reason as ErasureInput["reason"], ...(reference.trim() && { reference: reference.trim() }), includeParents, confirm: "ERASE" },
+      {
+        subjectType,
+        subjectId,
+        reason: reason as ErasureInput["reason"],
+        ...(reference.trim() && { reference: reference.trim() }),
+        includeParents,
+        confirm: "ERASE"
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -84,7 +105,12 @@ function EraseDialog({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="danger" loading={erase.isPending} disabled={!p?.canErase || p.alreadyErased} onClick={submit}>
+          <Button
+            variant="danger"
+            loading={erase.isPending}
+            disabled={!p?.canErase || p.alreadyErased}
+            onClick={submit}
+          >
             Erase for good
           </Button>
         </>
@@ -95,8 +121,9 @@ function EraseDialog({
       ) : (
         <div className="stack">
           <Alert tone="warning" title="This cannot be undone">
-            Erasing is not the same as disabling sign-in (the account) or marking a student as left (the enrolment). It removes or
-            overwrites the person's data everywhere in the school's records and files. Backups age out on their own schedule.
+            Erasing is not the same as disabling sign-in (the account) or marking a student as left (the enrolment). It
+            removes or overwrites the person's data everywhere in the school's records and files. Backups age out on
+            their own schedule.
           </Alert>
           {p.alreadyErased && <Alert tone="info">This person's data was already erased.</Alert>}
           {p.blockers.length > 0 && (
@@ -127,7 +154,14 @@ function EraseDialog({
               label={`Also erase ${p.parentsErasedWith.map(x => `${x.name} (${x.relation.toLowerCase()})`).join(", ")}: no other child at the school`}
             />
           )}
-          <Select label="Why" required value={reason} placeholder="Choose a reason" options={[...ERASURE_REASONS]} onChange={e => setReason(e.target.value)} />
+          <Select
+            label="Why"
+            required
+            value={reason}
+            placeholder="Choose a reason"
+            options={[...ERASURE_REASONS]}
+            onChange={e => setReason(e.target.value)}
+          />
           <Field label="Reference" hint="A ticket or letter number, never a description of the person">
             <TextInput value={reference} maxLength={60} onChange={e => setReference(e.target.value)} />
           </Field>

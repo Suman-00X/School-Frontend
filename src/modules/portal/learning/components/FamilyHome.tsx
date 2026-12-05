@@ -5,7 +5,13 @@ import { useApiGet, useApiList, useSchoolCurrency } from "@/common/hooks";
 import { Badge, ButtonLink, Card, Skeleton, SkeletonBlock } from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
-import { studentFullName, studentLine, studentPath, useMyStudents, type PortalStudent } from "../../shared/api/students";
+import {
+  studentFullName,
+  studentLine,
+  studentPath,
+  useMyStudents,
+  type PortalStudent
+} from "../../shared/api/students";
 import { feesPath, isPayable, type Statement } from "../../fees/api/fees";
 import { homeworkListPath, type Homework } from "../../homework/api/homework";
 import { diaryPath, type FamilyDiarySummary } from "../../diary/api/diary";
@@ -56,17 +62,40 @@ function ChildCard({ student, self }: { student: PortalStudent; self: boolean })
     >
       <ul className="family-lines">
         {enrolled && <AttendanceLine studentId={student.id} to={`${base}/attendance`} />}
-        {can("portal.fees.read") && <FeesLine studentId={student.id} to={`${base}/fees`} canPay={can("portal.fees.pay")} />}
+        {can("portal.fees.read") && (
+          <FeesLine studentId={student.id} to={`${base}/fees`} canPay={can("portal.fees.pay")} />
+        )}
         {enrolled && can("portal.homework.read") && <HomeworkLine studentId={student.id} to={`${base}/homework`} />}
-        {enrolled && can("portal.diary.read") && <DiaryLine studentId={student.id} to={`${base}/diary`} canSign={can("portal.diary.sign")} />}
-        {!enrolled && <li className="small muted">Not enrolled in a section this year: attendance and homework show once the school enrolls {self ? "you" : student.firstName}.</li>}
+        {enrolled && can("portal.diary.read") && (
+          <DiaryLine studentId={student.id} to={`${base}/diary`} canSign={can("portal.diary.sign")} />
+        )}
+        {!enrolled && (
+          <li className="small muted">
+            Not enrolled in a section this year: attendance and homework show once the school enrolls{" "}
+            {self ? "you" : student.firstName}.
+          </li>
+        )}
       </ul>
     </Card>
   );
 }
 
 /* One line: icon, what it is, the figure, and an action or link. Keeps its height while loading. */
-function Line({ icon, label, to, loading, children, action }: { icon: ReactNode; label: string; to: string; loading: boolean; children?: ReactNode; action?: ReactNode }) {
+function Line({
+  icon,
+  label,
+  to,
+  loading,
+  children,
+  action
+}: {
+  icon: ReactNode;
+  label: string;
+  to: string;
+  loading: boolean;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <li className="family-line">
       <span className="family-line-icon" aria-hidden>
@@ -99,7 +128,9 @@ function AttendanceLine({ studentId, to }: { studentId: string; to: string }) {
   const todayMark = a?.days.find(d => d.date === today);
   const monthDays = (a?.days ?? []).filter(d => d.date.startsWith(month));
   const absent = monthDays.filter(d => d.status === "ABSENT").length;
-  const present = monthDays.filter(d => d.status === "PRESENT" || d.status === "LATE" || d.status === "HALF_DAY").length;
+  const present = monthDays.filter(
+    d => d.status === "PRESENT" || d.status === "LATE" || d.status === "HALF_DAY"
+  ).length;
   return (
     <Line icon={<CalendarCheck />} label="Attendance" to={to} loading={att.isLoading}>
       {att.error ? (
@@ -108,7 +139,9 @@ function AttendanceLine({ studentId, to }: { studentId: string; to: string }) {
         <>
           Today:{" "}
           {todayMark ? (
-            <Badge tone={TODAY_TONES[todayMark.status] ?? "neutral"}>{ATTENDANCE_LABELS[todayMark.status] ?? todayMark.status}</Badge>
+            <Badge tone={TODAY_TONES[todayMark.status] ?? "neutral"}>
+              {ATTENDANCE_LABELS[todayMark.status] ?? todayMark.status}
+            </Badge>
           ) : (
             <span className="muted">not marked yet</span>
           )}

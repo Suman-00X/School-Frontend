@@ -8,7 +8,11 @@ export function PlanTimeline({ plan }: { plan: Pick<InstallmentPlan, "installmen
     <div className="plan-timeline">
       <div className="plan-bar" aria-hidden>
         {plan.installments.map((i, n) => (
-          <span key={i.id} style={{ flexGrow: i.sharePercent, opacity: n % 2 ? 0.6 : 1 }} title={`${i.name}: ${i.sharePercent}%`} />
+          <span
+            key={i.id}
+            style={{ flexGrow: i.sharePercent, opacity: n % 2 ? 0.6 : 1 }}
+            title={`${i.name}: ${i.sharePercent}%`}
+          />
         ))}
       </div>
       <ol className="plan-dates">

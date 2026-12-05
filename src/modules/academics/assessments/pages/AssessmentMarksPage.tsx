@@ -9,7 +9,19 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Page, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  Page,
+  Select,
+  SkeletonBlock,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
 import {
   ASSESSMENTS_PATH,
@@ -56,7 +68,10 @@ export default function AssessmentMarksPage() {
   const data = q.data;
   const item = data?.assessment;
   const homework = !!item?.homeworkId;
-  const originals = useMemo(() => Object.fromEntries((data?.students ?? []).map(s => [s.studentId, rowOf(s, homework)])), [data, homework]);
+  const originals = useMemo(
+    () => Object.fromEntries((data?.students ?? []).map(s => [s.studentId, rowOf(s, homework)])),
+    [data, homework]
+  );
   /* New data (a save, or someone else's changes after a conflict) replaces the rows not edited
      here; rows edited here keep what was typed */
   const loaded = useRef(originals);
@@ -144,7 +159,9 @@ export default function AssessmentMarksPage() {
               if (entry) byRow[entry.studentId] = d.message;
             }
             setErrors(byRow);
-            toast.error(`${err.message.replace(/ Reload to see.*$/, "")} Your entries are kept: check the marked rows, then save again to keep yours.`);
+            toast.error(
+              `${err.message.replace(/ Reload to see.*$/, "")} Your entries are kept: check the marked rows, then save again to keep yours.`
+            );
           } else toast.error(err);
         }
       }
@@ -169,7 +186,9 @@ export default function AssessmentMarksPage() {
       });
   };
 
-  const header = <DrillHeader back={ASSESSMENTS_PATH} backLabel="Back to teacher assessments" title={item?.title ?? ""} />;
+  const header = (
+    <DrillHeader back={ASSESSMENTS_PATH} backLabel="Back to teacher assessments" title={item?.title ?? ""} />
+  );
   if (q.error)
     return (
       <Page>
@@ -256,11 +275,18 @@ export default function AssessmentMarksPage() {
                   const error = errors[s.studentId];
                   const left = s.enrollmentStatus !== "ACTIVE";
                   return (
-                    <tr key={s.studentId} className={[error && "mg-row-error", left && "mg-row-left"].filter(Boolean).join(" ") || undefined}>
+                    <tr
+                      key={s.studentId}
+                      className={
+                        [error && "mg-row-error", left && "mg-row-left"].filter(Boolean).join(" ") || undefined
+                      }
+                    >
                       <td className="mg-roll mono small">{s.rollNumber ?? "—"}</td>
                       <td className="mg-name">
                         <div className="mg-student">{fullName(s)}</div>
-                        <div className={`mg-sub${error ? " is-error" : ""}`}>{error ?? (left ? "Left the section" : "")}</div>
+                        <div className={`mg-sub${error ? " is-error" : ""}`}>
+                          {error ?? (left ? "Left the section" : "")}
+                        </div>
                       </td>
                       <td className="mg-paper">
                         {homework ? (
@@ -314,9 +340,17 @@ export default function AssessmentMarksPage() {
       {canEdit && (
         <div className="row-between">
           <span className="small muted">
-            {changed.length ? `${changed.length} change${changed.length === 1 ? "" : "s"} not saved` : "Percentages refresh after saving."}
+            {changed.length
+              ? `${changed.length} change${changed.length === 1 ? "" : "s"} not saved`
+              : "Percentages refresh after saving."}
           </span>
-          <Button variant="primary" icon={<Save />} disabled={!changed.length} loading={save.isPending} onClick={submit}>
+          <Button
+            variant="primary"
+            icon={<Save />}
+            disabled={!changed.length}
+            loading={save.isPending}
+            onClick={submit}
+          >
             Save marks
           </Button>
         </div>

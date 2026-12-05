@@ -8,8 +8,17 @@ import type { ChargeType, RuleInput, Slab } from "../api/lateFeeRules";
 export type SlabRow = { key: string; toDay: string; chargeType: ChargeType; amount: string };
 
 let seq = 0;
-export const newSlab = (init: Partial<SlabRow> = {}): SlabRow => ({ key: `s${++seq}`, toDay: "", chargeType: "FIXED", amount: "", ...init });
-export const slabsFrom = (slabs: Slab[]) => slabs.map(s => newSlab({ toDay: s.toDay === null ? "" : String(s.toDay), chargeType: s.chargeType, amount: String(s.amount) }));
+export const newSlab = (init: Partial<SlabRow> = {}): SlabRow => ({
+  key: `s${++seq}`,
+  toDay: "",
+  chargeType: "FIXED",
+  amount: "",
+  ...init
+});
+export const slabsFrom = (slabs: Slab[]) =>
+  slabs.map(s =>
+    newSlab({ toDay: s.toDay === null ? "" : String(s.toDay), chargeType: s.chargeType, amount: String(s.amount) })
+  );
 
 const int = (t: string) => (/^\d+$/.test(t.trim()) ? Number(t.trim()) : null);
 
@@ -30,7 +39,12 @@ export const slabsInput = (rows: SlabRow[]): RuleInput["slabs"] => {
   const from = fromDays(rows);
   return rows.map((r, i) => {
     const toDay = int(r.toDay);
-    return { fromDay: from[i] ?? 0, ...(toDay !== null ? { toDay } : {}), chargeType: r.chargeType, amount: parseAmount(r.amount) ?? 0 };
+    return {
+      fromDay: from[i] ?? 0,
+      ...(toDay !== null ? { toDay } : {}),
+      chargeType: r.chargeType,
+      amount: parseAmount(r.amount) ?? 0
+    };
   });
 };
 

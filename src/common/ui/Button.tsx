@@ -33,7 +33,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={cls(variant, size, !children && !!icon, block, [loading && "is-loading", className].filter(Boolean).join(" "))}
+      className={cls(
+        variant,
+        size,
+        !children && !!icon,
+        block,
+        [loading && "is-loading", className].filter(Boolean).join(" ")
+      )}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}

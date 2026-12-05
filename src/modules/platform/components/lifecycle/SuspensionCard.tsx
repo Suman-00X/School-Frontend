@@ -21,7 +21,8 @@ export function SuspensionCard({ school }: { school: SchoolDetail }) {
       confirmLabel: "Resume school",
       tone: "primary"
     });
-    if (ok) resume.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
+    if (ok)
+      resume.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
   };
 
   return (
@@ -80,8 +81,8 @@ export function SuspensionCard({ school }: { school: SchoolDetail }) {
       >
         <div className="stack-sm">
           <p>
-            Everyone in the school is signed out and told "This school's access is suspended — contact your school office." Its records are kept and its
-            background work waits until you resume it.
+            Everyone in the school is signed out and told "This school's access is suspended — contact your school
+            office." Its records are kept and its background work waits until you resume it.
           </p>
           <Textarea
             label="Reason"

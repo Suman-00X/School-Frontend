@@ -33,7 +33,8 @@ export function useHrEmployees() {
     enabled: viaRegister,
     staleTime: 5 * 60_000,
     queryFn: async ({ signal }) =>
-      (await api.get<{ employees: Employee[] }>("/hr/staff-attendance/register", { date: todayIso() }, { signal })).data.employees
+      (await api.get<{ employees: Employee[] }>("/hr/staff-attendance/register", { date: todayIso() }, { signal })).data
+        .employees
   });
 
   const salaries = useQuery({
@@ -56,7 +57,12 @@ export function useHrEmployees() {
       }));
     const seen = new Map<string, Employee>();
     for (const r of salaries.data ?? [])
-      if (!seen.has(r.user.id)) seen.set(r.user.id, { userId: r.user.id, name: `${r.user.firstName} ${r.user.lastName}`.trim(), role: r.user.role });
+      if (!seen.has(r.user.id))
+        seen.set(r.user.id, {
+          userId: r.user.id,
+          name: `${r.user.firstName} ${r.user.lastName}`.trim(),
+          role: r.user.role
+        });
     return [...seen.values()].sort(byName);
   }, [viaRegister, register.data, salaries.data]);
 
@@ -66,4 +72,3 @@ export function useHrEmployees() {
     isLoading: viaRegister ? register.isLoading : viaSalaries ? salaries.isLoading : false
   };
 }
-

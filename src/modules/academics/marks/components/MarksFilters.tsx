@@ -54,10 +54,20 @@ export function MarksFilters({
       <div className="field">
         <span className="field-label">Show</span>
         <div className="mg-toggle" role="group" aria-label="Show">
-          <Button size="sm" variant={!allPapers ? "primary" : "default"} aria-pressed={!allPapers} onClick={() => onAllPapers(false)}>
+          <Button
+            size="sm"
+            variant={!allPapers ? "primary" : "default"}
+            aria-pressed={!allPapers}
+            onClick={() => onAllPapers(false)}
+          >
             One paper
           </Button>
-          <Button size="sm" variant={allPapers ? "primary" : "default"} aria-pressed={allPapers} onClick={() => onAllPapers(true)}>
+          <Button
+            size="sm"
+            variant={allPapers ? "primary" : "default"}
+            aria-pressed={allPapers}
+            onClick={() => onAllPapers(true)}
+          >
             All papers
           </Button>
         </div>

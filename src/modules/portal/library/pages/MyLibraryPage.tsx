@@ -39,23 +39,78 @@ export default function MyLibraryPage() {
 
   return (
     <Page>
-      <PageHeader title="Library" subtitle={forFamily ? "Your children's loans, reservations and fines" : "Your loans, reservations and fines"} />
+      <PageHeader
+        title="Library"
+        subtitle={forFamily ? "Your children's loans, reservations and fines" : "Your loans, reservations and fines"}
+      />
       <Card flush>
         <div className="row-between" style={{ padding: "0 14px", flexWrap: "wrap" }}>
           <Tabs tabs={TABS} value={tab} onChange={id => setParams({ tab: id })} />
         </div>
         {(tab !== "fines" || forFamily) && (
-        <div className="filter-bar">
-          {tab === "loans" && <Select label="Show" className="select-sm" required value={params.loans} options={LOAN_VIEWS} onChange={e => setParams({ loans: e.target.value })} />}
-          {tab === "holds" && <Select label="Show" className="select-sm" required value={params.holds} options={HOLD_VIEWS} onChange={e => setParams({ holds: e.target.value })} />}
-          {forFamily && (
-            <Select label="Child" className="select-sm" value={who} placeholder="All children" options={kids.map(k => ({ value: k.id, label: k.name }))} onChange={e => setParams({ who: e.target.value })} />
-          )}
-        </div>
+          <div className="filter-bar">
+            {tab === "loans" && (
+              <Select
+                label="Show"
+                className="select-sm"
+                required
+                value={params.loans}
+                options={LOAN_VIEWS}
+                onChange={e => setParams({ loans: e.target.value })}
+              />
+            )}
+            {tab === "holds" && (
+              <Select
+                label="Show"
+                className="select-sm"
+                required
+                value={params.holds}
+                options={HOLD_VIEWS}
+                onChange={e => setParams({ holds: e.target.value })}
+              />
+            )}
+            {forFamily && (
+              <Select
+                label="Child"
+                className="select-sm"
+                value={who}
+                placeholder="All children"
+                options={kids.map(k => ({ value: k.id, label: k.name }))}
+                onChange={e => setParams({ who: e.target.value })}
+              />
+            )}
+          </div>
         )}
-        {tab === "loans" && <MyLoansTab view={params.loans} who={who} forFamily={forFamily} page={params.page} onPage={setPage} canRenew={can("library.loans.renewOwn")} />}
-        {tab === "holds" && <MyHoldsTab view={params.holds} who={who} forFamily={forFamily} kids={kids} page={params.page} onPage={setPage} canReserve={can("library.holds.own")} />}
-        {tab === "fines" && <MyFinesTab accounts={accounts.data} error={accounts.error} onRetry={() => void accounts.refetch()} who={who} forFamily={forFamily} />}
+        {tab === "loans" && (
+          <MyLoansTab
+            view={params.loans}
+            who={who}
+            forFamily={forFamily}
+            page={params.page}
+            onPage={setPage}
+            canRenew={can("library.loans.renewOwn")}
+          />
+        )}
+        {tab === "holds" && (
+          <MyHoldsTab
+            view={params.holds}
+            who={who}
+            forFamily={forFamily}
+            kids={kids}
+            page={params.page}
+            onPage={setPage}
+            canReserve={can("library.holds.own")}
+          />
+        )}
+        {tab === "fines" && (
+          <MyFinesTab
+            accounts={accounts.data}
+            error={accounts.error}
+            onRetry={() => void accounts.refetch()}
+            who={who}
+            forFamily={forFamily}
+          />
+        )}
       </Card>
     </Page>
   );

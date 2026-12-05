@@ -4,5 +4,12 @@ import { VendorsPage } from "./pages/lazy";
 
 /* inventory/vendors (IN-02) */
 export const routes: RouteObject[] = [
-  { path: "/inventory/vendors", element: <RequirePermission permission="inventory.vendors.read"><VendorsPage /></RequirePermission> }
+  {
+    path: "/inventory/vendors",
+    element: (
+      <RequirePermission permission="inventory.vendors.read">
+        <VendorsPage />
+      </RequirePermission>
+    )
+  }
 ];

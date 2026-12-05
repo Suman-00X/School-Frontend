@@ -4,7 +4,12 @@ import { ChartTooltip } from "./ChartTooltip";
 import { useActiveIndex, useWidth } from "./hooks";
 import { colorOf, formatCompact, niceScale, tickWidth, type ChartSeries } from "./scales";
 
-export type LineDatum = { x: string; label: string; values: Record<string, number | null | undefined>; note?: ReactNode };
+export type LineDatum = {
+  x: string;
+  label: string;
+  values: Record<string, number | null | undefined>;
+  note?: ReactNode;
+};
 
 /* A line per series over an ordered x axis, with a crosshair that snaps to the nearest point
    and one tooltip listing every series there. `area` adds a light wash under the first series. */
@@ -34,7 +39,13 @@ export function LineChart({
   const gradientId = useId();
   const { active, setActive, onKeyDown } = useActiveIndex(data.length);
   const max = Math.max(0, ...data.flatMap(d => series.map(s => d.values[s.key] ?? 0)));
-  const scale = domain ? { min: domain[0], max: domain[1], ticks: Array.from({ length: 5 }, (_, i) => domain[0] + ((domain[1] - domain[0]) * i) / 4) } : { min: 0, ...niceScale(max) };
+  const scale = domain
+    ? {
+        min: domain[0],
+        max: domain[1],
+        ticks: Array.from({ length: 5 }, (_, i) => domain[0] + ((domain[1] - domain[0]) * i) / 4)
+      }
+    : { min: 0, ...niceScale(max) };
   const tickLabels = scale.ticks.map(formatTick);
   const left = tickWidth(tickLabels);
   const top = 8;
@@ -84,7 +95,10 @@ export function LineChart({
   };
 
   const areaOf = (key: string) => {
-    const pts = data.map((p, i) => ({ i, v: p.values[key] })).filter(p => p.v !== null && p.v !== undefined) as { i: number; v: number }[];
+    const pts = data.map((p, i) => ({ i, v: p.values[key] })).filter(p => p.v !== null && p.v !== undefined) as {
+      i: number;
+      v: number;
+    }[];
     if (pts.length < 2) return "";
     return `M${x(pts[0]!.i)},${y(scale.min)}${pts.map(p => `L${x(p.i)},${y(p.v)}`).join("")}L${x(pts[pts.length - 1]!.i)},${y(scale.min)}Z`;
   };
@@ -93,7 +107,16 @@ export function LineChart({
   const last = data.length - 1;
 
   return (
-    <div ref={ref} className="chart" style={{ height }} tabIndex={0} role="img" aria-label={ariaLabel} onKeyDown={onKeyDown} onBlur={() => setActive(null)}>
+    <div
+      ref={ref}
+      className="chart"
+      style={{ height }}
+      tabIndex={0}
+      role="img"
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+      onBlur={() => setActive(null)}
+    >
       {width > 0 && (
         <svg width={width} height={height} onPointerMove={onMove} onPointerLeave={() => setActive(null)}>
           <defs>
@@ -104,32 +127,62 @@ export function LineChart({
           </defs>
           {scale.ticks.map((t, i) => (
             <g key={t}>
-              <line className={i === 0 ? "chart-baseline" : "chart-grid"} x1={left} x2={left + plotW} y1={Math.round(y(t)) + 0.5} y2={Math.round(y(t)) + 0.5} />
+              <line
+                className={i === 0 ? "chart-baseline" : "chart-grid"}
+                x1={left}
+                x2={left + plotW}
+                y1={Math.round(y(t)) + 0.5}
+                y2={Math.round(y(t)) + 0.5}
+              />
               <text className="chart-tick" x={left - 8} y={y(t)} dy="0.32em" textAnchor="end">
                 {tickLabels[i]}
               </text>
             </g>
           ))}
           {xTicks.map(i => (
-            <text key={i} className="chart-tick" x={x(i)} y={height - 6} textAnchor={i === 0 && data.length > 1 ? "start" : i === last && data.length > 1 ? "end" : "middle"}>
+            <text
+              key={i}
+              className="chart-tick"
+              x={x(i)}
+              y={height - 6}
+              textAnchor={i === 0 && data.length > 1 ? "start" : i === last && data.length > 1 ? "end" : "middle"}
+            >
               {data[i]!.label}
             </text>
           ))}
           {area && series[0] && <path d={areaOf(series[0].key)} fill={`url(#${CSS.escape(gradientId)})`} />}
           {series.map((s, si) => (
-            <path key={s.key} d={pathOf(s.key)} fill="none" stroke={colorOf(s, si)} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path
+              key={s.key}
+              d={pathOf(s.key)}
+              fill="none"
+              stroke={colorOf(s, si)}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
           ))}
           {/* End dots carry the latest value's position */}
           {series.map((s, si) => {
             const v = data[last]!.values[s.key];
-            return v === null || v === undefined ? null : <circle key={s.key} className="chart-dot" cx={x(last)} cy={y(v)} r={4} fill={colorOf(s, si)} />;
+            return v === null || v === undefined ? null : (
+              <circle key={s.key} className="chart-dot" cx={x(last)} cy={y(v)} r={4} fill={colorOf(s, si)} />
+            );
           })}
           {hovered && active !== null && (
             <>
-              <line className="chart-crosshair" x1={Math.round(x(active)) + 0.5} x2={Math.round(x(active)) + 0.5} y1={top} y2={top + plotH} />
+              <line
+                className="chart-crosshair"
+                x1={Math.round(x(active)) + 0.5}
+                x2={Math.round(x(active)) + 0.5}
+                y1={top}
+                y2={top + plotH}
+              />
               {series.map((s, si) => {
                 const v = hovered.values[s.key];
-                return v === null || v === undefined ? null : <circle key={s.key} className="chart-dot" cx={x(active)} cy={y(v)} r={4} fill={colorOf(s, si)} />;
+                return v === null || v === undefined ? null : (
+                  <circle key={s.key} className="chart-dot" cx={x(active)} cy={y(v)} r={4} fill={colorOf(s, si)} />
+                );
               })}
             </>
           )}
@@ -142,7 +195,11 @@ export function LineChart({
           width={width}
           title={hovered.label}
           note={hovered.note}
-          rows={series.map((s, si) => ({ label: s.label, value: hovered.values[s.key] == null ? "—" : formatValue(hovered.values[s.key]!), color: colorOf(s, si) }))}
+          rows={series.map((s, si) => ({
+            label: s.label,
+            value: hovered.values[s.key] == null ? "—" : formatValue(hovered.values[s.key]!),
+            color: colorOf(s, si)
+          }))}
         />
       )}
     </div>

@@ -26,7 +26,10 @@ export const STATUS_CHOICES: GridChoice[] = [
   { value: "HALF_DAY", label: "Half day", short: "H", key: "h", tone: "info" },
   { value: "EXCUSED", label: "Excused", short: "E", key: "e", tone: "neutral" }
 ];
-export const STATUS_LABELS = Object.fromEntries(STATUS_CHOICES.map(c => [c.value, c.label])) as Record<AttendanceStatus, string>;
+export const STATUS_LABELS = Object.fromEntries(STATUS_CHOICES.map(c => [c.value, c.label])) as Record<
+  AttendanceStatus,
+  string
+>;
 
 /* GET /academics/attendance/policy */
 export type AttendancePolicy = Schemas["AttendancePolicy"];
@@ -66,7 +69,12 @@ export type MissingRegister = Schemas["MissingRegister"];
 export type MissingRegisters = Schemas["MissingRegisters"];
 
 /* GET /academics/calendar/working-days */
-export type WorkingDays = { from: string; to: string; workingDays: string[]; closedDays: { date: string; reason: string; title?: string }[] };
+export type WorkingDays = {
+  from: string;
+  to: string;
+  workingDays: string[];
+  closedDays: { date: string; reason: string; title?: string }[];
+};
 
 export const ATTENDANCE_PATH = "/academics/attendance";
 export const REGISTER_PATH = "/academics/attendance/register";
@@ -77,12 +85,17 @@ export const ATTENDANCE_INVALIDATE = ["/academics/attendance"];
 export const recordAttendance = (body: RecordInput) => api.post<RecordResult>(ATTENDANCE_PATH, body);
 export const markFree = (body: ApiBody<"/academics/attendance/free-periods", "post">) =>
   api.post<FreePeriod>(FREE_PERIODS_PATH, body);
-export const removeFree = ({ id, overrideReason }: ApiQuery<"/academics/attendance/free-periods/{freePeriodId}", "delete"> & { id: string }) =>
+export const removeFree = ({
+  id,
+  overrideReason
+}: ApiQuery<"/academics/attendance/free-periods/{freePeriodId}", "delete"> & { id: string }) =>
   api.delete<FreePeriod>(`${FREE_PERIODS_PATH}/${id}`, { query: { overrideReason } });
 
 /* DELETE /register/students/:studentId: one student's mark out of a register (the same
    rules as taking it); the register goes with its last mark */
-export type RemoveMarkInput = ApiQuery<"/academics/attendance/register/students/{studentId}", "delete"> & { studentId: string };
+export type RemoveMarkInput = ApiQuery<"/academics/attendance/register/students/{studentId}", "delete"> & {
+  studentId: string;
+};
 export type RemovedMark = Schemas["AttendanceMarkRemoved"];
 export const removeMark = ({ studentId, ...query }: RemoveMarkInput) =>
   api.delete<RemovedMark>(`${REGISTER_PATH}/students/${studentId}`, { query });
@@ -99,7 +112,8 @@ export const parseRegisterKey = (key: string): { kind: RegisterKind; periodNumbe
   return m ? { kind: "PERIOD", periodNumber: Number(m[1]) } : null;
 };
 
-export const weekdayName = (date: string) => new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
+export const weekdayName = (date: string) =>
+  new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
 
 /* The policy: everyone who reads attendance may read it */
 export function useAttendancePolicy() {

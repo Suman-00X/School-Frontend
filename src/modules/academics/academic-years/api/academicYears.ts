@@ -26,7 +26,8 @@ export const ACADEMIC_YEARS_PATH = "/academics/academic-years";
 /* The year list itself is school-wide: never send the header's year */
 const noYear = { academicYearId: null };
 
-export const createAcademicYear = (body: AcademicYearInput) => api.post<AcademicYearRecord>(ACADEMIC_YEARS_PATH, body, noYear);
+export const createAcademicYear = (body: AcademicYearInput) =>
+  api.post<AcademicYearRecord>(ACADEMIC_YEARS_PATH, body, noYear);
 
 /* version: the year's updatedAt as read (If-Match; 409 VERSION_CONFLICT when it changed since) */
 export const updateAcademicYear = ({ id, version, ...body }: AcademicYearChanges & { id: string; version?: string }) =>
@@ -34,9 +35,11 @@ export const updateAcademicYear = ({ id, version, ...body }: AcademicYearChanges
 
 /* Only a year that is not current and that nothing belongs to (409 names what does) */
 export const deleteAcademicYear = (id: string) => api.delete<null>(`${ACADEMIC_YEARS_PATH}/${id}`, noYear);
-export const archiveAcademicYear = (id: string) => api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, undefined, noYear);
+export const archiveAcademicYear = (id: string) =>
+  api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, undefined, noYear);
 
-export const restoreAcademicYear = (id: string) => api.delete<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, noYear);
+export const restoreAcademicYear = (id: string) =>
+  api.delete<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, noYear);
 
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -49,7 +52,8 @@ export const SATURDAY_WEEKS = ["1st", "2nd", "3rd", "4th", "5th"];
 export const offDaysLabel = (days: number[], offSaturdays: number[] = []) => {
   const parts = [...days].sort().map(d => WEEKDAYS[d]);
   const weeks = days.includes(SATURDAY) ? [] : [...offSaturdays].sort().map(w => SATURDAY_WEEKS[w - 1]);
-  if (weeks.length) parts.push(`${weeks.length > 1 ? `${weeks.slice(0, -1).join(", ")} & ${weeks.at(-1)}` : weeks[0]} Sat`);
+  if (weeks.length)
+    parts.push(`${weeks.length > 1 ? `${weeks.slice(0, -1).join(", ")} & ${weeks.at(-1)}` : weeks[0]} Sat`);
   return parts.length ? parts.join(", ") : "None";
 };
 

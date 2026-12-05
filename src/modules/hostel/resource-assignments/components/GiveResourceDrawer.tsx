@@ -9,7 +9,14 @@ import { ALLOCATIONS_PATH, type Allocation } from "../../allocations/api/allocat
 import { RESOURCES_PATH, type Resource } from "../../resources/api/resources";
 import { giveResource, type GiveInput } from "../api/resourceAssignments";
 
-type Values = { studentId: string; allocationId: string; resourceId: string; fromDate: string; toDate: string; notes: string };
+type Values = {
+  studentId: string;
+  allocationId: string;
+  resourceId: string;
+  fromDate: string;
+  toDate: string;
+  notes: string;
+};
 
 const NO_BED = "none";
 
@@ -28,23 +35,53 @@ function fieldOf(err: unknown): string | null {
 
 /* HO-04 "Give resource": student, then their bed (room items need it), then a resource with
    today's free places. Dates default to the bed's dates when tied, else from today with no end. */
-export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; prefill?: { resourceId?: string; studentId?: string }; onClose: () => void }) {
+export function GiveResourceDrawer({
+  open,
+  prefill,
+  onClose
+}: {
+  open: boolean;
+  prefill?: { resourceId?: string; studentId?: string };
+  onClose: () => void;
+}) {
   const toast = useToast();
-  const form = useForm<Values>({ studentId: "", allocationId: "", resourceId: "", fromDate: "", toDate: "", notes: "" });
+  const form = useForm<Values>({
+    studentId: "",
+    allocationId: "",
+    resourceId: "",
+    fromDate: "",
+    toDate: "",
+    notes: ""
+  });
   const give = useApiMutation(giveResource, { invalidate: ["/hostel"] });
   const { values, errors } = form;
 
   /* Start afresh (with the prefill) each time the drawer opens */
   const fill = useEffectEvent(() =>
-    form.reset({ studentId: prefill?.studentId ?? "", allocationId: "", resourceId: prefill?.resourceId ?? "", fromDate: "", toDate: "", notes: "" })
+    form.reset({
+      studentId: prefill?.studentId ?? "",
+      allocationId: "",
+      resourceId: prefill?.resourceId ?? "",
+      fromDate: "",
+      toDate: "",
+      notes: ""
+    })
   );
   useEffect(() => {
     if (open) fill();
   }, [open]);
 
   /* The student's current and upcoming beds */
-  const beds = useApiList<Allocation>(ALLOCATIONS_PATH, { studentId: values.studentId, limit: 20 }, { enabled: open && !!values.studentId });
-  const openBeds = useMemo(() => (beds.isPlaceholderData ? [] : (beds.rows ?? [])).filter(a => a.phase === "CURRENT" || a.phase === "UPCOMING"), [beds.rows, beds.isPlaceholderData]);
+  const beds = useApiList<Allocation>(
+    ALLOCATIONS_PATH,
+    { studentId: values.studentId, limit: 20 },
+    { enabled: open && !!values.studentId }
+  );
+  const openBeds = useMemo(
+    () =>
+      (beds.isPlaceholderData ? [] : (beds.rows ?? [])).filter(a => a.phase === "CURRENT" || a.phase === "UPCOMING"),
+    [beds.rows, beds.isPlaceholderData]
+  );
 
   /* Tie to the first open bed once the beds load */
   const tieFirstBed = useEffectEvent(() => {
@@ -57,7 +94,11 @@ export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; 
   }, [beds.rows, beds.isPlaceholderData, values.studentId]);
 
   const bed = openBeds.find(a => a.id === values.allocationId) ?? null;
-  const resources = useApiList<Resource>(RESOURCES_PATH, { status: "AVAILABLE", hostelId: bed?.hostelId, limit: 100 }, { enabled: open });
+  const resources = useApiList<Resource>(
+    RESOURCES_PATH,
+    { status: "AVAILABLE", hostelId: bed?.hostelId, limit: 100 },
+    { enabled: open }
+  );
 
   const resourceOptions = useMemo<Option[]>(
     () =>
@@ -141,8 +182,16 @@ export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; 
           required
           disabled={!values.studentId || beds.isLoading}
           options={[
-            ...openBeds.map(a => ({ value: a.id, label: `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`, description: stay(a) })),
-            { value: NO_BED, label: "Not tied to a bed", description: "Hostel-wide resources only, from today by default" }
+            ...openBeds.map(a => ({
+              value: a.id,
+              label: `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`,
+              description: stay(a)
+            })),
+            {
+              value: NO_BED,
+              label: "Not tied to a bed",
+              description: "Hostel-wide resources only, from today by default"
+            }
           ]}
           placeholder={!values.studentId ? "Pick the student first" : beds.isLoading ? "Loading beds…" : "Pick a bed"}
           error={errors.allocationId}
@@ -160,8 +209,19 @@ export function GiveResourceDrawer({ open, prefill, onClose }: { open: boolean; 
           hint="Available resources, with today's free places"
         />
         <div className="form-grid">
-          <TextInput label="From" type="date" hint={bed ? "Blank: the bed's first night (or today)" : "Blank: today"} {...form.text("fromDate")} />
-          <TextInput label="To" type="date" min={values.fromDate || undefined} hint={bed ? "Blank: the bed's last night" : "Blank: no end date"} {...form.text("toDate")} />
+          <TextInput
+            label="From"
+            type="date"
+            hint={bed ? "Blank: the bed's first night (or today)" : "Blank: today"}
+            {...form.text("fromDate")}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            min={values.fromDate || undefined}
+            hint={bed ? "Blank: the bed's last night" : "Blank: no end date"}
+            {...form.text("toDate")}
+          />
         </div>
         <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
       </form>

@@ -27,7 +27,21 @@ import {
 } from "../api/learning";
 
 /* One card of the overview: loads on its own, keeps its size, links to the full page */
-function OverviewCard({ title, to, linkLabel, loading, error, children }: { title: string; to: string; linkLabel: string; loading: boolean; error?: unknown; children?: ReactNode }) {
+function OverviewCard({
+  title,
+  to,
+  linkLabel,
+  loading,
+  error,
+  children
+}: {
+  title: string;
+  to: string;
+  linkLabel: string;
+  loading: boolean;
+  error?: unknown;
+  children?: ReactNode;
+}) {
   return (
     <Card
       title={title}
@@ -62,7 +76,11 @@ export default function OverviewPage() {
           </>
         ) : (
           <Card title="This year">
-            <EmptyState icon={<School />} title="Not enrolled this year" message="Timetable, attendance and homework show once the school enrolls the student in a section." />
+            <EmptyState
+              icon={<School />}
+              title="Not enrolled this year"
+              message="Timetable, attendance and homework show once the school enrolls the student in a section."
+            />
           </Card>
         )}
         {can("portal.fees.read") && <FeesCard studentId={student.id} to={`${base}/fees`} />}
@@ -136,14 +154,18 @@ function HomeworkCard({ studentId, to }: { studentId: string; to: string }) {
         <p className="muted">Nothing pending.</p>
       ) : (
         <div className="stack-sm">
-          <div className="small muted">{total === 1 ? "1 piece of homework to do" : `${total} pieces of homework to do`}</div>
+          <div className="small muted">
+            {total === 1 ? "1 piece of homework to do" : `${total} pieces of homework to do`}
+          </div>
           <ul className="portal-list">
             {(list.rows ?? []).slice(0, 4).map(h => (
               <li key={h.id}>
                 <span className="grow" title={h.title}>
                   {h.title}
                 </span>
-                <span className={`small nowrap${h.dueDate < today ? " po-danger" : " muted"}`}>{formatDate(h.dueDate)}</span>
+                <span className={`small nowrap${h.dueDate < today ? " po-danger" : " muted"}`}>
+                  {formatDate(h.dueDate)}
+                </span>
               </li>
             ))}
           </ul>
@@ -174,7 +196,11 @@ function FeesCard({ studentId, to }: { studentId: string; to: string }) {
             )}
           </div>
           {next ? (
-            <ButtonLink variant="link" to={invoicePagePath(studentId, next.id)} style={{ justifyContent: "flex-start", padding: 0, marginTop: 6 }}>
+            <ButtonLink
+              variant="link"
+              to={invoicePagePath(studentId, next.id)}
+              style={{ justifyContent: "flex-start", padding: 0, marginTop: 6 }}
+            >
               Next: {next.invoiceNumber} · {formatMoney(next.balance, currency)} by {formatDate(next.dueDate)}
             </ButtonLink>
           ) : (
@@ -191,7 +217,13 @@ function FeesCard({ studentId, to }: { studentId: string; to: string }) {
 function ComingUpCard() {
   const list = useApiList<CalendarEvent>(CALENDAR_PATH, { from: todayIso(), limit: 5 });
   return (
-    <OverviewCard title="Coming up" to={CALENDAR_PATH} linkLabel="School calendar" loading={list.isLoading} error={list.error}>
+    <OverviewCard
+      title="Coming up"
+      to={CALENDAR_PATH}
+      linkLabel="School calendar"
+      loading={list.isLoading}
+      error={list.error}
+    >
       {!list.rows?.length ? (
         <p className="muted">Nothing on the calendar.</p>
       ) : (

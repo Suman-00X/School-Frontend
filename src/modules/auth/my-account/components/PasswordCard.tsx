@@ -44,9 +44,21 @@ export function PasswordCard() {
   return (
     <Card title="Password" subtitle="Changing it signs out your other devices.">
       <form className="stack" onSubmit={submit} noValidate>
-        <PasswordInput label="Current password" required maxLength={128} autoComplete="current-password" {...form.text("currentPassword")} />
+        <PasswordInput
+          label="Current password"
+          required
+          maxLength={128}
+          autoComplete="current-password"
+          {...form.text("currentPassword")}
+        />
         <div className="stack-sm">
-          <PasswordInput label="New password" required maxLength={128} autoComplete="new-password" {...form.text("newPassword")} />
+          <PasswordInput
+            label="New password"
+            required
+            maxLength={128}
+            autoComplete="new-password"
+            {...form.text("newPassword")}
+          />
           <PasswordChecklist password={newPassword} />
         </div>
         <PasswordInput

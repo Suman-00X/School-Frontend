@@ -3,7 +3,20 @@ import { useQuery } from "@tanstack/react-query";
 import { MoreHorizontal, Plus, Repeat, Target, Trash2 } from "lucide-react";
 import { api, errorMessage, isApiError } from "@/common/api";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Menu, MenuItem, Select, Skeleton, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Select,
+  Skeleton,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { byClassOrder, CLASSES_PATH, type SchoolClass } from "../../classes/api/classes";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import { useExamOptions } from "../api/assessmentSchemes";
@@ -33,7 +46,11 @@ function WhichRulesApply() {
   const [examId, setExamId] = useState("");
   const [classId, setClassId] = useState("");
   const [sectionId, setSectionId] = useState("");
-  const query = { examId: examId || undefined, classId: sectionId ? undefined : classId || undefined, sectionId: sectionId || undefined };
+  const query = {
+    examId: examId || undefined,
+    classId: sectionId ? undefined : classId || undefined,
+    sectionId: sectionId || undefined
+  };
   const any = !!(examId || classId || sectionId);
   const res = useQuery({
     queryKey: [`${RESULT_POLICIES_PATH}/resolution`, query],
@@ -43,10 +60,21 @@ function WhichRulesApply() {
   });
   const r = any ? res.data : undefined;
   return (
-    <Card title="Which rules apply?" subtitle="The most specific wins: exam in a class, then exam, then class, then the school default">
+    <Card
+      title="Which rules apply?"
+      subtitle="The most specific wins: exam in a class, then exam, then class, then the school default"
+    >
       <div className="stack-sm">
         <div className="filter-bar filter-bar-plain">
-          {exams.allowed && <Select label="Exam" options={exams.options} value={examId} placeholder="Any exam" onChange={e => setExamId(e.target.value)} />}
+          {exams.allowed && (
+            <Select
+              label="Exam"
+              options={exams.options}
+              value={examId}
+              placeholder="Any exam"
+              onChange={e => setExamId(e.target.value)}
+            />
+          )}
           <Select
             label="Class"
             options={classes}
@@ -57,7 +85,13 @@ function WhichRulesApply() {
               setSectionId("");
             }}
           />
-          <SectionSelect label="or section" value={sectionId} classId={classId || undefined} placeholder="Any section" onChange={e => setSectionId(e.target.value)} />
+          <SectionSelect
+            label="or section"
+            value={sectionId}
+            classId={classId || undefined}
+            placeholder="Any section"
+            onChange={e => setSectionId(e.target.value)}
+          />
         </div>
         {/* One reserved line: the answer, a prompt or the error */}
         <div className="resolution-line" aria-live="polite">
@@ -69,7 +103,8 @@ function WhichRulesApply() {
             <Skeleton width={320} />
           ) : (
             <span>
-              <strong>{r.policy.name}</strong> <Badge>{gradingModeLabel(r.policy.gradingMode)}</Badge> <span className="muted">· {SOURCE_TEXT[r.source]}</span>
+              <strong>{r.policy.name}</strong> <Badge>{gradingModeLabel(r.policy.gradingMode)}</Badge>{" "}
+              <span className="muted">· {SOURCE_TEXT[r.source]}</span>
             </span>
           )}
         </div>
@@ -84,8 +119,14 @@ export function PolicyAssignments({ canManage }: { canManage: boolean }) {
   const confirm = useConfirm();
   const { params, setParam, setPage } = useListParams({ policy: "" });
   const policies = usePolicyOptions();
-  const list = useApiList<PolicyAssignment>(POLICY_ASSIGNMENTS_PATH, { page: params.page, limit: params.limit, policyId: params.policy || undefined });
-  const remove = useApiMutation(deleteAssignment, { invalidate: [POLICY_ASSIGNMENTS_PATH, `${RESULT_POLICIES_PATH}/resolution`] });
+  const list = useApiList<PolicyAssignment>(POLICY_ASSIGNMENTS_PATH, {
+    page: params.page,
+    limit: params.limit,
+    policyId: params.policy || undefined
+  });
+  const remove = useApiMutation(deleteAssignment, {
+    invalidate: [POLICY_ASSIGNMENTS_PATH, `${RESULT_POLICIES_PATH}/resolution`]
+  });
   const [dialog, setDialog] = useState<{ assignment: PolicyAssignment | null } | null>(null);
 
   const askRemove = async (a: PolicyAssignment) => {
@@ -112,7 +153,13 @@ export function PolicyAssignments({ canManage }: { canManage: boolean }) {
         }
       >
         <div className="filter-bar">
-          <Select label="Policy" options={policies.options} value={params.policy} placeholder="All policies" onChange={e => setParam("policy", e.target.value)} />
+          <Select
+            label="Policy"
+            options={policies.options}
+            value={params.policy}
+            placeholder="All policies"
+            onChange={e => setParam("policy", e.target.value)}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -125,8 +172,14 @@ export function PolicyAssignments({ canManage }: { canManage: boolean }) {
           empty={
             <EmptyState
               icon={<Target />}
-              title={params.policy ? "This policy isn't applied to anything" : "No policy is applied to an exam or class"}
-              message={params.policy ? undefined : "Every result follows the school default policy. Apply another one to an exam, a class, or an exam in one class."}
+              title={
+                params.policy ? "This policy isn't applied to anything" : "No policy is applied to an exam or class"
+              }
+              message={
+                params.policy
+                  ? undefined
+                  : "Every result follows the school default policy. Apply another one to an exam, a class, or an exam in one class."
+              }
             />
           }
           columns={[
@@ -136,12 +189,18 @@ export function PolicyAssignments({ canManage }: { canManage: boolean }) {
               render: a => (
                 <div>
                   <div style={{ fontWeight: 550 }}>{assignmentTarget(a)}</div>
-                  <div className="small muted">{a.exam && a.class ? "Exam in one class" : a.exam ? "Exam" : "Class"}</div>
+                  <div className="small muted">
+                    {a.exam && a.class ? "Exam in one class" : a.exam ? "Exam" : "Class"}
+                  </div>
                 </div>
               )
             },
             { key: "policy", header: "Policy", render: a => a.policy.name },
-            { key: "mode", header: "Results show", render: a => <Badge>{gradingModeLabel(a.policy.gradingMode)}</Badge> },
+            {
+              key: "mode",
+              header: "Results show",
+              render: a => <Badge>{gradingModeLabel(a.policy.gradingMode)}</Badge>
+            },
             {
               key: "actions",
               header: "",
@@ -150,7 +209,17 @@ export function PolicyAssignments({ canManage }: { canManage: boolean }) {
               render: a =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`Actions for ${assignmentTarget(a)}`} />}>
+                    <Menu
+                      trigger={toggle => (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          icon={<MoreHorizontal />}
+                          onClick={toggle}
+                          aria-label={`Actions for ${assignmentTarget(a)}`}
+                        />
+                      )}
+                    >
                       {close => (
                         <>
                           <MenuItem
@@ -217,10 +286,25 @@ function AssignmentDialog({ assignment, onClose }: { assignment: PolicyAssignmen
       setFormError(errorMessage(err));
     };
     if (assignment) change.mutate({ id: assignment.id, policyId }, { onSuccess: done, onError });
-    else add.mutate({ policyId, ...(examId ? { examId } : {}), ...(classId ? { classId } : {}) }, { onSuccess: done, onError });
+    else
+      add.mutate(
+        { policyId, ...(examId ? { examId } : {}), ...(classId ? { classId } : {}) },
+        { onSuccess: done, onError }
+      );
   };
 
-  const target = assignment ? assignmentTarget(assignment) : examId || classId ? assignmentTarget({ exam: examId ? { id: examId, examName: exams.byId.get(examId)?.examName ?? "The exam", academicYearId: "" } : null, class: classId ? { id: classId, className: classes.find(c => c.value === classId)?.label ?? "The class" } : null }) : null;
+  const target = assignment
+    ? assignmentTarget(assignment)
+    : examId || classId
+      ? assignmentTarget({
+          exam: examId
+            ? { id: examId, examName: exams.byId.get(examId)?.examName ?? "The exam", academicYearId: "" }
+            : null,
+          class: classId
+            ? { id: classId, className: classes.find(c => c.value === classId)?.label ?? "The class" }
+            : null
+        })
+      : null;
 
   return (
     <Dialog
@@ -241,7 +325,11 @@ function AssignmentDialog({ assignment, onClose }: { assignment: PolicyAssignmen
         <Select
           label="Policy"
           required
-          options={assignment ? policies.options.map(o => ({ ...o, disabled: o.value === assignment.policyId })) : policies.options}
+          options={
+            assignment
+              ? policies.options.map(o => ({ ...o, disabled: o.value === assignment.policyId }))
+              : policies.options
+          }
           value={policyId}
           placeholder={policies.isLoading ? "Loading policies…" : "Pick a policy"}
           error={errors.policyId}

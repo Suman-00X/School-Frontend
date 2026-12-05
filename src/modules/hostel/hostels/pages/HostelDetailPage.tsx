@@ -4,7 +4,22 @@ import { LayoutGrid, Mail, Pencil, Phone, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Button, ButtonLink, Card, DescriptionList, ErrorState, Kpi, Page, PersonCell, RoleBadge, Skeleton, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  DescriptionList,
+  ErrorState,
+  Kpi,
+  Page,
+  PersonCell,
+  RoleBadge,
+  Skeleton,
+  useConfirm,
+  useTabParam,
+  useToast,
+  type TabItem
+} from "@/common/ui";
 import { GenderBadge } from "../../shared/components/Badges";
 import { Fact } from "../../shared/components/Facts";
 import { RoomsPanel } from "../../rooms/components/RoomsPanel";
@@ -37,7 +52,20 @@ export default function HostelDetailPage() {
     <DrillHeader
       back="/hostel/hostels"
       backLabel="Back to hostels"
-      title={<span style={{ display: "inline-block", width: "min(240px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>{h?.name ?? ""}</span>}
+      title={
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(240px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+        >
+          {h?.name ?? ""}
+        </span>
+      }
       tabs={tabs}
       value={tab}
       onChange={setTab}
@@ -77,8 +105,14 @@ export default function HostelDetailPage() {
           <div className="facts" style={{ minHeight: 44 }}>
             <Fact label="Code" value={h ? <strong className="mono">{h.code}</strong> : undefined} />
             <Fact label="Residents" value={h ? <GenderBadge gender={h.residentGender} /> : undefined} />
-            <Fact label="Warden" value={h ? (h.warden ? wardenName(h.warden) : <span className="muted">No warden</span>) : undefined} />
-            <Fact label="Beds taken today" value={occ.isLoading ? undefined : t ? `${t.occupied} of ${t.capacity}` : "—"} />
+            <Fact
+              label="Warden"
+              value={h ? h.warden ? wardenName(h.warden) : <span className="muted">No warden</span> : undefined}
+            />
+            <Fact
+              label="Beds taken today"
+              value={occ.isLoading ? undefined : t ? `${t.occupied} of ${t.capacity}` : "—"}
+            />
           </div>
           <div className="row">
             {can("hostel.allocations.read") && (
@@ -91,7 +125,14 @@ export default function HostelDetailPage() {
                 <Button icon={<Pencil />} disabled={!h} onClick={() => setEditing(true)}>
                   Edit
                 </Button>
-                <Button icon={<Trash2 />} variant="ghost" disabled={!h} onClick={() => void askRemove()} aria-label="Remove hostel" title="Remove hostel" />
+                <Button
+                  icon={<Trash2 />}
+                  variant="ghost"
+                  disabled={!h}
+                  onClick={() => void askRemove()}
+                  aria-label="Remove hostel"
+                  title="Remove hostel"
+                />
               </>
             )}
           </div>
@@ -107,7 +148,11 @@ export default function HostelDetailPage() {
             <Kpi label="Beds" value={t ? t.capacity : <Skeleton width={40} height={24} />} />
             <Kpi label="Occupied today" value={t ? t.occupied : <Skeleton width={40} height={24} />} />
             <Kpi label="Free today" value={t ? t.free : <Skeleton width={40} height={24} />} />
-            <Kpi label="Allocatable now" value={t ? t.allocatable : <Skeleton width={40} height={24} />} hint="Free beds in rooms that take residents" />
+            <Kpi
+              label="Allocatable now"
+              value={t ? t.allocatable : <Skeleton width={40} height={24} />}
+              hint="Free beds in rooms that take residents"
+            />
           </div>
           <div className="grid-2">
             <Card title="Hostel">
@@ -124,7 +169,10 @@ export default function HostelDetailPage() {
                 <Skeleton height={80} />
               )}
             </Card>
-            <Card title="Warden" subtitle="Responsible for the hostel. Change it here, or by a handover in Admin › Access control.">
+            <Card
+              title="Warden"
+              subtitle="Responsible for the hostel. Change it here, or by a handover in Admin › Access control."
+            >
               {!h ? (
                 <Skeleton height={80} />
               ) : h.warden ? (

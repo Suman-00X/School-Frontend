@@ -4,7 +4,14 @@ import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageIntro, Select, StatusBadge, type Column } from "@/common/ui";
 import { enumOptions, formatDateTime, relativeTime } from "@/common/utils/format";
-import { IMPORT_STATUSES, IMPORT_TYPE_LABELS, useImportTypes, useImports, type ImportFilters, type ImportJob } from "../api/imports";
+import {
+  IMPORT_STATUSES,
+  IMPORT_TYPE_LABELS,
+  useImportTypes,
+  useImports,
+  type ImportFilters,
+  type ImportJob
+} from "../api/imports";
 import { UploadDialog } from "../components/UploadDialog";
 
 /* AD-02 */
@@ -13,7 +20,11 @@ export default function ImportsListPage() {
   /* Whoever may run some kind of import; the dialog offers the kinds they may run */
   const canCreate = can("administration.imports.run");
   const { params, setParam, setPage } = useListParams({ status: "", type: "" });
-  const list = useImports({ ...params, status: params.status as ImportFilters["status"], type: params.type as ImportFilters["type"] });
+  const list = useImports({
+    ...params,
+    status: params.status as ImportFilters["status"],
+    type: params.type as ImportFilters["type"]
+  });
   const types = useImportTypes();
   const [uploading, setUploading] = useState(false);
   const filtered = !!(params.status || params.type);
@@ -62,7 +73,8 @@ export default function ImportsListPage() {
   return (
     <Page>
       {/* The header tab already says "Imports": no title, just what it is for */}
-      <PageIntro tooltip={false}
+      <PageIntro
+        tooltip={false}
         actions={
           canCreate && (
             <Button variant="primary" icon={<FileUp />} onClick={() => setUploading(true)}>
@@ -71,8 +83,8 @@ export default function ImportsListPage() {
           )
         }
       >
-        Bring in students, staff, opening fee balances, past payments, library books and stock from CSV files. Each kind has a template and a
-        dry run, and rows already in the school are skipped.
+        Bring in students, staff, opening fee balances, past payments, library books and stock from CSV files. Each kind
+        has a template and a dry run, and rows already in the school are skipped.
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
@@ -109,7 +121,9 @@ export default function ImportsListPage() {
             <EmptyState
               icon={<FileUp />}
               title={filtered ? "No imports match these filters." : "No imports yet"}
-              message={filtered ? undefined : "Choose what to import, download its template, fill it in, then upload it."}
+              message={
+                filtered ? undefined : "Choose what to import, download its template, fill it in, then upload it."
+              }
               actions={
                 canCreate &&
                 !filtered && (

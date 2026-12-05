@@ -4,7 +4,14 @@ import { Bell, BellOff } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import { Button, EmptyState, SkeletonBlock, useToast } from "@/common/ui";
-import { INBOX_KEY, INBOX_PATH, markAllRead, UNREAD_PATH, useUnreadCount, type Notification } from "../api/notifications";
+import {
+  INBOX_KEY,
+  INBOX_PATH,
+  markAllRead,
+  UNREAD_PATH,
+  useUnreadCount,
+  type Notification
+} from "../api/notifications";
 import { NotificationDrawer, NotificationRow } from "./NotificationList";
 import { useOpenNotification } from "../hooks/useNotificationActions";
 import "./notifications.css";
@@ -43,7 +50,15 @@ function BellMenu() {
 
   return (
     <div className="menu-wrap" ref={ref}>
-      <button type="button" className="bell-button" aria-label={label} title={label} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(o => !o)}>
+      <button
+        type="button"
+        className="bell-button"
+        aria-label={label}
+        title={label}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(o => !o)}
+      >
         <Bell />
         {unread > 0 && <span className="bell-count">{unread > 99 ? "99+" : unread}</span>}
       </button>
@@ -56,7 +71,12 @@ function BellMenu() {
               variant="ghost"
               loading={readAll.isPending}
               disabled={unread === 0}
-              onClick={() => readAll.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })}
+              onClick={() =>
+                readAll.mutate(undefined, {
+                  onSuccess: res => toast.success(res.message),
+                  onError: e => toast.error(e)
+                })
+              }
             >
               Mark all read
             </Button>
@@ -67,7 +87,14 @@ function BellMenu() {
                 <SkeletonBlock lines={6} />
               </div>
             ) : latest.error ? (
-              <EmptyState title="Couldn't load your notifications" actions={<Button size="sm" onClick={() => void latest.refetch()}>Try again</Button>} />
+              <EmptyState
+                title="Couldn't load your notifications"
+                actions={
+                  <Button size="sm" onClick={() => void latest.refetch()}>
+                    Try again
+                  </Button>
+                }
+              />
             ) : !latest.rows?.length ? (
               <EmptyState icon={<BellOff />} title="You're all caught up" />
             ) : (

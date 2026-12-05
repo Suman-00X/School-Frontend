@@ -29,7 +29,15 @@ export function SetupLayout() {
               { label: "Concession grants", to: P.concessionGrants, hidden: !can("finance.concessions.read") }
             ]
           },
-          { items: [{ label: "Settings", to: P.settings, hidden: !can("finance.settings.read") && !can("finance.paymentSettings.read") }] }
+          {
+            items: [
+              {
+                label: "Settings",
+                to: P.settings,
+                hidden: !can("finance.settings.read") && !can("finance.paymentSettings.read")
+              }
+            ]
+          }
         ]}
       >
         <Outlet />

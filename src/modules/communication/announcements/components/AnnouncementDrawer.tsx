@@ -2,10 +2,34 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
-import { Button, Card, Checkbox, DescriptionList, Drawer, Field, MultiSelect, roleLabel, SkeletonBlock, StackedBar, TextInput, Textarea, useToast, ErrorState } from "@/common/ui";
+import {
+  Button,
+  Card,
+  Checkbox,
+  DescriptionList,
+  Drawer,
+  Field,
+  MultiSelect,
+  roleLabel,
+  SkeletonBlock,
+  StackedBar,
+  TextInput,
+  Textarea,
+  useToast,
+  ErrorState
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { ChannelIcons, ChannelPicker } from "../../shared/components/ChannelPicker";
-import { CHANNEL_META, CHANNELS, CORE_AUDIENCE_ROLES, DELIVERY_META, MANAGER_AUDIENCE_ROLES, type AudienceRole, type Channel, type DeliveryStatus } from "../../shared/utils/channels";
+import {
+  CHANNEL_META,
+  CHANNELS,
+  CORE_AUDIENCE_ROLES,
+  DELIVERY_META,
+  MANAGER_AUDIENCE_ROLES,
+  type AudienceRole,
+  type Channel,
+  type DeliveryStatus
+} from "../../shared/utils/channels";
 import {
   ANNOUNCEMENTS_PATH,
   createAnnouncement,
@@ -24,7 +48,14 @@ import "./announcements.css";
 const TITLE_MAX = 200;
 const BODY_MAX = 5000;
 
-type Values = { title: string; body: string; roles: AudienceRole[]; classIds: string[]; sectionIds: string[]; channels: Channel[] };
+type Values = {
+  title: string;
+  body: string;
+  roles: AudienceRole[];
+  classIds: string[];
+  sectionIds: string[];
+  channels: Channel[];
+};
 
 const EMPTY: Values = { title: "", body: "", roles: [], classIds: [], sectionIds: [], channels: ["IN_APP"] };
 
@@ -55,7 +86,11 @@ function patchOf(before: AnnouncementInput, now: AnnouncementInput): Partial<Ann
   const out: Partial<AnnouncementInput> = {};
   if (now.title !== before.title) out.title = now.title;
   if (now.body !== before.body) out.body = now.body;
-  if (!same([...now.audience.roles].sort(), [...before.audience.roles].sort()) || !same(now.audience.classIds, before.audience.classIds) || !same(now.audience.sectionIds, before.audience.sectionIds))
+  if (
+    !same([...now.audience.roles].sort(), [...before.audience.roles].sort()) ||
+    !same(now.audience.classIds, before.audience.classIds) ||
+    !same(now.audience.sectionIds, before.audience.sectionIds)
+  )
     out.audience = now.audience;
   if (!same([...now.channels].sort(), [...before.channels].sort())) out.channels = now.channels;
   return out;
@@ -98,7 +133,10 @@ export function AnnouncementDrawer({
       </Drawer>
     );
   const a = detail.data;
-  if (canManage && isEditable(a)) return <Editor key={a.id + a.updatedAt} announcement={a} onClose={onClose} onPublish={onPublish} onDelete={onDelete} />;
+  if (canManage && isEditable(a))
+    return (
+      <Editor key={a.id + a.updatedAt} announcement={a} onClose={onClose} onPublish={onPublish} onDelete={onDelete} />
+    );
   return <AnnouncementView a={a} onClose={onClose} />;
 }
 
@@ -170,7 +208,8 @@ function Editor({
     }
   };
 
-  const toggleRole = (r: AudienceRole) => form.set("roles", values.roles.includes(r) ? values.roles.filter(x => x !== r) : [...values.roles, r]);
+  const toggleRole = (r: AudienceRole) =>
+    form.set("roles", values.roles.includes(r) ? values.roles.filter(x => x !== r) : [...values.roles, r]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -187,7 +226,9 @@ function Editor({
         announcement && (
           <span className="row" style={{ gap: 6 }}>
             <AnnouncementStatusBadge status={announcement.status} />
-            {announcement.status === "SCHEDULED" && announcement.publishAt && <span>Goes out {formatDateTime(announcement.publishAt)}. Edits are sent then.</span>}
+            {announcement.status === "SCHEDULED" && announcement.publishAt && (
+              <span>Goes out {formatDateTime(announcement.publishAt)}. Edits are sent then.</span>
+            )}
           </span>
         )
       }
@@ -195,7 +236,12 @@ function Editor({
       footer={
         <>
           {announcement && onDelete && (
-            <Button variant="ghost" className="announcement-delete" onClick={() => onDelete(announcement)} disabled={!!busy}>
+            <Button
+              variant="ghost"
+              className="announcement-delete"
+              onClick={() => onDelete(announcement)}
+              disabled={!!busy}
+            >
               Delete
             </Button>
           )}
@@ -209,13 +255,32 @@ function Editor({
       }
     >
       <form id="announcement-form" className="stack" onSubmit={submit} noValidate>
-        <TextInput label="Title" required autoFocus={!announcement} maxLength={TITLE_MAX} placeholder="e.g. School closed on Friday" {...form.text("title")} />
-        <Textarea label="Announcement" required rows={8} maxLength={BODY_MAX} hint={`${values.body.length} / ${BODY_MAX} characters · plain text`} {...form.text("body")} />
+        <TextInput
+          label="Title"
+          required
+          autoFocus={!announcement}
+          maxLength={TITLE_MAX}
+          placeholder="e.g. School closed on Friday"
+          {...form.text("title")}
+        />
+        <Textarea
+          label="Announcement"
+          required
+          rows={8}
+          maxLength={BODY_MAX}
+          hint={`${values.body.length} / ${BODY_MAX} characters · plain text`}
+          {...form.text("body")}
+        />
         <Field label="Who gets it" required error={errors.roles} hint="Everyone with these roles">
           <div className="stack-sm">
             <div className="audience-roles" role="group" aria-label="Audience">
               {CORE_AUDIENCE_ROLES.map(r => (
-                <Checkbox key={r} label={roleLabel(r)} checked={values.roles.includes(r)} onChange={() => toggleRole(r)} />
+                <Checkbox
+                  key={r}
+                  label={roleLabel(r)}
+                  checked={values.roles.includes(r)}
+                  onChange={() => toggleRole(r)}
+                />
               ))}
             </div>
             <div className="small muted" id="audience-managers">
@@ -223,7 +288,12 @@ function Editor({
             </div>
             <div className="audience-roles" role="group" aria-labelledby="audience-managers">
               {MANAGER_AUDIENCE_ROLES.map(r => (
-                <Checkbox key={r} label={roleLabel(r)} checked={values.roles.includes(r)} onChange={() => toggleRole(r)} />
+                <Checkbox
+                  key={r}
+                  label={roleLabel(r)}
+                  checked={values.roles.includes(r)}
+                  onChange={() => toggleRole(r)}
+                />
               ))}
             </div>
           </div>
@@ -238,7 +308,9 @@ function Editor({
             disabled={!family}
             noun="classes"
             placeholder={family ? "Whole school" : "For students and parents"}
-            hint={family ? "Leave empty for the whole school (current year)" : "Pick Student or Parent to narrow by class"}
+            hint={
+              family ? "Leave empty for the whole school (current year)" : "Pick Student or Parent to narrow by class"
+            }
             error={errors.classIds}
           />
           <MultiSelect
@@ -249,7 +321,9 @@ function Editor({
             disabled={!family}
             noun="sections"
             placeholder={family ? "Whole school" : "For students and parents"}
-            hint={family ? "Leave empty for the whole school (current year)" : "Pick Student or Parent to narrow by section"}
+            hint={
+              family ? "Leave empty for the whole school (current year)" : "Pick Student or Parent to narrow by section"
+            }
             error={errors.sectionIds}
           />
         </div>
@@ -262,7 +336,16 @@ function Editor({
 /* Every status (AUD-033), in delivery order; the four that always applied stay in the legend,
    the others (QUEUED, DELIVERED, STANDBY, NOT_NEEDED) join it when they have a count */
 const ALWAYS_SHOWN: DeliveryStatus[] = ["SENT", "PENDING", "FAILED", "SKIPPED"];
-const DELIVERY_ORDER: DeliveryStatus[] = ["DELIVERED", "SENT", "QUEUED", "PENDING", "STANDBY", "NOT_NEEDED", "SKIPPED", "FAILED"];
+const DELIVERY_ORDER: DeliveryStatus[] = [
+  "DELIVERED",
+  "SENT",
+  "QUEUED",
+  "PENDING",
+  "STANDBY",
+  "NOT_NEEDED",
+  "SKIPPED",
+  "FAILED"
+];
 const deliverySegments = (counts: Partial<Record<DeliveryStatus, number>>) =>
   DELIVERY_ORDER.filter(s => ALWAYS_SHOWN.includes(s) || (counts[s] ?? 0) > 0).map(s => ({
     key: s,
@@ -293,7 +376,12 @@ function AnnouncementView({ a, onClose }: { a: AnnouncementDetail; onClose: () =
           ]}
         />
         {a.status === "PUBLISHED" && (
-          <Card title="Delivery" subtitle={a.delivery ? `${a.delivery.recipients} recipient${a.delivery.recipients === 1 ? "" : "s"}` : undefined}>
+          <Card
+            title="Delivery"
+            subtitle={
+              a.delivery ? `${a.delivery.recipients} recipient${a.delivery.recipients === 1 ? "" : "s"}` : undefined
+            }
+          >
             {a.delivery && Object.keys(a.delivery.channels).length ? (
               <div className="stack">
                 {CHANNELS.filter(c => a.delivery!.channels[c]).map(c => {

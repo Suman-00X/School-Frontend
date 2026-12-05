@@ -159,7 +159,8 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { error
   }
 
   render() {
-    if (this.state.error) return <FullPageError error={this.state.error} onRetry={() => this.setState({ error: null })} />;
+    if (this.state.error)
+      return <FullPageError error={this.state.error} onRetry={() => this.setState({ error: null })} />;
     return this.props.children;
   }
 }

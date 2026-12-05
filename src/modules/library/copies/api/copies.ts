@@ -13,10 +13,14 @@ const invalidate = [COPIES_PATH, "/library/books", "/library/catalogue", "/libra
 
 /* Returns the new copies, with their accession numbers (an array) */
 export const useAddCopies = () =>
-  useApiMutation(({ bookId, ...body }: AddCopiesInput) => api.post<Copy[]>(`/library/books/${bookId}/copies`, body), { invalidate });
+  useApiMutation(({ bookId, ...body }: AddCopiesInput) => api.post<Copy[]>(`/library/books/${bookId}/copies`, body), {
+    invalidate
+  });
 
 export const useUpdateCopy = () =>
-  useApiMutation(({ id, ...body }: CopyChanges & { id: string }) => api.patch<Copy>(`${COPIES_PATH}/${id}`, body), { invalidate });
+  useApiMutation(({ id, ...body }: CopyChanges & { id: string }) => api.patch<Copy>(`${COPIES_PATH}/${id}`, body), {
+    invalidate
+  });
 
 /* A scanned accession number or barcode -> the copy (null when none has it) */
 export async function findCopy(code: string): Promise<Copy | null> {

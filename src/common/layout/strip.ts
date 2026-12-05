@@ -23,7 +23,9 @@ export function useStrip<T extends HTMLElement>(key: unknown) {
     if (!strip) return;
     const mark = () => {
       const max = strip.scrollWidth - strip.clientWidth;
-      const ends = [max > 1 && strip.scrollLeft > 1 && "start", max > 1 && strip.scrollLeft < max - 1 && "end"].filter(Boolean).join(" ");
+      const ends = [max > 1 && strip.scrollLeft > 1 && "start", max > 1 && strip.scrollLeft < max - 1 && "end"]
+        .filter(Boolean)
+        .join(" ");
       if (ends) strip.dataset.more = ends;
       else delete strip.dataset.more;
     };

@@ -52,7 +52,9 @@ export function TagInput({
       .filter(Boolean);
     if (!parts.length) return;
     const next = [...value];
-    for (const p of parts) if (!next.some(v => v.toLowerCase() === p.toLowerCase()) && (max === undefined || next.length < max)) next.push(p);
+    for (const p of parts)
+      if (!next.some(v => v.toLowerCase() === p.toLowerCase()) && (max === undefined || next.length < max))
+        next.push(p);
     change(next);
     setDraft("");
   };
@@ -69,7 +71,10 @@ export function TagInput({
 
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={id} className={fieldClassName}>
-      <div className={`tag-input${error ? " invalid" : ""}${disabled ? " is-disabled" : ""}`} onClick={() => document.getElementById(id)?.focus()}>
+      <div
+        className={`tag-input${error ? " invalid" : ""}${disabled ? " is-disabled" : ""}`}
+        onClick={() => document.getElementById(id)?.focus()}
+      >
         {value.map((v, i) => (
           <span key={v + i} className="chip">
             {v}

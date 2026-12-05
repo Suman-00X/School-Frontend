@@ -9,7 +9,11 @@ import { createSections, SECTIONS_PATH, type SectionInput } from "../api/section
 const VALID = /^[A-Z0-9]{1,5}$/;
 
 /* "a, b c;B" -> ["A", "B", "C", "B"]: order and repeats kept, so repeats can be pointed out */
-const tokens = (text: string) => text.toUpperCase().split(/[\s,;]+/).filter(Boolean);
+const tokens = (text: string) =>
+  text
+    .toUpperCase()
+    .split(/[\s,;]+/)
+    .filter(Boolean);
 
 type Item = { name: string; problem: string | null };
 
@@ -32,7 +36,11 @@ export function BulkSectionsDialog({
   const toast = useToast();
   /* Suggest the next three free letters */
   const [names, setNames] = useState(() =>
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(l => !existing.includes(l)).slice(0, 3).join(", ")
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      .split("")
+      .filter(l => !existing.includes(l))
+      .slice(0, 3)
+      .join(", ")
   );
   const [capacity, setCapacity] = useState("");
   /* The server's refusals, by section name (cleared when the names change) */
@@ -63,7 +71,11 @@ export function BulkSectionsDialog({
 
   const submit = () => {
     setFormError(null);
-    const rows: SectionInput[] = items.map(i => ({ classId: klass.id, sectionName: i.name, ...(cap ? { capacity: cap } : {}) }));
+    const rows: SectionInput[] = items.map(i => ({
+      classId: klass.id,
+      sectionName: i.name,
+      ...(cap ? { capacity: cap } : {})
+    }));
     mutation.mutate(rows, {
       onSuccess: res => {
         toast.success(res.message);
@@ -140,7 +152,12 @@ export function BulkSectionsDialog({
         <div className="section-preview" aria-label="Sections to create">
           {count ? (
             items.map((i, n) => (
-              <span key={`${i.name}-${n}`} className={`chip${i.problem ? " chip-danger" : ""}`} title={i.problem ?? undefined} style={{ paddingRight: 10 }}>
+              <span
+                key={`${i.name}-${n}`}
+                className={`chip${i.problem ? " chip-danger" : ""}`}
+                title={i.problem ?? undefined}
+                style={{ paddingRight: 10 }}
+              >
                 {klass.className} – {i.name}
               </span>
             ))

@@ -6,7 +6,18 @@ import { AuthContext, type AuthContextValue, type LoginResult, type Me, type Sta
 const ACCESS_REFETCH_MS = 2 * 60_000;
 
 /* The modules a school can be without (the platform switches them on per school) */
-const ADD_ON_MODULES = ["finance", "communication", "reports", "files", "library", "transport", "hostel", "hr", "inventory", "helpdesk"];
+const ADD_ON_MODULES = [
+  "finance",
+  "communication",
+  "reports",
+  "files",
+  "library",
+  "transport",
+  "hostel",
+  "hr",
+  "inventory",
+  "helpdesk"
+];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -133,15 +144,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const keys = useMemo(() => {
     const set = new Set<string>();
-    for (const m of access?.modules ?? [])
-      for (const r of m.resources) for (const p of r.permissions) set.add(p.key);
+    for (const m of access?.modules ?? []) for (const r of m.resources) for (const p of r.permissions) set.add(p.key);
     return set;
   }, [access]);
 
-  const owners = useMemo(
-    () => new Set((access?.modules ?? []).filter(m => m.owner).map(m => m.module)),
-    [access]
-  );
+  const owners = useMemo(() => new Set((access?.modules ?? []).filter(m => m.owner).map(m => m.module)), [access]);
 
   const enabledModules = access?.enabledModules ?? null;
 
@@ -163,7 +170,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       reloadAccess: loadAccess,
       reloadMe: loadMe
     }),
-    [status, session, me, access, endedMessage, bootError, boot, keys, owners, enabledModules, signIn, signOut, loadAccess, loadMe]
+    [
+      status,
+      session,
+      me,
+      access,
+      endedMessage,
+      bootError,
+      boot,
+      keys,
+      owners,
+      enabledModules,
+      signIn,
+      signOut,
+      loadAccess,
+      loadMe
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

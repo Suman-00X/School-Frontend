@@ -6,7 +6,17 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type Column } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { checkIntegrity, PUBLICATION_STATUS_LABELS, PUBLICATION_STATUS_TONES, publish, publishVersion, withdraw, type Integrity, type Publication, type Source } from "../api/reportCards";
+import {
+  checkIntegrity,
+  PUBLICATION_STATUS_LABELS,
+  PUBLICATION_STATUS_TONES,
+  publish,
+  publishVersion,
+  withdraw,
+  type Integrity,
+  type Publication,
+  type Source
+} from "../api/reportCards";
 
 /* Every query this page shows that publishing changes */
 const RESULT_QUERY_PREFIXES = ["/academics/exams", "/academics/assessment-schemes", "/academics/report-cards"];
@@ -37,7 +47,8 @@ export function PublicationPanel({
 
   const refresh = () =>
     qc.invalidateQueries({
-      predicate: q => typeof q.queryKey[0] === "string" && RESULT_QUERY_PREFIXES.some(p => (q.queryKey[0] as string).startsWith(p))
+      predicate: q =>
+        typeof q.queryKey[0] === "string" && RESULT_QUERY_PREFIXES.some(p => (q.queryKey[0] as string).startsWith(p))
     });
 
   const run = async (kind: "publish" | "version" | "withdraw", fn: () => Promise<{ message: string }>) => {
@@ -153,7 +164,11 @@ export function PublicationPanel({
               const c = checks[v.version];
               if (c && c !== "checking")
                 return c.intact ? (
-                  <span className="row nowrap rc-intact" style={{ gap: 4 }} title={`All ${c.expected} report cards match their seals`}>
+                  <span
+                    className="row nowrap rc-intact"
+                    style={{ gap: 4 }}
+                    title={`All ${c.expected} report cards match their seals`}
+                  >
                     <ShieldCheck size={15} /> Intact ({c.verified}/{c.expected})
                   </span>
                 ) : (
@@ -166,7 +181,13 @@ export function PublicationPanel({
                   </span>
                 );
               return (
-                <Button size="sm" variant="ghost" icon={<ShieldCheck />} loading={c === "checking"} onClick={() => void check(v)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<ShieldCheck />}
+                  loading={c === "checking"}
+                  onClick={() => void check(v)}
+                >
                   Check integrity
                 </Button>
               );
@@ -196,15 +217,32 @@ export function PublicationPanel({
             <div className="row">
               {published ? (
                 <>
-                  <Button icon={<EyeOff />} loading={busy === "withdraw"} disabled={!!busy} onClick={() => void doWithdraw()}>
+                  <Button
+                    icon={<EyeOff />}
+                    loading={busy === "withdraw"}
+                    disabled={!!busy}
+                    onClick={() => void doWithdraw()}
+                  >
                     Withdraw
                   </Button>
-                  <Button variant="primary" icon={<RefreshCw />} loading={busy === "version"} disabled={!!busy} onClick={() => void doVersion()}>
+                  <Button
+                    variant="primary"
+                    icon={<RefreshCw />}
+                    loading={busy === "version"}
+                    disabled={!!busy}
+                    onClick={() => void doVersion()}
+                  >
                     Publish new version
                   </Button>
                 </>
               ) : (
-                <Button variant="primary" icon={<Megaphone />} loading={busy === "publish"} disabled={!!busy} onClick={() => void doPublish()}>
+                <Button
+                  variant="primary"
+                  icon={<Megaphone />}
+                  loading={busy === "publish"}
+                  disabled={!!busy}
+                  onClick={() => void doPublish()}
+                >
                   Publish results
                 </Button>
               )}
@@ -221,7 +259,11 @@ export function PublicationPanel({
           error={versions.error}
           onRetry={() => void versions.refetch()}
           empty={
-            <EmptyState icon={<Megaphone />} title="Never published" message={`Versions appear here once ${source.name} results are published.`} />
+            <EmptyState
+              icon={<Megaphone />}
+              title="Never published"
+              message={`Versions appear here once ${source.name} results are published.`}
+            />
           }
         />
       </Card>

@@ -159,7 +159,9 @@ export default function SignInPage() {
       subtitle={subtitle}
       footer={
         <>
-          <Link to={linkedSchool ? `/forgot-password?school=${encodeURIComponent(linkedSchool)}` : "/forgot-password"}>Forgot password?</Link>
+          <Link to={linkedSchool ? `/forgot-password?school=${encodeURIComponent(linkedSchool)}` : "/forgot-password"}>
+            Forgot password?
+          </Link>
           <Link to="/first-sign-in">Got a first sign-in slip?</Link>
           <button type="button" className="btn btn-link" onClick={() => setShowHelp(true)}>
             First time here?
@@ -190,8 +192,20 @@ export default function SignInPage() {
               {...form.text("email")}
               error={form.errors.email ?? form.errors.username}
             />
-            <PasswordInput label="Password" required maxLength={128} autoComplete="current-password" {...form.text("password")} />
-            <Button type="submit" variant="primary" block loading={busy === "form"} disabled={waiting || !values.email.trim() || !values.password}>
+            <PasswordInput
+              label="Password"
+              required
+              maxLength={128}
+              autoComplete="current-password"
+              {...form.text("password")}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              block
+              loading={busy === "form"}
+              disabled={waiting || !values.email.trim() || !values.password}
+            >
               {waiting ? `Try again in ${formatWait(cooldown.secondsLeft)}` : "Sign in"}
             </Button>
           </form>
@@ -201,19 +215,25 @@ export default function SignInPage() {
         <MobileSignIn key="mobile" onSignedIn={finish} onStepChange={setMobileStep} />
       )}
 
-      <Dialog open={showHelp} onClose={() => setShowHelp(false)} title="First time here?" footer={<Button onClick={() => setShowHelp(false)}>Close</Button>}>
+      <Dialog
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        title="First time here?"
+        footer={<Button onClick={() => setShowHelp(false)}>Close</Button>}
+      >
         <div className="stack-sm">
           <p>
-            <strong>Students and parents:</strong> open the <em>Mobile number</em> tab and sign in with the code we send by SMS to the
-            number the school has for you. No password needed.
+            <strong>Students and parents:</strong> open the <em>Mobile number</em> tab and sign in with the code we send
+            by SMS to the number the school has for you. No password needed.
           </p>
           <p>
-            <strong>Got a slip from the school office?</strong> <Link to="/first-sign-in">Use it here</Link>: enter its username and
-            one-time code, then choose your password.
+            <strong>Got a slip from the school office?</strong> <Link to="/first-sign-in">Use it here</Link>: enter its
+            username and one-time code, then choose your password.
           </p>
           <p>
-            <strong>With an email:</strong> ask the school office to send you an invitation email, then use its link to set your password.
-            If the invitation has expired, <Link to="/forgot-password">request a password link</Link> instead.
+            <strong>With an email:</strong> ask the school office to send you an invitation email, then use its link to
+            set your password. If the invitation has expired, <Link to="/forgot-password">request a password link</Link>{" "}
+            instead.
           </p>
         </div>
       </Dialog>

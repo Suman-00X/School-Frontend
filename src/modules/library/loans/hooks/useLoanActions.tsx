@@ -15,7 +15,9 @@ export type LoanAction = { id: string; label: string; icon: ReactNode; run: () =
    const { actionsFor, dialogs } = useLoanActions(); … {dialogs} */
 export type LoanActionKind = "return" | "renew" | "pay" | "waive" | "found";
 
-export function useLoanActions({ onDone }: { onDone?: (loan: Loan, kind: LoanActionKind, message: string) => void } = {}) {
+export function useLoanActions({
+  onDone
+}: { onDone?: (loan: Loan, kind: LoanActionKind, message: string) => void } = {}) {
   const { can } = useAuth();
   const toast = useToast();
   const renew = useRenew();
@@ -35,10 +37,24 @@ export function useLoanActions({ onDone }: { onDone?: (loan: Loan, kind: LoanAct
   const actionsFor = (loan: Loan): LoanAction[] => {
     const owes = loan.fineOutstanding > 0;
     const out: (LoanAction | false)[] = [
-      circulate && loan.status === "ISSUED" && { id: "return", label: "Return", icon: <Undo2 />, run: () => setOpen({ kind: "return", loan }) },
-      circulate && loan.status === "ISSUED" && { id: "renew", label: "Renew", icon: <RotateCw />, run: () => doRenew(loan) },
-      circulate && loan.status === "LOST" && { id: "found", label: "Record found", icon: <SearchCheck />, run: () => setOpen({ kind: "found", loan }) },
-      circulate && owes && { id: "pay", label: "Collect fine", icon: <HandCoins />, run: () => setOpen({ kind: "pay", loan }) },
+      circulate &&
+        loan.status === "ISSUED" && {
+          id: "return",
+          label: "Return",
+          icon: <Undo2 />,
+          run: () => setOpen({ kind: "return", loan })
+        },
+      circulate &&
+        loan.status === "ISSUED" && { id: "renew", label: "Renew", icon: <RotateCw />, run: () => doRenew(loan) },
+      circulate &&
+        loan.status === "LOST" && {
+          id: "found",
+          label: "Record found",
+          icon: <SearchCheck />,
+          run: () => setOpen({ kind: "found", loan })
+        },
+      circulate &&
+        owes && { id: "pay", label: "Collect fine", icon: <HandCoins />, run: () => setOpen({ kind: "pay", loan }) },
       waive && owes && { id: "waive", label: "Waive fine", icon: <Ban />, run: () => setOpen({ kind: "waive", loan }) }
     ];
     return out.filter(Boolean) as LoanAction[];

@@ -14,8 +14,11 @@ type CancelInput = ApiBody<"/library/holds/{holdId}/cancellation", "post">;
 
 export const useHold = (holdId: string | null) => useApiGet<Hold>(holdId ? `${HOLDS_PATH}/${holdId}` : null);
 
-export const usePlaceHold = () =>
-  useApiMutation((body: HoldInput) => api.post<Hold>(HOLDS_PATH, body), { invalidate });
+export const usePlaceHold = () => useApiMutation((body: HoldInput) => api.post<Hold>(HOLDS_PATH, body), { invalidate });
 
 export const useCancelHold = () =>
-  useApiMutation(({ id, reason }: CancelInput & { id: string }) => api.post<Hold>(`${HOLDS_PATH}/${id}/cancellation`, reason ? { reason } : {}), { invalidate });
+  useApiMutation(
+    ({ id, reason }: CancelInput & { id: string }) =>
+      api.post<Hold>(`${HOLDS_PATH}/${id}/cancellation`, reason ? { reason } : {}),
+    { invalidate }
+  );

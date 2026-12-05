@@ -39,11 +39,14 @@ export function FormatEditor() {
   /* With unsaved changes the app asks before showing another format (the editor's useUnsavedGuard) */
   const choose = (next: string) => {
     if (next === type) return;
-    setSearch(prev => {
-      const params = new URLSearchParams(prev);
-      params.set("format", next);
-      return params;
-    }, { replace: true });
+    setSearch(
+      prev => {
+        const params = new URLSearchParams(prev);
+        params.set("format", next);
+        return params;
+      },
+      { replace: true }
+    );
   };
 
   return (
@@ -94,7 +97,8 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
     enabled: !!debounced?.html.trim(),
     placeholderData: keepPreviousData,
     retry: false,
-    queryFn: async ({ signal }) => (await previewFormat(type, { ...debounced!, ...(studentId && { studentId }) }, signal)).data.html
+    queryFn: async ({ signal }) =>
+      (await previewFormat(type, { ...debounced!, ...(studentId && { studentId }) }, signal)).data.html
   });
 
   /* While the format has an error, keep showing the last good render */
@@ -103,7 +107,12 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
 
   /* The text each field inserts: a list's field is {{field}}, used inside {{#each list}} */
   const insertText = useMemo(
-    () => new Map((format.data?.placeholders ?? []).flatMap(group => group.fields.map(f => [f.key, f.insert ?? `{{${f.key}}}`] as const))),
+    () =>
+      new Map(
+        (format.data?.placeholders ?? []).flatMap(group =>
+          group.fields.map(f => [f.key, f.insert ?? `{{${f.key}}}`] as const)
+        )
+      ),
     [format.data?.placeholders]
   );
   const fields = useMemo(
@@ -199,7 +208,12 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
               </Button>
             )}
             {canManage && (
-              <Button variant="primary" icon={<Save />} disabled={!dirty || !draft.html.trim()} onClick={() => setSaving(true)}>
+              <Button
+                variant="primary"
+                icon={<Save />}
+                disabled={!dirty || !draft.html.trim()}
+                onClick={() => setSaving(true)}
+              >
                 Save as version {inUse.version + 1}
               </Button>
             )}
@@ -242,14 +256,21 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
             <p className="small muted cert-editor-help">
               Fields are written <code>{"{{student.name}}"}</code>; show a part only when a field has a value with{" "}
               <code>{"{{#if student.pen}}…{{else}}…{{/if}}"}</code>; repeat a part for each item of a list with{" "}
-              <code>{"{{#each report.subjects}}{{name}}{{/each}}"}</code>. Images and fonts must be embedded (data: URLs) or use{" "}
-              <code>{"{{school.logo}}"}</code>; nothing is loaded from the internet and scripts don't run. Layout and text only: scripts, links,
-              forms, meta tags and images or styles from the internet are refused when you preview or save.
+              <code>{"{{#each report.subjects}}{{name}}{{/each}}"}</code>. Images and fonts must be embedded (data:
+              URLs) or use <code>{"{{school.logo}}"}</code>; nothing is loaded from the internet and scripts don't run.
+              Layout and text only: scripts, links, forms, meta tags and images or styles from the internet are refused
+              when you preview or save.
             </p>
           </div>
           <div className="cert-editor-preview">
             <div className="cert-editor-bar">
-              <StudentSelect label={undefined} value={studentId} onChange={e => setStudentId(e.target.value)} placeholder="Sample details" className="select-sm" />
+              <StudentSelect
+                label={undefined}
+                value={studentId}
+                onChange={e => setStudentId(e.target.value)}
+                placeholder="Sample details"
+                className="select-sm"
+              />
             </div>
             <CertificatePreview
               html={preview.error ? lastGood : (preview.data ?? null)}
@@ -273,7 +294,16 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
           setSaving(false);
         }}
       />
-      <VersionsDrawer open={history} onClose={() => setHistory(false)} type={type} inUse={inUse.version} canManage={canManage} dirty={dirty} onOpen={openVersion} onRestored={load} />
+      <VersionsDrawer
+        open={history}
+        onClose={() => setHistory(false)}
+        type={type}
+        inUse={inUse.version}
+        canManage={canManage}
+        dirty={dirty}
+        onOpen={openVersion}
+        onRestored={load}
+      />
     </>
   );
 }

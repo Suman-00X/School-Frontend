@@ -12,7 +12,19 @@ const METHODS: Method[] = ["CASH", "CHEQUE", "UPI", "BANK_TRANSFER"];
 
 /* FI-11 "Pay back": the student's credit paid to the family, a refund like any other
    (request, approval or the limit, number, refund receipt, ledger entry: D-63) */
-export function PayBackCreditDialog({ studentId, studentName, credit, open, onClose }: { studentId: string; studentName: string; credit: number; open: boolean; onClose: () => void }) {
+export function PayBackCreditDialog({
+  studentId,
+  studentName,
+  credit,
+  open,
+  onClose
+}: {
+  studentId: string;
+  studentName: string;
+  credit: number;
+  open: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const money = useMoney();
   const outcome = useRefundOutcome();
@@ -34,13 +46,20 @@ export function PayBackCreditDialog({ studentId, studentName, credit, open, onCl
     if (amount === null || amount <= 0) errors.amount = "Enter an amount";
     else if (hasTooManyDecimals(form.values.amount)) errors.amount = "At most 2 decimals";
     else if (amount > credit) errors.amount = `At most the credit, ${money(credit)}`;
-    if (needsRef && !form.values.reference.trim()) errors.reference = "Enter the cheque number or transaction reference";
+    if (needsRef && !form.values.reference.trim())
+      errors.reference = "Enter the cheque number or transaction reference";
     if (!form.values.reason.trim()) errors.reason = "Write a reason";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       return;
     }
-    const body = { studentId, amount: amount!, method, reason: form.values.reason.trim(), reference: needsRef ? form.values.reference.trim() : undefined };
+    const body = {
+      studentId,
+      amount: amount!,
+      method,
+      reason: form.values.reason.trim(),
+      reference: needsRef ? form.values.reference.trim() : undefined
+    };
     payBack.mutate(
       { ...body, idempotencyKey: keyFor(body) },
       {

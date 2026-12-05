@@ -4,7 +4,15 @@ import { useRuns, type RunKind } from "../api/scheduling";
 import { AgentBadge, RunStatusBadge } from "./RunBits";
 
 /* The latest runs of the header's year, newest first; one opens on click */
-export function RecentDrafts({ kind, current, onOpen }: { kind: RunKind; current?: string; onOpen: (runId: string) => void }) {
+export function RecentDrafts({
+  kind,
+  current,
+  onOpen
+}: {
+  kind: RunKind;
+  current?: string;
+  onOpen: (runId: string) => void;
+}) {
   const runs = useRuns({ kind, limit: 10 });
   return (
     <Card flush title="Recent drafts" subtitle="Generated here or by an AI agent">
@@ -22,7 +30,12 @@ export function RecentDrafts({ kind, current, onOpen }: { kind: RunKind; current
         <ul className="sch-runs">
           {runs.data.map(r => (
             <li key={r.id}>
-              <button type="button" className={`sch-run${r.id === current ? " is-current" : ""}`} onClick={() => onOpen(r.id)} aria-current={r.id === current || undefined}>
+              <button
+                type="button"
+                className={`sch-run${r.id === current ? " is-current" : ""}`}
+                onClick={() => onOpen(r.id)}
+                aria-current={r.id === current || undefined}
+              >
                 <span className="row" style={{ gap: 6 }}>
                   <RunStatusBadge run={r} />
                   <AgentBadge run={r} />

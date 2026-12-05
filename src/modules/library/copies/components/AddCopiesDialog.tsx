@@ -31,7 +31,8 @@ export function AddCopiesDialog({ open, book, onClose }: { open: boolean; book: 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (!isWhole(values.count) || Number(values.count) < 1 || Number(values.count) > 100) errs.count = "must be 1 to 100";
+    if (!isWhole(values.count) || Number(values.count) < 1 || Number(values.count) > 100)
+      errs.count = "must be 1 to 100";
     if (values.price.trim() && !isMoney(values.price)) errs.price = "must be an amount with at most 2 decimals";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -109,8 +110,20 @@ export function AddCopiesDialog({ open, book, onClose }: { open: boolean; book: 
     >
       <form id="add-copies-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="How many" required autoFocus inputMode="numeric" {...form.text("count")} hint="1 to 100; each gets its own accession number" />
-          <TextInput label={`Price each (${currency})`} inputMode="decimal" {...form.text("price")} hint="Caps late fines and sets the lost charge" />
+          <TextInput
+            label="How many"
+            required
+            autoFocus
+            inputMode="numeric"
+            {...form.text("count")}
+            hint="1 to 100; each gets its own accession number"
+          />
+          <TextInput
+            label={`Price each (${currency})`}
+            inputMode="decimal"
+            {...form.text("price")}
+            hint="Caps late fines and sets the lost charge"
+          />
           <TextInput label="Acquired on" type="date" max={todayIso()} {...form.text("acquiredOn")} />
           <TextInput label="Source" maxLength={200} placeholder="Vendor or donor" {...form.text("source")} />
           <Select

@@ -1,9 +1,27 @@
 import { useState } from "react";
 import { GitCompare } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Select, StatTile, StatTiles, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Select,
+  StatTile,
+  StatTiles,
+  type Column
+} from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { RESULT_LABELS, sourcePaths, type ChangeStatus, type Comparison, type Publication, type Source } from "../api/reportCards";
+import {
+  RESULT_LABELS,
+  sourcePaths,
+  type ChangeStatus,
+  type Comparison,
+  type Publication,
+  type Source
+} from "../api/reportCards";
 
 const STATUS_LABELS: Record<ChangeStatus, string> = {
   CHANGED: "Changed",
@@ -11,7 +29,12 @@ const STATUS_LABELS: Record<ChangeStatus, string> = {
   NOT_PUBLISHED: "Not in the published version",
   NO_LONGER_LISTED: "No longer in the results"
 };
-const STATUS_TONES = { CHANGED: "warning", UNCHANGED: "neutral", NOT_PUBLISHED: "info", NO_LONGER_LISTED: "danger" } as const;
+const STATUS_TONES = {
+  CHANGED: "warning",
+  UNCHANGED: "neutral",
+  NOT_PUBLISHED: "info",
+  NO_LONGER_LISTED: "danger"
+} as const;
 
 const FIELD_LABELS: Record<string, string> = {
   result: "Result",
@@ -45,12 +68,28 @@ const VALUE_LABELS: Record<string, string> = {
   EXEMPT: "exempt"
 };
 const show = (v: unknown) =>
-  v === null || v === undefined ? "—" : typeof v === "boolean" ? (v ? "yes" : "no") : typeof v === "string" ? (VALUE_LABELS[v] ?? v) : String(v);
+  v === null || v === undefined
+    ? "—"
+    : typeof v === "boolean"
+      ? v
+        ? "yes"
+        : "no"
+      : typeof v === "string"
+        ? (VALUE_LABELS[v] ?? v)
+        : String(v);
 
 type Row = Comparison["students"][number];
 
 /* AC-15 Changes since publishing: live results against a published version, student by student */
-export function ChangesPanel({ source, sectionId, versions }: { source: Source; sectionId: string; versions: Publication[] }) {
+export function ChangesPanel({
+  source,
+  sectionId,
+  versions
+}: {
+  source: Source;
+  sectionId: string;
+  versions: Publication[];
+}) {
   const [version, setVersion] = useState("");
   const [status, setStatus] = useState<ChangeStatus | "">("CHANGED");
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -105,7 +144,8 @@ export function ChangesPanel({ source, sectionId, versions }: { source: Source; 
           <div className="rc-changes">
             {list.map(c => (
               <div key={c.field} className="small">
-                <span className="muted">{fieldLabel(c.field)}:</span> {show(c.published)} → <strong>{show(c.live)}</strong>
+                <span className="muted">{fieldLabel(c.field)}:</span> {show(c.published)} →{" "}
+                <strong>{show(c.live)}</strong>
               </div>
             ))}
             {s.changes.length > 2 && (
@@ -130,7 +170,12 @@ export function ChangesPanel({ source, sectionId, versions }: { source: Source; 
           hint="Differ from the published card"
           hintTone={sm?.changed ? "warn" : undefined}
         />
-        <StatTile label="Unchanged" loading={!sm} value={sm?.unchanged} hint={sm ? `of ${sm.students} students` : undefined} />
+        <StatTile
+          label="Unchanged"
+          loading={!sm}
+          value={sm?.unchanged}
+          hint={sm ? `of ${sm.students} students` : undefined}
+        />
         <StatTile label="Not published" loading={!sm} value={sm?.notPublished} hint="New since that version" />
         <StatTile label="No longer listed" loading={!sm} value={sm?.noLongerListed} hint="Published, now gone" />
       </StatTiles>
@@ -145,7 +190,8 @@ export function ChangesPanel({ source, sectionId, versions }: { source: Source; 
             options={versions.map(v => ({
               value: String(v.version),
               label: `Version ${v.version}`,
-              description: v.status === "CURRENT" ? "On the portal" : v.status === "WITHDRAWN" ? "Withdrawn" : "Replaced"
+              description:
+                v.status === "CURRENT" ? "On the portal" : v.status === "WITHDRAWN" ? "Withdrawn" : "Replaced"
             }))}
           />
           <Select

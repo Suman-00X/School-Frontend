@@ -75,7 +75,11 @@ export default function FeeStructuresPage() {
                 </div>
               )
             },
-            { key: "class", header: "Class", render: s => s.class?.className ?? <span className="muted">Every class</span> },
+            {
+              key: "class",
+              header: "Class",
+              render: s => s.class?.className ?? <span className="muted">Every class</span>
+            },
             {
               key: "totalAmount",
               header: "Annual total",

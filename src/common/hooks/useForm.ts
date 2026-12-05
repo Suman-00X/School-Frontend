@@ -44,32 +44,39 @@ export function useForm<T extends Values>(initial: T) {
     name: key,
     value: (values[key] ?? "") as string,
     error: errors[key],
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(key, e.target.value as T[typeof key])
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      set(key, e.target.value as T[typeof key])
   });
 
-  const setServerErrors = useCallback((err: unknown, fieldMap: Record<string, string> = {}) => {
-    if (isApiError(err) && err.isValidation && err.details.length) {
-      const mapped: Record<string, string> = {};
-      const unplaced: string[] = [];
-      for (const d of err.details) {
-        const field = fieldMap[d.field] ?? d.field;
-        if (field) mapped[field] ??= d.message;
-        else unplaced.push(d.message);
+  const setServerErrors = useCallback(
+    (err: unknown, fieldMap: Record<string, string> = {}) => {
+      if (isApiError(err) && err.isValidation && err.details.length) {
+        const mapped: Record<string, string> = {};
+        const unplaced: string[] = [];
+        for (const d of err.details) {
+          const field = fieldMap[d.field] ?? d.field;
+          if (field) mapped[field] ??= d.message;
+          else unplaced.push(d.message);
+        }
+        setErrors(mapped);
+        setFormError(unplaced.length ? unplaced.join("; ") : "Please correct the highlighted fields.");
+        return;
       }
-      setErrors(mapped);
-      setFormError(unplaced.length ? unplaced.join("; ") : "Please correct the highlighted fields.");
-      return;
-    }
-    /* The same wording as toasts: the API's message for 4xx, never server text for 5xx, and the
+      /* The same wording as toasts: the API's message for 4xx, never server text for 5xx, and the
        cause for offline, unreachable and timed-out saves */
-    setFormError(errorMessage(err));
-  }, [setErrors]);
+      setFormError(errorMessage(err));
+    },
+    [setErrors]
+  );
 
-  const reset = useCallback((next?: T) => {
-    setValues(next ?? initialValues);
-    setErrorState({});
-    setFormError(null);
-  }, [initialValues]);
+  const reset = useCallback(
+    (next?: T) => {
+      setValues(next ?? initialValues);
+      setErrorState({});
+      setFormError(null);
+    },
+    [initialValues]
+  );
 
   return { values, setValues, set, text, errors, setErrors, formError, setFormError, setServerErrors, reset };
 }
@@ -88,6 +95,7 @@ export function changedFields<T extends Values>(original: Partial<T>, current: T
 /* Strip empty strings so optional fields are left out of POST bodies */
 export function compact<T extends Values>(obj: T): Partial<T> {
   const out: Partial<T> = {};
-  for (const [k, v] of Object.entries(obj)) if (v !== "" && v !== undefined && v !== null) out[k as keyof T] = v as T[keyof T];
+  for (const [k, v] of Object.entries(obj))
+    if (v !== "" && v !== undefined && v !== null) out[k as keyof T] = v as T[keyof T];
   return out;
 }

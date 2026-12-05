@@ -26,7 +26,8 @@ export type KeysInput = ApiBody<"/finance/payment-settings", "put">;
 
 export const PAYMENT_SETTINGS_PATH = "/finance/payment-settings";
 
-export const usePaymentSettings = (enabled: boolean) => useApiGet<PaymentSettings>(PAYMENT_SETTINGS_PATH, undefined, { enabled });
+export const usePaymentSettings = (enabled: boolean) =>
+  useApiGet<PaymentSettings>(PAYMENT_SETTINGS_PATH, undefined, { enabled });
 export const saveKeys = (body: KeysInput) => api.put<PaymentSettings>(PAYMENT_SETTINGS_PATH, body);
 export const removeKeys = () => api.delete<PaymentSettings>(PAYMENT_SETTINGS_PATH);
 export const testConnection = () => api.post<PaymentSettings>(`${PAYMENT_SETTINGS_PATH}/connection-test`);

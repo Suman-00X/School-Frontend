@@ -15,7 +15,12 @@ export function ModuleTabs({ module }: { module: NavModule }) {
       {module.tabs.map(t => {
         const current = active?.tab.to === t.to;
         return (
-          <Link key={t.to} to={tabTarget(t, can)} className={`header-tab${current ? " active" : ""}`} aria-current={current ? "page" : undefined}>
+          <Link
+            key={t.to}
+            to={tabTarget(t, can)}
+            className={`header-tab${current ? " active" : ""}`}
+            aria-current={current ? "page" : undefined}
+          >
             {t.label}
           </Link>
         );

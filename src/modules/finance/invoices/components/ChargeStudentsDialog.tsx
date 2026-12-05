@@ -28,7 +28,8 @@ export function ChargeStudentsDialog({ onClose, studentId }: { onClose: () => vo
   const charge = useInvoiceMutation(chargeStudents);
 
   const total = useMemo(() => lines.reduce((sum, l) => sum + (parseAmount(l.amount) ?? 0), 0), [lines]);
-  const setLine = (key: number, changes: Partial<Line>) => setLines(ls => ls.map(l => (l.key === key ? { ...l, ...changes } : l)));
+  const setLine = (key: number, changes: Partial<Line>) =>
+    setLines(ls => ls.map(l => (l.key === key ? { ...l, ...changes } : l)));
 
   const submit = () => {
     setError(null);
@@ -78,7 +79,8 @@ export function ChargeStudentsDialog({ onClose, studentId }: { onClose: () => vo
             Cancel
           </Button>
           <Button variant="primary" loading={charge.isPending} onClick={submit}>
-            Issue {studentIds.length > 1 ? `${studentIds.length} invoices` : "invoice"} · {money(total * Math.max(studentIds.length, 1))}
+            Issue {studentIds.length > 1 ? `${studentIds.length} invoices` : "invoice"} ·{" "}
+            {money(total * Math.max(studentIds.length, 1))}
           </Button>
         </>
       }
@@ -141,7 +143,10 @@ export function ChargeStudentsDialog({ onClose, studentId }: { onClose: () => vo
               icon={<Plus />}
               disabled={lines.length >= 20}
               onClick={() =>
-                setLines(ls => [...ls, { key: Math.max(...ls.map(x => x.key)) + 1, feeHeadId: "", amount: "", description: "" }])
+                setLines(ls => [
+                  ...ls,
+                  { key: Math.max(...ls.map(x => x.key)) + 1, feeHeadId: "", amount: "", description: "" }
+                ])
               }
             >
               Add a line

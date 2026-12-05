@@ -5,7 +5,15 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, PageIntro, Select, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { FOLLOW_UPS_PATH, FOLLOW_UP_STATUSES, FOLLOW_UP_STATUS_OF, KIND_OF, SEVERITY_OF, personName, type FollowUp } from "../api/behaviour";
+import {
+  FOLLOW_UPS_PATH,
+  FOLLOW_UP_STATUSES,
+  FOLLOW_UP_STATUS_OF,
+  KIND_OF,
+  SEVERITY_OF,
+  personName,
+  type FollowUp
+} from "../api/behaviour";
 import { RemarkDrawer } from "./RemarkDrawer";
 
 const WHOSE = [
@@ -16,7 +24,10 @@ const WHOSE = [
 const WHEN = [{ value: "true", label: "Overdue only" }];
 
 /* A filter's default can't be "" (an empty value falls back to the default), hence ANY */
-const STATUS_FILTER = [...FOLLOW_UP_STATUSES.map(s => ({ value: s.value as string, label: s.label })), { value: "ANY", label: "Any status" }];
+const STATUS_FILTER = [
+  ...FOLLOW_UP_STATUSES.map(s => ({ value: s.value as string, label: s.label })),
+  { value: "ANY", label: "Any status" }
+];
 
 /* AC-18 › Follow-ups: the year's follow-up actions, open and overdue first. Teachers start with
    their own (assigned to them); management with everyone's. Opening one opens its entry. */
@@ -72,7 +83,9 @@ export function FollowUpsTab() {
         f.remark ? (
           <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
             <Badge tone={KIND_OF[f.remark.kind].tone}>{KIND_OF[f.remark.kind].label}</Badge>
-            {f.remark.severity && <Badge tone={SEVERITY_OF[f.remark.severity].tone}>{SEVERITY_OF[f.remark.severity].label}</Badge>}
+            {f.remark.severity && (
+              <Badge tone={SEVERITY_OF[f.remark.severity].tone}>{SEVERITY_OF[f.remark.severity].label}</Badge>
+            )}
             <span className="nowrap small">
               {f.remark.category?.label} · {formatDate(f.remark.occurredOn)}
             </span>
@@ -82,18 +95,51 @@ export function FollowUpsTab() {
         )
     },
     { key: "assignee", header: "Assigned to", render: f => <span className="nowrap">{personName(f.assignee)}</span> },
-    { key: "status", header: "Status", render: f => <Badge tone={FOLLOW_UP_STATUS_OF[f.status].tone}>{FOLLOW_UP_STATUS_OF[f.status].label}</Badge> },
-    { key: "shared", header: "Family", render: f => (f.sharedWithFamily ? <Badge tone="info">Shared</Badge> : <span className="small muted">Staff only</span>) }
+    {
+      key: "status",
+      header: "Status",
+      render: f => <Badge tone={FOLLOW_UP_STATUS_OF[f.status].tone}>{FOLLOW_UP_STATUS_OF[f.status].label}</Badge>
+    },
+    {
+      key: "shared",
+      header: "Family",
+      render: f =>
+        f.sharedWithFamily ? <Badge tone="info">Shared</Badge> : <span className="small muted">Staff only</span>
+    }
   ];
 
   return (
     <>
-      <PageIntro>Follow-up actions on behaviour entries: open and overdue first. Open one to mark it done, add the outcome or read the entry.</PageIntro>
+      <PageIntro>
+        Follow-up actions on behaviour entries: open and overdue first. Open one to mark it done, add the outcome or
+        read the entry.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
-          <Select label="Whose" className="select-sm" required value={params.whose} onChange={e => setParam("whose", e.target.value)} options={WHOSE} />
-          <Select label="Status" className="select-sm" required value={params.status} onChange={e => setParam("status", e.target.value)} options={STATUS_FILTER} />
-          <Select label="Due" className="select-sm" value={params.overdue} onChange={e => setParam("overdue", e.target.value)} options={WHEN} placeholder="Any due date" />
+          <Select
+            label="Whose"
+            className="select-sm"
+            required
+            value={params.whose}
+            onChange={e => setParam("whose", e.target.value)}
+            options={WHOSE}
+          />
+          <Select
+            label="Status"
+            className="select-sm"
+            required
+            value={params.status}
+            onChange={e => setParam("status", e.target.value)}
+            options={STATUS_FILTER}
+          />
+          <Select
+            label="Due"
+            className="select-sm"
+            value={params.overdue}
+            onChange={e => setParam("overdue", e.target.value)}
+            options={WHEN}
+            placeholder="Any due date"
+          />
         </div>
         <DataTable
           rows={list.rows}

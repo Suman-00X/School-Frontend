@@ -24,14 +24,41 @@ export default function TeachersListPage() {
   };
 
   const columns: Column<Teacher>[] = [
-    { key: "employeeCode", sortKey: "employeeCode", header: "Code", width: 140, render: t => <span className="mono">{t.employeeCode}</span> },
-    { key: "name", primary: true, sortKey: "name", header: "Name", render: t => <PersonCell name={fullName(t.user)} /> },
+    {
+      key: "employeeCode",
+      sortKey: "employeeCode",
+      header: "Code",
+      width: 140,
+      render: t => <span className="mono">{t.employeeCode}</span>
+    },
+    {
+      key: "name",
+      primary: true,
+      sortKey: "name",
+      header: "Name",
+      render: t => <PersonCell name={fullName(t.user)} />
+    },
     { key: "phone", header: "Phone", render: t => t.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: t => t.user.email },
     { key: "department", header: "Department", render: t => t.department || <span className="muted">—</span> },
-    { key: "qualification", sortKey: "qualification", header: "Qualification", render: t => t.qualification || <span className="muted">—</span> },
-    { key: "joiningDate", sortKey: "joiningDate", sortFirst: "desc", header: "Joined", render: t => (t.joiningDate ? formatDate(t.joiningDate) : <span className="muted">—</span>) },
-    { key: "employmentType", header: "Type", render: t => (t.employmentType ? enumLabel(t.employmentType) : <span className="muted">—</span>) }
+    {
+      key: "qualification",
+      sortKey: "qualification",
+      header: "Qualification",
+      render: t => t.qualification || <span className="muted">—</span>
+    },
+    {
+      key: "joiningDate",
+      sortKey: "joiningDate",
+      sortFirst: "desc",
+      header: "Joined",
+      render: t => (t.joiningDate ? formatDate(t.joiningDate) : <span className="muted">—</span>)
+    },
+    {
+      key: "employmentType",
+      header: "Type",
+      render: t => (t.employmentType ? enumLabel(t.employmentType) : <span className="muted">—</span>)
+    }
   ];
 
   const newButton = can("users.teachers.create") && (
@@ -57,7 +84,15 @@ export default function TeachersListPage() {
           onSortChange={s => setParam("sort", s)}
           rowHref={t => `/users/teachers/${t.id}`}
           selection={canInvite ? { selected, onChange: select } : undefined}
-          bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
+          bulkActions={
+            <InviteButton
+              size="sm"
+              variant="primary"
+              userIds={[...selected]}
+              names={names}
+              onDone={() => setSelected(new Set())}
+            />
+          }
           empty={<EmptyState icon={<Briefcase />} title="No teachers yet" actions={newButton} />}
         />
       </Card>

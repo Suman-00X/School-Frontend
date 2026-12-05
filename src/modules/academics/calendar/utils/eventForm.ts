@@ -59,19 +59,57 @@ export const toValues = (e: CalendarEvent): EventValues => ({
 });
 
 export const eventDates = (e: Pick<CalendarEvent, "startDate" | "endDate">) =>
-  e.endDate && e.endDate !== e.startDate ? `${formatDate(e.startDate)} – ${formatDate(e.endDate)}` : formatDate(e.startDate);
+  e.endDate && e.endDate !== e.startDate
+    ? `${formatDate(e.startDate)} – ${formatDate(e.endDate)}`
+    : formatDate(e.startDate);
 
 const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
-export type TypeRules = { dates: "range" | "day" | "timetable"; times: "none" | "optional" | "required"; venue: boolean; classes: boolean; hint: string };
+export type TypeRules = {
+  dates: "range" | "day" | "timetable";
+  times: "none" | "optional" | "required";
+  venue: boolean;
+  classes: boolean;
+  hint: string;
+};
 
 /* What each type asks for, as the API checks it */
 export const RULES: Record<EventType, TypeRules> = {
-  HOLIDAY: { dates: "range", times: "none", venue: false, classes: false, hint: `A day off, up to ${MAX_HOLIDAY_DAYS} days. The school is closed; no exam paper may fall on it.` },
-  VACATION: { dates: "range", times: "none", venue: false, classes: false, hint: "A break of two days or more. The school is closed; no exam paper may fall in it." },
-  EXAM: { dates: "timetable", times: "none", venue: false, classes: false, hint: "Its days come from the exam's timetable: give every paper a day and time. The school stays open." },
-  EVENT: { dates: "range", times: "optional", venue: true, classes: true, hint: "For the whole school or some classes. Closing the school is allowed only on days without exam papers." },
-  MEETING: { dates: "day", times: "required", venue: true, classes: true, hint: "On one day, with its hours. The school stays open." },
+  HOLIDAY: {
+    dates: "range",
+    times: "none",
+    venue: false,
+    classes: false,
+    hint: `A day off, up to ${MAX_HOLIDAY_DAYS} days. The school is closed; no exam paper may fall on it.`
+  },
+  VACATION: {
+    dates: "range",
+    times: "none",
+    venue: false,
+    classes: false,
+    hint: "A break of two days or more. The school is closed; no exam paper may fall in it."
+  },
+  EXAM: {
+    dates: "timetable",
+    times: "none",
+    venue: false,
+    classes: false,
+    hint: "Its days come from the exam's timetable: give every paper a day and time. The school stays open."
+  },
+  EVENT: {
+    dates: "range",
+    times: "optional",
+    venue: true,
+    classes: true,
+    hint: "For the whole school or some classes. Closing the school is allowed only on days without exam papers."
+  },
+  MEETING: {
+    dates: "day",
+    times: "required",
+    venue: true,
+    classes: true,
+    hint: "On one day, with its hours. The school stays open."
+  },
   OTHER: { dates: "range", times: "optional", venue: false, classes: false, hint: "Anything else on the calendar." }
 };
 
@@ -95,7 +133,10 @@ export const eventShape = (values: EventValues) => {
 export type EventShape = ReturnType<typeof eventShape>;
 
 /* The field errors of the event's own fields (the exam timetable is checked on its own) */
-export const eventFieldErrors = (values: EventValues, { type, rules, isExam, categories }: EventShape): Record<string, string> => {
+export const eventFieldErrors = (
+  values: EventValues,
+  { type, rules, isExam, categories }: EventShape
+): Record<string, string> => {
   const e: Record<string, string> = {};
   if (!type) e.eventType = "Pick a type";
   if (categories && !values.category) e.category = `Pick what kind of ${type!.toLowerCase()} it is`;
@@ -105,14 +146,16 @@ export const eventFieldErrors = (values: EventValues, { type, rules, isExam, cat
     else if (values.endDate && values.endDate < values.startDate) e.endDate = "On or after the first day";
     else if (values.endDate) {
       const n = days(values.startDate, values.endDate);
-      if (type === "HOLIDAY" && n > MAX_HOLIDAY_DAYS) e.endDate = `At most ${MAX_HOLIDAY_DAYS} days; a longer break is a vacation`;
+      if (type === "HOLIDAY" && n > MAX_HOLIDAY_DAYS)
+        e.endDate = `At most ${MAX_HOLIDAY_DAYS} days; a longer break is a vacation`;
       if (type === "VACATION" && n < 2) e.endDate = "Two days or more; a single day off is a holiday";
     }
   }
   if (rules?.times === "required") {
     if (!values.startTime) e.startTime = "Pick the start";
     if (!values.endTime) e.endTime = "Pick the end";
-  } else if (rules?.times === "optional" && !!values.startTime !== !!values.endTime) e[values.startTime ? "endTime" : "startTime"] = "Give both times, or neither";
+  } else if (rules?.times === "optional" && !!values.startTime !== !!values.endTime)
+    e[values.startTime ? "endTime" : "startTime"] = "Give both times, or neither";
   if (values.startTime && values.endTime && values.endTime <= values.startTime) e.endTime = "After the start";
   if (isExam && !values.examId) e.examId = "Pick the exam";
   return e;
@@ -121,9 +164,19 @@ export const eventFieldErrors = (values: EventValues, { type, rules, isExam, cat
 type Timetable = { groups: TimetableGroup[]; slots: Record<string, Slot> };
 
 /* The new event as the API takes it */
-export const createBody = (values: EventValues, { type, rules, isExam, closed, showClasses }: EventShape, { groups, slots }: Timetable): CalendarEventInput => {
+export const createBody = (
+  values: EventValues,
+  { type, rules, isExam, closed, showClasses }: EventShape,
+  { groups, slots }: Timetable
+): CalendarEventInput => {
   const b: CalendarEventInput = { eventType: type! };
-  if (isExam) return { ...b, examId: values.examId, timetable: timetableBody(groups, slots), ...(values.description.trim() ? { description: values.description.trim() } : {}) };
+  if (isExam)
+    return {
+      ...b,
+      examId: values.examId,
+      timetable: timetableBody(groups, slots),
+      ...(values.description.trim() ? { description: values.description.trim() } : {})
+    };
   Object.assign(b, {
     title: values.title.trim(),
     startDate: values.startDate,

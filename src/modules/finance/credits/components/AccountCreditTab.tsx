@@ -10,7 +10,15 @@ import { ApplyCreditDialog } from "./ApplyCreditDialog";
 import { PayBackCreditDialog } from "./PayBackCreditDialog";
 
 /* Student account · Credit: the credit's history, applying it to an invoice and paying it back */
-export function AccountCreditTab({ studentId, name, statement: s }: { studentId: string; name: string; statement: Statement }) {
+export function AccountCreditTab({
+  studentId,
+  name,
+  statement: s
+}: {
+  studentId: string;
+  name: string;
+  statement: Statement;
+}) {
   const { can } = useAuth();
   const money = useMoney();
   const credit = useStudentCredit(studentId);
@@ -50,9 +58,18 @@ export function AccountCreditTab({ studentId, name, statement: s }: { studentId:
         error={credit.error}
         onRetry={() => void credit.refetch()}
         columns={[
-          { key: "createdAt", header: "When", render: e => <span className="nowrap">{formatDateTime(e.createdAt)}</span> },
+          {
+            key: "createdAt",
+            header: "When",
+            render: e => <span className="nowrap">{formatDateTime(e.createdAt)}</span>
+          },
           { key: "entryType", header: "What", render: e => CREDIT_ENTRY_LABELS[e.entryType] ?? enumLabel(e.entryType) },
-          { key: "invoice", header: "Invoice", render: e => (e.invoice ? <span className="mono">{e.invoice.invoiceNumber}</span> : <span className="muted">—</span>) },
+          {
+            key: "invoice",
+            header: "Invoice",
+            render: e =>
+              e.invoice ? <span className="mono">{e.invoice.invoiceNumber}</span> : <span className="muted">—</span>
+          },
           { key: "notes", header: "Notes", render: e => e.notes ?? <span className="muted">—</span> },
           {
             key: "amount",
@@ -60,12 +77,20 @@ export function AccountCreditTab({ studentId, name, statement: s }: { studentId:
             align: "right",
             render: e => (
               <span className={`amount${e.entryType === "APPLIED" || e.entryType === "REFUNDED" ? " negative" : ""}`}>
-                {e.entryType === "APPLIED" || e.entryType === "REFUNDED" ? money(-Math.abs(e.amount)) : money(Math.abs(e.amount))}
+                {e.entryType === "APPLIED" || e.entryType === "REFUNDED"
+                  ? money(-Math.abs(e.amount))
+                  : money(Math.abs(e.amount))}
               </span>
             )
           }
         ]}
-        empty={<EmptyState icon={<PiggyBank />} title="No credit history" message="Credit appears when a payment is more than an invoice's balance." />}
+        empty={
+          <EmptyState
+            icon={<PiggyBank />}
+            title="No credit history"
+            message="Credit appears when a payment is more than an invoice's balance."
+          />
+        }
       />
       <ApplyCreditDialog
         open={applying}
@@ -73,7 +98,13 @@ export function AccountCreditTab({ studentId, name, statement: s }: { studentId:
         credit={balance}
         invoices={open.map(i => ({ id: i.id, invoiceNumber: i.invoiceNumber, balance: i.balance, dueDate: i.dueDate }))}
       />
-      <PayBackCreditDialog studentId={studentId} studentName={name} credit={balance} open={payingBack} onClose={() => setPayingBack(false)} />
+      <PayBackCreditDialog
+        studentId={studentId}
+        studentName={name}
+        credit={balance}
+        open={payingBack}
+        onClose={() => setPayingBack(false)}
+      />
     </Card>
   );
 }

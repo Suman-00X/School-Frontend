@@ -29,15 +29,34 @@ function Load({ needed, available }: { needed: number; available: number }) {
 
 /* AC-07b step 1: what the timetable would be made from (GET …/class-timetable/inputs) and the
    problems visible before generating */
-export function ReadinessCheck({ inputs, loading, error, onRetry }: { inputs: ClassInputs | undefined; loading: boolean; error: unknown; onRetry: () => void }) {
+export function ReadinessCheck({
+  inputs,
+  loading,
+  error,
+  onRetry
+}: {
+  inputs: ClassInputs | undefined;
+  loading: boolean;
+  error: unknown;
+  onRetry: () => void;
+}) {
   const [allTeachers, setAllTeachers] = useState(false);
 
   /* 422: the year can't be planned yet (no sections, no periods, no school days); say why and where to fix it */
   if (isApiError(error) && error.status === 422) {
-    const fix = /bell schedule|periods/i.test(error.message) ? { to: PERIODS_PAGE, label: "Periods" } : /sections/i.test(error.message) ? { to: CLASSES_PAGE, label: "Classes & sections" } : null;
+    const fix = /bell schedule|periods/i.test(error.message)
+      ? { to: PERIODS_PAGE, label: "Periods" }
+      : /sections/i.test(error.message)
+        ? { to: CLASSES_PAGE, label: "Classes & sections" }
+        : null;
     return (
       <Card>
-        <EmptyState icon={<Clock />} title="Not ready to plan" message={error.message} actions={fix && <ButtonLink to={fix.to}>{fix.label}</ButtonLink>} />
+        <EmptyState
+          icon={<Clock />}
+          title="Not ready to plan"
+          message={error.message}
+          actions={fix && <ButtonLink to={fix.to}>{fix.label}</ButtonLink>}
+        />
       </Card>
     );
   }
@@ -74,13 +93,24 @@ export function ReadinessCheck({ inputs, loading, error, onRetry }: { inputs: Cl
   return (
     <div className="stack">
       <div className="kpis">
-        <Kpi label="Sections" value={inputs.sections.length} hint={`${inputs.week.days.length} days × ${teaching} periods`} />
+        <Kpi
+          label="Sections"
+          value={inputs.sections.length}
+          hint={`${inputs.week.days.length} days × ${teaching} periods`}
+        />
         <Kpi label="Periods to fill" value={needed} hint={`${inputs.week.teachingPeriodsPerWeek} open per section`} />
-        <Kpi label="Teachers" value={inputs.teachers.length} hint={inputs.teachers[0] ? `Busiest: ${inputs.teachers[0].periodsPerWeek} periods` : undefined} />
+        <Kpi
+          label="Teachers"
+          value={inputs.teachers.length}
+          hint={inputs.teachers[0] ? `Busiest: ${inputs.teachers[0].periodsPerWeek} periods` : undefined}
+        />
         <Kpi label="Problems" value={errors} hint={`${warnings} warning${warnings === 1 ? "" : "s"}`} />
       </div>
 
-      <Card title="Problems" subtitle={inputs.issues.length ? "Classes a problem names are left out until it is fixed" : undefined}>
+      <Card
+        title="Problems"
+        subtitle={inputs.issues.length ? "Classes a problem names are left out until it is fixed" : undefined}
+      >
         {inputs.issues.length ? (
           <IssueList issues={inputs.issues} />
         ) : (
@@ -90,7 +120,15 @@ export function ReadinessCheck({ inputs, loading, error, onRetry }: { inputs: Cl
         )}
       </Card>
 
-      <Card flush title="Sections" subtitle={over ? `${over} section${over === 1 ? " needs" : "s need"} more periods than the week has` : "Periods needed against the periods of the week"}>
+      <Card
+        flush
+        title="Sections"
+        subtitle={
+          over
+            ? `${over} section${over === 1 ? " needs" : "s need"} more periods than the week has`
+            : "Periods needed against the periods of the week"
+        }
+      >
         <DataTable<Section>
           rows={inputs.sections}
           rowKey={s => s.id}
@@ -101,13 +139,29 @@ export function ReadinessCheck({ inputs, loading, error, onRetry }: { inputs: Cl
               key: "subjects",
               header: "Subjects",
               render: s => (
-                <span className="small" title={s.subjects.map(x => `${x.subjectName ?? "Subject"}: ${x.weeklyClasses ?? 0} a week`).join("\n")}>
+                <span
+                  className="small"
+                  title={s.subjects
+                    .map(x => `${x.subjectName ?? "Subject"}: ${x.weeklyClasses ?? 0} a week`)
+                    .join("\n")}
+                >
                   {s.subjects.length}
-                  <span className="muted"> · {s.subjects.filter(x => !x.teacherId).length ? `${s.subjects.filter(x => !x.teacherId).length} without a teacher` : "all with a teacher"}</span>
+                  <span className="muted">
+                    {" "}
+                    ·{" "}
+                    {s.subjects.filter(x => !x.teacherId).length
+                      ? `${s.subjects.filter(x => !x.teacherId).length} without a teacher`
+                      : "all with a teacher"}
+                  </span>
                 </span>
               )
             },
-            { key: "load", header: "Periods", width: 220, render: s => <Load needed={s.periodsNeeded} available={s.periodsAvailable} /> },
+            {
+              key: "load",
+              header: "Periods",
+              width: 220,
+              render: s => <Load needed={s.periodsNeeded} available={s.periodsAvailable} />
+            },
             {
               key: "fit",
               header: "",
@@ -141,16 +195,26 @@ export function ReadinessCheck({ inputs, loading, error, onRetry }: { inputs: Cl
         <DataTable<Teacher>
           rows={teachers}
           rowKey={t => t.teacherId}
-          empty={<EmptyState title="No teachers yet" message="Assign teachers to the sections' subjects under Curriculum." />}
+          empty={
+            <EmptyState title="No teachers yet" message="Assign teachers to the sections' subjects under Curriculum." />
+          }
           columns={[
             { key: "name", header: "Teacher", render: t => t.name ?? "Teacher" },
-            { key: "load", header: "Periods a week", width: 220, render: t => <Load needed={t.periodsPerWeek} available={t.periodsAvailable} /> },
+            {
+              key: "load",
+              header: "Periods a week",
+              width: 220,
+              render: t => <Load needed={t.periodsPerWeek} available={t.periodsAvailable} />
+            },
             {
               key: "fit",
               header: "",
               align: "right",
               width: 120,
-              render: t => (t.periodsPerWeek > t.periodsAvailable ? <Badge tone="danger">Over by {t.periodsPerWeek - t.periodsAvailable}</Badge> : null)
+              render: t =>
+                t.periodsPerWeek > t.periodsAvailable ? (
+                  <Badge tone="danger">Over by {t.periodsPerWeek - t.periodsAvailable}</Badge>
+                ) : null
             }
           ]}
         />

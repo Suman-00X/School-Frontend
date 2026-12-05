@@ -1,6 +1,13 @@
 /* `current`: on 409 VERSION_CONFLICT, the record as it is now (null when it is gone) */
 /* `reason` / `userId`: a machine-readable cause, e.g. PARENT_PHONE_TAKEN with the parent's account */
-export type ErrorDetail = { location?: string; field: string; message: string; current?: unknown; reason?: string; userId?: string };
+export type ErrorDetail = {
+  location?: string;
+  field: string;
+  message: string;
+  current?: unknown;
+  reason?: string;
+  userId?: string;
+};
 
 /* Every non-2xx response from the API, with the backend's error envelope */
 export class ApiError extends Error {

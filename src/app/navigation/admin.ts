@@ -11,7 +11,12 @@ export const ADMIN_MODULES: NavModule[] = [
       {
         label: "Dashboards",
         to: "/reports/dashboards",
-        permissions: ["reports.dashboards.overview", "reports.dashboards.attendance", "reports.dashboards.fees", "reports.dashboards.academics"],
+        permissions: [
+          "reports.dashboards.overview",
+          "reports.dashboards.attendance",
+          "reports.dashboards.fees",
+          "reports.dashboards.academics"
+        ],
         opens: [
           { to: "/reports/dashboards/overview", permission: "reports.dashboards.overview" },
           { to: "/reports/dashboards/attendance", permission: "reports.dashboards.attendance" },
@@ -22,7 +27,12 @@ export const ADMIN_MODULES: NavModule[] = [
       {
         label: "Exports",
         to: "/reports/exports",
-        permissions: ["reports.exports.students", "reports.exports.attendance", "reports.exports.fees", "reports.exports.results"]
+        permissions: [
+          "reports.exports.students",
+          "reports.exports.attendance",
+          "reports.exports.fees",
+          "reports.exports.results"
+        ]
       }
     ]
   },
@@ -67,7 +77,12 @@ export const ADMIN_MODULES: NavModule[] = [
       {
         label: "Privacy",
         to: "/privacy/settings",
-        permissions: ["privacy.settings.read", "privacy.notices.read", "privacy.consents.read", "privacy.erasures.read"],
+        permissions: [
+          "privacy.settings.read",
+          "privacy.notices.read",
+          "privacy.consents.read",
+          "privacy.erasures.read"
+        ],
         match: ["/privacy"],
         opens: [
           { to: "/privacy/settings", permission: "privacy.settings.read" },

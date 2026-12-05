@@ -12,11 +12,23 @@ const EMPTY: Values = { name: "", code: "", description: "" };
 const CODE = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
 
 /* FI-01 drawer: add (head = null), edit, or view a fee head (readers) */
-export function FeeHeadDrawer({ open, head, canEdit, onClose }: { open: boolean; head: FeeHead | null; canEdit: boolean; onClose: () => void }) {
+export function FeeHeadDrawer({
+  open,
+  head,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  head: FeeHead | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>(EMPTY);
   const create = useApiMutation(createFeeHead, { invalidate: [FEE_HEADS_PATH] });
-  const update = useApiMutation(updateFeeHead, { invalidate: [FEE_HEADS_PATH, "/finance/fee-structures", "/finance/concessions"] });
+  const update = useApiMutation(updateFeeHead, {
+    invalidate: [FEE_HEADS_PATH, "/finance/fee-structures", "/finance/concessions"]
+  });
   const { values, errors } = form;
 
   /* Filled when the drawer opens or shows another fee head */
@@ -43,7 +55,11 @@ export function FeeHeadDrawer({ open, head, canEdit, onClose }: { open: boolean;
     );
 
   const body = (): Partial<FeeHeadInput> => {
-    const now = { name: values.name.trim(), code: values.code.trim().toUpperCase(), description: values.description.trim() };
+    const now = {
+      name: values.name.trim(),
+      code: values.code.trim().toUpperCase(),
+      description: values.description.trim()
+    };
     if (!head) return now.description ? now : { name: now.name, code: now.code };
     const out: Partial<FeeHeadInput> = {};
     if (now.name !== head.name) out.name = now.name;
@@ -92,7 +108,13 @@ export function FeeHeadDrawer({ open, head, canEdit, onClose }: { open: boolean;
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="fee-head-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!head && !dirty}>
+          <Button
+            type="submit"
+            form="fee-head-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!head && !dirty}
+          >
             {head ? "Save changes" : "Add fee head"}
           </Button>
         </>
@@ -114,7 +136,9 @@ export function FeeHeadDrawer({ open, head, canEdit, onClose }: { open: boolean;
           />
         </div>
         <Textarea label="Description" rows={3} maxLength={1000} {...form.text("description")} />
-        <p className="small muted">Each fee head gets its own income account in the ledger the first time money is posted to it.</p>
+        <p className="small muted">
+          Each fee head gets its own income account in the ledger the first time money is posted to it.
+        </p>
       </form>
     </Drawer>
   );

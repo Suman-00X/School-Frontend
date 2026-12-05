@@ -47,7 +47,12 @@ export function HolisticProgressPanel({
 
   const subjects = data?.subjects.length ?? 0;
   const columns: Column<HpcSectionStudent>[] = [
-    { key: "roll", header: "Roll", width: 80, render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span> },
+    {
+      key: "roll",
+      header: "Roll",
+      width: 80,
+      render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span>
+    },
     { key: "name", primary: true, header: "Student", render: s => `${s.firstName ?? ""} ${s.lastName ?? ""}`.trim() },
     {
       key: "subjects",
@@ -59,7 +64,12 @@ export function HolisticProgressPanel({
         </span>
       )
     },
-    { key: "reflections", header: "Reflections", align: "center", render: s => (s.reflections ? "Yes" : <span className="muted">—</span>) },
+    {
+      key: "reflections",
+      header: "Reflections",
+      align: "center",
+      render: s => (s.reflections ? "Yes" : <span className="muted">—</span>)
+    },
     { key: "status", header: "Status", render: s => status(s, subjects) }
   ];
 
@@ -69,23 +79,40 @@ export function HolisticProgressPanel({
   return (
     <div className="stack">
       <StatTiles>
-        <StatTile label="Stage" value={data?.stage.label} hint={data ? data.stage.levels.map(l => l.label).join(" → ") : undefined} loading={sheet.isLoading} />
+        <StatTile
+          label="Stage"
+          value={data?.stage.label}
+          hint={data ? data.stage.levels.map(l => l.label).join(" → ") : undefined}
+          loading={sheet.isLoading}
+        />
         <StatTile
           label="Complete"
           value={data ? `${data.summary.complete} / ${data.summary.students}` : undefined}
           hint="Every subject assessed and feedback written"
-          meter={data && data.summary.students ? Math.round((data.summary.complete / data.summary.students) * 100) : null}
+          meter={
+            data && data.summary.students ? Math.round((data.summary.complete / data.summary.students) * 100) : null
+          }
           meterTone="success"
           loading={sheet.isLoading}
         />
         <StatTile
           label="Started"
           value={data?.summary.started}
-          hint={data ? (data.subjects.length ? `Subjects: ${data.subjects.map(s => s.subjectName).join(", ")}` : "No papers in this exam") : undefined}
+          hint={
+            data
+              ? data.subjects.length
+                ? `Subjects: ${data.subjects.map(s => s.subjectName).join(", ")}`
+                : "No papers in this exam"
+              : undefined
+          }
           loading={sheet.isLoading}
         />
       </StatTiles>
-      <Card flush title="Holistic Progress Cards" subtitle="Abilities per subject (awareness, sensitivity, creativity), self and peer assessment, and feedback. Click a student to fill in their card.">
+      <Card
+        flush
+        title="Holistic Progress Cards"
+        subtitle="Abilities per subject (awareness, sensitivity, creativity), self and peer assessment, and feedback. Click a student to fill in their card."
+      >
         <DataTable
           rows={data?.students}
           columns={columns}
@@ -95,7 +122,15 @@ export function HolisticProgressPanel({
           empty={<EmptyState icon={<Sprout />} title="No students in this section" />}
         />
       </Card>
-      {studentId && <HpcDrawer key={studentId} examId={examId} studentId={studentId} onClose={() => onOpen("")} onNext={next ? () => onOpen(next) : undefined} />}
+      {studentId && (
+        <HpcDrawer
+          key={studentId}
+          examId={examId}
+          studentId={studentId}
+          onClose={() => onOpen("")}
+          onNext={next ? () => onOpen(next) : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -89,10 +89,9 @@ export const useCreateOperatorRole = () =>
   useApiMutation((body: OperatorRoleBody) => api.post<OperatorRole>(`${BASE}/operator-roles`, body), { invalidate });
 
 export const useUpdateOperatorRole = (id: string) =>
-  useApiMutation(
-    (changes: OperatorRoleChanges) => api.patch<OperatorRole>(`${BASE}/operator-roles/${id}`, changes),
-    { invalidate }
-  );
+  useApiMutation((changes: OperatorRoleChanges) => api.patch<OperatorRole>(`${BASE}/operator-roles/${id}`, changes), {
+    invalidate
+  });
 
 export const useDeleteOperatorRole = () =>
   useApiMutation((id: string) => api.delete<OperatorRole>(`${BASE}/operator-roles/${id}`), { invalidate });
@@ -128,7 +127,10 @@ export type Assignment = {
 
 export type AssignmentQuery = ApiQuery<"/administration/access/assignments">;
 /* An operator role (the role says the module) or a module's ownership: the API checks which */
-export type NewAssignment = Omit<ApiBody<"/administration/access/assignments", "post">, "kind" | "operatorRoleId" | "module"> &
+export type NewAssignment = Omit<
+  ApiBody<"/administration/access/assignments", "post">,
+  "kind" | "operatorRoleId" | "module"
+> &
   ({ kind?: "OPERATOR"; operatorRoleId: string } | { kind: "OWNER"; module: AccessModule });
 
 export type AssignmentChanges = ApiBody<"/administration/access/assignments/{assignmentId}", "patch">;
@@ -136,14 +138,16 @@ export type AssignmentChanges = ApiBody<"/administration/access/assignments/{ass
 export const useAssignments = (query: AssignmentQuery, enabled = true) =>
   useApiList<Assignment>(`${BASE}/assignments`, query, { enabled });
 
-export const useAssignment = (id: string | null | undefined) => useApiGet<Assignment>(id ? `${BASE}/assignments/${id}` : null);
+export const useAssignment = (id: string | null | undefined) =>
+  useApiGet<Assignment>(id ? `${BASE}/assignments/${id}` : null);
 
 export const useCreateAssignment = () =>
   useApiMutation((body: NewAssignment) => api.post<Assignment>(`${BASE}/assignments`, body), { invalidate });
 
 export const useUpdateAssignment = () =>
   useApiMutation(
-    ({ id, changes }: { id: string; changes: AssignmentChanges }) => api.patch<Assignment>(`${BASE}/assignments/${id}`, changes),
+    ({ id, changes }: { id: string; changes: AssignmentChanges }) =>
+      api.patch<Assignment>(`${BASE}/assignments/${id}`, changes),
     { invalidate }
   );
 
@@ -194,7 +198,11 @@ export type PolicyPermission = {
 };
 export type RolePolicySummary = { role: string; removed: string[]; added: string[]; updatedAt: string | null };
 export type RolePolicy = RolePolicySummary & {
-  modules: { module: string; label: string; resources: { resource: string; label: string; permissions: PolicyPermission[] }[] }[];
+  modules: {
+    module: string;
+    label: string;
+    resources: { resource: string; label: string; permissions: PolicyPermission[] }[];
+  }[];
 };
 
 export const useRolePolicies = () => useApiGet<RolePolicySummary[]>(`${BASE}/role-policies`);

@@ -92,7 +92,8 @@ export function StudentPanel({
               {row ? fullName(row) : "Report card"}
               <span className="muted small" style={{ fontWeight: 400 }}>
                 {" "}
-                · {[card.data?.student.rollNumber, card.data?.student.section.name].filter(Boolean).join(" · ")} · live, as of now
+                · {[card.data?.student.rollNumber, card.data?.student.section.name].filter(Boolean).join(" · ")} · live,
+                as of now
               </span>
             </span>
           }

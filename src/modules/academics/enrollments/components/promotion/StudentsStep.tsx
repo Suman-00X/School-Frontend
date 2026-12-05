@@ -28,7 +28,11 @@ export function StudentsStep({
   onChange: (studentId: string, patch: Partial<Choice>) => void;
 }) {
   return (
-    <Card flush title={title} subtitle="Everyone is promoted unless you change it. Repeating needs a section of the new year.">
+    <Card
+      flush
+      title={title}
+      subtitle="Everyone is promoted unless you change it. Repeating needs a section of the new year."
+    >
       <DataTable
         rows={students}
         rowKey={e => e.studentId}
@@ -69,7 +73,13 @@ export function StudentsStep({
                   searchable
                   options={sectionOptions}
                   value={c.toSectionId}
-                  placeholder={c.action === "REPEAT" ? "Pick a section" : defaultSection ? `${defaultSection} (default)` : "Default"}
+                  placeholder={
+                    c.action === "REPEAT"
+                      ? "Pick a section"
+                      : defaultSection
+                        ? `${defaultSection} (default)`
+                        : "Default"
+                  }
                   required={c.action === "REPEAT"}
                   onChange={ev => onChange(e.studentId, { toSectionId: ev.target.value })}
                 />

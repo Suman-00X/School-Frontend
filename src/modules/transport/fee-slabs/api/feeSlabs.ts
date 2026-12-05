@@ -20,7 +20,8 @@ export type FeeSlabInput = ApiBody<"/transport/fee-slabs", "post">;
 export type FeeSlabChanges = ApiBody<"/transport/fee-slabs/{feeSlabId}", "patch">;
 
 export const createFeeSlab = (body: FeeSlabInput) => api.post<FeeSlab>(FEE_SLABS_PATH, body);
-export const updateFeeSlab = ({ id, ...body }: FeeSlabChanges & { id: string }) => api.patch<FeeSlab>(`${FEE_SLABS_PATH}/${id}`, body);
+export const updateFeeSlab = ({ id, ...body }: FeeSlabChanges & { id: string }) =>
+  api.patch<FeeSlab>(`${FEE_SLABS_PATH}/${id}`, body);
 export const removeFeeSlab = (id: string) => api.delete<unknown>(`${FEE_SLABS_PATH}/${id}`);
 
 /* Every slab (a school has a handful): the stop editor's picker */

@@ -8,11 +8,38 @@ import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Button, Card, Field, FormActions, MultiSelect, Page, PageHeader, RadioGroup, Stepper, useToast } from "@/common/ui";
+import {
+  Button,
+  Card,
+  Field,
+  FormActions,
+  MultiSelect,
+  Page,
+  PageHeader,
+  RadioGroup,
+  Stepper,
+  useToast
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
-import { CLASS_INPUTS_PATH, generateClassTimetable, SCHEDULING_PATH, useRuns, type ClassInputs, type ClassMode, type ClassRequest, type ClassRun } from "../api/scheduling";
-import { EMPTY_RULES, requestFrom, ruleCount, rulesFrom, validateRules, type ClassRules } from "../components/ClassRules";
+import {
+  CLASS_INPUTS_PATH,
+  generateClassTimetable,
+  SCHEDULING_PATH,
+  useRuns,
+  type ClassInputs,
+  type ClassMode,
+  type ClassRequest,
+  type ClassRun
+} from "../api/scheduling";
+import {
+  EMPTY_RULES,
+  requestFrom,
+  ruleCount,
+  rulesFrom,
+  validateRules,
+  type ClassRules
+} from "../components/ClassRules";
 import { ClassRulesForm } from "../components/ClassRulesForm";
 import { ClassDraftView } from "../components/ClassDraftView";
 import { ReadinessCheck } from "../components/ReadinessCheck";
@@ -23,8 +50,16 @@ import "../components/scheduling.css";
 const STEPS = ["Check", "Rules", "Draft"];
 
 const MODES: { value: ClassMode; label: string; description: string }[] = [
-  { value: "FILL", label: "Keep what's there", description: "Lessons already on the timetable stay; only the missing classes are placed." },
-  { value: "REPLACE", label: "Plan the week again", description: "The sections' whole week is planned anew. Applying removes their current lessons." }
+  {
+    value: "FILL",
+    label: "Keep what's there",
+    description: "Lessons already on the timetable stay; only the missing classes are placed."
+  },
+  {
+    value: "REPLACE",
+    label: "Plan the week again",
+    description: "The sections' whole week is planned anew. Applying removes their current lessons."
+  }
 ];
 
 export default function ClassTimetableGeneratorPage() {
@@ -42,7 +77,10 @@ export default function ClassTimetableGeneratorPage() {
   const generate = useApiMutation(generateClassTimetable, { invalidate: [SCHEDULING_PATH] });
   const canGenerate = can("academics.scheduling.generate") && !readOnly;
 
-  const inputs = useApiGet<ClassInputs>(CLASS_INPUTS_PATH, { sectionIds: rules.sectionIds.join(",") || undefined, mode: rules.mode });
+  const inputs = useApiGet<ClassInputs>(CLASS_INPUTS_PATH, {
+    sectionIds: rules.sectionIds.join(",") || undefined,
+    mode: rules.mode
+  });
   const last = runs.data?.[0] as ClassRun | undefined;
 
   const openRun = (id: string) => {
@@ -75,8 +113,12 @@ export default function ClassTimetableGeneratorPage() {
   };
 
   const limit = Number(rules.timeLimitMs || 20000) / 1000;
-  const scopeLabel = rules.sectionIds.length ? `${rules.sectionIds.length} section${rules.sectionIds.length === 1 ? "" : "s"}` : "every section";
-  const noGenerate = readOnly ? `${year?.yearName ?? "This year"} is archived: its drafts can be looked at, not generated.` : "You can look at drafts; generating needs more access.";
+  const scopeLabel = rules.sectionIds.length
+    ? `${rules.sectionIds.length} section${rules.sectionIds.length === 1 ? "" : "s"}`
+    : "every section";
+  const noGenerate = readOnly
+    ? `${year?.yearName ?? "This year"} is archived: its drafts can be looked at, not generated.`
+    : "You can look at drafts; generating needs more access.";
 
   return (
     <Page>
@@ -105,10 +147,20 @@ export default function ClassTimetableGeneratorPage() {
                   <div />
                 </div>
                 <Field label="Lessons already placed">
-                  <RadioGroup aria-label="Lessons already placed" options={MODES} value={rules.mode} onChange={mode => setRules(r => ({ ...r, mode }))} />
+                  <RadioGroup
+                    aria-label="Lessons already placed"
+                    options={MODES}
+                    value={rules.mode}
+                    onChange={mode => setRules(r => ({ ...r, mode }))}
+                  />
                 </Field>
               </Card>
-              <ReadinessCheck inputs={inputs.data} loading={inputs.isLoading} error={inputs.error} onRetry={() => void inputs.refetch()} />
+              <ReadinessCheck
+                inputs={inputs.data}
+                loading={inputs.isLoading}
+                error={inputs.error}
+                onRetry={() => void inputs.refetch()}
+              />
               <FormActions error={canGenerate ? undefined : <span className="muted">{noGenerate}</span>}>
                 {canGenerate && (
                   <Button variant="primary" onClick={() => goTo(1)} disabled={!inputs.data}>
@@ -123,7 +175,8 @@ export default function ClassTimetableGeneratorPage() {
             <>
               <div className="row-between" style={{ minHeight: 34 }}>
                 <p className="muted">
-                  Every rule is optional. Planning {scopeLabel}, {rules.mode === "FILL" ? "keeping the lessons already placed" : "the whole week again"}.
+                  Every rule is optional. Planning {scopeLabel},{" "}
+                  {rules.mode === "FILL" ? "keeping the lessons already placed" : "the whole week again"}.
                 </p>
                 {last && (
                   <Button
@@ -140,13 +193,22 @@ export default function ClassTimetableGeneratorPage() {
                 )}
               </div>
               <ClassRulesForm rules={rules} onChange={setRules} inputs={inputs.data} errors={errors} />
-              <FormActions error={generate.isPending ? <span className="muted">Searching for a timetable… up to {limit} seconds</span> : formError}>
+              <FormActions
+                error={
+                  generate.isPending ? (
+                    <span className="muted">Searching for a timetable… up to {limit} seconds</span>
+                  ) : (
+                    formError
+                  )
+                }
+              >
                 <Button onClick={() => goTo(0)} disabled={generate.isPending}>
                   Back
                 </Button>
                 {canGenerate && (
                   <Button variant="primary" icon={<Sparkles />} onClick={submit} loading={generate.isPending}>
-                    Generate draft{ruleCount(rules) ? ` with ${ruleCount(rules)} rule${ruleCount(rules) === 1 ? "" : "s"}` : ""}
+                    Generate draft
+                    {ruleCount(rules) ? ` with ${ruleCount(rules)} rule${ruleCount(rules) === 1 ? "" : "s"}` : ""}
                   </Button>
                 )}
               </FormActions>

@@ -4,19 +4,61 @@ import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Select, Textarea, useToast } from "@/common/ui";
 import { CATEGORIES_PATH, type HelpdeskCategory } from "../../categories/api/categories";
 import { STATUS_LABELS } from "../../shared/api/helpdesk";
-import { QUEUE_PATH, setTicketStatus, transferTicket, type StaffTicket, type StaffTicketDetail, type TicketStatusChange } from "../api/queue";
+import {
+  QUEUE_PATH,
+  setTicketStatus,
+  transferTicket,
+  type StaffTicket,
+  type StaffTicketDetail,
+  type TicketStatusChange
+} from "../api/queue";
 
 /* What each move asks for. The note is always shown to the raiser. An optional note's hint gets
    "Optional." in front where it is shown, so the hints here never say it. */
-const MOVES: Record<TicketStatusChange["status"], { title: string; label: string; hint: string; required: boolean | "unlessResolved"; confirm: string }> = {
-  IN_PROGRESS: { title: "Mark in progress", label: "Note to the raiser", hint: "The raiser sees this", required: false, confirm: "Mark in progress" },
-  ON_HOLD: { title: "Put on hold", label: "What you need from the raiser", hint: "The raiser is asked for this and replies on the ticket", required: true, confirm: "Put on hold" },
-  RESOLVED: { title: "Resolve ticket", label: "Resolution", hint: "How it was resolved. The raiser sees this and can reopen within 7 days", required: true, confirm: "Resolve" },
-  CLOSED: { title: "Close ticket", label: "Why it is closed", hint: "The raiser sees this", required: "unlessResolved", confirm: "Close ticket" }
+const MOVES: Record<
+  TicketStatusChange["status"],
+  { title: string; label: string; hint: string; required: boolean | "unlessResolved"; confirm: string }
+> = {
+  IN_PROGRESS: {
+    title: "Mark in progress",
+    label: "Note to the raiser",
+    hint: "The raiser sees this",
+    required: false,
+    confirm: "Mark in progress"
+  },
+  ON_HOLD: {
+    title: "Put on hold",
+    label: "What you need from the raiser",
+    hint: "The raiser is asked for this and replies on the ticket",
+    required: true,
+    confirm: "Put on hold"
+  },
+  RESOLVED: {
+    title: "Resolve ticket",
+    label: "Resolution",
+    hint: "How it was resolved. The raiser sees this and can reopen within 7 days",
+    required: true,
+    confirm: "Resolve"
+  },
+  CLOSED: {
+    title: "Close ticket",
+    label: "Why it is closed",
+    hint: "The raiser sees this",
+    required: "unlessResolved",
+    confirm: "Close ticket"
+  }
 };
 
 /* HD-04 · Move a ticket on: in progress, on hold, resolved or closed. Keyed per move, so it starts empty. */
-export function StatusDialog({ ticket, status, onClose }: { ticket: StaffTicket; status: TicketStatusChange["status"] | null; onClose: () => void }) {
+export function StatusDialog({
+  ticket,
+  status,
+  onClose
+}: {
+  ticket: StaffTicket;
+  status: TicketStatusChange["status"] | null;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +133,17 @@ export function StatusDialog({ ticket, status, onClose }: { ticket: StaffTicket;
 
 /* HD-04 · Transfer to another category: its handlers take over (the assignee stays only if they
    handle it too). The raiser sees the move; the note stays internal. */
-export function TransferDialog({ ticket, open, onClose, onMoved }: { ticket: StaffTicket; open: boolean; onClose: () => void; onMoved: (moved: StaffTicketDetail) => void }) {
+export function TransferDialog({
+  ticket,
+  open,
+  onClose,
+  onMoved
+}: {
+  ticket: StaffTicket;
+  open: boolean;
+  onClose: () => void;
+  onMoved: (moved: StaffTicketDetail) => void;
+}) {
   const toast = useToast();
   const categories = useApiGet<HelpdeskCategory[]>(open ? CATEGORIES_PATH : null);
   const [categoryId, setCategoryId] = useState("");
@@ -99,7 +151,9 @@ export function TransferDialog({ ticket, open, onClose, onMoved }: { ticket: Sta
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const transfer = useApiMutation(transferTicket, { invalidate: [QUEUE_PATH] });
-  const options = (categories.data ?? []).filter(c => c.isEnabled && c.id !== ticket.categoryId).map(c => ({ value: c.id, label: c.name, description: c.description ?? undefined }));
+  const options = (categories.data ?? [])
+    .filter(c => c.isEnabled && c.id !== ticket.categoryId)
+    .map(c => ({ value: c.id, label: c.name, description: c.description ?? undefined }));
 
   const submit = () => {
     if (!categoryId) return setError("Choose the category");
@@ -149,7 +203,14 @@ export function TransferDialog({ ticket, open, onClose, onMoved }: { ticket: Sta
             setError(null);
           }}
         />
-        <Textarea label="Note for the new handlers" rows={3} maxLength={2000} value={note} hint="Optional. Kept as an internal note" onChange={e => setNote(e.target.value)} />
+        <Textarea
+          label="Note for the new handlers"
+          rows={3}
+          maxLength={2000}
+          value={note}
+          hint="Optional. Kept as an internal note"
+          onChange={e => setNote(e.target.value)}
+        />
       </div>
     </Dialog>
   );

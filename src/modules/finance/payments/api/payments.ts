@@ -14,7 +14,8 @@ export type PaymentFilters = ApiQuery<"/finance/payments">;
 
 export const usePayments = (filters: PaymentFilters) => useApiList<Payment>(PAYMENTS_PATH, filters as Query);
 
-export const usePayment = (paymentId: string | null) => useApiGet<Payment>(paymentId ? `${PAYMENTS_PATH}/${paymentId}` : null);
+export const usePayment = (paymentId: string | null) =>
+  useApiGet<Payment>(paymentId ? `${PAYMENTS_PATH}/${paymentId}` : null);
 
 export type OfflinePaymentInput = ApiBody<"/finance/invoices/{invoiceId}/payments", "post"> & {
   invoiceId: string;
@@ -23,17 +24,25 @@ export type OfflinePaymentInput = ApiBody<"/finance/invoices/{invoiceId}/payment
 };
 
 export const recordPayment = ({ invoiceId, idempotencyKey, ...body }: OfflinePaymentInput) =>
-  api.post<Payment>(`/finance/invoices/${invoiceId}/payments`, body, idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
+  api.post<Payment>(
+    `/finance/invoices/${invoiceId}/payments`,
+    body,
+    idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
+  );
 
 /* The API's 409 for a counter payment that repeats one just recorded: the earlier receipt */
 export const duplicateOf = (err: unknown): { receiptNumber: string | null; amount: number; method: string } | null => {
   if (!isApiError(err) || err.status !== 409) return null;
-  const detail = err.details.find(d => d.field === "confirmDuplicate") as (ErrorDetail & { duplicateOf?: { receiptNumber: string | null; amount: number; method: string } }) | undefined;
+  const detail = err.details.find(d => d.field === "confirmDuplicate") as
+    (ErrorDetail & { duplicateOf?: { receiptNumber: string | null; amount: number; method: string } }) | undefined;
   return detail?.duplicateOf ?? null;
 };
 
 /* Administrator: undo a counter payment recorded by mistake (the invoice owes it again; the receipt is marked VOID) */
-export const voidPayment = ({ paymentId, ...body }: { paymentId: string } & ApiBody<"/finance/payments/{paymentId}/void", "post">) =>
+export const voidPayment = ({
+  paymentId,
+  ...body
+}: { paymentId: string } & ApiBody<"/finance/payments/{paymentId}/void", "post">) =>
   api.post<Payment>(`${PAYMENTS_PATH}/${paymentId}/void`, body);
 
 /* A counter payment can be voided; an online one is refunded (the gateway holds the money) */
@@ -44,10 +53,18 @@ export const voidable = (p: Pick<Payment, "status" | "method" | "refundedAmount"
 export const downloadReceipt = (p: Pick<Payment, "id" | "receiptNumber">) =>
   api.download(`${PAYMENTS_PATH}/${p.id}/receipt`, undefined, `${p.receiptNumber ?? "receipt"}.pdf`);
 
-export type PaymentRefundInput = ApiBody<"/finance/payments/{paymentId}/refunds", "post"> & { paymentId: string; idempotencyKey?: string };
+export type PaymentRefundInput = ApiBody<"/finance/payments/{paymentId}/refunds", "post"> & {
+  paymentId: string;
+  idempotencyKey?: string;
+};
 
 export const refundPayment = ({ paymentId, idempotencyKey, ...body }: PaymentRefundInput) =>
-  api.post<Refund>(`${PAYMENTS_PATH}/${paymentId}/refunds`, body, idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
+  api.post<Refund>(
+    `${PAYMENTS_PATH}/${paymentId}/refunds`,
+    body,
+    idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
+  );
 
 /* Still refundable on a payment */
-export const refundable = (p: Pick<Payment, "amount" | "refundedAmount">) => Math.round((p.amount - (p.refundedAmount ?? 0)) * 100) / 100;
+export const refundable = (p: Pick<Payment, "amount" | "refundedAmount">) =>
+  Math.round((p.amount - (p.refundedAmount ?? 0)) * 100) / 100;

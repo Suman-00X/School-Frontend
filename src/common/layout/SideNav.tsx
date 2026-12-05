@@ -10,8 +10,22 @@ import { useStrip } from "./strip";
    A group with collapsed starts closed, unless it holds the page being shown. A group with `to`
    and no items is a page of its own, shown as a heading: { label: "Curriculum", to: "…", items: [] }. */
 
-export type SideNavItem = { label: string; to?: string; onClick?: () => void; active?: boolean; hidden?: boolean; end?: boolean };
-export type SideNavGroup = { label?: string; collapsed?: boolean; items: SideNavItem[]; to?: string; end?: boolean; hidden?: boolean };
+export type SideNavItem = {
+  label: string;
+  to?: string;
+  onClick?: () => void;
+  active?: boolean;
+  hidden?: boolean;
+  end?: boolean;
+};
+export type SideNavGroup = {
+  label?: string;
+  collapsed?: boolean;
+  items: SideNavItem[];
+  to?: string;
+  end?: boolean;
+  hidden?: boolean;
+};
 
 export function SideNavLayout({ groups, children }: { groups: SideNavGroup[]; children: ReactNode }) {
   return (
@@ -24,7 +38,9 @@ export function SideNavLayout({ groups, children }: { groups: SideNavGroup[]; ch
 
 export function SideNav({ groups }: { groups: SideNavGroup[] }) {
   const { pathname } = useLocation();
-  const visible = groups.map(g => ({ ...g, items: g.items.filter(i => !i.hidden) })).filter(g => (g.to ? !g.hidden : g.items.length));
+  const visible = groups
+    .map(g => ({ ...g, items: g.items.filter(i => !i.hidden) }))
+    .filter(g => (g.to ? !g.hidden : g.items.length));
   /* On a narrow screen the list is one sideways row: the current section is brought into view */
   const current = visible.flatMap(g => g.items).find(i => i.active)?.label ?? "";
   const stripRef = useStrip<HTMLElement>(`${pathname}|${current}`);
@@ -45,7 +61,11 @@ function Group({ group }: { group: SideNavGroup }) {
   if (group.to)
     return (
       <div className="sidenav-group">
-        <NavLink to={group.to} end={group.end} className={({ isActive }) => `sidenav-group-label sidenav-group-link${isActive ? " active" : ""}`}>
+        <NavLink
+          to={group.to}
+          end={group.end}
+          className={({ isActive }) => `sidenav-group-label sidenav-group-link${isActive ? " active" : ""}`}
+        >
           <span className="sidenav-group-icon" aria-hidden />
           {group.label}
         </NavLink>
@@ -55,11 +75,22 @@ function Group({ group }: { group: SideNavGroup }) {
   const open = toggled ?? (!group.collapsed || holdsPage);
   const items = group.items.map(item =>
     item.to ? (
-      <NavLink key={item.label} to={item.to} end={item.end} className={({ isActive }) => `sidenav-item${isActive ? " active" : ""}`}>
+      <NavLink
+        key={item.label}
+        to={item.to}
+        end={item.end}
+        className={({ isActive }) => `sidenav-item${isActive ? " active" : ""}`}
+      >
         {item.label}
       </NavLink>
     ) : (
-      <button key={item.label} type="button" className={`sidenav-item${item.active ? " active" : ""}`} aria-current={item.active ? "true" : undefined} onClick={item.onClick}>
+      <button
+        key={item.label}
+        type="button"
+        className={`sidenav-item${item.active ? " active" : ""}`}
+        aria-current={item.active ? "true" : undefined}
+        onClick={item.onClick}
+      >
         {item.label}
       </button>
     )

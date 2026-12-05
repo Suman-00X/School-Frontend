@@ -22,9 +22,22 @@ export type Allocation = {
   endedAt: string | null;
   notes: string | null;
   phase: Phase;
-  student: { id: string; userId: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
+  student: {
+    id: string;
+    userId: string;
+    studentCode: string;
+    admissionNumber: string;
+    user: { firstName: string; lastName: string };
+  };
   hostel: { id: string; name: string; code: string; residentGender: string };
-  room: { id: string; roomNumber: string; floor: number | null; roomType: string | null; monthlyFee: number | null; status: string };
+  room: {
+    id: string;
+    roomNumber: string;
+    floor: number | null;
+    roomType: string | null;
+    monthlyFee: number | null;
+    status: string;
+  };
   createdAt: string;
 };
 
@@ -60,7 +73,11 @@ export type Availability = {
   }[];
 };
 
-export type RolloverEntry = { allocationId: string; student: { id: string; studentCode: string; name: string }; bed: string | null };
+export type RolloverEntry = {
+  allocationId: string;
+  student: { id: string; studentCode: string; name: string };
+  bed: string | null;
+};
 
 /* POST /hostel/allocation-rollovers result (dry run or real) */
 export type RolloverResult = {
@@ -70,8 +87,18 @@ export type RolloverResult = {
   continued: (RolloverEntry & { newAllocationId: string })[];
   skipped: (RolloverEntry & { reason: string })[];
   resources: {
-    continued: { assignmentId: string; resource: { id: string; name: string } | null; student: RolloverEntry["student"]; newAssignmentId: string }[];
-    skipped: { assignmentId: string; resource: { id: string; name: string } | null; student: RolloverEntry["student"]; reason: string }[];
+    continued: {
+      assignmentId: string;
+      resource: { id: string; name: string } | null;
+      student: RolloverEntry["student"];
+      newAssignmentId: string;
+    }[];
+    skipped: {
+      assignmentId: string;
+      resource: { id: string; name: string } | null;
+      student: RolloverEntry["student"];
+      reason: string;
+    }[];
   } | null;
 };
 
@@ -91,7 +118,8 @@ export const updateAllocation = ({ id, ...body }: AllocationChanges & { id: stri
 export const transferBed = ({ id, ...body }: TransferInput & { id: string }) =>
   api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/transfer`, body);
 
-export const vacateBed = ({ id, ...body }: VacateInput & { id: string }) => api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
+export const vacateBed = ({ id, ...body }: VacateInput & { id: string }) =>
+  api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
 
 /* A transfer's booking gives back the bed the student moved from, unless restorePrevious is false */
 export const cancelAllocation = ({ id, reason, restorePrevious }: CancelInput & { id: string }) =>
@@ -100,7 +128,9 @@ export const cancelAllocation = ({ id, reason, restorePrevious }: CancelInput & 
     ...(restorePrevious === false && { restorePrevious })
   });
 
-export const runRollover = (body: RolloverInput) => api.post<RolloverResult>(ROLLOVERS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const runRollover = (body: RolloverInput) =>
+  api.post<RolloverResult>(ROLLOVERS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
 /* "Bed 2, Room A-101, Aravali House" */
-export const bedLabel = (a: Pick<Allocation, "bedNumber" | "room" | "hostel">) => `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`;
+export const bedLabel = (a: Pick<Allocation, "bedNumber" | "room" | "hostel">) =>
+  `Bed ${a.bedNumber}, room ${a.room.roomNumber}, ${a.hostel.name}`;

@@ -16,7 +16,11 @@ export function DevicesCard() {
   const signOutDevice = async (s: DeviceSession) => {
     const device = describeUserAgent(s.userAgent);
     if (s.current) {
-      const ok = await confirm({ title: "Sign out here?", message: "You will need to sign in again on this device.", confirmLabel: "Sign out" });
+      const ok = await confirm({
+        title: "Sign out here?",
+        message: "You will need to sign in again on this device.",
+        confirmLabel: "Sign out"
+      });
       if (ok) await signOut();
       return;
     }
@@ -61,14 +65,27 @@ export function DevicesCard() {
             )
           },
           { key: "ipAddress", header: "IP address", render: s => <span className="mono">{s.ipAddress ?? "—"}</span> },
-          { key: "createdAt", header: "Signed in", render: s => <span className="nowrap">{formatDateTime(s.createdAt)}</span> },
-          { key: "lastUsedAt", header: "Last active", render: s => <span title={formatDateTime(s.lastUsedAt)}>{relativeTime(s.lastUsedAt)}</span> },
+          {
+            key: "createdAt",
+            header: "Signed in",
+            render: s => <span className="nowrap">{formatDateTime(s.createdAt)}</span>
+          },
+          {
+            key: "lastUsedAt",
+            header: "Last active",
+            render: s => <span title={formatDateTime(s.lastUsedAt)}>{relativeTime(s.lastUsedAt)}</span>
+          },
           {
             key: "actions",
             header: "",
             align: "right",
             render: s => (
-              <Button size="sm" variant={s.current ? "default" : "ghost"} loading={busyId === s.id} onClick={() => void signOutDevice(s)}>
+              <Button
+                size="sm"
+                variant={s.current ? "default" : "ghost"}
+                loading={busyId === s.id}
+                onClick={() => void signOutDevice(s)}
+              >
                 {s.current ? "Sign out here" : "Sign out"}
               </Button>
             )

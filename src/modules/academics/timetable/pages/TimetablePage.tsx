@@ -7,13 +7,30 @@ import { CalendarDays, Clock } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
-import { Card, EmptyState, ErrorState, Page, PageHeader, Select, SkeletonBlock, Tabs, useTabParam, type TabItem } from "@/common/ui";
+import {
+  Card,
+  EmptyState,
+  ErrorState,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonBlock,
+  Tabs,
+  useTabParam,
+  type TabItem
+} from "@/common/ui";
 import { plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { SETUP_PATHS } from "../../shared/utils/paths";
-import { MY_TIMETABLE_PATH, sectionGridPath, teacherGridPath, type SectionTimetable, type TeacherTimetable } from "../api/timetable";
+import {
+  MY_TIMETABLE_PATH,
+  sectionGridPath,
+  teacherGridPath,
+  type SectionTimetable,
+  type TeacherTimetable
+} from "../api/timetable";
 import { LessonDialog, type LessonTarget } from "../components/LessonDialog";
 import { TimetableGrid } from "../components/TimetableGrid";
 import { GenerateTimetableLink } from "../../scheduling";
@@ -31,7 +48,8 @@ export default function TimetablePage() {
   const [tab] = useTabParam(tabs);
   const [, setSearch] = useSearchParams();
   /* Each view keeps its own picker in the URL: switching starts clean */
-  const switchTab = (id: string) => setSearch(id === tabs.find(t => !t.hidden)?.id ? {} : { tab: id }, { replace: true });
+  const switchTab = (id: string) =>
+    setSearch(id === tabs.find(t => !t.hidden)?.id ? {} : { tab: id }, { replace: true });
 
   const intro = {
     mine: "Your lessons this week in the current academic year. The period running now is outlined.",
@@ -95,12 +113,23 @@ function MyWeek() {
   const grid = useApiGet<TeacherTimetable>(MY_TIMETABLE_PATH);
   const g = grid.data;
   return (
-    <GridCard toolbar={<strong>My week</strong>} subtitle={g && lessons(g.weeklyLessons)} loading={grid.isLoading} error={grid.error} onRetry={() => void grid.refetch()}>
-      {g && (g.weeklyLessons === 0 ? (
-        <EmptyState icon={<CalendarDays />} title="No lessons on your timetable" message="Your lessons appear here once the timetable is built." />
-      ) : (
-        <TimetableGrid grid={g} show="section" highlightNow aria-label="My week" />
-      ))}
+    <GridCard
+      toolbar={<strong>My week</strong>}
+      subtitle={g && lessons(g.weeklyLessons)}
+      loading={grid.isLoading}
+      error={grid.error}
+      onRetry={() => void grid.refetch()}
+    >
+      {g &&
+        (g.weeklyLessons === 0 ? (
+          <EmptyState
+            icon={<CalendarDays />}
+            title="No lessons on your timetable"
+            message="Your lessons appear here once the timetable is built."
+          />
+        ) : (
+          <TimetableGrid grid={g} show="section" highlightNow aria-label="My week" />
+        ))}
     </GridCard>
   );
 }
@@ -124,12 +153,15 @@ function SectionView() {
 
   const pick = (id: string) => {
     setErrors({});
-    setSearch(prev => {
-      const next = new URLSearchParams(prev);
-      if (id) next.set("sectionId", id);
-      else next.delete("sectionId");
-      return next;
-    }, { replace: true });
+    setSearch(
+      prev => {
+        const next = new URLSearchParams(prev);
+        if (id) next.set("sectionId", id);
+        else next.delete("sectionId");
+        return next;
+      },
+      { replace: true }
+    );
   };
 
   const toolbar = (
@@ -154,13 +186,23 @@ function SectionView() {
             message="You can see a section's timetable as its class teacher or deputy. Your own lessons are under My week."
           />
         ) : (
-          <EmptyState icon={<CalendarDays />} title="Pick a section" message="Its week appears here, period by period." />
+          <EmptyState
+            icon={<CalendarDays />}
+            title="Pick a section"
+            message="Its week appears here, period by period."
+          />
         )}
       </GridCard>
     );
 
   return (
-    <GridCard toolbar={toolbar} subtitle={g && lessons(count)} loading={grid.isLoading} error={grid.error} onRetry={() => void grid.refetch()}>
+    <GridCard
+      toolbar={toolbar}
+      subtitle={g && lessons(count)}
+      loading={grid.isLoading}
+      error={grid.error}
+      onRetry={() => void grid.refetch()}
+    >
       {g &&
         (g.periods.length === 0 ? (
           <EmptyState
@@ -216,12 +258,15 @@ function TeacherView() {
       value={teacherId}
       required
       onChange={e =>
-        setSearch(prev => {
-          const next = new URLSearchParams(prev);
-          if (e.target.value) next.set("teacherId", e.target.value);
-          else next.delete("teacherId");
-          return next;
-        }, { replace: true })
+        setSearch(
+          prev => {
+            const next = new URLSearchParams(prev);
+            if (e.target.value) next.set("teacherId", e.target.value);
+            else next.delete("teacherId");
+            return next;
+          },
+          { replace: true }
+        )
       }
       options={teachers.options}
       placeholder={teachers.isLoading ? "Loading teachers…" : "Pick a teacher"}
@@ -230,11 +275,21 @@ function TeacherView() {
   if (!teacherId)
     return (
       <GridCard toolbar={toolbar}>
-        <EmptyState icon={<CalendarDays />} title="Pick a teacher" message="Their week across every section appears here." />
+        <EmptyState
+          icon={<CalendarDays />}
+          title="Pick a teacher"
+          message="Their week across every section appears here."
+        />
       </GridCard>
     );
   return (
-    <GridCard toolbar={toolbar} subtitle={g && lessons(g.weeklyLessons)} loading={grid.isLoading} error={grid.error} onRetry={() => void grid.refetch()}>
+    <GridCard
+      toolbar={toolbar}
+      subtitle={g && lessons(g.weeklyLessons)}
+      loading={grid.isLoading}
+      error={grid.error}
+      onRetry={() => void grid.refetch()}
+    >
       {g &&
         (g.weeklyLessons === 0 ? (
           <EmptyState icon={<CalendarDays />} title="No lessons on this teacher's timetable" />

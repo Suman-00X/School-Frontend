@@ -3,7 +3,16 @@ import { Link } from "react-router-dom";
 import type { useForm } from "@/common/hooks";
 import { Select, TextInput } from "@/common/ui";
 import { EXAMS_PATH } from "../../../exams/api/exams";
-import { categoryLabel, CLOSING_TYPES, EVENT_TYPES, eventTypeLabel, STAFF_MEETINGS, type CalendarEvent, type EventCategory, type EventType } from "../../api/calendar";
+import {
+  categoryLabel,
+  CLOSING_TYPES,
+  EVENT_TYPES,
+  eventTypeLabel,
+  STAFF_MEETINGS,
+  type CalendarEvent,
+  type EventCategory,
+  type EventType
+} from "../../api/calendar";
 import { RULES, TITLE_FROM_KIND, type EventShape, type EventValues } from "../../utils/eventForm";
 
 const typeOptions = EVENT_TYPES.map(t => ({ value: t.value, label: t.label, description: t.description }));
@@ -38,22 +47,40 @@ export function EventKindFields({
       form.set("startTime", "");
       form.set("endTime", "");
     }
-    if (TITLE_FROM_KIND.includes(values.eventType as EventType) && values.title === categoryLabel(values.eventType as EventType, values.category || null)) form.set("title", "");
+    if (
+      TITLE_FROM_KIND.includes(values.eventType as EventType) &&
+      values.title === categoryLabel(values.eventType as EventType, values.category || null)
+    )
+      form.set("title", "");
   };
 
   const setCategory = (c: EventCategory) => {
     const previous = categoryLabel(type!, values.category || null);
     form.set("category", c);
-    if (TITLE_FROM_KIND.includes(type!) && (!values.title.trim() || values.title === previous)) form.set("title", categoryLabel(type!, c));
+    if (TITLE_FROM_KIND.includes(type!) && (!values.title.trim() || values.title === previous))
+      form.set("title", categoryLabel(type!, c));
     if (type === "MEETING" && STAFF_MEETINGS.includes(c)) form.set("classIds", []);
   };
 
   return (
     <div className="form-grid">
       {event ? (
-        <TextInput label="Type" value={eventTypeLabel(event.eventType)} disabled hint="Fixed once added: delete and add again to change it" />
+        <TextInput
+          label="Type"
+          value={eventTypeLabel(event.eventType)}
+          disabled
+          hint="Fixed once added: delete and add again to change it"
+        />
       ) : (
-        <Select label="Type" required options={typeOptions} value={values.eventType} placeholder="Pick a type" error={errors.eventType} onChange={e => setType(e.target.value as EventType)} />
+        <Select
+          label="Type"
+          required
+          options={typeOptions}
+          value={values.eventType}
+          placeholder="Pick a type"
+          error={errors.eventType}
+          onChange={e => setType(e.target.value as EventType)}
+        />
       )}
       {categories && (
         <Select

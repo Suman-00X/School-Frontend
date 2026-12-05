@@ -4,5 +4,9 @@ export { NoticeGate } from "./components/NoticeGate";
 export { EraseButton } from "./components/EraseButton";
 export { StudentConsentsTab } from "./components/StudentConsentsTab";
 export { ConsentsStep } from "./components/ConsentsStep";
-export { emptyAdmissionConsents, admissionConsentsPayload, type AdmissionConsentValues } from "./utils/admissionConsents";
+export {
+  emptyAdmissionConsents,
+  admissionConsentsPayload,
+  type AdmissionConsentValues
+} from "./utils/admissionConsents";
 export { CONSENT_PURPOSES, PURPOSE_LABELS } from "./api/privacy";

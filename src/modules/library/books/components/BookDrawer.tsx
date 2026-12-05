@@ -59,7 +59,21 @@ const toValues = (b: Book): Values => ({
 /* Free-text fields: the API takes "" to clear them (never null) */
 const TEXT = ["subtitle", "publisher", "edition", "language", "shelfLocation", "description", "internalNotes"] as const;
 
-const LANGUAGES = ["English", "Hindi", "Kannada", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati", "Malayalam", "Urdu", "Sanskrit", "French", "German"];
+const LANGUAGES = [
+  "English",
+  "Hindi",
+  "Kannada",
+  "Marathi",
+  "Tamil",
+  "Telugu",
+  "Bengali",
+  "Gujarati",
+  "Malayalam",
+  "Urdu",
+  "Sanskrit",
+  "French",
+  "German"
+];
 
 /* LB-03 book form: new title (book = null) or edit one */
 export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book | null; onClose: () => void }) {
@@ -91,7 +105,8 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
     const e: Record<string, string> = {};
     if (!values.title.trim()) e.title = "is required";
     const year = values.publishedYear.trim();
-    if (year && (!/^\d{4}$/.test(year) || Number(year) > new Date().getFullYear() + 1)) e.publishedYear = "must be a year such as 2019";
+    if (year && (!/^\d{4}$/.test(year) || Number(year) > new Date().getFullYear() + 1))
+      e.publishedYear = "must be a year such as 2019";
     if (values.isbn.trim() && !/^[0-9Xx\s-]{10,17}$/.test(values.isbn.trim())) e.isbn = "must be an ISBN-10 or ISBN-13";
     form.setErrors(e);
     return !Object.keys(e).length;
@@ -167,7 +182,10 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
 
   const busy = create.isPending || update.isPending;
   const categoryOptions = categories.map(c => ({ value: c, label: c }));
-  const languageOptions = [...new Set([...LANGUAGES, ...(values.language ? [values.language] : [])])].map(l => ({ value: l, label: l }));
+  const languageOptions = [...new Set([...LANGUAGES, ...(values.language ? [values.language] : [])])].map(l => ({
+    value: l,
+    label: l
+  }));
 
   return (
     <Drawer
@@ -211,7 +229,14 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
             error={errors.authors}
             fieldClassName="span-2"
           />
-          <TextInput label="ISBN" maxLength={17} inputMode="numeric" placeholder="978-…" {...form.text("isbn")} hint="Hyphens and spaces are removed" />
+          <TextInput
+            label="ISBN"
+            maxLength={17}
+            inputMode="numeric"
+            placeholder="978-…"
+            {...form.text("isbn")}
+            hint="Hyphens and spaces are removed"
+          />
           <Select
             label="Item type"
             {...form.text("itemType")}
@@ -227,16 +252,48 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
             options={categoryOptions}
             hint="Pick one or type a new one, e.g. Fiction, Science, Biography"
           />
-          <Select label="Subject" {...form.text("subjectId")} placeholder="No subject" options={subjects} hint="Links the book to a school subject" />
+          <Select
+            label="Subject"
+            {...form.text("subjectId")}
+            placeholder="No subject"
+            options={subjects}
+            hint="Links the book to a school subject"
+          />
           <TextInput label="Shelf" maxLength={50} placeholder="e.g. F-4" {...form.text("shelfLocation")} />
-          <Select label="Language" creatable {...form.text("language")} placeholder="Pick or type" options={languageOptions} />
+          <Select
+            label="Language"
+            creatable
+            {...form.text("language")}
+            placeholder="Pick or type"
+            options={languageOptions}
+          />
           <TextInput label="Publisher" maxLength={200} {...form.text("publisher")} />
           <div className="form-grid" style={{ gap: "0 12px" }}>
-            <TextInput label="Year" inputMode="numeric" maxLength={4} placeholder="2019" {...form.text("publishedYear")} />
+            <TextInput
+              label="Year"
+              inputMode="numeric"
+              maxLength={4}
+              placeholder="2019"
+              {...form.text("publishedYear")}
+            />
             <TextInput label="Edition" maxLength={50} placeholder="2nd" {...form.text("edition")} />
           </div>
-          <Textarea label="Description" rows={3} maxLength={2000} fieldClassName="span-2" {...form.text("description")} hint="Shown in the catalogue" />
-          <Textarea label="Staff notes" rows={2} maxLength={2000} fieldClassName="span-2" {...form.text("internalNotes")} hint="Only library staff see these" />
+          <Textarea
+            label="Description"
+            rows={3}
+            maxLength={2000}
+            fieldClassName="span-2"
+            {...form.text("description")}
+            hint="Shown in the catalogue"
+          />
+          <Textarea
+            label="Staff notes"
+            rows={2}
+            maxLength={2000}
+            fieldClassName="span-2"
+            {...form.text("internalNotes")}
+            hint="Only library staff see these"
+          />
         </div>
       </form>
     </Drawer>

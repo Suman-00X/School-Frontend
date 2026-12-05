@@ -15,7 +15,12 @@ export function MoneyInput({
   className,
   required,
   ...rest
-}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label?: ReactNode; hint?: ReactNode; error?: string | null; fieldClassName?: string }) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  label?: ReactNode;
+  hint?: ReactNode;
+  error?: string | null;
+  fieldClassName?: string;
+}) {
   const money = useMoney();
   const auto = useId();
   const inputId = id ?? auto;

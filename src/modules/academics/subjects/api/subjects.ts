@@ -35,12 +35,14 @@ export const SUBJECT_TYPES: { value: SubjectType; label: string; description: st
   { value: "PRACTICAL", label: "Practical", description: "Lab or hands-on work" }
 ];
 
-export const subjectTypeLabel = (t: SubjectType | null | undefined) => SUBJECT_TYPES.find(o => o.value === t)?.label ?? "";
+export const subjectTypeLabel = (t: SubjectType | null | undefined) =>
+  SUBJECT_TYPES.find(o => o.value === t)?.label ?? "";
 
 export const createSubject = (body: SubjectInput) => api.post<Subject>(SUBJECTS_PATH, body);
 
 /* All or nothing, at most 200 */
-export const createSubjects = (subjects: ApiBody<"/academics/subjects/bulk", "post">["subjects"]) => api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
+export const createSubjects = (subjects: ApiBody<"/academics/subjects/bulk", "post">["subjects"]) =>
+  api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
 
 /* Only a subject nothing uses yet (409 names what does) */
 export const deleteSubject = (id: string) => api.delete<null>(`${SUBJECTS_PATH}/${id}`);
@@ -55,7 +57,8 @@ export function useSubjectOptions(enabled = true) {
     queryKey: [SUBJECTS_PATH, { all: true }],
     enabled: allowed,
     staleTime: 60_000,
-    queryFn: async () => (await fetchAll<Subject>(SUBJECTS_PATH)).sort((a, b) => a.subjectName.localeCompare(b.subjectName))
+    queryFn: async () =>
+      (await fetchAll<Subject>(SUBJECTS_PATH)).sort((a, b) => a.subjectName.localeCompare(b.subjectName))
   });
   const subjects = q.data;
   const options = useMemo<Option[]>(
@@ -63,5 +66,13 @@ export function useSubjectOptions(enabled = true) {
     [subjects]
   );
   const byId = useMemo(() => new Map((subjects ?? []).map(s => [s.id, s])), [subjects]);
-  return { allowed, subjects: subjects ?? [], options, byId, isLoading: q.isLoading, error: q.error, refetch: q.refetch };
+  return {
+    allowed,
+    subjects: subjects ?? [],
+    options,
+    byId,
+    isLoading: q.isLoading,
+    error: q.error,
+    refetch: q.refetch
+  };
 }

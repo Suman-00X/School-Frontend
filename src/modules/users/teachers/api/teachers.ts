@@ -12,7 +12,8 @@ export type TeacherProfile = Schemas["TeacherProfile"];
 export type NewTeacherBody = ApiBody<"/users/teachers", "post">;
 export type TeacherProfileBody = ApiBody<"/users/teachers/{teacherId}", "patch">;
 
-export const useTeacher = (teacherId: string | undefined) => useApiGet<Teacher>(teacherId ? `/users/teachers/${teacherId}` : null);
+export const useTeacher = (teacherId: string | undefined) =>
+  useApiGet<Teacher>(teacherId ? `/users/teachers/${teacherId}` : null);
 
 /* employeeCode is generated */
 export const createTeacher = (body: NewTeacherBody) => api.post<Teacher>("/users/teachers", body);

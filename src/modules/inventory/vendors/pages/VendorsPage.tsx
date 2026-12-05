@@ -25,8 +25,18 @@ export default function VendorsPage() {
   const remove = useApiMutation(removeVendor, { invalidate: [VENDORS_PATH] });
 
   const askRemove = async (v: Vendor) => {
-    if (!(await confirm({ title: `Remove ${v.name}?`, message: `${v.name} can no longer be picked for new receipts. Past receipts keep the vendor.`, confirmLabel: "Remove" }))) return;
-    remove.mutate(v.id, { onSuccess: res => toast.success(res.message || `${v.name} removed`), onError: e => toast.error(e) });
+    if (
+      !(await confirm({
+        title: `Remove ${v.name}?`,
+        message: `${v.name} can no longer be picked for new receipts. Past receipts keep the vendor.`,
+        confirmLabel: "Remove"
+      }))
+    )
+      return;
+    remove.mutate(v.id, {
+      onSuccess: res => toast.success(res.message || `${v.name} removed`),
+      onError: e => toast.error(e)
+    });
   };
 
   const newButton = canManage && (
@@ -37,12 +47,19 @@ export default function VendorsPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>Suppliers of store items. Receipts can name the vendor, so purchases can be traced back.</PageIntro>
+      <PageIntro actions={newButton}>
+        Suppliers of store items. Receipts can name the vendor, so purchases can be traced back.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
           <div className="field">
             <label className="field-label">Search</label>
-            <SearchInput placeholder="Name, contact, phone, email or tax id" value={text} onChange={e => setText(e.target.value)} aria-label="Search vendors" />
+            <SearchInput
+              placeholder="Name, contact, phone, email or tax id"
+              value={text}
+              onChange={e => setText(e.target.value)}
+              aria-label="Search vendors"
+            />
           </div>
         </div>
         <DataTable
@@ -58,15 +75,32 @@ export default function VendorsPage() {
             params.q ? (
               <EmptyState icon={<Truck />} title={`No vendor matches “${params.q}”`} />
             ) : (
-              <EmptyState icon={<Truck />} title="No vendors yet" message="Add the shops and suppliers the school buys from." actions={newButton} />
+              <EmptyState
+                icon={<Truck />}
+                title="No vendors yet"
+                message="Add the shops and suppliers the school buys from."
+                actions={newButton}
+              />
             )
           }
           columns={[
             { key: "name", header: "Name", render: v => <strong>{v.name}</strong> },
-            { key: "contact", header: "Contact person", render: v => v.contactPerson || <span className="muted">—</span> },
-            { key: "phone", header: "Phone", render: v => (v.phone ? <span className="nowrap">{v.phone}</span> : <span className="muted">—</span>) },
+            {
+              key: "contact",
+              header: "Contact person",
+              render: v => v.contactPerson || <span className="muted">—</span>
+            },
+            {
+              key: "phone",
+              header: "Phone",
+              render: v => (v.phone ? <span className="nowrap">{v.phone}</span> : <span className="muted">—</span>)
+            },
             { key: "email", header: "Email", render: v => v.email || <span className="muted">—</span> },
-            { key: "taxId", header: "Tax id", render: v => (v.taxId ? <span className="mono small">{v.taxId}</span> : <span className="muted">—</span>) },
+            {
+              key: "taxId",
+              header: "Tax id",
+              render: v => (v.taxId ? <span className="mono small">{v.taxId}</span> : <span className="muted">—</span>)
+            },
             {
               key: "actions",
               header: "",
@@ -75,15 +109,34 @@ export default function VendorsPage() {
               render: v =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ vendor: v })} aria-label={`Edit ${v.name}`} title="Edit" />
-                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(v)} aria-label={`Remove ${v.name}`} title="Remove" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Pencil />}
+                      onClick={() => setDrawer({ vendor: v })}
+                      aria-label={`Edit ${v.name}`}
+                      title="Edit"
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(v)}
+                      aria-label={`Remove ${v.name}`}
+                      title="Remove"
+                    />
                   </div>
                 )
             }
           ]}
         />
       </Card>
-      <VendorDrawer open={!!drawer} vendor={drawer?.vendor ?? null} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <VendorDrawer
+        open={!!drawer}
+        vendor={drawer?.vendor ?? null}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </Page>
   );
 }

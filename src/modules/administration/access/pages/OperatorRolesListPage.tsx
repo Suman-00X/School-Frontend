@@ -3,7 +3,18 @@ import { Link } from "react-router-dom";
 import { KeyRound, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useDebounce, useListParams } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, PageHeader, SearchInput, Select, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  SearchInput,
+  Select,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useManagedModules, useOperatorRoles, type AccessModule, type OperatorRole } from "../api/access";
 import { ASSIGNMENTS_PATH, ROLES_PATH, rolePath } from "../utils/paths";
@@ -61,17 +72,25 @@ export default function OperatorRolesListPage() {
         title="Operator roles"
         subtitle="Named sets of permissions you give staff in the add-on modules"
         actions={
-          canManage && (
-            noModules ? (
-              <Button variant="primary" icon={<Plus />} disabled title="Operator roles belong to an add-on module you administer">
-                New role
-              </Button>
-            ) : (
-              <ButtonLink variant="primary" icon={<Plus />} to={`${ROLES_PATH}/new${params.module ? `?module=${params.module}` : ""}`}>
-                New role
-              </ButtonLink>
-            )
-          )
+          canManage &&
+          (noModules ? (
+            <Button
+              variant="primary"
+              icon={<Plus />}
+              disabled
+              title="Operator roles belong to an add-on module you administer"
+            >
+              New role
+            </Button>
+          ) : (
+            <ButtonLink
+              variant="primary"
+              icon={<Plus />}
+              to={`${ROLES_PATH}/new${params.module ? `?module=${params.module}` : ""}`}
+            >
+              New role
+            </ButtonLink>
+          ))
         }
       />
       <Card flush>

@@ -8,7 +8,15 @@ type Bind = {
 };
 
 /* Occupation, annual income and notes (the backend's parentProfileSchema) */
-export function ParentProfileFields({ form, disabled, currency }: { form: Bind; disabled?: boolean; currency?: string }) {
+export function ParentProfileFields({
+  form,
+  disabled,
+  currency
+}: {
+  form: Bind;
+  disabled?: boolean;
+  currency?: string;
+}) {
   const f = (key: keyof ParentProfileValues) => ({
     value: form.values[key],
     error: form.errors[key],

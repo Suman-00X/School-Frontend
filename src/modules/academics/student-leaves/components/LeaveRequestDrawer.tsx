@@ -36,8 +36,16 @@ export function LeaveRequestDrawer({
       open={!!r}
       onClose={onClose}
       title={r ? studentName(r) : "Leave request"}
-      subtitle={r && <span className="row" style={{ gap: 6 }}>{sectionName(r)} <StatusBadge status={r.status} /></span>}
-      footerStatus={r?.status === "PENDING" && !r.canDecide ? "The class teacher or deputy of this section decides." : undefined}
+      subtitle={
+        r && (
+          <span className="row" style={{ gap: 6 }}>
+            {sectionName(r)} <StatusBadge status={r.status} />
+          </span>
+        )
+      }
+      footerStatus={
+        r?.status === "PENDING" && !r.canDecide ? "The class teacher or deputy of this section decides." : undefined
+      }
       footer={
         r?.canDecide ? (
           <>
@@ -59,10 +67,22 @@ export function LeaveRequestDrawer({
             { label: "School days", value: leaveDays(r.days) },
             { label: "Reason", value: reasonLabel(r.reasonCategory) },
             { label: "Applied", value: `${formatDateTime(r.createdAt)} by ${personName(r.requester)}` },
-            { label: "What the parent wrote", value: <span style={{ whiteSpace: "pre-wrap" }}>{r.reason}</span>, wide: true },
-            { label: r.status === "REJECTED" ? "Rejected" : "Approved", value: `${formatDateTime(r.decidedAt)} by ${personName(r.decider)}`, hidden: !r.decidedAt },
+            {
+              label: "What the parent wrote",
+              value: <span style={{ whiteSpace: "pre-wrap" }}>{r.reason}</span>,
+              wide: true
+            },
+            {
+              label: r.status === "REJECTED" ? "Rejected" : "Approved",
+              value: `${formatDateTime(r.decidedAt)} by ${personName(r.decider)}`,
+              hidden: !r.decidedAt
+            },
             { label: "Note to the family", value: r.decisionNote, hidden: !r.decisionNote, wide: true },
-            { label: "Cancelled", value: `${formatDateTime(r.cancelledAt)} by ${personName(r.canceller)}`, hidden: !r.cancelledAt },
+            {
+              label: "Cancelled",
+              value: `${formatDateTime(r.cancelledAt)} by ${personName(r.canceller)}`,
+              hidden: !r.cancelledAt
+            },
             { label: "Why", value: r.cancelReason, hidden: !r.cancelReason, wide: true }
           ]}
         />
@@ -131,7 +151,8 @@ export function LeaveDecisionDialog({
       {request && (
         <div className="stack">
           <p>
-            {rejecting ? "Reject" : "Approve"} leave for <strong>{studentName(request)}</strong> on {leaveDates(request)} ({leaveDays(request.days)})?
+            {rejecting ? "Reject" : "Approve"} leave for <strong>{studentName(request)}</strong> on{" "}
+            {leaveDates(request)} ({leaveDays(request.days)})?
             {!rejecting && " Absences already marked on those days become excused, and the register shows the leave."}
           </p>
           <Textarea

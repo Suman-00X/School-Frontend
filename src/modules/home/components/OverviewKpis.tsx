@@ -57,10 +57,20 @@ export function OverviewKpis() {
       <Kpi
         label="Attendance today"
         value={pct(a.presentPercentage)}
-        hint={a.sectionsTaken === 0 ? "Registers not taken yet" : `${a.sectionsTaken} of ${a.sectionsTotal} sections taken`}
+        hint={
+          a.sectionsTaken === 0 ? "Registers not taken yet" : `${a.sectionsTaken} of ${a.sectionsTotal} sections taken`
+        }
       />
-      <Kpi label="Fee collection rate" value={pct(f.collectionRate)} hint={f.collectionRate === null ? "Nothing billed yet" : "Of what was billed"} />
-      <Kpi label="Net collected this year" value={formatMoney(f.netCollectedThisYear, data.currency)} hint={data.academicYear.yearName} />
+      <Kpi
+        label="Fee collection rate"
+        value={pct(f.collectionRate)}
+        hint={f.collectionRate === null ? "Nothing billed yet" : "Of what was billed"}
+      />
+      <Kpi
+        label="Net collected this year"
+        value={formatMoney(f.netCollectedThisYear, data.currency)}
+        hint={data.academicYear.yearName}
+      />
     </div>
   );
 }

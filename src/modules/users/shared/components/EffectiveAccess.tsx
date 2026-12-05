@@ -2,7 +2,17 @@ import { useState, type ReactNode } from "react";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import type { AccessModule, PermissionSource } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, SkeletonBlock, StatusBadge, roleLabel } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  SkeletonBlock,
+  StatusBadge,
+  roleLabel
+} from "@/common/ui";
 import { enumLabel, formatDate } from "@/common/utils/format";
 import { useUserAccess } from "../api/access";
 
@@ -10,7 +20,8 @@ const until = (s: PermissionSource) => (s.validTo ? ` until ${formatDate(s.valid
 
 function SourceChip({ source }: { source: PermissionSource }) {
   if (source.type === "ROLE") return <Badge>Role{source.role ? `: ${roleLabel(source.role)}` : ""}</Badge>;
-  if (source.type === "POLICY") return <Badge tone="success">Role policy{source.role ? `: ${roleLabel(source.role)}` : ""}</Badge>;
+  if (source.type === "POLICY")
+    return <Badge tone="success">Role policy{source.role ? `: ${roleLabel(source.role)}` : ""}</Badge>;
   if (source.type === "OPERATOR")
     return (
       <Badge tone="info">
@@ -26,7 +37,15 @@ const countOf = (m: AccessModule) => m.resources.reduce((n, r) => n + r.permissi
 
 /* A person's effective access (AD-06 Access tab, PE-06 Access panel): one accordion item per module
    with its Owner badge, each permission with where it comes from, then live and upcoming assignments. */
-export function EffectiveAccess({ userId, title = "Effective access", actions }: { userId: string; title?: string; actions?: ReactNode }) {
+export function EffectiveAccess({
+  userId,
+  title = "Effective access",
+  actions
+}: {
+  userId: string;
+  title?: string;
+  actions?: ReactNode;
+}) {
   const { can } = useAuth();
   const access = useUserAccess(userId);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -73,12 +92,23 @@ export function EffectiveAccess({ userId, title = "Effective access", actions }:
         </div>
       )}
       {access.error && <ErrorState error={access.error} onRetry={() => void access.refetch()} />}
-      {data && modules.length === 0 && <EmptyState icon={<ShieldCheck />} title="No module access" message="This account holds no permissions in the modules you can see." />}
+      {data && modules.length === 0 && (
+        <EmptyState
+          icon={<ShieldCheck />}
+          title="No module access"
+          message="This account holds no permissions in the modules you can see."
+        />
+      )}
       {modules.map(m => {
         const expanded = open.has(m.module);
         return (
           <div className="accordion-item" key={m.module}>
-            <button type="button" className="accordion-trigger" aria-expanded={expanded} onClick={() => toggle(m.module)}>
+            <button
+              type="button"
+              className="accordion-trigger"
+              aria-expanded={expanded}
+              onClick={() => toggle(m.module)}
+            >
               <ChevronRight className="chevron" />
               <span>{m.label}</span>
               {m.owner && <Badge tone="primary">Owner</Badge>}
@@ -117,10 +147,22 @@ export function EffectiveAccess({ userId, title = "Effective access", actions }:
             rows={data.assignments}
             rowKey={a => a.id}
             columns={[
-              { key: "role", header: "Role", render: a => (a.kind === "OWNER" ? <Badge tone="primary">Owner</Badge> : a.operatorRole?.name) },
+              {
+                key: "role",
+                header: "Role",
+                render: a => (a.kind === "OWNER" ? <Badge tone="primary">Owner</Badge> : a.operatorRole?.name)
+              },
               { key: "module", header: "Module", render: a => a.moduleLabel ?? labelOf(a.module) },
-              { key: "validFrom", header: "From", render: a => (a.validFrom ? formatDate(a.validFrom) : <span className="muted">Start</span>) },
-              { key: "validTo", header: "To", render: a => (a.validTo ? formatDate(a.validTo) : <span className="muted">No end</span>) },
+              {
+                key: "validFrom",
+                header: "From",
+                render: a => (a.validFrom ? formatDate(a.validFrom) : <span className="muted">Start</span>)
+              },
+              {
+                key: "validTo",
+                header: "To",
+                render: a => (a.validTo ? formatDate(a.validTo) : <span className="muted">No end</span>)
+              },
               { key: "status", header: "Status", render: a => <StatusBadge status={a.status} /> }
             ]}
           />

@@ -1,4 +1,11 @@
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import {
+  forwardRef,
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes
+} from "react";
 import { Check, Circle, Eye, EyeOff, Search } from "lucide-react";
 import { fieldErrorText, fieldLabelId, fieldMessageId } from "./fieldText";
 import { passwordChecks } from "./password";
@@ -46,7 +53,11 @@ export function Field({
       {children}
       {/* Always rendered: an error appearing replaces the hint in the same reserved line (a long
           error wraps; a hint stays on one line, in full in its tooltip) */}
-      <div id={fieldMessageId(base)} className={`field-message${error ? " field-error" : " field-hint"}`} title={!error && typeof hint === "string" ? hint : undefined}>
+      <div
+        id={fieldMessageId(base)}
+        className={`field-message${error ? " field-error" : " field-hint"}`}
+        title={!error && typeof hint === "string" ? hint : undefined}
+      >
         {message}
       </div>
     </div>
@@ -63,10 +74,21 @@ export type TextInputProps = InputHTMLAttributes<HTMLInputElement> & Common;
 
 /* Wrapped in a Field (label + reserved message line) when it has a label or hint, or when an
    `error` prop is passed at all, even undefined: the markup then stays the same when an error arrives */
-const wantsField = (props: object & Common) => props.label !== undefined || props.hint !== undefined || "error" in props;
+const wantsField = (props: object & Common) =>
+  props.label !== undefined || props.hint !== undefined || "error" in props;
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(props, ref) {
-  const { label, hint, error, fieldClassName, id, className, required, "aria-describedby": ownDescription, ...rest } = props;
+  const {
+    label,
+    hint,
+    error,
+    fieldClassName,
+    id,
+    className,
+    required,
+    "aria-describedby": ownDescription,
+    ...rest
+  } = props;
   const auto = useId();
   const inputId = id ?? auto;
   const wrapped = wantsField(props);
@@ -93,7 +115,16 @@ export function PasswordInput(props: Omit<TextInputProps, "type">) {
   const [show, setShow] = useState(false);
   const auto = useId();
   const id = props.id ?? auto;
-  const { label, hint, error, fieldClassName, className, required, "aria-describedby": ownDescription, ...rest } = props;
+  const {
+    label,
+    hint,
+    error,
+    fieldClassName,
+    className,
+    required,
+    "aria-describedby": ownDescription,
+    ...rest
+  } = props;
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={id} className={fieldClassName}>
       <div className="input-group">
@@ -187,8 +218,18 @@ export function RadioGroup<V extends string>({
   return (
     <div className="radio-group" role="radiogroup" aria-label={ariaLabel} title={title}>
       {options.map(o => (
-        <label key={o.value} className={`radio-option${o.value === value ? " is-checked" : ""}${disabled ? " is-disabled" : ""}`}>
-          <input type="radio" name={name ?? auto} value={o.value} checked={o.value === value} disabled={disabled} onChange={() => onChange(o.value)} />
+        <label
+          key={o.value}
+          className={`radio-option${o.value === value ? " is-checked" : ""}${disabled ? " is-disabled" : ""}`}
+        >
+          <input
+            type="radio"
+            name={name ?? auto}
+            value={o.value}
+            checked={o.value === value}
+            disabled={disabled}
+            onChange={() => onChange(o.value)}
+          />
           <span>
             <span className="radio-label">{o.label}</span>
             {o.description && <span className="radio-desc">{o.description}</span>}

@@ -19,7 +19,17 @@ const EMPTY: Values = { code: "", name: "", accountType: "", isContra: false, de
 const CODE = /^[0-9A-Z][0-9A-Z.-]{1,19}$/;
 
 /* FI-13 account drawer: add an account, or rename one / edit its description (code and type are fixed) */
-export function AccountDrawer({ open, account, canEdit, onClose }: { open: boolean; account: LedgerAccount | null; canEdit: boolean; onClose: () => void }) {
+export function AccountDrawer({
+  open,
+  account,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  account: LedgerAccount | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>(EMPTY);
   const create = useLedgerMutation(createAccount);
@@ -30,7 +40,13 @@ export function AccountDrawer({ open, account, canEdit, onClose }: { open: boole
   const fill = useEffectEvent(() => {
     form.reset(
       account
-        ? { code: account.code, name: account.name, accountType: account.accountType, isContra: account.isContra, description: account.description ?? "" }
+        ? {
+            code: account.code,
+            name: account.name,
+            accountType: account.accountType,
+            isContra: account.isContra,
+            description: account.description ?? ""
+          }
         : EMPTY
     );
   });
@@ -102,7 +118,8 @@ export function AccountDrawer({ open, account, canEdit, onClose }: { open: boole
     }
   };
 
-  const dirty = !account || values.name.trim() !== account.name || values.description.trim() !== (account.description ?? "");
+  const dirty =
+    !account || values.name.trim() !== account.name || values.description.trim() !== (account.description ?? "");
 
   return (
     <Drawer
@@ -114,7 +131,13 @@ export function AccountDrawer({ open, account, canEdit, onClose }: { open: boole
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="ledger-account-form" variant="primary" loading={create.isPending || update.isPending} disabled={!dirty}>
+          <Button
+            type="submit"
+            form="ledger-account-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!dirty}
+          >
             {account ? "Save changes" : "Add account"}
           </Button>
         </>
@@ -143,7 +166,11 @@ export function AccountDrawer({ open, account, canEdit, onClose }: { open: boole
               placeholder="Pick a type"
               error={errors.accountType}
               hint="Can't be changed later"
-              options={ACCOUNT_TYPES.map(t => ({ value: t, label: ACCOUNT_TYPE_LABELS[t], description: ACCOUNT_TYPE_HINTS[t] }))}
+              options={ACCOUNT_TYPES.map(t => ({
+                value: t,
+                label: ACCOUNT_TYPE_LABELS[t],
+                description: ACCOUNT_TYPE_HINTS[t]
+              }))}
               onChange={e => form.set("accountType", e.target.value as AccountType)}
             />
           </div>

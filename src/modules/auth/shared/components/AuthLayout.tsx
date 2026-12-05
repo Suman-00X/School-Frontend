@@ -29,7 +29,11 @@ export function AuthLayout({
           </span>
           <span>
             School portal
-            {schoolCode && <span className="muted mono" style={{ marginLeft: 8 }}>{schoolCode}</span>}
+            {schoolCode && (
+              <span className="muted mono" style={{ marginLeft: 8 }}>
+                {schoolCode}
+              </span>
+            )}
           </span>
         </div>
         <div className="stack-sm">

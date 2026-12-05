@@ -2,7 +2,17 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
-import { Button, DescriptionList, Dialog, Drawer, ErrorState, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  DescriptionList,
+  Dialog,
+  Drawer,
+  ErrorState,
+  SkeletonBlock,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
 import { PhaseBadge } from "../../shared/components/Badges";
 import { END_REASON_LABELS, resourceTypeLabel, studentName } from "../../shared/utils/format";
@@ -47,7 +57,11 @@ export function ResourceAssignmentDrawer({ id, onClose }: { id: string | null; o
             )}
           </span>
         }
-        footerStatus={canManage && a && !open ? <span className="muted">Nothing more to do: this is {a.phase === "CANCELLED" ? "cancelled" : "over"}</span> : null}
+        footerStatus={
+          canManage && a && !open ? (
+            <span className="muted">Nothing more to do: this is {a.phase === "CANCELLED" ? "cancelled" : "over"}</span>
+          ) : null
+        }
         footer={
           canManage ? (
             a && !open ? (
@@ -89,11 +103,22 @@ export function ResourceAssignmentDrawer({ id, onClose }: { id: string | null; o
                   "Not tied to a bed"
                 )
               },
-              { label: "Fee", value: a.resource.monthlyFee ? `${formatMoney(a.resource.monthlyFee, currency)} a month` : null },
+              {
+                label: "Fee",
+                value: a.resource.monthlyFee ? `${formatMoney(a.resource.monthlyFee, currency)} a month` : null
+              },
               { label: "From", value: formatDate(a.fromDate) },
               { label: "To", value: a.toDate ? formatDate(a.toDate) : a.allocation ? "With the bed" : "No end date" },
-              { label: "Ended by", value: a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : null, hidden: !a.endReason },
-              { label: "Notes", value: a.notes ? <span style={{ whiteSpace: "pre-line" }}>{a.notes}</span> : null, wide: true }
+              {
+                label: "Ended by",
+                value: a.endReason ? (END_REASON_LABELS[a.endReason] ?? a.endReason) : null,
+                hidden: !a.endReason
+              },
+              {
+                label: "Notes",
+                value: a.notes ? <span style={{ whiteSpace: "pre-line" }}>{a.notes}</span> : null,
+                wide: true
+              }
             ]}
           />
         )}
@@ -131,7 +156,8 @@ function DatesDialog({ assignment: a, onClose }: { assignment: ResourceAssignmen
     e.preventDefault();
     if (!a || unchanged) return;
     form.setFormError(null);
-    if (values.toDate && values.toDate < values.fromDate) return form.setErrors({ toDate: "On or after the first day" });
+    if (values.toDate && values.toDate < values.fromDate)
+      return form.setErrors({ toDate: "On or after the first day" });
     save.mutate(
       { id: a.id, ...body },
       {
@@ -165,8 +191,21 @@ function DatesDialog({ assignment: a, onClose }: { assignment: ResourceAssignmen
             {studentName(a.student)}.{a.allocation ? " The dates must stay within the bed's stay." : ""}
           </p>
           <div className="form-grid">
-            <TextInput label="From" type="date" required disabled={!upcoming} hint={upcoming ? undefined : `Started ${formatDate(a.fromDate)}; can't move`} {...form.text("fromDate")} />
-            <TextInput label="To" type="date" min={values.fromDate || undefined} hint="Blank: no end date" {...form.text("toDate")} />
+            <TextInput
+              label="From"
+              type="date"
+              required
+              disabled={!upcoming}
+              hint={upcoming ? undefined : `Started ${formatDate(a.fromDate)}; can't move`}
+              {...form.text("fromDate")}
+            />
+            <TextInput
+              label="To"
+              type="date"
+              min={values.fromDate || undefined}
+              hint="Blank: no end date"
+              {...form.text("toDate")}
+            />
           </div>
           <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
         </form>
@@ -229,7 +268,15 @@ function ReleaseDialog({ assignment: a, onClose }: { assignment: ResourceAssignm
           <p>
             {studentName(a.student)} hands back {holding(a)}.
           </p>
-          <TextInput label="Last day" type="date" required min={a.fromDate} max={a.toDate ?? undefined} hint="A later day plans the hand-back" {...form.text("releasedOn")} />
+          <TextInput
+            label="Last day"
+            type="date"
+            required
+            min={a.fromDate}
+            max={a.toDate ?? undefined}
+            hint="A later day plans the hand-back"
+            {...form.text("releasedOn")}
+          />
           <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
         </form>
       )}

@@ -7,7 +7,9 @@ const AGAIN_AFTER_MS = 60_000;
 
 export function isChunkLoadError(error: unknown) {
   const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
-  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError|Loading chunk [\w-]+ failed/i.test(text);
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError|Loading chunk [\w-]+ failed/i.test(
+    text
+  );
 }
 
 /* Reloads the page unless it already did so in the last minute, or the device is offline (a

@@ -35,9 +35,17 @@ export default function MyTicketsPage() {
   );
   return (
     <Page>
-      <PageIntro actions={raise}>Questions, requests, complaints and grievances you raised, and the school's replies.</PageIntro>
+      <PageIntro actions={raise}>
+        Questions, requests, complaints and grievances you raised, and the school's replies.
+      </PageIntro>
       <MyTicketsList rapi={rapi} onOpen={t => navigate(`/helpdesk/my-tickets/${t.id}`)} emptyAction={raise} />
-      <RaiseTicketDrawer rapi={rapi} studentSearch open={raising || fromShortcut} onClose={closeRaise} onRaised={t => navigate(`/helpdesk/my-tickets/${t.id}`)} />
+      <RaiseTicketDrawer
+        rapi={rapi}
+        studentSearch
+        open={raising || fromShortcut}
+        onClose={closeRaise}
+        onRaised={t => navigate(`/helpdesk/my-tickets/${t.id}`)}
+      />
     </Page>
   );
 }

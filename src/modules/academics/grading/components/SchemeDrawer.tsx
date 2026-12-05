@@ -5,26 +5,51 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { Badge, Button, Drawer, Field, Select, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { createScheme, deleteScheme, SCHEMES_PATH, updateScheme, useExamOptions, type AssessmentScheme, type SchemeChanges, type SchemeInput } from "../api/assessmentSchemes";
+import {
+  createScheme,
+  deleteScheme,
+  SCHEMES_PATH,
+  updateScheme,
+  useExamOptions,
+  type AssessmentScheme,
+  type SchemeChanges,
+  type SchemeInput
+} from "../api/assessmentSchemes";
 import { usePolicyOptions } from "../api/resultPolicies";
 
 type Row = { key: number; examId: string; weight: string };
 let seq = 0;
 
 const rowsOf = (s: AssessmentScheme | null): Row[] =>
-  s ? s.exams.map(e => ({ key: ++seq, examId: e.examId, weight: String(e.weight) })) : [{ key: ++seq, examId: "", weight: "" }, { key: ++seq, examId: "", weight: "" }];
+  s
+    ? s.exams.map(e => ({ key: ++seq, examId: e.examId, weight: String(e.weight) }))
+    : [
+        { key: ++seq, examId: "", weight: "" },
+        { key: ++seq, examId: "", weight: "" }
+      ];
 
 const examsOf = (rows: Row[]) => rows.filter(r => r.examId).map(r => ({ examId: r.examId, weight: Number(r.weight) }));
 
 type BucketRow = { key: number; id?: string; name: string; weight: string };
-const bucketRowsOf = (s: AssessmentScheme | null): BucketRow[] => (s?.buckets ?? []).map(b => ({ key: ++seq, id: b.id, name: b.name, weight: String(b.weight) }));
+const bucketRowsOf = (s: AssessmentScheme | null): BucketRow[] =>
+  (s?.buckets ?? []).map(b => ({ key: ++seq, id: b.id, name: b.name, weight: String(b.weight) }));
 const bucketsOf = (rows: BucketRow[]) =>
-  rows.filter(r => r.name.trim()).map(r => ({ ...(r.id ? { id: r.id } : {}), name: r.name.trim(), weight: Number(r.weight) }));
+  rows
+    .filter(r => r.name.trim())
+    .map(r => ({ ...(r.id ? { id: r.id } : {}), name: r.name.trim(), weight: Number(r.weight) }));
 
 /* AC-06 scheme editor: a name, its own policy (optional), exams with weights, and buckets for
    teachers' own assessments; exam and bucket weights add up to 100, with a running total. Configuration only: publishing is on the exams pages.
    Read-only without manage or in an archived year. Mount it when opened. */
-export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: AssessmentScheme | null; canManage: boolean; onClose: () => void }) {
+export function SchemeDrawer({
+  scheme,
+  canManage,
+  onClose
+}: {
+  scheme: AssessmentScheme | null;
+  canManage: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const { selected: year } = useAcademicYear();
@@ -45,7 +70,10 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
   const total =
     Math.round(
       (rows.reduce((t, r) => t + (r.examId && Number.isFinite(Number(r.weight)) ? Number(r.weight) : 0), 0) +
-        bucketRows.reduce((t, r) => t + (r.name.trim() && Number.isFinite(Number(r.weight)) ? Number(r.weight) : 0), 0)) *
+        bucketRows.reduce(
+          (t, r) => t + (r.name.trim() && Number.isFinite(Number(r.weight)) ? Number(r.weight) : 0),
+          0
+        )) *
         100
     ) / 100;
   const used = rows.map(r => r.examId);
@@ -65,8 +93,13 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
     if (now.name !== scheme.name) out.name = now.name;
     if (now.description !== (scheme.description ?? "")) out.description = now.description;
     if ((now.policyId ?? null) !== (scheme.policyId ?? null)) out.policyId = now.policyId;
-    if (JSON.stringify(now.exams) !== JSON.stringify(scheme.exams.map(e => ({ examId: e.examId, weight: e.weight })))) out.exams = now.exams;
-    if (JSON.stringify(now.buckets) !== JSON.stringify((scheme.buckets ?? []).map(b => ({ id: b.id, name: b.name, weight: b.weight })))) out.buckets = now.buckets;
+    if (JSON.stringify(now.exams) !== JSON.stringify(scheme.exams.map(e => ({ examId: e.examId, weight: e.weight }))))
+      out.exams = now.exams;
+    if (
+      JSON.stringify(now.buckets) !==
+      JSON.stringify((scheme.buckets ?? []).map(b => ({ id: b.id, name: b.name, weight: b.weight })))
+    )
+      out.buckets = now.buckets;
     changes = out;
   }
   const unchanged = !!changes && Object.keys(changes).length === 0;
@@ -87,10 +120,16 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
     if (!name.trim()) errs.name = "Give the scheme a name, e.g. Term 1";
     const picked = rows.filter(r => r.examId);
     if (!picked.length) errs.exams = "Add at least one exam";
-    else if (picked.some(r => !(Number(r.weight) > 0 && Number(r.weight) <= 100))) errs.exams = "Each exam needs a weight above 0, up to 100";
-    else if (bucketRows.some(r => r.name.trim() && !(Number(r.weight) > 0 && Number(r.weight) <= 100))) errs.buckets = "Each bucket needs a weight above 0, up to 100";
+    else if (picked.some(r => !(Number(r.weight) > 0 && Number(r.weight) <= 100)))
+      errs.exams = "Each exam needs a weight above 0, up to 100";
+    else if (bucketRows.some(r => r.name.trim() && !(Number(r.weight) > 0 && Number(r.weight) <= 100)))
+      errs.buckets = "Each bucket needs a weight above 0, up to 100";
     else if (bucketRows.some(r => !r.name.trim() && r.weight)) errs.buckets = "Give each bucket a name";
-    else if (new Set(bucketRows.map(r => r.name.trim().toLowerCase()).filter(Boolean)).size !== bucketRows.filter(r => r.name.trim()).length) errs.buckets = "Two buckets can't share a name";
+    else if (
+      new Set(bucketRows.map(r => r.name.trim().toLowerCase()).filter(Boolean)).size !==
+      bucketRows.filter(r => r.name.trim()).length
+    )
+      errs.buckets = "Two buckets can't share a name";
     else if (total !== 100) errs.exams = `Exams and buckets add up to ${total}; they must add up to 100`;
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -101,7 +140,12 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
     const onError = (err: unknown) => {
       if (isApiError(err) && err.isValidation) {
         const fe = err.fieldErrors();
-        setErrors({ ...(fe.name ? { name: fe.name } : {}), ...(Object.keys(fe).some(k => k.startsWith("exams")) ? { exams: Object.entries(fe).find(([k]) => k.startsWith("exams"))![1] } : {}) });
+        setErrors({
+          ...(fe.name ? { name: fe.name } : {}),
+          ...(Object.keys(fe).some(k => k.startsWith("exams"))
+            ? { exams: Object.entries(fe).find(([k]) => k.startsWith("exams"))![1] }
+            : {})
+        });
         setFormError("Please correct the highlighted fields.");
       } else if (isApiError(err) && err.status === 422) setErrors({ exams: err.message });
       else if (isApiError(err) && err.status === 409) setErrors({ buckets: err.message });
@@ -156,7 +200,13 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
               </Button>
             )}
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="scheme-form" variant="primary" loading={create.isPending || update.isPending} disabled={unchanged}>
+            <Button
+              type="submit"
+              form="scheme-form"
+              variant="primary"
+              loading={create.isPending || update.isPending}
+              disabled={unchanged}
+            >
               {scheme ? "Save changes" : "Create scheme"}
             </Button>
           </>
@@ -165,7 +215,16 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
     >
       <form id="scheme-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required maxLength={100} placeholder="Term 1" disabled={disabled} value={name} error={errors.name} onChange={e => setName(e.target.value)} />
+          <TextInput
+            label="Name"
+            required
+            maxLength={100}
+            placeholder="Term 1"
+            disabled={disabled}
+            value={name}
+            error={errors.name}
+            onChange={e => setName(e.target.value)}
+          />
           <Select
             label="Result policy"
             options={policies.options}
@@ -176,7 +235,14 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
             onChange={e => setPolicyId(e.target.value)}
           />
         </div>
-        <Textarea label="Description" rows={2} maxLength={1000} disabled={disabled} value={description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={1000}
+          disabled={disabled}
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+        />
         <Field label="Exams and weights" error={errors.exams} hint={`Exams and buckets together: ${total} of 100`}>
           <div className="stack-sm">
             <div className="weights">
@@ -184,7 +250,10 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
                 <div key={r.key} className="weights-row">
                   <Select
                     aria-label={`Exam ${i + 1}`}
-                    options={exams.options.map(o => ({ ...o, disabled: o.value !== r.examId && used.includes(o.value) }))}
+                    options={exams.options.map(o => ({
+                      ...o,
+                      disabled: o.value !== r.examId && used.includes(o.value)
+                    }))}
                     value={r.examId}
                     placeholder={exams.isLoading ? "Loading exams…" : "Pick an exam"}
                     disabled={disabled}
@@ -205,19 +274,36 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
                     />
                     <span className="weights-pct">%</span>
                   </div>
-                  <Button size="sm" variant="ghost" icon={<X />} aria-label={`Remove exam ${i + 1}`} disabled={disabled || rows.length <= 1} onClick={() => setRows(rs => rs.filter(x => x.key !== r.key))} />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<X />}
+                    aria-label={`Remove exam ${i + 1}`}
+                    disabled={disabled || rows.length <= 1}
+                    onClick={() => setRows(rs => rs.filter(x => x.key !== r.key))}
+                  />
                 </div>
               ))}
             </div>
             <div className="weights-total">
               <div className="progress" aria-hidden>
-                <div style={{ width: `${Math.min(total, 100)}%`, background: total === 100 ? "var(--success)" : total > 100 ? "var(--danger)" : "var(--primary)" }} />
+                <div
+                  style={{
+                    width: `${Math.min(total, 100)}%`,
+                    background: total === 100 ? "var(--success)" : total > 100 ? "var(--danger)" : "var(--primary)"
+                  }}
+                />
               </div>
               <span className={total === 100 ? "" : "muted"}>{total} / 100</span>
             </div>
             {!disabled && (
               <div>
-                <Button size="sm" icon={<Plus />} disabled={rows.length >= 12} onClick={() => setRows(rs => [...rs, { key: ++seq, examId: "", weight: "" }])}>
+                <Button
+                  size="sm"
+                  icon={<Plus />}
+                  disabled={rows.length >= 12}
+                  onClick={() => setRows(rs => [...rs, { key: ++seq, examId: "", weight: "" }])}
+                >
                   Add an exam
                 </Button>
               </div>
@@ -273,7 +359,17 @@ export function SchemeDrawer({ scheme, canManage, onClose }: { scheme: Assessmen
             )}
             {!disabled && (
               <div>
-                <Button size="sm" icon={<Plus />} disabled={bucketRows.length >= 6} onClick={() => setBucketRows(rs => [...rs, { key: ++seq, name: rs.length ? "" : "Teacher assessments", weight: "" }])}>
+                <Button
+                  size="sm"
+                  icon={<Plus />}
+                  disabled={bucketRows.length >= 6}
+                  onClick={() =>
+                    setBucketRows(rs => [
+                      ...rs,
+                      { key: ++seq, name: rs.length ? "" : "Teacher assessments", weight: "" }
+                    ])
+                  }
+                >
                   Add a bucket
                 </Button>
               </div>

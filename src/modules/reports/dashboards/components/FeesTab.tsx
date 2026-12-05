@@ -3,7 +3,18 @@ import { Download, PartyPopper } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useDebounce, useListParams, useSchoolCurrency } from "@/common/hooks";
-import { BarList, Button, Card, ColumnChart, DataTable, EmptyState, Legend, seriesColor, TextInput, useToast } from "@/common/ui";
+import {
+  BarList,
+  Button,
+  Card,
+  ColumnChart,
+  DataTable,
+  EmptyState,
+  Legend,
+  seriesColor,
+  TextInput,
+  useToast
+} from "@/common/ui";
 import { enumLabel, formatDate, formatMoney, monthLabel } from "@/common/utils/format";
 import { DASHBOARDS_PATH, type FeesReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
@@ -27,7 +38,12 @@ export function FeesTab() {
   const money = (n: number) => formatMoney(n, currency);
   const compactMoney = (n: number) => {
     try {
-      return new Intl.NumberFormat(undefined, { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(n);
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency,
+        notation: "compact",
+        maximumFractionDigits: 1
+      }).format(n);
     } catch {
       return String(n);
     }
@@ -53,10 +69,26 @@ export function FeesTab() {
   const filters = (
     <Card flush>
       <div className="filter-bar">
-        <TextInput label="Collections from" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-        <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+        <TextInput
+          label="Collections from"
+          type="date"
+          className="input-sm"
+          value={params.from}
+          max={params.to || undefined}
+          onChange={e => setParam("from", e.target.value)}
+        />
+        <TextInput
+          label="To"
+          type="date"
+          className="input-sm"
+          value={params.to}
+          min={params.from || undefined}
+          onChange={e => setParam("to", e.target.value)}
+        />
         <span className="small muted" style={{ paddingBottom: 8 }}>
-          {d ? `${formatDate(d.from)} – ${formatDate(d.to)} · the class position and defaulters cover the whole year` : " "}
+          {d
+            ? `${formatDate(d.from)} – ${formatDate(d.to)} · the class position and defaulters cover the whole year`
+            : " "}
         </span>
       </div>
     </Card>
@@ -99,7 +131,13 @@ export function FeesTab() {
           table={
             <MiniTable
               head={["Month", "Received", "Refunded", "Net of refunds", "Payments"]}
-              rows={(d?.collections.byMonth ?? []).map(m => [monthLabel(m.month, "short"), money(m.received), money(m.refunded), money(m.net), m.payments])}
+              rows={(d?.collections.byMonth ?? []).map(m => [
+                monthLabel(m.month, "short"),
+                money(m.received),
+                money(m.refunded),
+                money(m.net),
+                m.payments
+              ])}
             />
           }
         />
@@ -110,11 +148,22 @@ export function FeesTab() {
           chart={
             <BarList
               ariaLabel="Fees received by payment method"
-              items={methods.map(m => ({ key: m.method, label: enumLabel(m.method), value: m.amount, display: money(m.amount), note: `${m.payments} payment${m.payments === 1 ? "" : "s"}` }))}
+              items={methods.map(m => ({
+                key: m.method,
+                label: enumLabel(m.method),
+                value: m.amount,
+                display: money(m.amount),
+                note: `${m.payments} payment${m.payments === 1 ? "" : "s"}`
+              }))}
               empty="No payments in this range"
             />
           }
-          table={<MiniTable head={["Method", "Received", "Payments"]} rows={methods.map(m => [enumLabel(m.method), money(m.amount), m.payments])} />}
+          table={
+            <MiniTable
+              head={["Method", "Received", "Payments"]}
+              rows={methods.map(m => [enumLabel(m.method), money(m.amount), m.payments])}
+            />
+          }
         />
         <div className="span-2">
           <ChartCard
@@ -140,55 +189,74 @@ export function FeesTab() {
             table={
               <MiniTable
                 head={["Class", "Billed", "Concessions", "Collected (net of refunds)", "Outstanding"]}
-                rows={(d?.byClass ?? []).map(c => [c.className, money(c.billed), money(c.concessions), money(c.netCollected), money(c.outstanding)])}
+                rows={(d?.byClass ?? []).map(c => [
+                  c.className,
+                  money(c.billed),
+                  money(c.concessions),
+                  money(c.netCollected),
+                  money(c.outstanding)
+                ])}
               />
             }
           />
         </div>
         <div className="span-2">
-        <Card flush title="Concessions by category" subtitle="This academic year">
-          <DataTable
-            rows={d?.concessions.byCategory}
-            loading={loading}
-            rowKey={c => c.category}
-            columns={[
-              { key: "category", header: "Category", render: c => enumLabel(c.category) },
-              { key: "students", header: "Students", align: "right" },
-              { key: "amount", header: "Amount", align: "right", render: c => money(c.amount) }
-            ]}
-            empty={<EmptyState title="No concessions given" />}
-          />
-        </Card>
+          <Card flush title="Concessions by category" subtitle="This academic year">
+            <DataTable
+              rows={d?.concessions.byCategory}
+              loading={loading}
+              rowKey={c => c.category}
+              columns={[
+                { key: "category", header: "Category", render: c => enumLabel(c.category) },
+                { key: "students", header: "Students", align: "right" },
+                { key: "amount", header: "Amount", align: "right", render: c => money(c.amount) }
+              ]}
+              empty={<EmptyState title="No concessions given" />}
+            />
+          </Card>
         </div>
         <div className="span-2">
-        <Card
-          flush
-          title="Defaulters"
-          subtitle="Overdue balances as of today, largest first"
-          actions={
-            can("reports.exports.fees") && (
-              <Button size="sm" icon={<Download />} loading={exporting} onClick={() => void exportDefaulters()}>
-                Export
-              </Button>
-            )
-          }
-        >
-          <DataTable
-            rows={d?.defaulters}
-            loading={loading}
-            rowKey={s => s.studentId}
-            rowHref={can("users.students.read") ? s => `/users/students/${s.studentId}?tab=fees` : undefined}
-            columns={[
-              { key: "admissionNumber", header: "Adm. no.", render: s => <span className="mono">{s.admissionNumber}</span> },
-              { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },
-              { key: "section", header: "Section" },
-              { key: "invoices", header: "Invoices", align: "right" },
-              { key: "oldestDueDate", header: "Oldest due", render: s => <span className="nowrap">{formatDate(s.oldestDueDate)}</span> },
-              { key: "overdue", header: "Overdue", align: "right", render: s => <strong className="nowrap">{money(s.overdue)}</strong> }
-            ]}
-            empty={<EmptyState icon={<PartyPopper />} title="No overdue fees" />}
-          />
-        </Card>
+          <Card
+            flush
+            title="Defaulters"
+            subtitle="Overdue balances as of today, largest first"
+            actions={
+              can("reports.exports.fees") && (
+                <Button size="sm" icon={<Download />} loading={exporting} onClick={() => void exportDefaulters()}>
+                  Export
+                </Button>
+              )
+            }
+          >
+            <DataTable
+              rows={d?.defaulters}
+              loading={loading}
+              rowKey={s => s.studentId}
+              rowHref={can("users.students.read") ? s => `/users/students/${s.studentId}?tab=fees` : undefined}
+              columns={[
+                {
+                  key: "admissionNumber",
+                  header: "Adm. no.",
+                  render: s => <span className="mono">{s.admissionNumber}</span>
+                },
+                { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },
+                { key: "section", header: "Section" },
+                { key: "invoices", header: "Invoices", align: "right" },
+                {
+                  key: "oldestDueDate",
+                  header: "Oldest due",
+                  render: s => <span className="nowrap">{formatDate(s.oldestDueDate)}</span>
+                },
+                {
+                  key: "overdue",
+                  header: "Overdue",
+                  align: "right",
+                  render: s => <strong className="nowrap">{money(s.overdue)}</strong>
+                }
+              ]}
+              empty={<EmptyState icon={<PartyPopper />} title="No overdue fees" />}
+            />
+          </Card>
         </div>
       </div>
     </div>

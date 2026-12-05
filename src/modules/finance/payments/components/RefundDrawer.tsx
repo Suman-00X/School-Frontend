@@ -49,13 +49,23 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
               <Button icon={<X />} onClick={() => decisions.askReject(r!)}>
                 Reject
               </Button>
-              <Button variant="primary" icon={<Check />} loading={decisions.approving === r!.id} onClick={() => void decisions.askApprove(r!)}>
+              <Button
+                variant="primary"
+                icon={<Check />}
+                loading={decisions.approving === r!.id}
+                onClick={() => void decisions.askApprove(r!)}
+              >
                 Approve
               </Button>
             </>
           )}
           {r && hasRefundReceipt(r) && (
-            <Button variant={canDecide ? "default" : "primary"} icon={<Download />} loading={printing} onClick={() => void print()}>
+            <Button
+              variant={canDecide ? "default" : "primary"}
+              icon={<Download />}
+              loading={printing}
+              onClick={() => void print()}
+            >
               Receipt PDF
             </Button>
           )}
@@ -73,7 +83,10 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
             items={[
               { label: "Status", value: <RefundStatus status={r.status} /> },
               { label: "Amount", value: money(r.amount) },
-              { label: "Student", value: r.student ? <Link to={OPS_PATHS.student(r.studentId)}>{studentLabel(r.student)}</Link> : null },
+              {
+                label: "Student",
+                value: r.student ? <Link to={OPS_PATHS.student(r.studentId)}>{studentLabel(r.student)}</Link> : null
+              },
               { label: "Admission no.", value: r.student?.admissionNumber },
               {
                 label: "From",
@@ -85,12 +98,23 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
                   "Student credit"
                 )
               },
-              { label: "Invoice", value: r.invoice ? <Link to={OPS_PATHS.invoice(r.invoice.id)} className="mono">{r.invoice.invoiceNumber}</Link> : null },
+              {
+                label: "Invoice",
+                value: r.invoice ? (
+                  <Link to={OPS_PATHS.invoice(r.invoice.id)} className="mono">
+                    {r.invoice.invoiceNumber}
+                  </Link>
+                ) : null
+              },
               { label: "Paid back by", value: methodLabel(r.method) },
               { label: "Reference", value: r.reference },
               { label: "Taken off the invoice", value: money(r.fromInvoice), hidden: !r.fromInvoice },
               { label: "Taken from credit", value: money(r.fromCredit), hidden: !r.fromCredit },
-              { label: "Not covered (to review)", value: <span className="negative">{money(r.unallocated)}</span>, hidden: !r.unallocated },
+              {
+                label: "Not covered (to review)",
+                value: <span className="negative">{money(r.unallocated)}</span>,
+                hidden: !r.unallocated
+              },
               { label: "Made in", value: r.source === "GATEWAY" ? "The gateway's dashboard" : "This system" },
               { label: "Reason", value: r.reason, wide: true }
             ]}
@@ -98,20 +122,62 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
           <div className="stack-sm">
             <div className="section-title">What happened</div>
             <ol className="timeline">
-              <TimelineItem tone="" title={r.source === "GATEWAY" ? "Reported by the gateway" : `Requested by ${actorName(r.requester) || "staff"}`} at={r.createdAt} />
+              <TimelineItem
+                tone=""
+                title={
+                  r.source === "GATEWAY"
+                    ? "Reported by the gateway"
+                    : `Requested by ${actorName(r.requester) || "staff"}`
+                }
+                at={r.createdAt}
+              />
               {r.approvedAt && (
                 <TimelineItem
                   tone="success"
-                  title={r.autoApproved ? "Within the approval limit: no approval needed" : `Approved by ${actorName(r.approver) || "an administrator"}`}
+                  title={
+                    r.autoApproved
+                      ? "Within the approval limit: no approval needed"
+                      : `Approved by ${actorName(r.approver) || "an administrator"}`
+                  }
                   at={r.approvedAt}
                 />
               )}
-              {r.rejectedAt && <TimelineItem tone="danger" title={`Rejected by ${actorName(r.rejecter) || "an administrator"}`} at={r.rejectedAt} note={r.rejectionReason} />}
-              {r.processedAt && <TimelineItem tone="success" title={`Paid back${r.refundNumber ? ` · ${r.refundNumber}` : ""}`} at={r.processedAt} />}
+              {r.rejectedAt && (
+                <TimelineItem
+                  tone="danger"
+                  title={`Rejected by ${actorName(r.rejecter) || "an administrator"}`}
+                  at={r.rejectedAt}
+                  note={r.rejectionReason}
+                />
+              )}
+              {r.processedAt && (
+                <TimelineItem
+                  tone="success"
+                  title={`Paid back${r.refundNumber ? ` · ${r.refundNumber}` : ""}`}
+                  at={r.processedAt}
+                />
+              )}
               {r.status === "PENDING" && <TimelineItem tone="warning" title="Being paid out by the gateway" />}
-              {r.status === "SUBMITTING" && <TimelineItem tone="warning" title="Sent to the gateway; its answer is awaited and recorded as soon as it comes" />}
-              {r.gatewayError && r.status === "REQUESTED" && <TimelineItem tone="danger" title="The gateway refused it; approve again to retry" note={r.gatewayError} />}
-              {r.failedAt && <TimelineItem tone="danger" title="Failed: the money went back on the invoice or credit" at={r.failedAt} />}
+              {r.status === "SUBMITTING" && (
+                <TimelineItem
+                  tone="warning"
+                  title="Sent to the gateway; its answer is awaited and recorded as soon as it comes"
+                />
+              )}
+              {r.gatewayError && r.status === "REQUESTED" && (
+                <TimelineItem
+                  tone="danger"
+                  title="The gateway refused it; approve again to retry"
+                  note={r.gatewayError}
+                />
+              )}
+              {r.failedAt && (
+                <TimelineItem
+                  tone="danger"
+                  title="Failed: the money went back on the invoice or credit"
+                  at={r.failedAt}
+                />
+              )}
               {r.status === "REQUESTED" && <TimelineItem tone="warning" title="Waiting for an administrator" />}
             </ol>
           </div>
@@ -122,7 +188,17 @@ export function RefundDrawer({ refundId, onClose }: { refundId: string | null; o
   );
 }
 
-function TimelineItem({ tone, title, at, note }: { tone: string; title: string; at?: string | null; note?: string | null }) {
+function TimelineItem({
+  tone,
+  title,
+  at,
+  note
+}: {
+  tone: string;
+  title: string;
+  at?: string | null;
+  note?: string | null;
+}) {
   return (
     <li>
       <span className={`dot ${tone}`} />

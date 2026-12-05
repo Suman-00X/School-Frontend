@@ -63,7 +63,12 @@ export function EditStudentDrawer({ student, onClose }: { student: Student; onCl
       }
     >
       <form id="edit-student" className="stack" onSubmit={submit} noValidate>
-        <StudentProfileFields form={form} disabled={save.isPending} admissionNumber={student.admissionNumber} sensitive={can("users.students.readSensitive")} />
+        <StudentProfileFields
+          form={form}
+          disabled={save.isPending}
+          admissionNumber={student.admissionNumber}
+          sensitive={can("users.students.readSensitive")}
+        />
       </form>
     </Drawer>
   );

@@ -34,7 +34,13 @@ export function HeldData({ path, fileName, title }: { path: string; fileName: st
         </>
       }
     >
-      {data.error ? <ErrorState error={data.error} onRetry={() => void data.refetch()} /> : data.data ? <JsonView value={data.data} /> : <SkeletonBlock lines={8} />}
+      {data.error ? (
+        <ErrorState error={data.error} onRetry={() => void data.refetch()} />
+      ) : data.data ? (
+        <JsonView value={data.data} />
+      ) : (
+        <SkeletonBlock lines={8} />
+      )}
     </Card>
   );
 }

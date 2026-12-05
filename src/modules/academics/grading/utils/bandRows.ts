@@ -1,7 +1,15 @@
 import type { BandInput, GradeBand } from "../api/gradeScales";
 
 /* A band row while editing: numbers kept as typed */
-export type BandRow = { key: number; grade: string; minPercent: string; maxPercent: string; gradePoint: string; remark: string; isPassing: boolean };
+export type BandRow = {
+  key: number;
+  grade: string;
+  minPercent: string;
+  maxPercent: string;
+  gradePoint: string;
+  remark: string;
+  isPassing: boolean;
+};
 
 let seq = 0;
 export const bandRow = (b?: Partial<GradeBand>): BandRow => ({
@@ -19,7 +27,12 @@ export const rowsOf = (bands: GradeBand[]) => [...bands].sort((a, b) => b.minPer
 
 export const toBands = (rows: BandRow[]): BandInput[] =>
   rows.map(r => {
-    const b: BandInput = { grade: r.grade.trim(), minPercent: Number(r.minPercent), maxPercent: Number(r.maxPercent), isPassing: r.isPassing };
+    const b: BandInput = {
+      grade: r.grade.trim(),
+      minPercent: Number(r.minPercent),
+      maxPercent: Number(r.maxPercent),
+      isPassing: r.isPassing
+    };
     if (r.gradePoint.trim() !== "") b.gradePoint = Number(r.gradePoint);
     if (r.remark.trim()) b.remark = r.remark.trim();
     return b;

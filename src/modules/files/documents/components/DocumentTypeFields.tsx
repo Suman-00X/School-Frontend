@@ -22,15 +22,20 @@ export function DocumentTypeFields({
         required
         value={documentType}
         placeholder="What is it?"
-        options={DOCUMENT_TYPES.map(t => ({ value: t.value, label: t.label, ...("description" in t && { description: t.description }) }))}
+        options={DOCUMENT_TYPES.map(t => ({
+          value: t.value,
+          label: t.label,
+          ...("description" in t && { description: t.description })
+        }))}
         onChange={e => onDocumentType(e.target.value)}
         error={error}
       />
       {needsAadhaarConfirmation(documentType) && (
         <Alert tone="warning" title="Aadhaar must be masked">
           <p>
-            Do not upload an Aadhaar card unless it is masked: only the last 4 digits of the Aadhaar number may be visible (a
-            masked Aadhaar from UIDAI, or the first 8 digits covered). The school's app never stores Aadhaar numbers.
+            Do not upload an Aadhaar card unless it is masked: only the last 4 digits of the Aadhaar number may be
+            visible (a masked Aadhaar from UIDAI, or the first 8 digits covered). The school's app never stores Aadhaar
+            numbers.
           </p>
           <Checkbox
             checked={aadhaarMasked}

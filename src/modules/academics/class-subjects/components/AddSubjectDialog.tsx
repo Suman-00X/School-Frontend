@@ -61,7 +61,11 @@ export function AddSubjectDialog({
     .filter(s => !inSection.includes(s.id))
     .map(s => {
       const c = inClass.get(s.id);
-      return { value: s.id, label: s.name, description: c ? `${s.code} · ${c.isOptional ? "optional" : "required"} in ${className}` : s.code };
+      return {
+        value: s.id,
+        label: s.name,
+        description: c ? `${s.code} · ${c.isOptional ? "optional" : "required"} in ${className}` : s.code
+      };
     });
   const newToClass = !!subjectId && !inClass.has(subjectId);
   const canReachClass = can("academics.classSubjects.create");
@@ -86,7 +90,10 @@ export function AddSubjectDialog({
     setErrors(errs);
     setFormError(null);
     if (Object.keys(errs).length) return;
-    const copied = { ...(n !== null ? { weeklyNoOfClasses: n } : {}), ...(description.trim() ? { description: description.trim() } : {}) };
+    const copied = {
+      ...(n !== null ? { weeklyNoOfClasses: n } : {}),
+      ...(description.trim() ? { description: description.trim() } : {})
+    };
     setSaving(true);
     try {
       const res =
@@ -100,7 +107,9 @@ export function AddSubjectDialog({
           await assign.mutateAsync({ sectionId, subjectId, teacherId });
           message = `${message}; ${name} teaches it in ${label}`;
         } catch (err) {
-          toast.error(`Subject added, but ${name} could not be assigned: ${isApiError(err) ? err.message : "please try again"}`);
+          toast.error(
+            `Subject added, but ${name} could not be assigned: ${isApiError(err) ? err.message : "please try again"}`
+          );
           onClose();
           return;
         }
@@ -138,7 +147,9 @@ export function AddSubjectDialog({
           searchable
           options={options}
           value={subjectId}
-          placeholder={school.isLoading ? "Loading subjects…" : options.length ? "Pick a subject" : "No subjects left to add"}
+          placeholder={
+            school.isLoading ? "Loading subjects…" : options.length ? "Pick a subject" : "No subjects left to add"
+          }
           hint={<>The school&apos;s subjects. Missing one? Add it on {subjectsLink} first.</>}
           error={errors.subjectId}
           onChange={e => pickSubject(e.target.value)}
@@ -150,8 +161,16 @@ export function AddSubjectDialog({
               value={reach}
               onChange={setReach}
               options={[
-                { value: "section", label: `Only ${label}`, description: `Optional in ${className}; give it to other sections later` },
-                { value: "class", label: `Every section of ${className}`, description: "Required: also sections added later; one can be taken off" }
+                {
+                  value: "section",
+                  label: `Only ${label}`,
+                  description: `Optional in ${className}; give it to other sections later`
+                },
+                {
+                  value: "class",
+                  label: `Every section of ${className}`,
+                  description: "Required: also sections added later; one can be taken off"
+                }
               ]}
             />
           </Field>
@@ -179,7 +198,14 @@ export function AddSubjectDialog({
             onChange={e => setTeacherId(e.target.value)}
           />
         )}
-        <Textarea label="Note" rows={2} maxLength={1000} value={description} error={errors.description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Note"
+          rows={2}
+          maxLength={1000}
+          value={description}
+          error={errors.description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </form>
     </Dialog>
   );

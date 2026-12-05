@@ -22,10 +22,21 @@ export function CoverSteps() {
   return (
     <div className="stack">
       <Card>
-        <Stepper steps={["Section", "Period", "Students"]} current={step} onStepClick={i => go(i === 0 ? {} : { sectionId })} />
+        <Stepper
+          steps={["Section", "Period", "Students"]}
+          current={step}
+          onStepClick={i => go(i === 0 ? {} : { sectionId })}
+        />
       </Card>
       {step === 0 && <PickSection onPick={(id, p) => go({ sectionId: id, period: p })} />}
-      {step > 0 && <SectionPeriods sectionId={sectionId} period={period} onPeriod={p => go({ sectionId, period: p })} onBack={() => go({})} />}
+      {step > 0 && (
+        <SectionPeriods
+          sectionId={sectionId}
+          period={period}
+          onPeriod={p => go({ sectionId, period: p })}
+          onBack={() => go({})}
+        />
+      )}
     </div>
   );
 }

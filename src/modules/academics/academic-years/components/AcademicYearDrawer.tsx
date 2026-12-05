@@ -4,7 +4,18 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import { useForm } from "@/common/hooks";
-import { Badge, Button, Checkbox, DescriptionList, Drawer, Field, Switch, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  DescriptionList,
+  Drawer,
+  Field,
+  Switch,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import {
   ACADEMIC_YEARS_PATH,
@@ -34,7 +45,14 @@ type Values = {
 /* What a new year can start from, e.g. the year after the one being closed */
 export type AcademicYearDraft = Partial<Pick<Values, "startDate" | "endDate" | "weeklyOffDays" | "offSaturdays">>;
 
-const EMPTY: Values = { startDate: "", endDate: "", weeklyOffDays: [0], offSaturdays: [], description: "", isCurrent: false };
+const EMPTY: Values = {
+  startDate: "",
+  endDate: "",
+  weeklyOffDays: [0],
+  offSaturdays: [],
+  description: "",
+  isCurrent: false
+};
 
 const toValues = (y: AcademicYearRecord): Values => ({
   startDate: y.startDate,
@@ -170,7 +188,8 @@ export function AcademicYearDrawer({
       };
       if (values.description.trim()) body.description = values.description.trim();
       create.mutate(body, { onSuccess: done, onError });
-    } else if (changes && Object.keys(changes).length) update.mutate({ id: year.id, version: year.updatedAt, ...changes }, { onSuccess: done, onError });
+    } else if (changes && Object.keys(changes).length)
+      update.mutate({ id: year.id, version: year.updatedAt, ...changes }, { onSuccess: done, onError });
   };
 
   const busy = create.isPending || update.isPending;
@@ -229,7 +248,13 @@ export function AcademicYearDrawer({
             />
           )}
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="academic-year-form" variant="primary" loading={busy} disabled={!!changes && !Object.keys(changes).length}>
+          <Button
+            type="submit"
+            form="academic-year-form"
+            variant="primary"
+            loading={busy}
+            disabled={!!changes && !Object.keys(changes).length}
+          >
             {year ? "Save changes" : "Create year"}
           </Button>
         </>
@@ -261,11 +286,7 @@ export function AcademicYearDrawer({
         <div className="year-dates-summary">
           <div className="year-name-preview" title={derived ? `Name: ${derived}${renameNote}` : undefined}>
             <span className="muted">Name</span>
-            {derived ? (
-              <strong>{derived}</strong>
-            ) : (
-              <span className="muted">comes from the dates, e.g. 2026-27</span>
-            )}
+            {derived ? <strong>{derived}</strong> : <span className="muted">comes from the dates, e.g. 2026-27</span>}
             {renameNote && <span className="muted">{renameNote}</span>}
           </div>
           <div
@@ -285,7 +306,11 @@ export function AcademicYearDrawer({
         </Field>
         <Field
           label="Saturdays off"
-          hint={allSaturdaysOff ? "Every Saturday is already a weekly off day" : "Saturdays of each month with no school, e.g. the 2nd Saturday"}
+          hint={
+            allSaturdaysOff
+              ? "Every Saturday is already a weekly off day"
+              : "Saturdays of each month with no school, e.g. the 2nd Saturday"
+          }
         >
           <div className="row" role="group" aria-label="Saturdays off" style={{ gap: 14 }}>
             {SATURDAY_WEEKS.map((w, i) => (
@@ -302,7 +327,11 @@ export function AcademicYearDrawer({
         <Textarea label="Description" rows={2} maxLength={1000} {...form.text("description")} />
         {!year?.isCurrent && (
           <Field hint={currentHint}>
-            <Switch label="Make this the current year" checked={values.isCurrent} onChange={v => form.set("isCurrent", v)} />
+            <Switch
+              label="Make this the current year"
+              checked={values.isCurrent}
+              onChange={v => form.set("isCurrent", v)}
+            />
           </Field>
         )}
       </form>

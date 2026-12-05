@@ -97,7 +97,8 @@ export const recordItemMarks = ({ id, marks }: { id: string; marks: MarksEntry[]
   api.post<{ created: number; updated: number; cleared: number }>(`${assessmentPath(id)}/marks`, { marks });
 
 export const useAssessment = (id: string | null | undefined) => useApiGet<Assessment>(id ? assessmentPath(id) : null);
-export const useItemMarks = (id: string | null | undefined) => useApiGet<ItemMarks>(id ? `${assessmentPath(id)}/marks` : null);
+export const useItemMarks = (id: string | null | undefined) =>
+  useApiGet<ItemMarks>(id ? `${assessmentPath(id)}/marks` : null);
 
 /* The header year's buckets teachers can fill */
 export function useBuckets(enabled = true) {
@@ -124,4 +125,5 @@ export function useBuckets(enabled = true) {
 }
 
 /* "75 of 100" / "Graded by homework" */
-export const percentLabel = (p: number | null | undefined) => (p === null || p === undefined ? "—" : `${Math.round(p * 100) / 100}%`);
+export const percentLabel = (p: number | null | undefined) =>
+  p === null || p === undefined ? "—" : `${Math.round(p * 100) / 100}%`;

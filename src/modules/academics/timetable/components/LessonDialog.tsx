@@ -23,7 +23,8 @@ type Values = { subjectId: string; teacherId: string; room: string; weekday: str
 
 export type LessonTarget = { day: GridDay; period: GridPeriod; slot: GridSlot | null };
 
-const teacherName = (t: { user: { firstName: string; lastName: string } } | null | undefined) => (t ? fullName(t.user) : "");
+const teacherName = (t: { user: { firstName: string; lastName: string } } | null | undefined) =>
+  t ? fullName(t.user) : "";
 
 /* AC-07 cell popover: place a lesson in an empty cell, or change / clear a placed one.
    The teacher defaults to the subject's assigned teacher; pick another only for an exception.
@@ -147,7 +148,11 @@ export function LessonDialog({
 
   const subjectOptions = (subjects.data ?? []).map(s => {
     const a = assignedTo(s.subjectId);
-    return { value: s.subjectId, label: s.subject.subjectName, description: a ? teacherName(a.teacher) : "No teacher assigned" };
+    return {
+      value: s.subjectId,
+      label: s.subject.subjectName,
+      description: a ? teacherName(a.teacher) : "No teacher assigned"
+    };
   });
   const lessonPeriods = periods.filter(p => !p.isBreak);
 
@@ -178,7 +183,11 @@ export function LessonDialog({
           {...form.text("subjectId")}
           options={subjectOptions}
           placeholder={subjects.isLoading ? "Loading subjects…" : "Pick a subject"}
-          hint={subjects.data && !subjects.data.length ? "No subjects are taught in this section yet. Add them under Setup › Subjects." : undefined}
+          hint={
+            subjects.data && !subjects.data.length
+              ? "No subjects are taught in this section yet. Add them under Setup › Subjects."
+              : undefined
+          }
         />
         {teachers.enabled && (
           <Select
@@ -195,15 +204,30 @@ export function LessonDialog({
             }
           />
         )}
-        <TextInput label="Room" maxLength={30} {...form.text("room")} placeholder="Optional, e.g. Lab 1" hint="Two lessons can't share a room at the same time." />
+        <TextInput
+          label="Room"
+          maxLength={30}
+          {...form.text("room")}
+          placeholder="Optional, e.g. Lab 1"
+          hint="Two lessons can't share a room at the same time."
+        />
         {slot && (
           <div className="form-grid">
-            <Select label="Day" required {...form.text("weekday")} options={days.map(d => ({ value: String(d.weekday), label: d.name }))} />
+            <Select
+              label="Day"
+              required
+              {...form.text("weekday")}
+              options={days.map(d => ({ value: String(d.weekday), label: d.name }))}
+            />
             <Select
               label="Period"
               required
               {...form.text("periodId")}
-              options={lessonPeriods.map(p => ({ value: p.id, label: p.name, description: `${hhmm(p.startTime)}–${hhmm(p.endTime)}` }))}
+              options={lessonPeriods.map(p => ({
+                value: p.id,
+                label: p.name,
+                description: `${hhmm(p.startTime)}–${hhmm(p.endTime)}`
+              }))}
             />
           </div>
         )}

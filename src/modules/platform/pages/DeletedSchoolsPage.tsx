@@ -35,12 +35,20 @@ export default function DeletedSchoolsPage() {
       key: "export",
       header: "Export",
       width: 140,
-      render: t => (t.exportOverridden ? <Badge tone="warning">Deleted without one</Badge> : <Badge tone="success">Exported first</Badge>)
+      render: t =>
+        t.exportOverridden ? (
+          <Badge tone="warning">Deleted without one</Badge>
+        ) : (
+          <Badge tone="success">Exported first</Badge>
+        )
     }
   ];
   return (
     <Page>
-      <PageHeader title="Deleted schools" subtitle="What remains of each deleted school: its code, name and dates. Its databases, files and records are gone." />
+      <PageHeader
+        title="Deleted schools"
+        subtitle="What remains of each deleted school: its code, name and dates. Its databases, files and records are gone."
+      />
       <Card flush>
         <DataTable
           columns={columns}

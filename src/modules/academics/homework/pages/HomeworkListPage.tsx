@@ -5,7 +5,18 @@ import { NotebookPen, Plus } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, Select, TextInput, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  Select,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
@@ -73,8 +84,17 @@ export default function HomeworkListPage() {
         </span>
       )
     },
-    { key: "maxMarks", header: "Marks", align: "right", render: h => (h.maxMarks === null ? <span className="muted">Feedback</span> : `out of ${h.maxMarks}`) },
-    { key: "late", header: "Late allowed", render: h => (h.allowLateSubmission ? "Yes" : <span className="muted">No</span>) }
+    {
+      key: "maxMarks",
+      header: "Marks",
+      align: "right",
+      render: h => (h.maxMarks === null ? <span className="muted">Feedback</span> : `out of ${h.maxMarks}`)
+    },
+    {
+      key: "late",
+      header: "Late allowed",
+      render: h => (h.allowLateSubmission ? "Yes" : <span className="muted">No</span>)
+    }
   ];
 
   const newButton = canCreate && (
@@ -86,7 +106,9 @@ export default function HomeworkListPage() {
   return (
     <Page>
       <PageIntro actions={newButton}>
-        {teaching.scoped ? "Homework in your sections. Open one to see who handed it in and to grade it." : "Homework set across the school, by due date. Open one to see submissions."}
+        {teaching.scoped
+          ? "Homework in your sections. Open one to see who handed it in and to grade it."
+          : "Homework set across the school, by due date. Open one to see submissions."}
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
@@ -98,9 +120,30 @@ export default function HomeworkListPage() {
             options={sections.options}
             placeholder="All sections"
           />
-          <Select label="Subject" className="select-sm" value={params.subjectId} onChange={e => setParam("subjectId", e.target.value)} options={subjectOptions} placeholder="All subjects" />
-          <TextInput label="Due from" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="Due to" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <Select
+            label="Subject"
+            className="select-sm"
+            value={params.subjectId}
+            onChange={e => setParam("subjectId", e.target.value)}
+            options={subjectOptions}
+            placeholder="All subjects"
+          />
+          <TextInput
+            label="Due from"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            max={params.to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="Due to"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -114,14 +157,28 @@ export default function HomeworkListPage() {
           columns={columns}
           empty={
             filtered ? (
-              <EmptyState icon={<NotebookPen />} title="No homework matches" message="Try another section, subject or due dates." />
+              <EmptyState
+                icon={<NotebookPen />}
+                title="No homework matches"
+                message="Try another section, subject or due dates."
+              />
             ) : (
-              <EmptyState icon={<NotebookPen />} title="No homework yet" message="Homework set for a section shows here with its submissions." actions={newButton} />
+              <EmptyState
+                icon={<NotebookPen />}
+                title="No homework yet"
+                message="Homework set for a section shows here with its submissions."
+                actions={newButton}
+              />
             )
           }
         />
       </Card>
-      <HomeworkDrawer open={creating} homework={null} onClose={() => setCreating(false)} defaults={{ sectionId: params.sectionId, subjectId: params.subjectId }} />
+      <HomeworkDrawer
+        open={creating}
+        homework={null}
+        onClose={() => setCreating(false)}
+        defaults={{ sectionId: params.sectionId, subjectId: params.subjectId }}
+      />
     </Page>
   );
 }

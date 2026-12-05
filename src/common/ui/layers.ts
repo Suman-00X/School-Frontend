@@ -38,7 +38,9 @@ export function useModal(panelRef: RefObject<HTMLElement | null>, onEscape: () =
     escape.current = onEscape;
   });
   /* Taken while rendering, before a field inside can autofocus */
-  const [opener] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
+  const [opener] = useState(() =>
+    typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)
+  );
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -51,7 +53,8 @@ export function useModal(panelRef: RefObject<HTMLElement | null>, onEscape: () =
 
     const preferred = panel.querySelector<HTMLElement>("[data-autofocus]");
     if (preferred) preferred.focus();
-    else if (!panel.contains(document.activeElement)) (firstFieldIn(panel.querySelector(".drawer-body, .dialog-body")) ?? panel).focus();
+    else if (!panel.contains(document.activeElement))
+      (firstFieldIn(panel.querySelector(".drawer-body, .dialog-body")) ?? panel).focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (!isTopLayer(id)) return;
@@ -94,7 +97,8 @@ export function useModal(panelRef: RefObject<HTMLElement | null>, onEscape: () =
       undoInert();
       /* Back to the opener; if it is gone (a menu item, a removed row), to the page's main area */
       if (opener?.isConnected && opener !== document.body) opener.focus();
-      else if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>("main")?.focus();
+      else if (!document.activeElement || document.activeElement === document.body)
+        document.querySelector<HTMLElement>("main")?.focus();
     };
   }, [id, panelRef, opener]);
   return id;

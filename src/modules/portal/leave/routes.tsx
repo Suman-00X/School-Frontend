@@ -4,5 +4,12 @@ import { LeavePage } from "./pages/lazy";
 
 /* Inside the portal layout */
 export const childRoutes: RouteObject[] = [
-  { path: "leave", element: <RequirePermission permission="portal.leaveRequests.read"><LeavePage /></RequirePermission> }
+  {
+    path: "leave",
+    element: (
+      <RequirePermission permission="portal.leaveRequests.read">
+        <LeavePage />
+      </RequirePermission>
+    )
+  }
 ];

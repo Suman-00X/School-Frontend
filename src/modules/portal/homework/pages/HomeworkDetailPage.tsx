@@ -50,7 +50,16 @@ export default function HomeworkDetailPage() {
       back={homeworkListPath(studentId)}
       backLabel="Back to homework"
       title={
-        <span style={{ display: "inline-block", width: "min(360px, 50vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(360px, 50vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+        >
           {h?.title ?? "Homework"}
         </span>
       }
@@ -94,24 +103,58 @@ export default function HomeworkDetailPage() {
                 columns={3}
                 items={[
                   { label: "Set on", value: formatDate(h.assignedOn) },
-                  { label: "Due", value: <span className={h.dueDate < todayIso() && (h.myStatus === "NOT_SUBMITTED" || h.myStatus === "RETURNED") ? "po-danger" : undefined}>{formatDate(h.dueDate)}</span> },
+                  {
+                    label: "Due",
+                    value: (
+                      <span
+                        className={
+                          h.dueDate < todayIso() && (h.myStatus === "NOT_SUBMITTED" || h.myStatus === "RETURNED")
+                            ? "po-danger"
+                            : undefined
+                        }
+                      >
+                        {formatDate(h.dueDate)}
+                      </span>
+                    )
+                  },
                   { label: "Marks", value: h.maxMarks ? `Out of ${h.maxMarks}` : "Not marked" },
                   { label: "Late work", value: h.allowLateSubmission ? "Accepted (marked late)" : "Not accepted" }
                 ]}
               />
               {h.description && <p style={{ whiteSpace: "pre-wrap" }}>{h.description}</p>}
-              {!!h.attachments?.length && <FileList files={h.attachments} studentId={studentId} homeworkId={h.id} title="Files from the teacher" />}
+              {!!h.attachments?.length && (
+                <FileList
+                  files={h.attachments}
+                  studentId={studentId}
+                  homeworkId={h.id}
+                  title="Files from the teacher"
+                />
+              )}
             </div>
           </Card>
           {/* Homework of another year than the current one is read-only */}
-          <SubmissionPanel homework={h} studentId={studentId} earlierYear={!student.years.some(y => y.isCurrent && y.academicYearId === h.academicYearId)} />
+          <SubmissionPanel
+            homework={h}
+            studentId={studentId}
+            earlierYear={!student.years.some(y => y.isCurrent && y.academicYearId === h.academicYearId)}
+          />
         </>
       )}
     </Page>
   );
 }
 
-function FileList({ files, studentId, homeworkId, title }: { files: StoredFile[]; studentId: string; homeworkId: string; title: string }) {
+function FileList({
+  files,
+  studentId,
+  homeworkId,
+  title
+}: {
+  files: StoredFile[];
+  studentId: string;
+  homeworkId: string;
+  title: string;
+}) {
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const open = async (f: StoredFile) => {
@@ -153,7 +196,15 @@ function FileList({ files, studentId, homeworkId, title }: { files: StoredFile[]
   );
 }
 
-function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Homework; studentId: string; earlierYear: boolean }) {
+function SubmissionPanel({
+  homework: h,
+  studentId,
+  earlierYear
+}: {
+  homework: Homework;
+  studentId: string;
+  earlierYear: boolean;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -181,7 +232,8 @@ function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Ho
         onError: e => {
           form.setServerErrors(e);
           /* Graded meanwhile: show the marks */
-          if (isApiError(e) && e.status === 409) void qc.invalidateQueries({ queryKey: [homeworkPath(studentId, h.id)] });
+          if (isApiError(e) && e.status === 409)
+            void qc.invalidateQueries({ queryKey: [homeworkPath(studentId, h.id)] });
         }
       }
     );
@@ -190,14 +242,25 @@ function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Ho
   return (
     <Card
       title={graded ? "Marks and feedback" : sub ? "Your submission" : "Submit your work"}
-      subtitle={sub ? `Sent ${formatDateTime(sub.submittedAt)}${sub.isLate ? " · late" : ""}` : canSubmit ? undefined : earlierYear ? "An earlier year: read-only" : "Only the student can submit"}
+      subtitle={
+        sub
+          ? `Sent ${formatDateTime(sub.submittedAt)}${sub.isLate ? " · late" : ""}`
+          : canSubmit
+            ? undefined
+            : earlierYear
+              ? "An earlier year: read-only"
+              : "Only the student can submit"
+      }
     >
       <div className="stack">
         {graded && sub && (
           <DescriptionList
             columns={2}
             items={[
-              { label: "Marks", value: sub.marksAwarded !== null ? `${sub.marksAwarded}${h.maxMarks ? ` / ${h.maxMarks}` : ""}` : "—" },
+              {
+                label: "Marks",
+                value: sub.marksAwarded !== null ? `${sub.marksAwarded}${h.maxMarks ? ` / ${h.maxMarks}` : ""}` : "—"
+              },
               { label: "Graded", value: formatDateTime(sub.gradedAt) },
               { label: "Feedback", value: sub.feedback, wide: true }
             ]}
@@ -220,7 +283,9 @@ function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Ho
             <p style={{ whiteSpace: "pre-wrap" }}>{sub.content}</p>
           </div>
         )}
-        {!!sub?.attachments?.length && <FileList files={sub.attachments} studentId={studentId} homeworkId={h.id} title="Files sent" />}
+        {!!sub?.attachments?.length && (
+          <FileList files={sub.attachments} studentId={studentId} homeworkId={h.id} title="Files sent" />
+        )}
         {!sub && !canSubmit && <p className="muted">Nothing submitted yet.</p>}
 
         {canSubmit && !graded && (
@@ -230,12 +295,19 @@ function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Ho
               rows={5}
               maxLength={10_000}
               placeholder="Type your answer, or attach a file below"
-              hint={form.values.content.length > 9_000 ? `${10_000 - form.values.content.length} characters left` : "Optional when you attach a file"}
+              hint={
+                form.values.content.length > 9_000
+                  ? `${10_000 - form.values.content.length} characters left`
+                  : "Optional when you attach a file"
+              }
               disabled={blocked}
               {...form.text("content")}
             />
             {/* Kept mounted while blocked, so the panel keeps its height */}
-            <div style={blocked ? { pointerEvents: "none", opacity: 0.55 } : undefined} aria-disabled={blocked || undefined}>
+            <div
+              style={blocked ? { pointerEvents: "none", opacity: 0.55 } : undefined}
+              aria-disabled={blocked || undefined}
+            >
               <FileDrop
                 accept={SUBMISSION_ACCEPT}
                 maxBytes={SUBMISSION_MAX_BYTES}
@@ -245,7 +317,16 @@ function SubmissionPanel({ homework: h, studentId, earlierYear }: { homework: Ho
                 hint="PDF, Word, Excel, PowerPoint, text or an image, up to 10 MB"
               />
             </div>
-            <FormActions error={form.formError ?? (blocked ? "The due date has passed." : pastDue ? <span className="po-warning">This will be marked late.</span> : null)}>
+            <FormActions
+              error={
+                form.formError ??
+                (blocked ? (
+                  "The due date has passed."
+                ) : pastDue ? (
+                  <span className="po-warning">This will be marked late.</span>
+                ) : null)
+              }
+            >
               <Button variant="primary" icon={<Send />} loading={submit.isPending} disabled={blocked} onClick={send}>
                 {sub ? "Resubmit" : "Submit"}
               </Button>

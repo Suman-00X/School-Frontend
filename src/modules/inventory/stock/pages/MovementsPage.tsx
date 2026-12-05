@@ -17,7 +17,14 @@ import { MovementDrawer } from "../components/MovementDrawer";
 
 export default function MovementsPage() {
   const { can } = useAuth();
-  const { params, setParam, setPage } = useListParams({ type: "", itemId: "", vendorId: "", issuedToUserId: "", from: "", to: "" });
+  const { params, setParam, setPage } = useListParams({
+    type: "",
+    itemId: "",
+    vendorId: "",
+    issuedToUserId: "",
+    from: "",
+    to: ""
+  });
   const list = useApiList<Movement>(MOVEMENTS_PATH, {
     page: params.page,
     limit: params.limit,
@@ -42,7 +49,8 @@ export default function MovementsPage() {
   const asked = search.get("new");
   const [clicked, setClicked] = useState(false);
   const recording = canMove && (clicked || !!asked);
-  const presetType = asked && (MOVEMENT_TYPES as readonly string[]).includes(asked) ? (asked as MovementType) : undefined;
+  const presetType =
+    asked && (MOVEMENT_TYPES as readonly string[]).includes(asked) ? (asked as MovementType) : undefined;
   const closeForm = () => {
     setClicked(false);
     if (asked)
@@ -59,10 +67,18 @@ export default function MovementsPage() {
   /* Students matching the search (and staff, when the person may list them) for the "issued to"
      filter; the chosen person is named from the movements it shows when not among them */
   const people = useMemo(() => {
-    const out = students.matches.map(s => ({ value: s.userId, label: studentName(s), description: `Student · ${s.admissionNumber}` }));
+    const out = students.matches.map(s => ({
+      value: s.userId,
+      label: studentName(s),
+      description: `Student · ${s.admissionNumber}`
+    }));
     const q = peopleQuery.trim().toLowerCase();
-    for (const p of staff.people) if (!q || p.name.toLowerCase().includes(q)) out.push({ value: p.id, label: p.name, description: "Staff" });
-    const chosen = params.issuedToUserId && !out.some(o => o.value === params.issuedToUserId) && list.rows?.find(m => m.issuedToUserId === params.issuedToUserId)?.issuedToUser;
+    for (const p of staff.people)
+      if (!q || p.name.toLowerCase().includes(q)) out.push({ value: p.id, label: p.name, description: "Staff" });
+    const chosen =
+      params.issuedToUserId &&
+      !out.some(o => o.value === params.issuedToUserId) &&
+      list.rows?.find(m => m.issuedToUserId === params.issuedToUserId)?.issuedToUser;
     if (chosen) out.push({ value: params.issuedToUserId, label: personName(chosen), description: "" });
     return out.sort((a, b) => a.label.localeCompare(b.label));
   }, [students.matches, staff.people, peopleQuery, params.issuedToUserId, list.rows]);
@@ -76,7 +92,10 @@ export default function MovementsPage() {
 
   return (
     <Page>
-      <PageIntro actions={recordButton}>Every receipt, issue, return and adjustment, newest first. Movements are permanent; a mistake is fixed with an adjustment.</PageIntro>
+      <PageIntro actions={recordButton}>
+        Every receipt, issue, return and adjustment, newest first. Movements are permanent; a mistake is fixed with an
+        adjustment.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
           <Select
@@ -122,8 +141,21 @@ export default function MovementsPage() {
               onChange={e => setParam("issuedToUserId", e.target.value)}
             />
           )}
-          <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" min={params.from || undefined} value={params.to} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            min={params.from || undefined}
+            value={params.to}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <LedgerTable
           rows={list.rows}
@@ -137,7 +169,12 @@ export default function MovementsPage() {
             filtered ? (
               <EmptyState icon={<ArrowLeftRight />} title="No movements match these filters" />
             ) : (
-              <EmptyState icon={<ArrowLeftRight />} title="No stock movements yet" message="Receive stock against an item to start its ledger." actions={recordButton} />
+              <EmptyState
+                icon={<ArrowLeftRight />}
+                title="No stock movements yet"
+                message="Receive stock against an item to start its ledger."
+                actions={recordButton}
+              />
             )
           }
         />

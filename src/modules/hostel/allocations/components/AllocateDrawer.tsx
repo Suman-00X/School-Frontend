@@ -7,12 +7,28 @@ import { allocateBed, type AllocateInput, type Allocation } from "../api/allocat
 import { BedFields } from "./BedFields";
 import { bedErrorField } from "../utils/bedErrors";
 
-export type AllocatePrefill = { roomId?: string; bedNumber?: number; fromDate?: string; toDate?: string; studentId?: string };
+export type AllocatePrefill = {
+  roomId?: string;
+  bedNumber?: number;
+  fromDate?: string;
+  toDate?: string;
+  studentId?: string;
+};
 
 type Values = { studentId: string; roomId: string; bedNumber: string; fromDate: string; toDate: string; notes: string };
 
 /* HO-02 "Allocate": a bed for a student from a date (a later date books ahead), open-ended or to a last night */
-export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boolean; prefill?: AllocatePrefill; onClose: () => void; onDone?: (a: Allocation) => void }) {
+export function AllocateDrawer({
+  open,
+  prefill,
+  onClose,
+  onDone
+}: {
+  open: boolean;
+  prefill?: AllocatePrefill;
+  onClose: () => void;
+  onDone?: (a: Allocation) => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>({ studentId: "", roomId: "", bedNumber: "", fromDate: "", toDate: "", notes: "" });
   const allocate = useApiMutation(allocateBed, { invalidate: ["/hostel"] });
@@ -40,7 +56,8 @@ export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boole
     const errs: Record<string, string> = {};
     if (!values.studentId) errs.studentId = "Pick the student";
     if (!values.fromDate) errs.fromDate = "Pick the first night";
-    if (values.toDate && values.fromDate && values.toDate < values.fromDate) errs.toDate = "On or after the first night";
+    if (values.toDate && values.fromDate && values.toDate < values.fromDate)
+      errs.toDate = "On or after the first night";
     if (!values.roomId) errs.roomId = "Pick a room";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -83,10 +100,27 @@ export function AllocateDrawer({ open, prefill, onClose, onDone }: { open: boole
       }
     >
       <form id="allocate-form" className="stack" onSubmit={submit} noValidate>
-        <StudentSelect required value={values.studentId} onChange={e => form.set("studentId", e.target.value)} error={errors.studentId} />
+        <StudentSelect
+          required
+          value={values.studentId}
+          onChange={e => form.set("studentId", e.target.value)}
+          error={errors.studentId}
+        />
         <div className="form-grid">
-          <TextInput label="First night" type="date" required hint={future ? "In the future: a booking" : "Today or later"} {...form.text("fromDate")} />
-          <TextInput label="Last night" type="date" min={values.fromDate || undefined} hint="Blank: no end date" {...form.text("toDate")} />
+          <TextInput
+            label="First night"
+            type="date"
+            required
+            hint={future ? "In the future: a booking" : "Today or later"}
+            {...form.text("fromDate")}
+          />
+          <TextInput
+            label="Last night"
+            type="date"
+            min={values.fromDate || undefined}
+            hint="Blank: no end date"
+            {...form.text("toDate")}
+          />
         </div>
         <BedFields
           fromDate={values.fromDate}

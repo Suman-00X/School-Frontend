@@ -4,11 +4,29 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, ButtonLink, DescriptionList, Drawer, Select, Tabs, TextInput, Textarea, useToast, type TabItem } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  DescriptionList,
+  Drawer,
+  Select,
+  Tabs,
+  TextInput,
+  Textarea,
+  useToast,
+  type TabItem
+} from "@/common/ui";
 import { useMyTeaching } from "../../shared/api/teaching";
 import type { SchoolClass } from "../api/classes";
 import { DeleteRecordButton } from "@/common/components/delete-record";
-import { deleteSection, SECTIONS_PATH, updateSection, useTeacherOptions, type Section, type SectionInput } from "../api/sections";
+import {
+  deleteSection,
+  SECTIONS_PATH,
+  updateSection,
+  useTeacherOptions,
+  type Section,
+  type SectionInput
+} from "../api/sections";
 import { RollNumbersDialog } from "./RollNumbersDialog";
 import { SectionStudentsTab, SectionSubjectsTab, SectionTeachersTab, SectionTimetableTab } from "./SectionTabs";
 import { sectionLinks } from "../utils/sectionLinks";
@@ -65,7 +83,14 @@ export function SectionDrawer({
   const teachers = useTeacherOptions();
   const [tab, setTab] = useState("details");
   const [renumbering, setRenumbering] = useState(false);
-  const form = useForm<Values>({ classId: "", sectionName: "", capacity: "", classTeacherId: "", deputyClassTeacherId: "", description: "" });
+  const form = useForm<Values>({
+    classId: "",
+    sectionName: "",
+    capacity: "",
+    classTeacherId: "",
+    deputyClassTeacherId: "",
+    description: ""
+  });
   const update = useApiMutation(updateSection, { invalidate: [SECTIONS_PATH] });
   const { values } = form;
 
@@ -85,7 +110,11 @@ export function SectionDrawer({
   const tabs: TabItem[] = [
     { id: "details", label: "Details" },
     { id: "subjects", label: "Subjects", hidden: !can("academics.sectionSubjects.read") },
-    { id: "teachers", label: "Teachers", hidden: !can("academics.teacherAssignments.read") || !can("academics.sectionSubjects.read") },
+    {
+      id: "teachers",
+      label: "Teachers",
+      hidden: !can("academics.teacherAssignments.read") || !can("academics.sectionSubjects.read")
+    },
     { id: "students", label: "Students", hidden: !can("academics.enrollments.read") },
     /* A teacher sees a section's week only as its class teacher or deputy */
     { id: "timetable", label: "Timetable", hidden: !can("academics.timetable.read") || !teaching.leads(section.id) }
@@ -131,8 +160,7 @@ export function SectionDrawer({
     if (values.capacity) {
       const n = Number(values.capacity);
       if (!Number.isInteger(n) || n < 1 || n > 500) e.capacity = "A whole number from 1 to 500";
-    } else if (section.capacity !== null)
-      e.capacity = "Capacity can't be removed once set. Enter a number.";
+    } else if (section.capacity !== null) e.capacity = "Capacity can't be removed once set. Enter a number.";
     form.setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -175,7 +203,8 @@ export function SectionDrawer({
     if (now.sectionName !== section.sectionName) patch.sectionName = now.sectionName;
     if (now.capacity !== undefined && now.capacity !== section.capacity) patch.capacity = now.capacity;
     if (now.classTeacherId && now.classTeacherId !== section.classTeacherId) patch.classTeacherId = now.classTeacherId;
-    if (now.deputyClassTeacherId !== section.deputyClassTeacherId) patch.deputyClassTeacherId = now.deputyClassTeacherId;
+    if (now.deputyClassTeacherId !== section.deputyClassTeacherId)
+      patch.deputyClassTeacherId = now.deputyClassTeacherId;
     if (now.description !== (section.description ?? "")) patch.description = now.description;
     if (!Object.keys(patch).length) return onClose();
     update.mutate({ id: section.id, version: section.updatedAt, ...patch }, { onSuccess, onError });
@@ -218,7 +247,14 @@ export function SectionDrawer({
           {...form.text("sectionName")}
           onChange={e => form.set("sectionName", e.target.value.toUpperCase())}
         />
-        <TextInput label="Capacity" type="number" min={1} max={500} hint="Optional, up to 500. Not enforced." {...form.text("capacity")} />
+        <TextInput
+          label="Capacity"
+          type="number"
+          min={1}
+          max={500}
+          hint="Optional, up to 500. Not enforced."
+          {...form.text("capacity")}
+        />
       </div>
       {teachers.enabled ? (
         <div className="form-grid">
@@ -230,7 +266,8 @@ export function SectionDrawer({
             {...form.text("classTeacherId")}
             onChange={e => {
               form.set("classTeacherId", e.target.value);
-              if (e.target.value && e.target.value === values.deputyClassTeacherId) form.set("deputyClassTeacherId", "");
+              if (e.target.value && e.target.value === values.deputyClassTeacherId)
+                form.set("deputyClassTeacherId", "");
             }}
           />
           <Select
@@ -296,7 +333,9 @@ export function SectionDrawer({
         {shown === "students" && <SectionStudentsTab section={section} />}
         {shown === "timetable" && <SectionTimetableTab section={section} />}
       </div>
-      {renumbering && <RollNumbersDialog target={{ sectionId: section.id }} label={label} onClose={() => setRenumbering(false)} />}
+      {renumbering && (
+        <RollNumbersDialog target={{ sectionId: section.id }} label={label} onClose={() => setRenumbering(false)} />
+      )}
     </Drawer>
   );
 }

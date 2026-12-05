@@ -2,10 +2,34 @@ import { useState } from "react";
 import { Download, FileText, Trash2, Upload } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Page, PageIntro, Select, Tabs, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  Select,
+  Tabs,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
-import { deleteFile, FILE_CATEGORIES, FILE_RULES, FILES_PATH, OWNER_LABELS, OWNER_PERMISSIONS, OWNER_TYPES, useStaffSearch, type OwnerType, type StoredFile } from "../api/documents";
+import {
+  deleteFile,
+  FILE_CATEGORIES,
+  FILE_RULES,
+  FILES_PATH,
+  OWNER_LABELS,
+  OWNER_PERMISSIONS,
+  OWNER_TYPES,
+  useStaffSearch,
+  type OwnerType,
+  type StoredFile
+} from "../api/documents";
 import { FileDrawer } from "../components/FileDrawer";
 import { FileTypeIcon } from "../components/fileParts";
 import { useDownload } from "../hooks/useDownload";
@@ -22,8 +46,14 @@ export default function DocumentsPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const tabs = OWNER_TYPES.filter(t => can(OWNER_PERMISSIONS[t]));
-  const { params, setParams, setPage } = useListParams({ ownerType: tabs[0] ?? "GENERAL", ownerId: "", category: "" } as { ownerType: string; ownerId: string; category: string });
-  const ownerType = (tabs as readonly string[]).includes(params.ownerType) ? (params.ownerType as OwnerType) : (tabs[0] ?? "GENERAL");
+  const { params, setParams, setPage } = useListParams({
+    ownerType: tabs[0] ?? "GENERAL",
+    ownerId: "",
+    category: ""
+  } as { ownerType: string; ownerId: string; category: string });
+  const ownerType = (tabs as readonly string[]).includes(params.ownerType)
+    ? (params.ownerType as OwnerType)
+    : (tabs[0] ?? "GENERAL");
   const list = useApiList<StoredFile>(FILES_PATH, {
     ownerType,
     ownerId: ownerType === "GENERAL" ? undefined : params.ownerId || undefined,
@@ -119,7 +149,16 @@ export default function DocumentsPage() {
             aria-label={`Download ${f.fileName}`}
             title="Download"
           />
-          {canRemove && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askDelete(f)} aria-label={`Delete ${f.fileName}`} title="Delete" />}
+          {canRemove && (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Trash2 />}
+              onClick={() => void askDelete(f)}
+              aria-label={`Delete ${f.fileName}`}
+              title="Delete"
+            />
+          )}
         </div>
       )
     }
@@ -133,7 +172,13 @@ export default function DocumentsPage() {
 
   const ownerFilter =
     ownerType === "STUDENT" ? (
-      <StudentSelect label="Student" className="select-sm" value={params.ownerId} placeholder="All students" onChange={e => setParams({ ownerId: e.target.value })} />
+      <StudentSelect
+        label="Student"
+        className="select-sm"
+        value={params.ownerId}
+        placeholder="All students"
+        onChange={e => setParams({ ownerId: e.target.value })}
+      />
     ) : ownerType === "STAFF" ? (
       <Select
         label="Staff member"
@@ -152,10 +197,16 @@ export default function DocumentsPage() {
 
   return (
     <Page>
-      <PageIntro actions={uploadButton}>Certificates, ID copies, photos and circulars, filed on student and staff records or for the whole school.</PageIntro>
+      <PageIntro actions={uploadButton}>
+        Certificates, ID copies, photos and circulars, filed on student and staff records or for the whole school.
+      </PageIntro>
       <Card flush>
         <div className="list-tabs">
-          <Tabs tabs={tabs.map(t => ({ id: t, label: OWNER_LABELS[t].tab }))} value={ownerType} onChange={id => setParams({ ownerType: id, ownerId: "" })} />
+          <Tabs
+            tabs={tabs.map(t => ({ id: t, label: OWNER_LABELS[t].tab }))}
+            value={ownerType}
+            onChange={id => setParams({ ownerType: id, ownerId: "" })}
+          />
         </div>
         <div className="filter-bar">
           <div className="filter-wide">{ownerFilter}</div>
@@ -190,7 +241,13 @@ export default function DocumentsPage() {
         />
       </Card>
       {openId && <FileDrawer id={openId} onClose={() => setOpenId(null)} onDelete={f => void askDelete(f)} />}
-      {uploading && <UploadDrawer ownerType={ownerType} ownerId={ownerType === "GENERAL" ? undefined : params.ownerId || undefined} onClose={() => setUploading(false)} />}
+      {uploading && (
+        <UploadDrawer
+          ownerType={ownerType}
+          ownerId={ownerType === "GENERAL" ? undefined : params.ownerId || undefined}
+          onClose={() => setUploading(false)}
+        />
+      )}
     </Page>
   );
 }

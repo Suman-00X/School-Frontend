@@ -26,7 +26,12 @@ function useVehicleOptions(routeId: string | null) {
         const parts = [`${v.capacity} seats`, [v.make, v.model].filter(Boolean).join(" ")];
         if (v.status !== "ACTIVE") parts.push(VEHICLE_STATUS_LABELS[v.status as VehicleStatus]);
         if (busy) parts.push(`serves ${routeLabel(busy)}`);
-        return { value: v.id, label: v.registrationNumber, description: parts.filter(Boolean).join(" · "), disabled: !!busy };
+        return {
+          value: v.id,
+          label: v.registrationNumber,
+          description: parts.filter(Boolean).join(" · "),
+          disabled: !!busy
+        };
       });
   }, [vehicles.rows, routeId]);
   return { options, isLoading: vehicles.isLoading };
@@ -44,7 +49,15 @@ function fieldOf(err: unknown): string | null {
 
 /* TR-02 drawer. New route (with its stops), or edit an existing route's name, code, vehicle and
    description. An existing route's stops are edited on its Stops tab. */
-export function RouteDrawer({ open, route, onClose }: { open: boolean; route: TransportRoute | RouteDetail | null; onClose: () => void }) {
+export function RouteDrawer({
+  open,
+  route,
+  onClose
+}: {
+  open: boolean;
+  route: TransportRoute | RouteDetail | null;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const navigate = useNavigate();
   const currency = useSchoolCurrency();
@@ -59,7 +72,10 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
   const { values } = form;
 
   const before: Values | null = useMemo(
-    () => (route ? { name: route.name, code: route.code, vehicleId: route.vehicleId ?? "", description: route.description ?? "" } : null),
+    () =>
+      route
+        ? { name: route.name, code: route.code, vehicleId: route.vehicleId ?? "", description: route.description ?? "" }
+        : null,
     [route]
   );
 
@@ -111,7 +127,9 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
       form.setServerErrors(err);
       /* Stop errors arrive as stops.N.field */
       if (isApiError(err) && err.isValidation)
-        setStopErrors(Object.fromEntries(err.details.filter(d => d.field.startsWith("stops")).map(d => [d.field, d.message])));
+        setStopErrors(
+          Object.fromEntries(err.details.filter(d => d.field.startsWith("stops")).map(d => [d.field, d.message]))
+        );
     }
   };
 
@@ -167,7 +185,14 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
     >
       <form id="route-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!route} maxLength={100} placeholder="e.g. Route 1 – Indiranagar" {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!route}
+            maxLength={100}
+            placeholder="e.g. Route 1 – Indiranagar"
+            {...form.text("name")}
+          />
           <TextInput
             label="Code"
             maxLength={20}
@@ -183,7 +208,11 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
             options={vehicleOptions.options}
             placeholder={vehicleOptions.isLoading ? "Loading vehicles…" : "No vehicle yet"}
             error={form.errors.vehicleId}
-            hint={values.vehicleId ? "Its seats are the route's capacity" : "Without a vehicle the route can't take students"}
+            hint={
+              values.vehicleId
+                ? "Its seats are the route's capacity"
+                : "Without a vehicle the route can't take students"
+            }
             fieldClassName="span-2"
           />
         </div>
@@ -191,7 +220,13 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
         {!route && (
           <>
             <div className="section-title">Stops</div>
-            <StopsEditor rows={stops} onChange={setStops} errors={stopErrors} currency={currency} slabs={slabs.rows ?? []} />
+            <StopsEditor
+              rows={stops}
+              onChange={setStops}
+              errors={stopErrors}
+              currency={currency}
+              slabs={slabs.rows ?? []}
+            />
           </>
         )}
       </form>

@@ -2,7 +2,18 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, Checkbox, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  Checkbox,
+  DescriptionList,
+  Drawer,
+  Field,
+  RadioGroup,
+  Select,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { hhmm } from "@/common/utils/format";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
@@ -99,14 +110,14 @@ const fieldOf = (message: string) =>
   /^Room .* is taken|^Room .* would hold/i.test(message)
     ? "room"
     : /maxMarks/i.test(message)
-    ? "maxMarks"
-    : /passMarks/i.test(message)
-      ? "passMarks"
-      : /endTime/i.test(message)
-        ? "endTime"
-        : /sits|from .* to/i.test(message)
-          ? "examDate"
-          : null;
+      ? "maxMarks"
+      : /passMarks/i.test(message)
+        ? "passMarks"
+        : /endTime/i.test(message)
+          ? "endTime"
+          : /sits|from .* to/i.test(message)
+            ? "examDate"
+            : null;
 
 /* AC-13: add a paper (one section, optionally copied to other sections of the same class: the API
    takes one section per request) or edit one. Section, subject, grading and component are fixed
@@ -171,7 +182,9 @@ export function PaperDrawer({
 
   /* Other sections of the same class, for "also add to" */
   const section = sectionsById.get(values.sectionId);
-  const siblings = section ? [...sectionsById.values()].filter(s => s.classId === section.classId && s.id !== section.id) : [];
+  const siblings = section
+    ? [...sectionsById.values()].filter(s => s.classId === section.classId && s.id !== section.id)
+    : [];
 
   const before = paper ? toValues(paper) : null;
   const graded = values.gradingType === "GRADE";
@@ -184,7 +197,8 @@ export function PaperDrawer({
     if (values.endTime !== before.endTime) patch.endTime = values.endTime || null;
     if (values.room.trim() !== before.room) patch.room = values.room.trim() || null;
     if (!graded && values.maxMarks !== before.maxMarks && values.maxMarks) patch.maxMarks = Number(values.maxMarks);
-    if (!graded && values.passMarks !== before.passMarks && values.passMarks) patch.passMarks = Number(values.passMarks);
+    if (!graded && values.passMarks !== before.passMarks && values.passMarks)
+      patch.passMarks = Number(values.passMarks);
     if (values.description.trim() !== before.description) patch.description = values.description.trim();
   }
 
@@ -202,7 +216,8 @@ export function PaperDrawer({
       if (pass !== undefined && !(pass >= 0)) e.passMarks = "0 or more";
       else if (pass !== undefined && max !== undefined && pass > max) e.passMarks = "Can't be more than the maximum";
     }
-    if (values.startTime && values.endTime && values.endTime <= values.startTime) e.endTime = "Must be after the start time";
+    if (values.startTime && values.endTime && values.endTime <= values.startTime)
+      e.endTime = "Must be after the start time";
     /* The pass mark can be changed but not removed */
     if (before && !graded && before.passMarks && !values.passMarks) e.passMarks = "Can be changed but not removed";
     form.setErrors(e);
@@ -305,7 +320,13 @@ export function PaperDrawer({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="paper-form" variant="primary" loading={busy} disabled={!!paper && !Object.keys(patch).length}>
+          <Button
+            type="submit"
+            form="paper-form"
+            variant="primary"
+            loading={busy}
+            disabled={!!paper && !Object.keys(patch).length}
+          >
             {paper ? "Save changes" : copyTo.size ? `Add to ${copyTo.size + 1} sections` : "Add paper"}
           </Button>
         </>
@@ -354,7 +375,13 @@ export function PaperDrawer({
                 onChange={e => form.set("subjectId", e.target.value)}
                 options={subjectOptions}
                 disabled={!values.sectionId}
-                placeholder={!values.sectionId ? "Pick the section first" : subjects.isLoading ? "Loading subjects…" : "Pick a subject"}
+                placeholder={
+                  !values.sectionId
+                    ? "Pick the section first"
+                    : subjects.isLoading
+                      ? "Loading subjects…"
+                      : "Pick a subject"
+                }
                 error={errors.subjectId}
                 hint={
                   values.sectionId && subjects.data && !subjects.data.length
@@ -364,7 +391,12 @@ export function PaperDrawer({
               />
             </div>
             <Field label="Graded by" hint="Every part of a subject is graded the same way">
-              <RadioGroup aria-label="Graded by" options={GRADING_OPTIONS} value={values.gradingType} onChange={v => form.set("gradingType", v)} />
+              <RadioGroup
+                aria-label="Graded by"
+                options={GRADING_OPTIONS}
+                value={values.gradingType}
+                onChange={v => form.set("gradingType", v)}
+              />
             </Field>
             <Select
               label="Part"
@@ -378,15 +410,38 @@ export function PaperDrawer({
           </>
         )}
         <div className="form-grid">
-          <TextInput label="Exam date" type="date" min={exam.startDate ?? undefined} max={exam.endDate ?? undefined} {...form.text("examDate")} />
+          <TextInput
+            label="Exam date"
+            type="date"
+            min={exam.startDate ?? undefined}
+            max={exam.endDate ?? undefined}
+            {...form.text("examDate")}
+          />
           <TextInput label="Room" maxLength={30} placeholder="Room 601" {...form.text("room")} />
           <TextInput label="Starts at" type="time" {...form.text("startTime")} />
           <TextInput label="Ends at" type="time" {...form.text("endTime")} />
         </div>
         {!graded && (
           <div className="form-grid">
-            <TextInput label="Maximum marks" type="number" required min={1} max={1000} step="any" inputMode="decimal" {...form.text("maxMarks")} />
-            <TextInput label="Pass marks" type="number" min={0} step="any" inputMode="decimal" hint="Optional" {...form.text("passMarks")} />
+            <TextInput
+              label="Maximum marks"
+              type="number"
+              required
+              min={1}
+              max={1000}
+              step="any"
+              inputMode="decimal"
+              {...form.text("maxMarks")}
+            />
+            <TextInput
+              label="Pass marks"
+              type="number"
+              min={0}
+              step="any"
+              inputMode="decimal"
+              hint="Optional"
+              {...form.text("passMarks")}
+            />
           </div>
         )}
         <Textarea label="Notes" rows={2} maxLength={1000} {...form.text("description")} />

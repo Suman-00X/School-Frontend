@@ -1,5 +1,21 @@
 import type { LucideIcon } from "lucide-react";
-import { Banknote, BellRing, CalendarClock, ClipboardX, FileBadge, FileUp, Gauge, GraduationCap, LifeBuoy, Megaphone, MessageSquare, Receipt, RotateCcw, TrendingDown, UserX } from "lucide-react";
+import {
+  Banknote,
+  BellRing,
+  CalendarClock,
+  ClipboardX,
+  FileBadge,
+  FileUp,
+  Gauge,
+  GraduationCap,
+  LifeBuoy,
+  Megaphone,
+  MessageSquare,
+  Receipt,
+  RotateCcw,
+  TrendingDown,
+  UserX
+} from "lucide-react";
 import type { Notification, NotificationType } from "../api/notifications";
 
 export const TYPE_META: Record<NotificationType, { label: string; icon: LucideIcon }> = {
@@ -37,8 +53,26 @@ const FAMILY: NotificationType[] = [
   "FEE_REMINDER",
   "HELPDESK"
 ];
-const TEACHER: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "ATTENDANCE_LOW", "SUBSTITUTION", "HELPDESK"];
-const STAFF: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUND_REJECTED", "PAYMENT_REVIEW", "IMPORT_COMPLETED", "HELPDESK", "MESSAGING_LIMIT"];
+const TEACHER: NotificationType[] = [
+  "ANNOUNCEMENT",
+  "MESSAGE",
+  "ATTENDANCE_MISSED",
+  "ATTENDANCE_LOW",
+  "SUBSTITUTION",
+  "HELPDESK"
+];
+const STAFF: NotificationType[] = [
+  "ANNOUNCEMENT",
+  "MESSAGE",
+  "ATTENDANCE_MISSED",
+  "REFUND_REQUESTED",
+  "REFUND_APPROVED",
+  "REFUND_REJECTED",
+  "PAYMENT_REVIEW",
+  "IMPORT_COMPLETED",
+  "HELPDESK",
+  "MESSAGING_LIMIT"
+];
 
 /* The types a person of this role can receive (for the type filter) */
 export const typesForRole = (role: string | undefined): NotificationType[] =>
@@ -59,9 +93,13 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
   const portal = (page: string, permission = "portal.learning.students") =>
     can(permission) ? (studentId ? `/me/students/${studentId}/${page}` : `/me/school/${page}`) : null;
   const familyFees =
-    invoiceId && studentId && can("portal.fees.read") ? `/me/students/${studentId}/fees/invoices/${invoiceId}` : portal("fees", "portal.fees.read");
+    invoiceId && studentId && can("portal.fees.read")
+      ? `/me/students/${studentId}/fees/invoices/${invoiceId}`
+      : portal("fees", "portal.fees.read");
   const studentFees =
-    studentId && can("users.students.read") && can("finance.invoices.read") ? `/users/students/${studentId}?tab=fees` : familyFees;
+    studentId && can("users.students.read") && can("finance.invoices.read")
+      ? `/users/students/${studentId}?tab=fees`
+      : familyFees;
   switch (n.type) {
     case "IMPORT_COMPLETED": {
       const importId = str(data.importId);
@@ -98,7 +136,12 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
     case "HELPDESK": {
       const ticketId = str(data.ticketId);
       if (!ticketId) return null;
-      if (data.raisedByMe) return can("portal.helpdesk.raise") ? `/me/school/helpdesk/${ticketId}` : can("helpdesk.tickets.raise") ? `/helpdesk/my-tickets/${ticketId}` : null;
+      if (data.raisedByMe)
+        return can("portal.helpdesk.raise")
+          ? `/me/school/helpdesk/${ticketId}`
+          : can("helpdesk.tickets.raise")
+            ? `/helpdesk/my-tickets/${ticketId}`
+            : null;
       return can("helpdesk.tickets.handle") ? `/helpdesk/tickets/${ticketId}` : null;
     }
     /* The month's usage against the platform's limits */

@@ -9,7 +9,9 @@ export const routes: RouteObject[] = [
   {
     path: "/academics/grading",
     element: (
-      <RequirePermission permission={["academics.gradeScales.read", "academics.resultPolicies.read", "academics.assessmentSchemes.read"]}>
+      <RequirePermission
+        permission={["academics.gradeScales.read", "academics.resultPolicies.read", "academics.assessmentSchemes.read"]}
+      >
         <GradingPage />
       </RequirePermission>
     )

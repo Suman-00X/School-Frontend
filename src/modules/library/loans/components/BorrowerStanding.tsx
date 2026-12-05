@@ -12,7 +12,11 @@ export function AccountChips({ account }: { account: BorrowerAccount | undefined
       items={[
         { label: "On loan", value: a ? a.openLoans : "–" },
         { label: "Overdue", value: a ? a.overdueLoans : "–", tone: a?.overdueLoans ? "danger" : undefined },
-        { label: "Fines", value: a ? money(a.finesOutstanding) : "–", tone: a?.finesOutstanding ? "warning" : undefined },
+        {
+          label: "Fines",
+          value: a ? money(a.finesOutstanding) : "–",
+          tone: a?.finesOutstanding ? "warning" : undefined
+        },
         { label: "Credit", value: a ? money(a.credit) : "–", tone: a?.credit ? "success" : undefined }
       ]}
     />
@@ -26,7 +30,9 @@ export function StandingBox({ account }: { account: BorrowerAccount | undefined 
     return (
       <div className="lib-standing row" style={{ gap: 8 }}>
         <ShieldCheck size={16} className="text-success" />
-        {account.borrower.status === "ACTIVE" ? "Can borrow" : `Account ${account.borrower.status.toLowerCase()}: cannot borrow`}
+        {account.borrower.status === "ACTIVE"
+          ? "Can borrow"
+          : `Account ${account.borrower.status.toLowerCase()}: cannot borrow`}
       </div>
     );
   return (

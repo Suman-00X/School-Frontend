@@ -26,9 +26,11 @@ export type InvoiceDetail = Schemas["InvoiceDetail"];
 
 export type InvoiceFilters = ApiQuery<"/finance/invoices">;
 
-export const useInvoices = (filters: InvoiceFilters, enabled = true) => useApiList<Invoice>(INVOICES_PATH, filters as Query, { enabled });
+export const useInvoices = (filters: InvoiceFilters, enabled = true) =>
+  useApiList<Invoice>(INVOICES_PATH, filters as Query, { enabled });
 
-export const useInvoice = (invoiceId: string | null) => useApiGet<InvoiceDetail>(invoiceId ? `${INVOICES_PATH}/${invoiceId}` : null);
+export const useInvoice = (invoiceId: string | null) =>
+  useApiGet<InvoiceDetail>(invoiceId ? `${INVOICES_PATH}/${invoiceId}` : null);
 
 /* Every finance read can change after a money write (invoice, payments, statement, credit, ledger) */
 export const FINANCE_READS = ["/finance/"];
@@ -46,14 +48,17 @@ export const RUNNING_GENERATION: GenerationRunStatus[] = ["QUEUED", "RUNNING"];
 export const isGenerationRun = (data: GenerationResult | GenerationRun): data is GenerationRun => "status" in data;
 
 export const generateInvoices = (body: GenerationInput) =>
-  api.post<GenerationResult | GenerationRun>(`${INVOICES_PATH}/generation`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+  api.post<GenerationResult | GenerationRun>(`${INVOICES_PATH}/generation`, body, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS
+  });
 
 /* Polls every 2 s while the run is queued or running */
 export const useGenerationRun = (runId: string | null) =>
   useQuery({
     queryKey: [`${INVOICES_PATH}/generation-runs/${runId}`],
     enabled: !!runId,
-    queryFn: async ({ signal }) => (await api.get<GenerationRun>(`${INVOICES_PATH}/generation-runs/${runId}`, undefined, { signal })).data,
+    queryFn: async ({ signal }) =>
+      (await api.get<GenerationRun>(`${INVOICES_PATH}/generation-runs/${runId}`, undefined, { signal })).data,
     refetchInterval: q => (q.state.data && RUNNING_GENERATION.includes(q.state.data.status) ? 2000 : false)
   });
 
@@ -78,15 +83,23 @@ export const carryForward = ({ idempotencyKey, ...body }: CarryForwardInput & { 
 /* The invoice without its lines; an arrears invoice also names the invoices open again */
 export type CancelledInvoice = Schemas["CancelledInvoice"];
 
-export const cancelInvoice = ({ invoiceId, ...body }: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/cancellation", "post">) =>
+export const cancelInvoice = ({
+  invoiceId,
+  ...body
+}: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/cancellation", "post">) =>
   api.post<CancelledInvoice>(`${INVOICES_PATH}/${invoiceId}/cancellation`, body);
 
-export const waiveLateFee = ({ invoiceId, ...body }: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/late-fee-waiver", "post">) =>
+export const waiveLateFee = ({
+  invoiceId,
+  ...body
+}: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/late-fee-waiver", "post">) =>
   api.post<InvoiceDetail>(`${INVOICES_PATH}/${invoiceId}/late-fee-waiver`, body);
 
-export const reinstateLateFee = (invoiceId: string) => api.delete<InvoiceDetail>(`${INVOICES_PATH}/${invoiceId}/late-fee-waiver`);
+export const reinstateLateFee = (invoiceId: string) =>
+  api.delete<InvoiceDetail>(`${INVOICES_PATH}/${invoiceId}/late-fee-waiver`);
 
-export const useInvoiceMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) => useApiMutation(fn, { invalidate: FINANCE_READS });
+export const useInvoiceMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) =>
+  useApiMutation(fn, { invalidate: FINANCE_READS });
 
 /* ---- the student's statement (FI-11, FI-08) ---- */
 
@@ -103,7 +116,13 @@ export const useStatement = (studentId: string | null, academicYearId?: string) 
     enabled: !!studentId,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) =>
-      (await api.get<Statement>(`/finance/students/${studentId}/statement`, { academicYearId: academicYearId || undefined }, { signal })).data
+      (
+        await api.get<Statement>(
+          `/finance/students/${studentId}/statement`,
+          { academicYearId: academicYearId || undefined },
+          { signal }
+        )
+      ).data
   });
 
 export const isOpen = (i: Pick<Invoice, "status">) => i.status === "ISSUED" || i.status === "PARTIALLY_PAID";

@@ -4,5 +4,12 @@ import { FilesActivityPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [
-  { path: "/files/activity", element: <RequirePermission permission="files.activity.read"><FilesActivityPage /></RequirePermission> }
+  {
+    path: "/files/activity",
+    element: (
+      <RequirePermission permission="files.activity.read">
+        <FilesActivityPage />
+      </RequirePermission>
+    )
+  }
 ];

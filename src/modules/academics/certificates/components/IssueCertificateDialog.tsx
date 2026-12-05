@@ -3,7 +3,18 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FileBadge } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useApiMutation, useDebounce } from "@/common/hooks";
-import { Alert, Button, Checkbox, Dialog, RadioGroup, Select, Spinner, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Dialog,
+  RadioGroup,
+  Select,
+  Spinner,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import {
@@ -21,7 +32,15 @@ import { CertificatePreview } from "./CertificatePreview";
 
 /* Issue a certificate: pick the type and the student, check the details the server filled in
    (attendance for a TC), see it as it will print, issue. */
-export function IssueCertificateDialog({ open, onClose, onIssued }: { open: boolean; onClose: () => void; onIssued: (c: Certificate) => void }) {
+export function IssueCertificateDialog({
+  open,
+  onClose,
+  onIssued
+}: {
+  open: boolean;
+  onClose: () => void;
+  onIssued: (c: Certificate) => void;
+}) {
   const toast = useToast();
   const types = useCertificateTypes();
   const [type, setType] = useState<CertificateType | "">("");
@@ -65,7 +84,8 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
     enabled: open && ready && !missing.length,
     placeholderData: keepPreviousData,
     retry: false,
-    queryFn: async ({ signal }) => (await previewCertificate({ type: type as CertificateType, studentId, inputs: debounced }, signal)).data.html
+    queryFn: async ({ signal }) =>
+      (await previewCertificate({ type: type as CertificateType, studentId, inputs: debounced }, signal)).data.html
   });
 
   const issue = useApiMutation(issueCertificate, {
@@ -77,7 +97,12 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
   });
 
   const typeOptions = useMemo(
-    () => TYPE_ORDER.flatMap(t => types.data?.filter(x => x.type === t) ?? []).map(t => ({ value: t.type, label: t.label, description: t.description })),
+    () =>
+      TYPE_ORDER.flatMap(t => types.data?.filter(x => x.type === t) ?? []).map(t => ({
+        value: t.type,
+        label: t.label,
+        description: t.description
+      })),
     [types.data]
   );
 
@@ -99,7 +124,13 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" icon={<FileBadge />} disabled={!canIssue} loading={issue.isPending} onClick={submit}>
+          <Button
+            variant="primary"
+            icon={<FileBadge />}
+            disabled={!canIssue}
+            loading={issue.isPending}
+            onClick={submit}
+          >
             Issue certificate
           </Button>
         </>
@@ -107,10 +138,22 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
     >
       <div className="cert-issue">
         <div className="stack cert-issue-form">
-          {types.isLoading ? <Spinner /> : <RadioGroup aria-label="Certificate" options={typeOptions} value={type} onChange={setType} />}
-          <StudentSelect value={studentId} onChange={e => setStudentId(e.target.value)} required placeholder="Search by name or admission number" />
+          {types.isLoading ? (
+            <Spinner />
+          ) : (
+            <RadioGroup aria-label="Certificate" options={typeOptions} value={type} onChange={setType} />
+          )}
+          <StudentSelect
+            value={studentId}
+            onChange={e => setStudentId(e.target.value)}
+            required
+            placeholder="Search by name or admission number"
+          />
 
-          {type && studentId && !ready && (draft.isLoading ? <Spinner /> : draft.error && <Alert tone="danger">{errorMessage(draft.error)}</Alert>)}
+          {type &&
+            studentId &&
+            !ready &&
+            (draft.isLoading ? <Spinner /> : draft.error && <Alert tone="danger">{errorMessage(draft.error)}</Alert>)}
 
           {ready && info && (
             <>
@@ -125,7 +168,12 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
               {blocked && <Alert tone="warning">{blocked}</Alert>}
               <div className="form-grid">
                 {info.inputs.map(input => (
-                  <InputField key={input.key} input={input} value={inputs[input.key] ?? ""} onChange={value => set(input.key, value)} />
+                  <InputField
+                    key={input.key}
+                    input={input}
+                    value={inputs[input.key] ?? ""}
+                    onChange={value => set(input.key, value)}
+                  />
                 ))}
               </div>
               {type === "TRANSFER" && draft.data!.enrollmentStatus === "ACTIVE" && (
@@ -155,18 +203,60 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
   );
 }
 
-function InputField({ input, value, onChange }: { input: CertificateInput; value: string; onChange: (value: string) => void }) {
+function InputField({
+  input,
+  value,
+  onChange
+}: {
+  input: CertificateInput;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const common = { label: input.label, required: input.required, hint: input.hint };
   switch (input.kind) {
     case "textarea":
-      return <Textarea {...common} fieldClassName="span-2" rows={2} maxLength={input.max} value={value} onChange={e => onChange(e.target.value)} />;
+      return (
+        <Textarea
+          {...common}
+          fieldClassName="span-2"
+          rows={2}
+          maxLength={input.max}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+        />
+      );
     case "choice":
-      return <Select {...common} options={(input.options ?? []).map(o => ({ value: o, label: o }))} value={value} onChange={e => onChange(e.target.value)} placeholder="Choose" />;
+      return (
+        <Select
+          {...common}
+          options={(input.options ?? []).map(o => ({ value: o, label: o }))}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder="Choose"
+        />
+      );
     case "date":
       return <TextInput {...common} type="date" value={value} onChange={e => onChange(e.target.value)} />;
     case "number":
-      return <TextInput {...common} type="number" min={0} step="any" value={value} onChange={e => onChange(e.target.value)} />;
+      return (
+        <TextInput
+          {...common}
+          type="number"
+          min={0}
+          step="any"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+        />
+      );
     default:
-      return <TextInput {...common} fieldClassName={input.max && input.max > 100 ? "span-2" : undefined} maxLength={input.max} value={value} onChange={e => onChange(e.target.value)} />;
+      return (
+        <TextInput
+          {...common}
+          fieldClassName={input.max && input.max > 100 ? "span-2" : undefined}
+          maxLength={input.max}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+        />
+      );
   }
 }

@@ -17,8 +17,22 @@ export function AttendanceTab({ studentId }: { studentId: string }) {
   return (
     <div className="stack">
       <div className="row">
-        <TextInput label="From" type="date" className="input-sm" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
-        <TextInput label="To" type="date" className="input-sm" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
+        <TextInput
+          label="From"
+          type="date"
+          className="input-sm"
+          value={from}
+          max={to || undefined}
+          onChange={e => setFrom(e.target.value)}
+        />
+        <TextInput
+          label="To"
+          type="date"
+          className="input-sm"
+          value={to}
+          min={from || undefined}
+          onChange={e => setTo(e.target.value)}
+        />
         {a && (
           <span className="small muted" style={{ alignSelf: "flex-end", paddingBottom: 8 }}>
             {formatDate(a.from)} – {formatDate(a.to)}
@@ -30,7 +44,11 @@ export function AttendanceTab({ studentId }: { studentId: string }) {
       {a && (
         <>
           <div className="kpis">
-            <Kpi label={a.basis === "PERIODS" ? "Period attendance" : "Attendance"} value={pct(a.percentage)} hint={`${a.attendedDays} of ${a.countableDays} days`} />
+            <Kpi
+              label={a.basis === "PERIODS" ? "Period attendance" : "Attendance"}
+              value={pct(a.percentage)}
+              hint={`${a.attendedDays} of ${a.countableDays} days`}
+            />
             <Kpi label="Present" value={a.counts.PRESENT} />
             <Kpi label="Absent" value={a.counts.ABSENT} />
             <Kpi label="Late" value={a.counts.LATE} />

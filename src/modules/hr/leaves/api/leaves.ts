@@ -64,10 +64,12 @@ export type LeaveBalance = {
 export type LeaveBalances = { userId: string; year: number; balances: LeaveBalance[] };
 
 export const createLeaveType = (body: LeaveTypeInput) => api.post<LeaveType>(LEAVE_TYPES_PATH, body);
-export const updateLeaveType = ({ id, ...body }: LeaveTypeChanges & { id: string }) => api.patch<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`, body);
+export const updateLeaveType = ({ id, ...body }: LeaveTypeChanges & { id: string }) =>
+  api.patch<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`, body);
 export const removeLeaveType = (id: string) => api.delete<LeaveType>(`${LEAVE_TYPES_PATH}/${id}`);
 
 export const decideLeave = ({ id, ...body }: DecisionInput & { id: string }) =>
   api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/decision`, body);
 
-export const cancelLeave = ({ id, ...body }: CancelInput & { id: string }) => api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/cancellation`, body);
+export const cancelLeave = ({ id, ...body }: CancelInput & { id: string }) =>
+  api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/cancellation`, body);

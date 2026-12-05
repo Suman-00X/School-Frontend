@@ -74,14 +74,24 @@ export type HpcCard = Common &
       result: string;
       subjects: { subjectId: string; subjectName: string; grade: string | null; percentage: number | null }[];
     } | null;
-    attendance: { from: string; to: string; workingDays: number; attendedDays: number; percentage: number | null } | null;
+    attendance: {
+      from: string;
+      to: string;
+      workingDays: number;
+      attendedDays: number;
+      percentage: number | null;
+    } | null;
   };
 
 /* The page always sends every subject's entry */
-export type HpcSave = ApiBody<"/academics/holistic-progress/exams/{examId}/students/{studentId}", "put"> & { subjects: HpcEntry[] };
+export type HpcSave = ApiBody<"/academics/holistic-progress/exams/{examId}/students/{studentId}", "put"> & {
+  subjects: HpcEntry[];
+};
 
-export const hpcSectionPath = (examId: string, sectionId: string) => `${HPC_PATH}/exams/${examId}/sections/${sectionId}`;
-export const hpcStudentPath = (examId: string, studentId: string) => `${HPC_PATH}/exams/${examId}/students/${studentId}`;
+export const hpcSectionPath = (examId: string, sectionId: string) =>
+  `${HPC_PATH}/exams/${examId}/sections/${sectionId}`;
+export const hpcStudentPath = (examId: string, studentId: string) =>
+  `${HPC_PATH}/exams/${examId}/students/${studentId}`;
 
 export const saveHpc = ({ examId, studentId, body }: { examId: string; studentId: string; body: HpcSave }) =>
   api.put<HpcCard>(hpcStudentPath(examId, studentId), body);

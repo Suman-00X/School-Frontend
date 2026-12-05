@@ -4,5 +4,12 @@ import { AuditLogPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [
-  { path: "/administration/audit-logs", element: <RequirePermission permission="administration.auditLogs.read"><AuditLogPage /></RequirePermission> }
+  {
+    path: "/administration/audit-logs",
+    element: (
+      <RequirePermission permission="administration.auditLogs.read">
+        <AuditLogPage />
+      </RequirePermission>
+    )
+  }
 ];

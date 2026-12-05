@@ -5,7 +5,19 @@ import { BookmarkPlus, ScanBarcode } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, ErrorState, Page, RoleBadge, useTabParam, type TabItem } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Page,
+  RoleBadge,
+  useTabParam,
+  type TabItem
+} from "@/common/ui";
 import { formatDate, formatDateTime, ordinal } from "@/common/utils/format";
 import type { Hold, Loan } from "../../shared/api/types";
 import { HoldStatusBadge, LoanStatusBadge } from "../../shared/components/LibraryBits";
@@ -44,7 +56,17 @@ export default function BorrowerPage() {
       back="/library/loans"
       backLabel="Back to loans"
       title={
-        <span style={{ display: "inline-block", width: "min(240px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }} title={name}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(240px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+          title={name}
+        >
           {name || "Borrower"}
         </span>
       }
@@ -70,7 +92,9 @@ export default function BorrowerPage() {
           <div className="lib-header-main">
             <div className="row" style={{ gap: 8, minHeight: 24 }}>
               {a && <RoleBadge role={a.borrower.role} />}
-              {a && a.borrower.status !== "ACTIVE" && <Badge tone="warning">Account {a.borrower.status.toLowerCase()}</Badge>}
+              {a && a.borrower.status !== "ACTIVE" && (
+                <Badge tone="warning">Account {a.borrower.status.toLowerCase()}</Badge>
+              )}
             </div>
             <AccountChips account={a} />
           </div>
@@ -113,12 +137,44 @@ export default function BorrowerPage() {
               },
               { key: "status", header: "Status", render: l => <LoanStatusBadge status={l.status} /> },
               { key: "dueDate", header: "Due", render: l => <span className="nowrap">{formatDate(l.dueDate)}</span> },
-              { key: "lateFine", header: "Late fine", align: "right", render: l => <FineAmount loan={{ status: l.status, fineIsFinal: l.status !== "ISSUED" }} value={l.lateFine} /> },
-              { key: "lostCharge", header: "Lost", align: "right", render: l => (l.lostCharge ? money(l.lostCharge) : <span className="muted">—</span>) },
-              { key: "damageCharge", header: "Damage", align: "right", render: l => (l.damageCharge ? money(l.damageCharge) : <span className="muted">—</span>) },
-              { key: "finePaid", header: "Paid", align: "right", render: l => (l.finePaid ? money(l.finePaid) : <span className="muted">—</span>) },
-              { key: "fineWaived", header: "Waived", align: "right", render: l => (l.fineWaived ? money(l.fineWaived) : <span className="muted">—</span>) },
-              { key: "fineOutstanding", header: "Outstanding", align: "right", render: l => <strong className="num text-danger">{money(l.fineOutstanding)}</strong> }
+              {
+                key: "lateFine",
+                header: "Late fine",
+                align: "right",
+                render: l => (
+                  <FineAmount loan={{ status: l.status, fineIsFinal: l.status !== "ISSUED" }} value={l.lateFine} />
+                )
+              },
+              {
+                key: "lostCharge",
+                header: "Lost",
+                align: "right",
+                render: l => (l.lostCharge ? money(l.lostCharge) : <span className="muted">—</span>)
+              },
+              {
+                key: "damageCharge",
+                header: "Damage",
+                align: "right",
+                render: l => (l.damageCharge ? money(l.damageCharge) : <span className="muted">—</span>)
+              },
+              {
+                key: "finePaid",
+                header: "Paid",
+                align: "right",
+                render: l => (l.finePaid ? money(l.finePaid) : <span className="muted">—</span>)
+              },
+              {
+                key: "fineWaived",
+                header: "Waived",
+                align: "right",
+                render: l => (l.fineWaived ? money(l.fineWaived) : <span className="muted">—</span>)
+              },
+              {
+                key: "fineOutstanding",
+                header: "Outstanding",
+                align: "right",
+                render: l => <strong className="num text-danger">{money(l.fineOutstanding)}</strong>
+              }
             ]}
           />
         </Card>
@@ -134,30 +190,56 @@ export default function BorrowerPage() {
             empty={<EmptyState title="No payments yet" />}
             columns={[
               { key: "receiptNumber", header: "Receipt", render: p => <span className="mono">{p.receiptNumber}</span> },
-              { key: "paidAt", header: "Paid", render: p => <span className="nowrap">{formatDateTime(p.paidAt)}</span> },
+              {
+                key: "paidAt",
+                header: "Paid",
+                render: p => <span className="nowrap">{formatDateTime(p.paidAt)}</span>
+              },
               { key: "title", header: "For", render: p => p.title ?? <span className="muted">—</span> },
               { key: "method", header: "Method", render: p => FINE_METHOD_LABELS[p.method] },
-              { key: "amount", header: "Amount", align: "right", render: p => <span className="num">{money(p.amount)}</span> }
+              {
+                key: "amount",
+                header: "Amount",
+                align: "right",
+                render: p => <span className="num">{money(p.amount)}</span>
+              }
             ]}
           />
         </Card>
       )}
 
       {tab === "credit" && (
-        <Card flush title="Library credit" subtitle={a ? `${money(a.credit)} available. Credit comes from reversed charges and pays fines at the desk.` : undefined}>
+        <Card
+          flush
+          title="Library credit"
+          subtitle={
+            a
+              ? `${money(a.credit)} available. Credit comes from reversed charges and pays fines at the desk.`
+              : undefined
+          }
+        >
           <DataTable
             rows={a?.credits}
             loading={!a}
             rowKey={c => c.id}
             empty={<EmptyState title="No credit entries" />}
             columns={[
-              { key: "createdAt", header: "When", render: c => <span className="nowrap">{formatDateTime(c.createdAt)}</span> },
+              {
+                key: "createdAt",
+                header: "When",
+                render: c => <span className="nowrap">{formatDateTime(c.createdAt)}</span>
+              },
               { key: "reason", header: "Why" },
               {
                 key: "amount",
                 header: "Amount",
                 align: "right",
-                render: c => <span className={`num${c.amount < 0 ? " text-danger" : " text-success"}`}>{c.amount > 0 ? "+" : ""}{money(c.amount)}</span>
+                render: c => (
+                  <span className={`num${c.amount < 0 ? " text-danger" : " text-success"}`}>
+                    {c.amount > 0 ? "+" : ""}
+                    {money(c.amount)}
+                  </span>
+                )
               }
             ]}
           />
@@ -169,7 +251,13 @@ export default function BorrowerPage() {
 
       <LoanDrawer loanId={loanId} onClose={() => setLoanId(null)} />
       <HoldDrawer holdId={holdId} onClose={() => setHoldId(null)} />
-      {a && <PlaceHoldDialog open={placing} onClose={() => setPlacing(false)} borrower={{ userId, name: a.borrower.name, role: a.borrower.role }} />}
+      {a && (
+        <PlaceHoldDialog
+          open={placing}
+          onClose={() => setPlacing(false)}
+          borrower={{ userId, name: a.borrower.name, role: a.borrower.role }}
+        />
+      )}
     </Page>
   );
 }
@@ -202,11 +290,35 @@ function HistoryTab({ userId, onOpen }: { userId: string; onOpen: (id: string) =
             )
           },
           { key: "issuedOn", header: "Issued", render: l => <span className="nowrap">{formatDate(l.issuedOn)}</span> },
-          { key: "dueDate", header: "Due", render: l => <span className={`nowrap${l.isOverdue ? " text-danger" : ""}`}>{formatDate(l.dueDate)}</span> },
-          { key: "returnedOn", header: "Returned", render: l => (l.returnedOn ? <span className="nowrap">{formatDate(l.returnedOn)}</span> : <span className="muted">—</span>) },
+          {
+            key: "dueDate",
+            header: "Due",
+            render: l => <span className={`nowrap${l.isOverdue ? " text-danger" : ""}`}>{formatDate(l.dueDate)}</span>
+          },
+          {
+            key: "returnedOn",
+            header: "Returned",
+            render: l =>
+              l.returnedOn ? (
+                <span className="nowrap">{formatDate(l.returnedOn)}</span>
+              ) : (
+                <span className="muted">—</span>
+              )
+          },
           { key: "status", header: "Status", render: l => <LoanStatusBadge status={l.status} overdue={l.isOverdue} /> },
-          { key: "fineOutstanding", header: "Outstanding", align: "right", render: l => <FineAmount loan={l} value={l.fineOutstanding} /> },
-          { key: "actions", header: "", align: "right", width: 150, render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} /> }
+          {
+            key: "fineOutstanding",
+            header: "Outstanding",
+            align: "right",
+            render: l => <FineAmount loan={l} value={l.fineOutstanding} />
+          },
+          {
+            key: "actions",
+            header: "",
+            align: "right",
+            width: 150,
+            render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} />
+          }
         ]}
       />
       {dialogs}
@@ -243,7 +355,11 @@ function HoldsTab({ userId, onOpen }: { userId: string; onOpen: (id: string) => 
                 <span className="muted">{h.closedReason ?? ""}</span>
               )
           },
-          { key: "requestedAt", header: "Requested", render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span> }
+          {
+            key: "requestedAt",
+            header: "Requested",
+            render: h => <span className="nowrap">{formatDate(h.requestedAt)}</span>
+          }
         ]}
       />
     </Card>

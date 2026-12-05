@@ -3,7 +3,19 @@ import { useState, type FormEvent } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useSchoolCurrency } from "@/common/hooks";
-import { Alert, Button, Card, ErrorState, FormActions, Page, PageHeader, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorState,
+  FormActions,
+  Page,
+  PageHeader,
+  Switch,
+  TextInput,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatMoney, relativeTime } from "@/common/utils/format";
 import {
   EXAM_ELIGIBILITY_POLICY_PATH,
@@ -14,7 +26,12 @@ import {
 } from "../api/examEligibility";
 import "../../shared/components/setup.css";
 
-type Values = { attendanceRuleEnabled: boolean; minAttendancePercentage: string; duesRuleEnabled: boolean; maxOverdueAmount: string };
+type Values = {
+  attendanceRuleEnabled: boolean;
+  minAttendancePercentage: string;
+  duesRuleEnabled: boolean;
+  maxOverdueAmount: string;
+};
 
 const valuesOf = (p?: ExamEligibilityPolicy): Values => ({
   attendanceRuleEnabled: !!p?.attendanceRuleEnabled,
@@ -36,10 +53,15 @@ export default function ExamEligibilityPage() {
         subtitle={
           (canEdit
             ? "Who may sit exams. Students who don't meet the rules get no admit card."
-            : "Who may sit exams. Only an administrator can change this.") + (policy.data ? ` · updated ${relativeTime(policy.data.updatedAt)}` : "")
+            : "Who may sit exams. Only an administrator can change this.") +
+          (policy.data ? ` · updated ${relativeTime(policy.data.updatedAt)}` : "")
         }
       />
-      {policy.error ? <ErrorState error={policy.error} onRetry={() => void policy.refetch()} /> : <RulesForm policy={policy.data} canEdit={canEdit} />}
+      {policy.error ? (
+        <ErrorState error={policy.error} onRetry={() => void policy.refetch()} />
+      ) : (
+        <RulesForm policy={policy.data} canEdit={canEdit} />
+      )}
     </Page>
   );
 }
@@ -48,7 +70,9 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
   const toast = useToast();
   const currency = useSchoolCurrency();
   const money = (n: number) => formatMoney(n, currency);
-  const save = useApiMutation(updateExamEligibilityPolicy, { invalidate: [EXAM_ELIGIBILITY_POLICY_PATH, "/academics/exams"] });
+  const save = useApiMutation(updateExamEligibilityPolicy, {
+    invalidate: [EXAM_ELIGIBILITY_POLICY_PATH, "/academics/exams"]
+  });
   const [values, setValues] = useState<Values>(() => valuesOf(policy));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -64,10 +88,13 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
 
   const changes: ExamEligibilityPolicyChanges = {};
   if (policy) {
-    if (values.attendanceRuleEnabled !== original.attendanceRuleEnabled) changes.attendanceRuleEnabled = values.attendanceRuleEnabled;
-    if (values.minAttendancePercentage !== original.minAttendancePercentage) changes.minAttendancePercentage = Number(values.minAttendancePercentage);
+    if (values.attendanceRuleEnabled !== original.attendanceRuleEnabled)
+      changes.attendanceRuleEnabled = values.attendanceRuleEnabled;
+    if (values.minAttendancePercentage !== original.minAttendancePercentage)
+      changes.minAttendancePercentage = Number(values.minAttendancePercentage);
     if (values.duesRuleEnabled !== original.duesRuleEnabled) changes.duesRuleEnabled = values.duesRuleEnabled;
-    if (values.maxOverdueAmount !== original.maxOverdueAmount) changes.maxOverdueAmount = Number(values.maxOverdueAmount);
+    if (values.maxOverdueAmount !== original.maxOverdueAmount)
+      changes.maxOverdueAmount = Number(values.maxOverdueAmount);
   }
   const dirty = Object.keys(changes).length > 0;
   useUnsavedGuard(dirty);
@@ -82,9 +109,15 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
     e.preventDefault();
     const errs: Record<string, string> = {};
     const pct = Number(values.minAttendancePercentage);
-    if (values.minAttendancePercentage.trim() === "" || !Number.isInteger(pct) || pct < 1 || pct > 100) errs.minAttendancePercentage = "A whole number from 1 to 100";
+    if (values.minAttendancePercentage.trim() === "" || !Number.isInteger(pct) || pct < 1 || pct > 100)
+      errs.minAttendancePercentage = "A whole number from 1 to 100";
     const amount = Number(values.maxOverdueAmount);
-    if (values.maxOverdueAmount.trim() === "" || !Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(values.maxOverdueAmount.trim()))
+    if (
+      values.maxOverdueAmount.trim() === "" ||
+      !Number.isFinite(amount) ||
+      amount < 0 ||
+      !/^\d+(\.\d{1,2})?$/.test(values.maxOverdueAmount.trim())
+    )
       errs.maxOverdueAmount = "An amount of 0 or more, with at most 2 decimals";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -113,7 +146,12 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
       <div className="policy-layout">
         <Card title="Attendance" subtitle="Counted from the start of the year up to the day before the exam starts">
           <div className="stack">
-            <Switch label="Require a minimum attendance" checked={values.attendanceRuleEnabled} disabled={disabled} onChange={v => set("attendanceRuleEnabled", v)} />
+            <Switch
+              label="Require a minimum attendance"
+              checked={values.attendanceRuleEnabled}
+              disabled={disabled}
+              onChange={v => set("attendanceRuleEnabled", v)}
+            />
             <TextInput
               label="Minimum attendance (%)"
               type="number"
@@ -129,15 +167,27 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
             />
           </div>
         </Card>
-        <Card title="Fee dues" subtitle="Fees past their due date and still unpaid on the day admit cards are generated">
+        <Card
+          title="Fee dues"
+          subtitle="Fees past their due date and still unpaid on the day admit cards are generated"
+        >
           <div className="stack">
-            <Switch label="Block students with overdue fees" checked={values.duesRuleEnabled} disabled={disabled} onChange={v => set("duesRuleEnabled", v)} />
+            <Switch
+              label="Block students with overdue fees"
+              checked={values.duesRuleEnabled}
+              disabled={disabled}
+              onChange={v => set("duesRuleEnabled", v)}
+            />
             <TextInput
               label={`Overdue amount allowed (${currency})`}
               inputMode="decimal"
               value={values.maxOverdueAmount}
               disabled={disabled || !values.duesRuleEnabled}
-              hint={Number(values.maxOverdueAmount) > 0 ? `Students owing more than ${money(Number(values.maxOverdueAmount))} past due are blocked` : "0: every fee that is due must be paid"}
+              hint={
+                Number(values.maxOverdueAmount) > 0
+                  ? `Students owing more than ${money(Number(values.maxOverdueAmount))} past due are blocked`
+                  : "0: every fee that is due must be paid"
+              }
               error={errors.maxOverdueAmount}
               fieldClassName="policy-date"
               onChange={e => set("maxOverdueAmount", e.target.value)}
@@ -146,8 +196,8 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
         </Card>
       </div>
       <Alert tone="info">
-        {rulesSentence(preview, money)} Students who don't meet the rules get no admit card. A principal can still allow one student to sit an exam, giving a reason, from the
-        exam's Admit cards tab.
+        {rulesSentence(preview, money)} Students who don't meet the rules get no admit card. A principal can still allow
+        one student to sit an exam, giving a reason, from the exam's Admit cards tab.
       </Alert>
       {canEdit && (
         <FormActions error={formError}>

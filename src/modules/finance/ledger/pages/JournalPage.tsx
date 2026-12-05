@@ -3,7 +3,18 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { NotebookPen, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useListParams, useMoney } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, PageHeader, Select, TextInput, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Select,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { Amount } from "../../shared/components/FinanceStatus";
@@ -34,7 +45,8 @@ export default function JournalPage() {
   const filtered = Object.keys(DEFAULTS).some(k => params[k as keyof typeof DEFAULTS]);
   const canPost = can("finance.ledger.post");
 
-  const open = (id: string | null) => navigate({ pathname: id ? OPS_PATHS.journalEntry(id) : OPS_PATHS.journal, search: location.search });
+  const open = (id: string | null) =>
+    navigate({ pathname: id ? OPS_PATHS.journalEntry(id) : OPS_PATHS.journal, search: location.search });
 
   const columns: Column<JournalEntry>[] = [
     { key: "entryNumber", header: "Entry no.", render: e => <span className="mono nowrap">{e.entryNumber}</span> },
@@ -70,8 +82,22 @@ export default function JournalPage() {
       />
       <Card flush>
         <div className="filter-bar">
-          <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            max={params.to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
           <Select
             label="Source"
             className="select-sm"
@@ -90,7 +116,13 @@ export default function JournalPage() {
             onChange={e => setParam("accountId", e.target.value)}
             options={accounts.options}
           />
-          <StudentSelect label="Student" className="select-sm" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="Any student" />
+          <StudentSelect
+            label="Student"
+            className="select-sm"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            placeholder="Any student"
+          />
         </div>
         <DataTable
           columns={columns}
@@ -106,7 +138,11 @@ export default function JournalPage() {
             <EmptyState
               icon={<NotebookPen />}
               title={filtered ? "No entries match these filters." : "The journal is empty"}
-              message={filtered ? undefined : "The books start on the day the school starts using the system. Fees and payments post here as they happen."}
+              message={
+                filtered
+                  ? undefined
+                  : "The books start on the day the school starts using the system. Fees and payments post here as they happen."
+              }
               actions={filtered && <Button onClick={() => setParams(DEFAULTS)}>Clear filters</Button>}
             />
           }

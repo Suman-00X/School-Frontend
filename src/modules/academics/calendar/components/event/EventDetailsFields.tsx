@@ -33,7 +33,15 @@ export function EventDetailsFields({
         {...form.text("title")}
       />
       <div className="form-grid">
-        <TextInput label={rules.dates === "day" ? "Day" : "From"} type="date" required min={yearStart} max={yearEnd} {...form.text("startDate")} onChange={e => onStartChange(e.target.value)} />
+        <TextInput
+          label={rules.dates === "day" ? "Day" : "From"}
+          type="date"
+          required
+          min={yearStart}
+          max={yearEnd}
+          {...form.text("startDate")}
+          onChange={e => onStartChange(e.target.value)}
+        />
         {rules.dates === "range" && (
           <TextInput
             label="To"
@@ -47,11 +55,24 @@ export function EventDetailsFields({
       </div>
       {rules.times !== "none" && (
         <div className="form-grid">
-          <TextInput label="Starts" type="time" required={rules.times === "required"} hint={rules.times === "optional" ? "Optional: leave both empty for all day" : undefined} {...form.text("startTime")} />
+          <TextInput
+            label="Starts"
+            type="time"
+            required={rules.times === "required"}
+            hint={rules.times === "optional" ? "Optional: leave both empty for all day" : undefined}
+            {...form.text("startTime")}
+          />
           <TextInput label="Ends" type="time" required={rules.times === "required"} {...form.text("endTime")} />
         </div>
       )}
-      {rules.venue && <TextInput label="Venue" maxLength={100} placeholder={type === "MEETING" ? "Classrooms" : "School ground"} {...form.text("venue")} />}
+      {rules.venue && (
+        <TextInput
+          label="Venue"
+          maxLength={100}
+          placeholder={type === "MEETING" ? "Classrooms" : "School ground"}
+          {...form.text("venue")}
+        />
+      )}
       {showClasses && (
         <MultiSelect
           label="For"
@@ -61,7 +82,11 @@ export function EventDetailsFields({
           value={values.classIds}
           onChange={ids => form.set("classIds", ids)}
           placeholder="Whole school"
-          hint={type === "MEETING" ? "The classes whose parents are invited; none for every class" : "The classes taking part; none for the whole school"}
+          hint={
+            type === "MEETING"
+              ? "The classes whose parents are invited; none for every class"
+              : "The classes taking part; none for the whole school"
+          }
         />
       )}
       {/* Same place for every type: a switch, or a fixed note */}
@@ -74,7 +99,12 @@ export function EventDetailsFields({
               : "Closed days don't count as working days for attendance; no exam paper may fall on them"
         }
       >
-        <Switch label="School closed" checked={closed} disabled={fixedClosed || fixedOpen} onChange={v => form.set("isHoliday", v)} />
+        <Switch
+          label="School closed"
+          checked={closed}
+          disabled={fixedClosed || fixedOpen}
+          onChange={v => form.set("isHoliday", v)}
+        />
       </Field>
     </>
   );

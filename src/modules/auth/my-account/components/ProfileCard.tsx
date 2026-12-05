@@ -38,8 +38,16 @@ function profileItems(role: string, p: Record<string, unknown> | null): DLItem[]
 /* While loading: the same list with grey values (the role from sign-in tells which profile fields come) */
 function loadingItems(role: string | undefined): DLItem[] {
   /* Inline, so it sits on a text line: each value keeps the height of a loaded one */
-  const bar = <span className="skeleton" style={{ display: "inline-block", verticalAlign: "middle", width: "60%", height: "0.8em" }} />;
-  const own = profileItems(role ?? "", role === "STUDENT" || role === "PARENT" || role === "TEACHER" ? {} : { employeeCode: "" });
+  const bar = (
+    <span
+      className="skeleton"
+      style={{ display: "inline-block", verticalAlign: "middle", width: "60%", height: "0.8em" }}
+    />
+  );
+  const own = profileItems(
+    role ?? "",
+    role === "STUDENT" || role === "PARENT" || role === "TEACHER" ? {} : { employeeCode: "" }
+  );
   return [
     ...["Name", "Role", "Email", "Phone", "Gender", "Date of birth"].map(label => ({ label, value: bar })),
     { label: "Address", value: bar, wide: true },

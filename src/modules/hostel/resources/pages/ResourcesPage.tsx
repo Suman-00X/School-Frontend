@@ -3,16 +3,40 @@ import { useNavigate } from "react-router-dom";
 import { Lock, MoreHorizontal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams, useSchoolCurrency } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, Select, Tabs, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageIntro,
+  Select,
+  Tabs,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
-import { RESOURCE_STATUS_LABELS, RESOURCE_STATUSES, RESOURCE_TYPE_LABELS, RESOURCE_TYPES, resourceTypeLabel } from "../../shared/utils/format";
+import {
+  RESOURCE_STATUS_LABELS,
+  RESOURCE_STATUSES,
+  RESOURCE_TYPE_LABELS,
+  RESOURCE_TYPES,
+  resourceTypeLabel
+} from "../../shared/utils/format";
 import { useAllHostels } from "../../hostels/api/hostels";
 import { ROOMS_PATH, type Room } from "../../rooms/api/rooms";
 import { removeResource, RESOURCES_PATH, type Resource } from "../api/resources";
 import { ResourceDrawer } from "../components/ResourceDrawer";
 
 /* Quick tabs: one per kind (the API filters one type at a time) */
-const TYPE_TABS = [{ id: "ALL", label: "All" }, ...RESOURCE_TYPES.map(t => ({ id: t, label: `${RESOURCE_TYPE_LABELS[t]}s`.replace("Others", "Other") }))];
+const TYPE_TABS = [
+  { id: "ALL", label: "All" },
+  ...RESOURCE_TYPES.map(t => ({ id: t, label: `${RESOURCE_TYPE_LABELS[t]}s`.replace("Others", "Other") }))
+];
 
 /* HO-03 · Resources: lockers, cupboards, study tables, mess and laundry plans, with today's use */
 export default function ResourcesPage() {
@@ -21,10 +45,22 @@ export default function ResourcesPage() {
   const confirm = useConfirm();
   const navigate = useNavigate();
   const currency = useSchoolCurrency();
-  const { params, setParam, setParams, setPage } = useListParams({ resourceType: "ALL", hostelId: "", roomId: "", status: "" });
-  const list = useApiList<Resource>(RESOURCES_PATH, { ...params, resourceType: params.resourceType === "ALL" ? undefined : params.resourceType });
+  const { params, setParam, setParams, setPage } = useListParams({
+    resourceType: "ALL",
+    hostelId: "",
+    roomId: "",
+    status: ""
+  });
+  const list = useApiList<Resource>(RESOURCES_PATH, {
+    ...params,
+    resourceType: params.resourceType === "ALL" ? undefined : params.resourceType
+  });
   const hostels = useAllHostels();
-  const rooms = useApiList<Room>(ROOMS_PATH, { hostelId: params.hostelId, limit: 100 }, { enabled: !!params.hostelId && can("hostel.rooms.read") });
+  const rooms = useApiList<Room>(
+    ROOMS_PATH,
+    { hostelId: params.hostelId, limit: 100 },
+    { enabled: !!params.hostelId && can("hostel.rooms.read") }
+  );
   const [drawer, setDrawer] = useState<{ resource: Resource | null } | null>(null);
   const remove = useApiMutation(removeResource, { invalidate: ["/hostel"] });
   const canManage = can("hostel.resources.manage");
@@ -36,7 +72,11 @@ export default function ResourcesPage() {
       message: `${r.name} (${resourceTypeLabel(r).toLowerCase()}, ${r.hostel.name}) is removed. A resource someone still holds can't be removed: release or cancel those first.`,
       confirmLabel: "Remove resource"
     });
-    if (ok) remove.mutate(r.id, { onSuccess: res => toast.success(res.message || `${r.name} removed`), onError: e => toast.error(e) });
+    if (ok)
+      remove.mutate(r.id, {
+        onSuccess: res => toast.success(res.message || `${r.name} removed`),
+        onError: e => toast.error(e)
+      });
   };
 
   const addButton = canManage && (
@@ -49,11 +89,25 @@ export default function ResourcesPage() {
     { key: "name", header: "Name", render: r => <strong>{r.name}</strong> },
     { key: "type", header: "Type", render: r => resourceTypeLabel(r) },
     { key: "hostel", header: "Hostel", render: r => <span title={r.hostel.name}>{r.hostel.code}</span> },
-    { key: "room", header: "Room", render: r => (r.room ? r.room.roomNumber : <span className="muted">Hostel-wide</span>) },
+    {
+      key: "room",
+      header: "Room",
+      render: r => (r.room ? r.room.roomNumber : <span className="muted">Hostel-wide</span>)
+    },
     { key: "capacity", header: "Capacity", align: "right", render: r => r.capacity },
     { key: "inUse", header: "In use today", align: "right", render: r => r.inUse },
-    { key: "available", header: "Free", align: "right", render: r => (r.available ? r.available : <span className="muted">0</span>) },
-    { key: "fee", header: "Fee", align: "right", render: r => (r.monthlyFee ? formatMoney(r.monthlyFee, currency) : <span className="muted">—</span>) },
+    {
+      key: "available",
+      header: "Free",
+      align: "right",
+      render: r => (r.available ? r.available : <span className="muted">0</span>)
+    },
+    {
+      key: "fee",
+      header: "Fee",
+      align: "right",
+      render: r => (r.monthlyFee ? formatMoney(r.monthlyFee, currency) : <span className="muted">—</span>)
+    },
     {
       key: "status",
       header: "Status",
@@ -71,8 +125,28 @@ export default function ResourcesPage() {
       render: r =>
         (canManage || canSeeHolders) && (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            {canManage && <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ resource: r })} aria-label={`Edit ${r.name}`} title="Edit" />}
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${r.name}`} title="More" />}>
+            {canManage && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Pencil />}
+                onClick={() => setDrawer({ resource: r })}
+                aria-label={`Edit ${r.name}`}
+                title="Edit"
+              />
+            )}
+            <Menu
+              trigger={toggle => (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<MoreHorizontal />}
+                  onClick={toggle}
+                  aria-label={`More actions for ${r.name}`}
+                  title="More"
+                />
+              )}
+            >
               {close => (
                 <>
                   {canSeeHolders && (
@@ -110,7 +184,10 @@ export default function ResourcesPage() {
 
   return (
     <Page>
-      <PageIntro as="div" actions={addButton}>Lockers, cupboards and study tables in rooms or hostel-wide, and the mess and laundry plans. Fees are stored for reference.</PageIntro>
+      <PageIntro as="div" actions={addButton}>
+        Lockers, cupboards and study tables in rooms or hostel-wide, and the mess and laundry plans. Fees are stored for
+        reference.
+      </PageIntro>
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={TYPE_TABS} value={params.resourceType} onChange={id => setParam("resourceType", id)} />
@@ -156,14 +233,32 @@ export default function ResourcesPage() {
           onRowClick={r => setDrawer({ resource: r })}
           empty={
             filtered || params.resourceType !== "ALL" ? (
-              <EmptyState icon={<Lock />} title="No resources match" actions={filtered && <Button onClick={() => setParams({ hostelId: "", roomId: "", status: "" })}>Clear filters</Button>} />
+              <EmptyState
+                icon={<Lock />}
+                title="No resources match"
+                actions={
+                  filtered && (
+                    <Button onClick={() => setParams({ hostelId: "", roomId: "", status: "" })}>Clear filters</Button>
+                  )
+                }
+              />
             ) : (
-              <EmptyState icon={<Lock />} title="No resources yet" message="Add lockers, cupboards, study tables, and mess or laundry plans." actions={addButton} />
+              <EmptyState
+                icon={<Lock />}
+                title="No resources yet"
+                message="Add lockers, cupboards, study tables, and mess or laundry plans."
+                actions={addButton}
+              />
             )
           }
         />
       </Card>
-      <ResourceDrawer open={!!drawer} resource={drawer?.resource ?? null} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <ResourceDrawer
+        open={!!drawer}
+        resource={drawer?.resource ?? null}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </Page>
   );
 }

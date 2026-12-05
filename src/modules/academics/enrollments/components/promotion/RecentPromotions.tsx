@@ -30,7 +30,11 @@ export function RecentPromotions({
             render: b => (b.fromSectionId ? (sectionName(b.fromSectionId) ?? "A section") : "One student")
           },
           { key: "when", header: "When", render: b => formatDateTime(b.createdAt) },
-          { key: "counts", header: "Moved", render: b => `${b.counts.promoted} promoted, ${b.counts.repeated} repeating, ${b.counts.left} leaving` },
+          {
+            key: "counts",
+            header: "Moved",
+            render: b => `${b.counts.promoted} promoted, ${b.counts.repeated} repeating, ${b.counts.left} leaving`
+          },
           {
             key: "state",
             header: "",
@@ -38,7 +42,11 @@ export function RecentPromotions({
               b.undoneAt ? (
                 <Badge>Undone</Badge>
               ) : (
-                <Button size="sm" loading={undoingId === b.id} onClick={() => onUndo(b.id, (b.fromSectionId && sectionName(b.fromSectionId)) || "one student")}>
+                <Button
+                  size="sm"
+                  loading={undoingId === b.id}
+                  onClick={() => onUndo(b.id, (b.fromSectionId && sectionName(b.fromSectionId)) || "one student")}
+                >
                   Undo
                 </Button>
               )

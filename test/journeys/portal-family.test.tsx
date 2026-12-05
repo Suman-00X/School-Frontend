@@ -16,8 +16,23 @@ const CHILD = {
   admissionNumber: "ADM-101",
   firstName: "Tara",
   lastName: "Iyer",
-  current: { academicYearId: "year-2026", sectionId: "sec-8b", section: "Class 8-B", rollNumber: "8B-01", status: "ACTIVE" },
-  years: [{ academicYearId: "year-2026", yearName: "2026-27", isCurrent: true, section: "Class 8-B", rollNumber: "8B-01", status: "ACTIVE" }]
+  current: {
+    academicYearId: "year-2026",
+    sectionId: "sec-8b",
+    section: "Class 8-B",
+    rollNumber: "8B-01",
+    status: "ACTIVE"
+  },
+  years: [
+    {
+      academicYearId: "year-2026",
+      yearName: "2026-27",
+      isCurrent: true,
+      section: "Class 8-B",
+      rollNumber: "8B-01",
+      status: "ACTIVE"
+    }
+  ]
 };
 const INVOICE = {
   id: "inv1",
@@ -44,7 +59,17 @@ const statement = (onlinePayments: boolean) => ({
   currency: "INR",
   installmentPlan: null,
   concessions: [],
-  totals: { gross: 4400, concessions: 0, lateFees: 0, lateFeesWaived: 0, billed: 4400, paid: 0, refunded: 0, balance: 4400, overdue: 4400 },
+  totals: {
+    gross: 4400,
+    concessions: 0,
+    lateFees: 0,
+    lateFeesWaived: 0,
+    billed: 4400,
+    paid: 0,
+    refunded: 0,
+    balance: 4400,
+    overdue: 4400
+  },
   credit: { balance: 0 },
   invoices: [INVOICE],
   payments: [],
@@ -103,7 +128,9 @@ describe("portal fees", () => {
   it("hides Pay for the session once a payment meets a gateway that is not set up", async () => {
     server.use(
       http.get(url("/me/students/s1/fees"), () => ok(statement(true))),
-      http.post(url("/me/students/s1/invoices/inv1/payment-orders"), () => fail(422, "Online payments are not set up for this school"))
+      http.post(url("/me/students/s1/invoices/inv1/payment-orders"), () =>
+        fail(422, "Online payments are not set up for this school")
+      )
     );
     const { user } = openPortal("fees");
     await user.click(await screen.findByRole("button", { name: "Pay ₹4,400.00" }));
@@ -150,7 +177,10 @@ function leaveApi() {
     http.post(url("/me/students/s1/leave-requests"), async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       applied.push(body);
-      return ok({ ...LEAVE, id: "lr2", ...body, days: 0.5 }, { status: 201, message: "Leave applied for Tara Iyer: waiting for the class teacher" });
+      return ok(
+        { ...LEAVE, id: "lr2", ...body, days: 0.5 },
+        { status: 201, message: "Leave applied for Tara Iyer: waiting for the class teacher" }
+      );
     }),
     http.post(url("/me/students/s1/leave-requests/lr1/cancellation"), async ({ request }) => {
       cancelled.push((await request.json()) as Record<string, unknown>);
@@ -183,7 +213,15 @@ describe("portal leave", () => {
     await user.click(within(drawer).getByRole("button", { name: "Apply" }));
 
     expect(await screen.findByText("Leave applied for Tara Iyer: waiting for the class teacher")).toBeInTheDocument();
-    expect(applied).toEqual([{ fromDate: "2026-12-08", toDate: "2026-12-08", session: "AFTERNOON", reasonCategory: "MEDICAL", reason: "Dentist at 2 pm" }]);
+    expect(applied).toEqual([
+      {
+        fromDate: "2026-12-08",
+        toDate: "2026-12-08",
+        session: "AFTERNOON",
+        reasonCategory: "MEDICAL",
+        reason: "Dentist at 2 pm"
+      }
+    ]);
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /Apply for leave/ })).not.toBeInTheDocument());
   });
 

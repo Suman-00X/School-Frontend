@@ -2,7 +2,22 @@ import { useState } from "react";
 import { ChevronDown, Copy, Link2, Plus, Trash2, UsersRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useSchoolCurrency, useServerSearch } from "@/common/hooks";
-import { Button, Card, Checkbox, DataTable, Dialog, EmptyState, ErrorState, Menu, MenuItem, PersonCell, SearchInput, Select, SkeletonBlock, Switch } from "@/common/ui";
+import {
+  Button,
+  Card,
+  Checkbox,
+  DataTable,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Menu,
+  MenuItem,
+  PersonCell,
+  SearchInput,
+  Select,
+  SkeletonBlock,
+  Switch
+} from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
 import { PARENT_RELATIONS, PersonFields, type PersonValues } from "@/modules/users/shared";
 import { ParentPicker, ParentProfileFields, type ParentProfileValues } from "@/modules/users/parents";
@@ -19,10 +34,12 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
   const full = cards.length >= MAX_PARENTS;
   const primaries = cards.filter(c => c.isPrimaryContact).length;
 
-  const update = (key: string, fn: (c: ParentCard) => ParentCard) => onChange(cards.map(c => (c.key === key ? fn(c) : c)));
+  const update = (key: string, fn: (c: ParentCard) => ParentCard) =>
+    onChange(cards.map(c => (c.key === key ? fn(c) : c)));
   const add = (card: ParentCard) => onChange([...cards, { ...card, isPrimaryContact: cards.length === 0 }]);
   /* Primary contact: switching one on switches the others off (one is suggested, not required) */
-  const setPrimary = (key: string, on: boolean) => onChange(cards.map(c => ({ ...c, isPrimaryContact: c.key === key ? on : on ? false : c.isPrimaryContact })));
+  const setPrimary = (key: string, on: boolean) =>
+    onChange(cards.map(c => ({ ...c, isPrimaryContact: c.key === key ? on : on ? false : c.isPrimaryContact })));
 
   const canExisting = can("users.parents.read");
   const canSibling = can("users.students.readParents");
@@ -34,10 +51,14 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
             inserted above the cards when a switch is flipped */}
         {cards.length > 0 && primaries !== 1 ? (
           <div className="small" style={{ color: "var(--warning-text)", fontWeight: 550 }}>
-            {primaries === 0 ? "No primary contact is set. Pick one so the school knows whom to call first." : "More than one primary contact is set."}
+            {primaries === 0
+              ? "No primary contact is set. Pick one so the school knows whom to call first."
+              : "More than one primary contact is set."}
           </div>
         ) : (
-          <div className="small muted">Up to {MAX_PARENTS} parents or guardians. You can skip this step and link parents later from the profile.</div>
+          <div className="small muted">
+            Up to {MAX_PARENTS} parents or guardians. You can skip this step and link parents later from the profile.
+          </div>
         )}
         <Menu
           trigger={(toggle, open) => (
@@ -84,7 +105,13 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
         </Menu>
       </div>
 
-      {cards.length === 0 && <EmptyState icon={<UsersRound />} title="No parents added" message="Add a new parent, pick an existing one, or copy a sibling's parents." />}
+      {cards.length === 0 && (
+        <EmptyState
+          icon={<UsersRound />}
+          title="No parents added"
+          message="Add a new parent, pick an existing one, or copy a sibling's parents."
+        />
+      )}
 
       {cards.map((c, i) => (
         <ParentCardView
@@ -107,7 +134,13 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
             const hasPrimary = cards.some(c => c.isPrimaryContact);
             onChange([
               ...cards,
-              ...picked.map(p => newCard("existing", { parent: p.parent, relation: p.relation, isPrimaryContact: !hasPrimary && p.isPrimaryContact }))
+              ...picked.map(p =>
+                newCard("existing", {
+                  parent: p.parent,
+                  relation: p.relation,
+                  isPrimaryContact: !hasPrimary && p.isPrimaryContact
+                })
+              )
             ]);
             setSibling(false);
           }}
@@ -148,7 +181,8 @@ function ParentCardView({
   const profileBind = {
     values: c.profile,
     errors: c.errors,
-    set: (key: keyof ParentProfileValues, value: string) => onChange(x => ({ ...x, profile: { ...x.profile, [key]: value }, errors: clear(x.errors, key) }))
+    set: (key: keyof ParentProfileValues, value: string) =>
+      onChange(x => ({ ...x, profile: { ...x.profile, [key]: value }, errors: clear(x.errors, key) }))
   };
 
   return (
@@ -166,14 +200,22 @@ function ParentCardView({
           "New parent account"
         )
       }
-      actions={<Button size="sm" variant="ghost" icon={<Trash2 />} onClick={onRemove} aria-label={`Remove ${cardName(c)}`} />}
+      actions={
+        <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={onRemove} aria-label={`Remove ${cardName(c)}`} />
+      }
     >
       <div className="stack">
         {c.mode === "existing" ? (
           <ParentPicker
             value={c.parent}
             exclude={exclude}
-            onChange={p => onChange(x => ({ ...x, parent: p ? { id: p.id, parentCode: p.parentCode, user: p.user } : null, error: undefined }))}
+            onChange={p =>
+              onChange(x => ({
+                ...x,
+                parent: p ? { id: p.id, parentCode: p.parentCode, user: p.user } : null,
+                error: undefined
+              }))
+            }
           />
         ) : (
           <>
@@ -219,7 +261,11 @@ function SiblingDialog({
 }) {
   const [sibling, setSibling] = useState<Student | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const students = useServerSearch<Student>(STUDENTS_PATH, { enabled: !sibling, query: { sort: "name" }, idOf: s => s.id });
+  const students = useServerSearch<Student>(STUDENTS_PATH, {
+    enabled: !sibling,
+    query: { sort: "name" },
+    idOf: s => s.id
+  });
   const search = students.search;
   const matches = students.matches;
   const links = useStudentParents(sibling?.id, !!sibling);
@@ -230,7 +276,11 @@ function SiblingDialog({
     onPick(
       available
         .filter(l => ticked.has(l.parentId))
-        .map(l => ({ parent: { id: l.parent.id, parentCode: l.parent.parentCode, user: l.parent.user }, relation: l.relation, isPrimaryContact: l.isPrimaryContact }))
+        .map(l => ({
+          parent: { id: l.parent.id, parentCode: l.parent.parentCode, user: l.parent.user },
+          relation: l.relation,
+          isPrimaryContact: l.isPrimaryContact
+        }))
     );
 
   return (
@@ -244,7 +294,12 @@ function SiblingDialog({
         <>
           <Button onClick={onClose}>Cancel</Button>
           {/* Always in the footer (disabled until a sibling's parents are ticked), so Cancel doesn't move */}
-          <Button variant="primary" disabled={!sibling || !ticked.size || tooMany} onClick={pick} style={{ minWidth: 130 }}>
+          <Button
+            variant="primary"
+            disabled={!sibling || !ticked.size || tooMany}
+            onClick={pick}
+            style={{ minWidth: 130 }}
+          >
             Add {ticked.size || ""} parent{ticked.size === 1 ? "" : "s"}
           </Button>
         </>
@@ -254,7 +309,12 @@ function SiblingDialog({
       <div style={{ minHeight: PICK_HEIGHT + 90 }}>
         {!sibling ? (
           <div className="stack-sm">
-            <SearchInput autoFocus placeholder="Search the sibling by name, student code or admission number" value={search} onChange={e => students.setSearch(e.target.value)} />
+            <SearchInput
+              autoFocus
+              placeholder="Search the sibling by name, student code or admission number"
+              value={search}
+              onChange={e => students.setSearch(e.target.value)}
+            />
             <div style={{ height: PICK_HEIGHT, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
               {students.isLoading ? (
                 <div style={{ padding: 14 }}>
@@ -271,7 +331,11 @@ function SiblingDialog({
                     setTicked(new Set());
                   }}
                   columns={[
-                    { key: "name", header: "Student", render: s => <PersonCell name={fullName(s.user)} sub={s.user.email} /> },
+                    {
+                      key: "name",
+                      header: "Student",
+                      render: s => <PersonCell name={fullName(s.user)} sub={s.user.email} />
+                    },
                     { key: "code", header: "Code", render: s => <span className="mono">{s.studentCode}</span> },
                     { key: "admissionNumber", header: "Admission no." }
                   ]}
@@ -281,7 +345,8 @@ function SiblingDialog({
             </div>
             {/* A reserved line for the notes about what can be searched */}
             <div className="small muted" style={{ minHeight: 17 }}>
-              {students.total > matches.length && `Showing the first ${matches.length} of ${students.total}. Type more of a name or number to narrow it down.`}
+              {students.total > matches.length &&
+                `Showing the first ${matches.length} of ${students.total}. Type more of a name or number to narrow it down.`}
             </div>
           </div>
         ) : (
@@ -295,7 +360,11 @@ function SiblingDialog({
             {links.isLoading && <SkeletonBlock lines={3} />}
             {links.error && <ErrorState error={links.error} onRetry={() => void links.refetch()} />}
             {links.rows && available.length === 0 && (
-              <EmptyState title={links.rows.length ? "These parents are already on the form" : "This student has no linked parents"} />
+              <EmptyState
+                title={
+                  links.rows.length ? "These parents are already on the form" : "This student has no linked parents"
+                }
+              />
             )}
             {available.map(l => (
               <Checkbox

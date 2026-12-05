@@ -15,7 +15,16 @@ export default function TeachingTimetablePage() {
 
   return (
     <Page>
-      <PageHeader title="My timetable" subtitle={t ? (t.weeklyLessons === 1 ? "1 lesson a week" : `${t.weeklyLessons} lessons a week`) : "Your lessons this week"} />
+      <PageHeader
+        title="My timetable"
+        subtitle={
+          t
+            ? t.weeklyLessons === 1
+              ? "1 lesson a week"
+              : `${t.weeklyLessons} lessons a week`
+            : "Your lessons this week"
+        }
+      />
       {noProfile ? (
         <EmptyState icon={<Users />} title="Your account has no teacher profile" message="Contact the office." />
       ) : tt.error ? (
@@ -27,7 +36,11 @@ export default function TeachingTimetablePage() {
               <SkeletonBlock lines={8} />
             </div>
           ) : !t.weeklyLessons ? (
-            <EmptyState icon={<CalendarOff />} title="No lessons in the timetable yet" message="Your lessons show here once the school builds the timetable." />
+            <EmptyState
+              icon={<CalendarOff />}
+              title="No lessons in the timetable yet"
+              message="Your lessons show here once the school builds the timetable."
+            />
           ) : (
             <WeekTimetable grid={t} show="section" />
           )}

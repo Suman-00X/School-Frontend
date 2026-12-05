@@ -14,10 +14,27 @@ import { routes as ledgerRoutes } from "./ledger/routes";
 import { routes as activityRoutes } from "./activity/routes";
 
 /* Finance › Setup (FI-01 to FI-06): the setup pages share one side list */
-const setupRoutes: RouteObject[] = [...feeHeadRoutes, ...feeStructureRoutes, ...installmentPlanRoutes, ...lateFeeRuleRoutes, ...concessionRoutes, ...financeSettingsRoutes];
+const setupRoutes: RouteObject[] = [
+  ...feeHeadRoutes,
+  ...feeStructureRoutes,
+  ...installmentPlanRoutes,
+  ...lateFeeRuleRoutes,
+  ...concessionRoutes,
+  ...financeSettingsRoutes
+];
 
 /* Finance operations (FI-07 to FI-14): collect, invoices, payments area, ledger area, student accounts, activity */
-const operationsRoutes: RouteObject[] = [...invoiceRoutes, ...paymentRoutes, ...creditRoutes, ...ledgerRoutes, ...activityRoutes];
+const operationsRoutes: RouteObject[] = [
+  ...invoiceRoutes,
+  ...paymentRoutes,
+  ...creditRoutes,
+  ...ledgerRoutes,
+  ...activityRoutes
+];
 
 /* Routes of the finance module (its submodules add theirs here) */
-export const routes: RouteObject[] = [{ element: createElement(SetupLayout), children: setupRoutes }, ...feeStructureRecordRoutes, ...operationsRoutes];
+export const routes: RouteObject[] = [
+  { element: createElement(SetupLayout), children: setupRoutes },
+  ...feeStructureRecordRoutes,
+  ...operationsRoutes
+];

@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { ChevronRight, Download, FileX2 } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, DescriptionList, EmptyState, Page, PageHeader, SkeletonBlock, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  DescriptionList,
+  EmptyState,
+  Page,
+  PageHeader,
+  SkeletonBlock,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate, ordinal } from "@/common/utils/format";
 import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
@@ -27,7 +39,15 @@ const marksCell = (l: ReportLine) => {
   return l.graceMarks ? `${l.marksObtained} (+${l.graceMarks})` : dash(l.marksObtained);
 };
 const passCell = (l: ReportLine) =>
-  l.status === "EXEMPT" ? <span className="muted">Exempt</span> : l.passed === null || l.passed === undefined ? dash(null) : l.passed ? <Badge tone="success">Passed</Badge> : <Badge tone="danger">Failed</Badge>;
+  l.status === "EXEMPT" ? (
+    <span className="muted">Exempt</span>
+  ) : l.passed === null || l.passed === undefined ? (
+    dash(null)
+  ) : l.passed ? (
+    <Badge tone="success">Passed</Badge>
+  ) : (
+    <Badge tone="danger">Failed</Badge>
+  );
 
 /* What the headline shows: percentage when marks are shown, else the grade */
 const headline = (r: ReportCard) => {
@@ -48,9 +68,22 @@ export default function ResultsPage() {
 
   return (
     <Page>
-      <PageHeader title="Results" subtitle={cards.data ? [cards.data.student.section.name, studentFullName(student), readOnly && year?.yearName].filter(Boolean).join(" · ") : studentFullName(student)} />
+      <PageHeader
+        title="Results"
+        subtitle={
+          cards.data
+            ? [cards.data.student.section.name, studentFullName(student), readOnly && year?.yearName]
+                .filter(Boolean)
+                .join(" · ")
+            : studentFullName(student)
+        }
+      />
       {!year ? (
-        <EmptyState icon={<FileX2 />} title="Not enrolled this year" message="Results appear once the school enrolls the student and publishes them." />
+        <EmptyState
+          icon={<FileX2 />}
+          title="Not enrolled this year"
+          message="Results appear once the school enrolls the student and publishes them."
+        />
       ) : cards.error ? (
         <PortalError error={cards.error} onRetry={() => void cards.refetch()} />
       ) : !cards.data ? (
@@ -60,15 +93,29 @@ export default function ResultsPage() {
       ) : reports.length === 0 ? (
         <Card>
           {readOnly ? (
-            <EmptyState icon={<FileX2 />} title={`No results published for ${year.yearName}`} message="The school published no report cards for this year." />
+            <EmptyState
+              icon={<FileX2 />}
+              title={`No results published for ${year.yearName}`}
+              message="The school published no report cards for this year."
+            />
           ) : (
-            <EmptyState icon={<FileX2 />} title="No results published yet this year" message="Report cards show here as soon as the school publishes them." />
+            <EmptyState
+              icon={<FileX2 />}
+              title="No results published yet this year"
+              message="Report cards show here as soon as the school publishes them."
+            />
           )}
         </Card>
       ) : (
         <Card flush>
           {reports.map(r => (
-            <ReportItem key={r.snapshotId} report={r} studentId={student.id} open={expanded === r.snapshotId} onToggle={() => setOpen(expanded === r.snapshotId ? "" : r.snapshotId)} />
+            <ReportItem
+              key={r.snapshotId}
+              report={r}
+              studentId={student.id}
+              open={expanded === r.snapshotId}
+              onToggle={() => setOpen(expanded === r.snapshotId ? "" : r.snapshotId)}
+            />
           ))}
         </Card>
       )}
@@ -76,7 +123,17 @@ export default function ResultsPage() {
   );
 }
 
-function ReportItem({ report: r, studentId, open, onToggle }: { report: ReportCard; studentId: string; open: boolean; onToggle: () => void }) {
+function ReportItem({
+  report: r,
+  studentId,
+  open,
+  onToggle
+}: {
+  report: ReportCard;
+  studentId: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const toast = useToast();
   const [downloading, setDownloading] = useState(false);
   const top = headline(r);
@@ -125,21 +182,45 @@ function ReportItem({ report: r, studentId, open, onToggle }: { report: ReportCa
           <DescriptionList
             columns={3}
             items={[
-              { label: "Total", value: r.totalObtained !== null && r.totalMax !== null ? `${r.totalObtained} / ${r.totalMax}` : null, hidden: !r.display.marks || r.kind === "SCHEME" },
-              { label: "Percentage", value: r.percentage !== null ? `${r.percentage}%` : null, hidden: !r.display.marks },
+              {
+                label: "Total",
+                value: r.totalObtained !== null && r.totalMax !== null ? `${r.totalObtained} / ${r.totalMax}` : null,
+                hidden: !r.display.marks || r.kind === "SCHEME"
+              },
+              {
+                label: "Percentage",
+                value: r.percentage !== null ? `${r.percentage}%` : null,
+                hidden: !r.display.marks
+              },
               { label: "Grade", value: r.grade, hidden: !r.display.grades },
               { label: "GPA", value: r.gpa, hidden: !r.display.gradePoints },
               { label: "CGPA", value: r.cgpa, hidden: r.cgpa === null || r.cgpa === undefined },
-              { label: "Rank in section", value: r.rank ? `${ordinal(r.rank)} of ${r.sectionSize}` : null, hidden: !r.rank },
-              { label: "Rank in class", value: r.classRank ? `${ordinal(r.classRank)} of ${r.classSize}` : null, hidden: !r.classRank },
-              { label: "Section average", value: r.sectionAverage !== null ? `${r.sectionAverage}%` : null, hidden: !r.display.marks || r.sectionAverage === null },
+              {
+                label: "Rank in section",
+                value: r.rank ? `${ordinal(r.rank)} of ${r.sectionSize}` : null,
+                hidden: !r.rank
+              },
+              {
+                label: "Rank in class",
+                value: r.classRank ? `${ordinal(r.classRank)} of ${r.classSize}` : null,
+                hidden: !r.classRank
+              },
+              {
+                label: "Section average",
+                value: r.sectionAverage !== null ? `${r.sectionAverage}%` : null,
+                hidden: !r.display.marks || r.sectionAverage === null
+              },
               { label: "Grace marks", value: r.graceTotal, hidden: !r.graceTotal },
               {
                 label: "Compartment in",
                 value: r.compartmentSubjects.map(s => s.subjectName).join(", "),
                 hidden: !r.compartmentSubjects.length
               },
-              { label: "Failed in", value: r.failedSubjects.map(s => s.subjectName).join(", "), hidden: !r.failedSubjects.length }
+              {
+                label: "Failed in",
+                value: r.failedSubjects.map(s => s.subjectName).join(", "),
+                hidden: !r.failedSubjects.length
+              }
             ]}
           />
           <div className="row-between">
@@ -167,9 +248,13 @@ function SubjectsTable({ report: r }: { report: ReportCard }) {
         align: "right" as const,
         render: (l: ReportLine) => dash(l.exams?.find(x => x.examId === e.examId)?.percentage)
       })),
-      ...(d.marks ? [{ key: "pct", header: "Weighted %", align: "right" as const, render: (l: ReportLine) => dash(l.percentage) }] : []),
+      ...(d.marks
+        ? [{ key: "pct", header: "Weighted %", align: "right" as const, render: (l: ReportLine) => dash(l.percentage) }]
+        : []),
       ...(d.grades ? [{ key: "grade", header: "Grade", render: (l: ReportLine) => dash(l.grade) }] : []),
-      ...(d.gradePoints ? [{ key: "gp", header: "GP", align: "right" as const, render: (l: ReportLine) => dash(l.gradePoint) }] : []),
+      ...(d.gradePoints
+        ? [{ key: "gp", header: "GP", align: "right" as const, render: (l: ReportLine) => dash(l.gradePoint) }]
+        : []),
       { key: "passed", header: "Result", render: passCell }
     ];
   } else if (!d.marks) {
@@ -185,7 +270,9 @@ function SubjectsTable({ report: r }: { report: ReportCard }) {
       { key: "max", header: "Out of", align: "right", render: l => dash(l.maxMarks) },
       { key: "pct", header: "%", align: "right", render: l => dash(l.percentage) },
       ...(d.grades ? [{ key: "grade", header: "Grade", render: (l: ReportLine) => dash(l.grade) }] : []),
-      ...(d.gradePoints ? [{ key: "gp", header: "GP", align: "right" as const, render: (l: ReportLine) => dash(l.gradePoint) }] : []),
+      ...(d.gradePoints
+        ? [{ key: "gp", header: "GP", align: "right" as const, render: (l: ReportLine) => dash(l.gradePoint) }]
+        : []),
       { key: "passed", header: "Result", render: passCell }
     ];
   }

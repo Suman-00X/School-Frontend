@@ -60,8 +60,8 @@ export function NoticeGate() {
     >
       <div className="stack">
         <Alert tone="info">
-          The school published this notice on {notice.publishedAt ? formatDate(notice.publishedAt) : "—"}. It explains what the school
-          holds about you and your family and why. You can read it again any time under My privacy.
+          The school published this notice on {notice.publishedAt ? formatDate(notice.publishedAt) : "—"}. It explains
+          what the school holds about you and your family and why. You can read it again any time under My privacy.
         </Alert>
         <NoticeText body={notice.body} />
       </div>

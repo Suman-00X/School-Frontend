@@ -18,14 +18,28 @@ import { bandRow, rowsOf, toBands, type BandRow } from "../utils/bandRows";
 
 type Values = { name: string; description: string; isDefault: boolean; rows: BandRow[]; templateKey: string };
 
-const blankRows = () => [bandRow({ grade: "A", minPercent: 60, maxPercent: 100 }), bandRow({ grade: "B", minPercent: 33, maxPercent: 60 }), bandRow({ grade: "C", minPercent: 0, maxPercent: 33, isPassing: false })];
+const blankRows = () => [
+  bandRow({ grade: "A", minPercent: 60, maxPercent: 100 }),
+  bandRow({ grade: "B", minPercent: 33, maxPercent: 60 }),
+  bandRow({ grade: "C", minPercent: 0, maxPercent: 33, isPassing: false })
+];
 
-const sameBands = (a: BandRow[], b: BandRow[]) => JSON.stringify(toBands(a).sort((x, y) => x.minPercent - y.minPercent)) === JSON.stringify(toBands(b).sort((x, y) => x.minPercent - y.minPercent));
+const sameBands = (a: BandRow[], b: BandRow[]) =>
+  JSON.stringify(toBands(a).sort((x, y) => x.minPercent - y.minPercent)) ===
+  JSON.stringify(toBands(b).sort((x, y) => x.minPercent - y.minPercent));
 
 /* AC-06 grade scale editor: name, default, and the band rows with a live 0–100% bar.
    A new scale can start from a template; if its bands are kept as they are, only the
    template's key is sent. Read-only without manage. Mount it when opened. */
-export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeScale | null; canManage: boolean; onClose: () => void }) {
+export function GradeScaleDrawer({
+  scale,
+  canManage,
+  onClose
+}: {
+  scale: GradeScale | null;
+  canManage: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const templates = useGradeScaleTemplates(!scale && canManage);
@@ -34,7 +48,13 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
   const update = useApiMutation(updateGradeScale, { invalidate });
   const remove = useApiMutation(deleteGradeScale, { invalidate });
   const initial: Values = scale
-    ? { name: scale.name, description: scale.description ?? "", isDefault: scale.isDefault, rows: rowsOf(scale.bands), templateKey: "" }
+    ? {
+        name: scale.name,
+        description: scale.description ?? "",
+        isDefault: scale.isDefault,
+        rows: rowsOf(scale.bands),
+        templateKey: ""
+      }
     : { name: "", description: "", isDefault: false, rows: blankRows(), templateKey: "" };
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,7 +71,9 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
 
   const template = templates.data?.find(t => t.key === values.templateKey);
   const editable = canManage;
-  const problem = bandProblem(toBands(values.rows).filter(b => Number.isFinite(b.minPercent) && Number.isFinite(b.maxPercent)));
+  const problem = bandProblem(
+    toBands(values.rows).filter(b => Number.isFinite(b.minPercent) && Number.isFinite(b.maxPercent))
+  );
   /* Shown live once a save was tried; before that the rule is the hint */
   const bandsMessage = errors.bands ?? (tried ? problem : null);
 
@@ -67,7 +89,10 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
       templateKey: key,
       rows: t ? rowsOf(t.bands) : blankRows(),
       name: t && (!v.name.trim() || templates.data?.some(x => x.name === v.name)) ? t.name : v.name,
-      description: t && (!v.description.trim() || templates.data?.some(x => x.description === v.description)) ? t.description : v.description
+      description:
+        t && (!v.description.trim() || templates.data?.some(x => x.description === v.description))
+          ? t.description
+          : v.description
     }));
     setErrors({});
   };
@@ -119,7 +144,10 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
       else if (isApiError(err) && err.status === 409) setErrors({ name: err.message });
       else if (isApiError(err) && err.isValidation) {
         const fe = err.fieldErrors();
-        setErrors({ ...(fe.name ? { name: fe.name } : {}), ...(Object.keys(fe).some(k => k.startsWith("bands")) ? { bands: `Bands: ${Object.values(fe)[0]}` } : {}) });
+        setErrors({
+          ...(fe.name ? { name: fe.name } : {}),
+          ...(Object.keys(fe).some(k => k.startsWith("bands")) ? { bands: `Bands: ${Object.values(fe)[0]}` } : {})
+        });
         setFormError("Please correct the highlighted fields.");
       } else setFormError(errorMessage(err));
     };
@@ -151,7 +179,15 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
       wide
       onClose={onClose}
       title={scale ? scale.name : "New grade scale"}
-      subtitle={scale?.isDefault ? <Badge tone="success">School default</Badge> : scale ? "Grade scale" : "Bands from 0% to 100%, best grade at the top"}
+      subtitle={
+        scale?.isDefault ? (
+          <Badge tone="success">School default</Badge>
+        ) : scale ? (
+          "Grade scale"
+        ) : (
+          "Bands from 0% to 100%, best grade at the top"
+        )
+      }
       footerStatus={formError}
       footer={
         editable ? (
@@ -162,7 +198,13 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
               </Button>
             )}
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="grade-scale-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!scale && !changes}>
+            <Button
+              type="submit"
+              form="grade-scale-form"
+              variant="primary"
+              loading={create.isPending || update.isPending}
+              disabled={!!scale && !changes}
+            >
               {scale ? "Save changes" : "Create scale"}
             </Button>
           </>
@@ -176,17 +218,41 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
             options={(templates.data ?? []).map(t => ({ value: t.key, label: t.name, description: t.description }))}
             value={values.templateKey}
             placeholder={templates.isLoading ? "Loading templates…" : "A blank scale"}
-            hint={template ? "Change the bands as you like; kept as they are, the template is copied" : "Or pick a ready-made scale (CBSE, IB, US letter grades…)"}
+            hint={
+              template
+                ? "Change the bands as you like; kept as they are, the template is copied"
+                : "Or pick a ready-made scale (CBSE, IB, US letter grades…)"
+            }
             onChange={e => pickTemplate(e.target.value)}
           />
         )}
         <div className="form-grid">
-          <TextInput label="Name" required maxLength={100} disabled={!editable} value={values.name} error={errors.name} onChange={e => set("name", e.target.value)} />
+          <TextInput
+            label="Name"
+            required
+            maxLength={100}
+            disabled={!editable}
+            value={values.name}
+            error={errors.name}
+            onChange={e => set("name", e.target.value)}
+          />
           <Field label="School default" hint="Used when an exam or policy names no scale">
-            <Switch label={values.isDefault ? "Default scale" : "Not the default"} checked={values.isDefault} disabled={!editable || !!scale?.isDefault} onChange={v => set("isDefault", v)} />
+            <Switch
+              label={values.isDefault ? "Default scale" : "Not the default"}
+              checked={values.isDefault}
+              disabled={!editable || !!scale?.isDefault}
+              onChange={v => set("isDefault", v)}
+            />
           </Field>
         </div>
-        <Textarea label="Description" rows={2} maxLength={1000} disabled={!editable} value={values.description} onChange={e => set("description", e.target.value)} />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={1000}
+          disabled={!editable}
+          value={values.description}
+          onChange={e => set("description", e.target.value)}
+        />
         <Field
           label="Bands"
           hint="Each band runs from its % up to (not including) the next one's; 100% is in the top band. Untick Passing for failing grades."

@@ -35,6 +35,7 @@ export function deadline(method: string, timeoutMs: number, outer?: AbortSignal)
   return {
     signal: ctrl.signal,
     /* What to throw for an error raised while the call ran: the timeout if it was the timeout */
-    explain: (err: unknown) => (expired && !(err instanceof RequestTimeoutError) ? new RequestTimeoutError(method) : err)
+    explain: (err: unknown) =>
+      expired && !(err instanceof RequestTimeoutError) ? new RequestTimeoutError(method) : err
   };
 }

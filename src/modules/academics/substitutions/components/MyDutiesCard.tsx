@@ -9,7 +9,7 @@ import "./substitutions.css";
 type MyDuties = { teacherId: string; from: string; to: string; duties: Duty[] };
 
 const what = (d: Duty) =>
-  d.kind === "ACTIVITY" ? `${d.activity} (in charge)` : (d.subject ?? d.lessonSubject)?.subjectName ?? "";
+  d.kind === "ACTIVITY" ? `${d.activity} (in charge)` : ((d.subject ?? d.lessonSubject)?.subjectName ?? "");
 
 /* Home, for teachers: the lessons they were asked to cover in the next 7 days (shown only when there are some) */
 export function MyDutiesCard() {
@@ -25,12 +25,18 @@ export function MyDutiesCard() {
           <li key={d.id}>
             <Badge tone={d.date === data.from ? "warning" : "neutral"}>{dayName(d.date, data.from)}</Badge>
             <span>
-              <strong>{d.period.name}</strong> <span className="small muted">{hhmm(d.period.startTime)}–{hhmm(d.period.endTime)}</span>
+              <strong>{d.period.name}</strong>{" "}
+              <span className="small muted">
+                {hhmm(d.period.startTime)}–{hhmm(d.period.endTime)}
+              </span>
             </span>
             <span>
               {d.section.name} · {what(d)}
             </span>
-            <span className="small muted">for {d.absentTeacher.name}{d.note ? ` · ${d.note}` : ""}</span>
+            <span className="small muted">
+              for {d.absentTeacher.name}
+              {d.note ? ` · ${d.note}` : ""}
+            </span>
           </li>
         ))}
       </ul>

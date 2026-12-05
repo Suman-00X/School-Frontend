@@ -16,7 +16,9 @@ import "./yearEnd.css";
 
 /* The year to close: the latest one that has ended but is neither current nor archived, else the current year */
 function yearToClose(years: AcademicYear[], today: string) {
-  const ended = years.filter(y => !y.archivedAt && !y.isCurrent && y.endDate < today).sort((a, b) => b.endDate.localeCompare(a.endDate));
+  const ended = years
+    .filter(y => !y.archivedAt && !y.isCurrent && y.endDate < today)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate));
   return ended[0] ?? years.find(y => y.isCurrent && !y.archivedAt) ?? null;
 }
 
@@ -43,7 +45,10 @@ export function YearEndCard({
   /* An admin's to-do: nothing to show to those who can't act on it */
   if (!closing || (!canUpdate && !canArchive)) return null;
 
-  const next = years.filter(y => !y.archivedAt && y.startDate > closing.endDate).sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null;
+  const next =
+    years
+      .filter(y => !y.archivedAt && y.startDate > closing.endDate)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null;
   const ended = closing.endDate < today;
   const name = closing.yearName;
   const nextDates = nextYearDates(closing.endDate);

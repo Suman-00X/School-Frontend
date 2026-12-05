@@ -12,7 +12,9 @@ export function AcademicsTab() {
   const { can } = useAuth();
   const { params, setParam } = useListParams({ examId: "" });
   const exams = useExams();
-  const q = useApiGet<AcademicsReport>(params.examId ? `${DASHBOARDS_PATH}/academics` : null, { examId: params.examId });
+  const q = useApiGet<AcademicsReport>(params.examId ? `${DASHBOARDS_PATH}/academics` : null, {
+    examId: params.examId
+  });
   const d = q.data;
   const loading = !!params.examId && !d && !q.error;
   const hasGpa = d?.overall.averageGpa !== null && d?.overall.averageGpa !== undefined;
@@ -26,11 +28,19 @@ export function AcademicsTab() {
           fieldClassName="filter-wide"
           value={params.examId}
           required
-          placeholder={exams.isLoading ? "Loading exams…" : exams.data?.length === 0 ? "No exams this year" : "Pick an exam"}
+          placeholder={
+            exams.isLoading ? "Loading exams…" : exams.data?.length === 0 ? "No exams this year" : "Pick an exam"
+          }
           options={(exams.data ?? []).map(examOption)}
           onChange={e => setParam("examId", e.target.value)}
         />
-        <span style={{ paddingBottom: 6 }}>{d && !d.exam.resultsPublishedAt ? <Badge tone="warning">Not published yet: live marks</Badge> : d ? <Badge tone="success">Results published</Badge> : null}</span>
+        <span style={{ paddingBottom: 6 }}>
+          {d && !d.exam.resultsPublishedAt ? (
+            <Badge tone="warning">Not published yet: live marks</Badge>
+          ) : d ? (
+            <Badge tone="success">Results published</Badge>
+          ) : null}
+        </span>
       </div>
     </Card>
   );
@@ -40,7 +50,11 @@ export function AcademicsTab() {
       <div className="stack">
         {picker}
         <Card>
-          <EmptyState icon={<ClipboardList />} title="Pick an exam to see its results" message="Pass rates, section averages, subject averages and the top students." />
+          <EmptyState
+            icon={<ClipboardList />}
+            title="Pick an exam to see its results"
+            message="Pass rates, section averages, subject averages and the top students."
+          />
         </Card>
       </div>
     );
@@ -60,17 +74,36 @@ export function AcademicsTab() {
     <div className="stack" style={{ opacity: q.isFetching && d ? 0.7 : 1, transition: "opacity .15s" }}>
       {picker}
       <StatTiles>
-        <StatTile loading={loading} label="Students" value={o?.students} hint={o && `${o.students - o.incomplete} with a result`} />
+        <StatTile
+          loading={loading}
+          label="Students"
+          value={o?.students}
+          hint={o && `${o.students - o.incomplete} with a result`}
+        />
         <StatTile
           loading={loading}
           label="Pass rate"
           value={pct(o?.passPercentage)}
           hint={o && (o.passPercentage === null ? "No results yet" : `${o.passed} passed`)}
           meter={o?.passPercentage ?? null}
-          meterTone={o?.passPercentage == null ? "primary" : o.passPercentage >= 90 ? "success" : o.passPercentage >= 70 ? "warning" : "danger"}
+          meterTone={
+            o?.passPercentage == null
+              ? "primary"
+              : o.passPercentage >= 90
+                ? "success"
+                : o.passPercentage >= 70
+                  ? "warning"
+                  : "danger"
+          }
         />
         <StatTile loading={loading} label="Compartment" value={o?.compartment} hint="To re-sit a subject" />
-        <StatTile loading={loading} label="Failed" value={o?.failed} hintTone={o?.failed ? "bad" : undefined} hint={o && (o.failed ? "Need follow-up" : "Nobody failed")} />
+        <StatTile
+          loading={loading}
+          label="Failed"
+          value={o?.failed}
+          hintTone={o?.failed ? "bad" : undefined}
+          hint={o && (o.failed ? "Need follow-up" : "Nobody failed")}
+        />
         <StatTile loading={loading} label="Incomplete" value={o?.incomplete} hint="Marks missing" />
         {hasGpa && <StatTile label="Average GPA" value={o!.averageGpa} hint="Across students with a GPA" />}
       </StatTiles>
@@ -96,10 +129,24 @@ export function AcademicsTab() {
             { key: "compartment", header: "Comp.", align: "right" },
             { key: "failed", header: "Failed", align: "right" },
             { key: "incomplete", header: "Incomplete", align: "right" },
-            { key: "passPercentage", header: "Pass rate", align: "right", render: s => <strong>{pct(s.passPercentage)}</strong> },
+            {
+              key: "passPercentage",
+              header: "Pass rate",
+              align: "right",
+              render: s => <strong>{pct(s.passPercentage)}</strong>
+            },
             { key: "averagePercentage", header: "Average", align: "right", render: s => pct(s.averagePercentage) },
             { key: "highestPercentage", header: "Highest", align: "right", render: s => pct(s.highestPercentage) },
-            ...(hasGpa ? [{ key: "averageGpa", header: "GPA", align: "right" as const, render: (s: AcademicsReport["bySection"][number]) => s.averageGpa ?? "—" }] : [])
+            ...(hasGpa
+              ? [
+                  {
+                    key: "averageGpa",
+                    header: "GPA",
+                    align: "right" as const,
+                    render: (s: AcademicsReport["bySection"][number]) => s.averageGpa ?? "—"
+                  }
+                ]
+              : [])
           ]}
           empty={<EmptyState title="No section sat this exam" />}
         />
@@ -119,7 +166,12 @@ export function AcademicsTab() {
               empty="No marks entered yet"
             />
           }
-          table={<MiniTable head={["Subject", "Code", "Average"]} rows={subjects.map(s => [s.subject.subjectName, s.subject.subjectCode, s.averageMarks ?? "—"])} />}
+          table={
+            <MiniTable
+              head={["Subject", "Code", "Average"]}
+              rows={subjects.map(s => [s.subject.subjectName, s.subject.subjectCode, s.averageMarks ?? "—"])}
+            />
+          }
         />
         <Card flush title="Top students" subtitle="Top 10">
           <DataTable
@@ -132,7 +184,11 @@ export function AcademicsTab() {
               { key: "name", primary: true, header: "Student", render: s => `${s.firstName} ${s.lastName}` },
               { key: "section", header: "Section" },
               { key: "percentage", header: "Score", align: "right", render: s => <strong>{pct(s.percentage)}</strong> },
-              { key: "grade", header: "Grade", render: s => s.grade ?? (s.gpa !== null ? `GPA ${s.gpa}` : <span className="muted">—</span>) }
+              {
+                key: "grade",
+                header: "Grade",
+                render: s => s.grade ?? (s.gpa !== null ? `GPA ${s.gpa}` : <span className="muted">—</span>)
+              }
             ]}
             empty={<EmptyState icon={<Trophy />} title="No results yet" />}
           />

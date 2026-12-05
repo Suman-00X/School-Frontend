@@ -13,7 +13,12 @@ export function PickSection({ onPick }: { onPick: (sectionId: string, period?: n
   const cover = useApiGet<CoverSections>("/academics/attendance/cover");
   const mine = useApiGet<TeacherTimetable>(can("portal.learning.teaching") ? MY_TIMETABLE_PATH : null);
   const c = cover.data;
-  if (cover.error) return <Card><ErrorState error={cover.error} onRetry={() => void cover.refetch()} /></Card>;
+  if (cover.error)
+    return (
+      <Card>
+        <ErrorState error={cover.error} onRetry={() => void cover.refetch()} />
+      </Card>
+    );
   if (!c)
     return (
       <Card>
@@ -27,7 +32,11 @@ export function PickSection({ onPick }: { onPick: (sectionId: string, period?: n
           icon={<Users />}
           title={`Today attendance is taken ${MODE_TEXT[c.mode]}`}
           message="There are no period registers to cover: the class teacher, the deputy or an administrator takes the register."
-          actions={<Link className="btn" to="/academics/attendance">Open the register</Link>}
+          actions={
+            <Link className="btn" to="/academics/attendance">
+              Open the register
+            </Link>
+          }
         />
       </Card>
     );
@@ -36,13 +45,25 @@ export function PickSection({ onPick }: { onPick: (sectionId: string, period?: n
   const today = mine.data?.days.find(d => d.weekday === weekday)?.slots ?? [];
   return (
     <div className="stack">
-      {!c.workingDay && <Alert tone="warning" title="The school is closed today">No registers can be taken on a closed day.</Alert>}
+      {!c.workingDay && (
+        <Alert tone="warning" title="The school is closed today">
+          No registers can be taken on a closed day.
+        </Alert>
+      )}
       {mine.data && (
-        <Card title="My classes today" subtitle={today.length ? `${today.length} on the timetable` : "Nothing on your timetable today"}>
+        <Card
+          title="My classes today"
+          subtitle={today.length ? `${today.length} on the timetable` : "Nothing on your timetable today"}
+        >
           {today.length > 0 && (
             <div className="row" style={{ flexWrap: "wrap" }}>
               {today.map(s => (
-                <Button key={s.id} size="sm" onClick={() => s.section && onPick(s.section.id, s.period.periodNumber)} disabled={!s.section}>
+                <Button
+                  key={s.id}
+                  size="sm"
+                  onClick={() => s.section && onPick(s.section.id, s.period.periodNumber)}
+                  disabled={!s.section}
+                >
                   {s.period.name} · {s.section?.name} · {s.subject?.subjectName}
                 </Button>
               ))}
@@ -52,7 +73,11 @@ export function PickSection({ onPick }: { onPick: (sectionId: string, period?: n
       )}
       <Card title="Sections" subtitle={`${formatDate(c.date)} · attendance by period`}>
         {c.sections.length === 0 ? (
-          <EmptyState icon={<Users />} title="No sections to cover" message="You can cover periods only in sections you teach in." />
+          <EmptyState
+            icon={<Users />}
+            title="No sections to cover"
+            message="You can cover periods only in sections you teach in."
+          />
         ) : (
           <div className="cover-grid">
             {c.sections.map(s => (

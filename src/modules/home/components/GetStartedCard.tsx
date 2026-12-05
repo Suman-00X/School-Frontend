@@ -14,7 +14,11 @@ type Step = { key: string; title: string; to: string; show: boolean; status: Sta
 /* How many rows a list has (meta.total), or null while unknown or refused */
 function useTotal(path: string, enabled: boolean) {
   const q = useApiList<unknown>(path, { limit: 1 }, { enabled });
-  return { total: enabled && !q.error ? (q.meta?.total ?? null) : null, loading: enabled && q.isLoading, error: q.error };
+  return {
+    total: enabled && !q.error ? (q.meta?.total ?? null) : null,
+    loading: enabled && q.isLoading,
+    error: q.error
+  };
 }
 
 /* The setup steps before a school can admit students, each shown with its permission.
@@ -30,8 +34,18 @@ export function GetStartedCard() {
   const teachers = useTotal("/users/teachers", can("users.teachers.read"));
   const staff = useTotal("/users/staff", can("users.staff.read"));
 
-  const count = (t: { total: number | null; loading: boolean }, one: string, many?: string): Pick<Step, "status" | "note"> | null =>
-    t.loading ? { status: "loading", note: null } : t.total === null ? null : t.total > 0 ? { status: "done", note: plural(t.total, one, many) } : null;
+  const count = (
+    t: { total: number | null; loading: boolean },
+    one: string,
+    many?: string
+  ): Pick<Step, "status" | "note"> | null =>
+    t.loading
+      ? { status: "loading", note: null }
+      : t.total === null
+        ? null
+        : t.total > 0
+          ? { status: "done", note: plural(t.total, one, many) }
+          : null;
 
   const yearStep = (): Pick<Step, "status" | "note"> => {
     if (!canSwitch) return { status: "todo", note: "Dates and weekly off days" };
@@ -45,9 +59,13 @@ export function GetStartedCard() {
     if (classes.loading || sections.loading) return { status: "loading", note: null };
     if (classes.total === 0) return { status: "warn", note: "No classes yet." };
     if (classes.total === null) return { status: "todo", note: "Grade levels and their sections" };
-    if (sections.total === 0) return { status: "warn", note: `${plural(classes.total, "class", "classes")}, but no sections in ${yearName}.` };
+    if (sections.total === 0)
+      return { status: "warn", note: `${plural(classes.total, "class", "classes")}, but no sections in ${yearName}.` };
     if (sections.total === null) return { status: "done", note: plural(classes.total, "class", "classes") };
-    return { status: "done", note: `${plural(classes.total, "class", "classes")}, ${plural(sections.total, "section")} in ${yearName}` };
+    return {
+      status: "done",
+      note: `${plural(classes.total, "class", "classes")}, ${plural(sections.total, "section")} in ${yearName}`
+    };
   };
 
   const notReadyToAdmit = years.length === 0 || !current || classes.total === 0 || sections.total === 0;
@@ -61,7 +79,13 @@ export function GetStartedCard() {
       status: "todo",
       note: "Name, logo, contact details and time zone"
     },
-    { key: "years", title: "Academic years", to: "/academics/academic-years", show: can("academics.academicYears.create"), ...yearStep() },
+    {
+      key: "years",
+      title: "Academic years",
+      to: "/academics/academic-years",
+      show: can("academics.academicYears.create"),
+      ...yearStep()
+    },
     {
       key: "classes",
       title: "Classes & sections",

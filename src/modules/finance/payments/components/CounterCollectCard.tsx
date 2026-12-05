@@ -18,7 +18,13 @@ const REFERENCE_HINTS: Record<OfflineMethod, string> = {
 };
 
 /* FI-08 · Taking a payment against the picked invoice */
-export function CounterCollectCard({ invoice, onDone }: { invoice: Invoice | null; onDone: (p: Payment, message: string) => void }) {
+export function CounterCollectCard({
+  invoice,
+  onDone
+}: {
+  invoice: Invoice | null;
+  onDone: (p: Payment, message: string) => void;
+}) {
   const money = useMoney();
   const { me } = useAuth();
   const dates = usePaymentDateWindow();
@@ -73,12 +79,17 @@ export function CounterCollectCard({ invoice, onDone }: { invoice: Invoice | nul
     const paidAt = form.values.paidAt;
     if (paidAt && paidAt > latest) errors.paidAt = "Not in the future";
     else if (paidAt && earliest && paidAt < earliest)
-      errors.paidAt = paidAt < invoice.issueDate ? `Not before the invoice was issued (${formatDate(invoice.issueDate)})` : `At most ${dates?.days ?? 0} day(s) back; an administrator can record an older date`;
-    if (needsReason && !form.values.backdateReason.trim()) errors.backdateReason = "Say why the payment is dated this far back";
+      errors.paidAt =
+        paidAt < invoice.issueDate
+          ? `Not before the invoice was issued (${formatDate(invoice.issueDate)})`
+          : `At most ${dates?.days ?? 0} day(s) back; an administrator can record an older date`;
+    if (needsReason && !form.values.backdateReason.trim())
+      errors.backdateReason = "Say why the payment is dated this far back";
     if (amount === null || amount <= 0) errors.amount = "Enter the amount received";
     else if (hasTooManyDecimals(form.values.amount)) errors.amount = "At most 2 decimals";
     else if (amount > invoice.balance) errors.amount = `At most the balance, ${money(invoice.balance)}`;
-    if (needsReference(method) && !form.values.reference.trim()) errors.reference = `Enter the ${REFERENCE_HINTS[method].toLowerCase()}`;
+    if (needsReference(method) && !form.values.reference.trim())
+      errors.reference = `Enter the ${REFERENCE_HINTS[method].toLowerCase()}`;
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       return;
@@ -98,7 +109,11 @@ export function CounterCollectCard({ invoice, onDone }: { invoice: Invoice | nul
   return (
     <Card
       title={invoice ? `Collect for ${invoice.invoiceNumber}` : "Collect"}
-      subtitle={invoice ? `Balance ${money(invoice.balance)} · due ${formatDate(invoice.dueDate)}` : "Pick an open invoice first."}
+      subtitle={
+        invoice
+          ? `Balance ${money(invoice.balance)} · due ${formatDate(invoice.dueDate)}`
+          : "Pick an open invoice first."
+      }
     >
       {/* The page checks the fields itself and names what is wrong (the browser's own bubbles would
          stop the submit first, without the balance check) */}
@@ -122,7 +137,13 @@ export function CounterCollectCard({ invoice, onDone }: { invoice: Invoice | nul
         <Field label="Method" required>
           <div className="segmented" role="group" aria-label="Payment method">
             {OFFLINE_METHODS.map(m => (
-              <button key={m} type="button" aria-pressed={m === method} disabled={disabled} onClick={() => form.set("method", m)}>
+              <button
+                key={m}
+                type="button"
+                aria-pressed={m === method}
+                disabled={disabled}
+                onClick={() => form.set("method", m)}
+              >
                 {METHOD_LABELS[m]}
               </button>
             ))}
@@ -159,7 +180,11 @@ export function CounterCollectCard({ invoice, onDone }: { invoice: Invoice | nul
         )}
         <Textarea label="Notes" disabled={disabled} rows={2} maxLength={500} {...form.text("notes")} />
         <div className="row-between" style={{ flexWrap: "nowrap", gap: 12 }}>
-          <div className="footer-status" role={form.formError ? "alert" : undefined} title={form.formError ?? undefined}>
+          <div
+            className="footer-status"
+            role={form.formError ? "alert" : undefined}
+            title={form.formError ?? undefined}
+          >
             {form.formError}
           </div>
           <Button type="submit" variant="primary" icon={<HandCoins />} disabled={disabled} loading={record.isPending}>

@@ -57,7 +57,12 @@ export function Rail({
   return (
     <nav className="rail" id="app-nav" aria-label="Modules" ref={railRef} inert={inert}>
       <div className="rail-head">
-        <NavLink to="/" className="rail-brand" title={`${brand.name} (${brand.code})`} aria-label={`${brand.name || "School"}: home`}>
+        <NavLink
+          to="/"
+          className="rail-brand"
+          title={`${brand.name} (${brand.code})`}
+          aria-label={`${brand.name || "School"}: home`}
+        >
           {brand.logoUrl ? <img src={brand.logoUrl} alt="" /> : <Brand size={20} />}
         </NavLink>
         {narrow && <span className="rail-school">{brand.name}</span>}
@@ -65,7 +70,12 @@ export function Rail({
       {narrow && <YearSwitcher />}
       <div className="rail-items" ref={itemsRef}>
         {shown.map(m => (
-          <NavLink key={m.id} to={tabTarget(m.tabs[0]!, can)} className={() => `rail-item${m.id === activeId ? " active" : ""}`} aria-current={m.id === activeId ? "page" : undefined}>
+          <NavLink
+            key={m.id}
+            to={tabTarget(m.tabs[0]!, can)}
+            className={() => `rail-item${m.id === activeId ? " active" : ""}`}
+            aria-current={m.id === activeId ? "page" : undefined}
+          >
             <span className="rail-icon">
               <m.icon />
             </span>

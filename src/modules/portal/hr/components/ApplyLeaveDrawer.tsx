@@ -3,13 +3,28 @@ import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Checkbox, Drawer, Field, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { plural } from "@/common/utils/format";
 
-import { LEAVE_TYPES_PATH, MY_BALANCES_PATH, MY_LEAVE_PATH, applyLeave, type LeaveBalance, type LeaveType } from "../api/hr";
+import {
+  LEAVE_TYPES_PATH,
+  MY_BALANCES_PATH,
+  MY_LEAVE_PATH,
+  applyLeave,
+  type LeaveBalance,
+  type LeaveType
+} from "../api/hr";
 
 const days = (n: number) => plural(n, "day");
 
 /* PO-11 · Apply for leave: type, dates, half day (one-day leave only) and a reason. Shows the
    type's remaining days, and warns when the type needs no approval. */
-export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; onClose: () => void; balances: LeaveBalance[] }) {
+export function ApplyLeaveDrawer({
+  open,
+  onClose,
+  balances
+}: {
+  open: boolean;
+  onClose: () => void;
+  balances: LeaveBalance[];
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const form = useForm({ leaveTypeId: "", fromDate: "", toDate: "", halfDay: false, reason: "" });
@@ -33,7 +48,8 @@ export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; o
     if (!v.fromDate) errors.fromDate = "Pick the first day";
     if (!v.toDate) errors.toDate = "Pick the last day";
     else if (v.fromDate && v.toDate < v.fromDate) errors.toDate = "Must be on or after the first day";
-    else if (v.fromDate && v.fromDate.slice(0, 4) !== v.toDate.slice(0, 4)) errors.toDate = "Apply separately for each calendar year";
+    else if (v.fromDate && v.fromDate.slice(0, 4) !== v.toDate.slice(0, 4))
+      errors.toDate = "Apply separately for each calendar year";
     if (!v.reason.trim()) errors.reason = "Say why you need the leave";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
@@ -41,7 +57,13 @@ export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; o
     }
     form.setFormError(null);
     apply.mutate(
-      { leaveTypeId: v.leaveTypeId, fromDate: v.fromDate, toDate: v.toDate, halfDay: oneDay && v.halfDay, reason: v.reason.trim() },
+      {
+        leaveTypeId: v.leaveTypeId,
+        fromDate: v.fromDate,
+        toDate: v.toDate,
+        halfDay: oneDay && v.halfDay,
+        reason: v.reason.trim()
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -61,7 +83,10 @@ export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; o
       open={open}
       onClose={close}
       title="Apply for leave"
-      footerStatus={form.formError ?? (type && !type.requiresApproval ? <span className="po-warning">This will be approved at once.</span> : null)}
+      footerStatus={
+        form.formError ??
+        (type && !type.requiresApproval ? <span className="po-warning">This will be approved at once.</span> : null)
+      }
       footer={
         <>
           <Button onClick={close}>Cancel</Button>
@@ -76,7 +101,11 @@ export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; o
           label="Type"
           required
           placeholder="Choose a type"
-          options={balances.map(b => ({ value: b.leaveTypeId, label: b.name, description: `${days(b.remaining)} left${b.isPaid ? "" : " · unpaid"}` }))}
+          options={balances.map(b => ({
+            value: b.leaveTypeId,
+            label: b.name,
+            description: `${days(b.remaining)} left${b.isPaid ? "" : " · unpaid"}`
+          }))}
           hint={typeHint}
           {...form.text("leaveTypeId")}
         />
@@ -94,9 +123,21 @@ export function ApplyLeaveDrawer({ open, onClose, balances }: { open: boolean; o
           <TextInput label="To" type="date" required min={v.fromDate || undefined} {...form.text("toDate")} />
         </div>
         <Field hint={oneDay ? "Morning or afternoon off" : "Only for leave of one day"} error={form.errors.halfDay}>
-          <Checkbox label="Half day" checked={oneDay && v.halfDay} disabled={!oneDay} onChange={e => form.set("halfDay", e.target.checked)} />
+          <Checkbox
+            label="Half day"
+            checked={oneDay && v.halfDay}
+            disabled={!oneDay}
+            onChange={e => form.set("halfDay", e.target.checked)}
+          />
         </Field>
-        <Textarea label="Reason" required rows={4} maxLength={500} hint={`${500 - v.reason.length} characters left`} {...form.text("reason")} />
+        <Textarea
+          label="Reason"
+          required
+          rows={4}
+          maxLength={500}
+          hint={`${500 - v.reason.length} characters left`}
+          {...form.text("reason")}
+        />
       </div>
     </Drawer>
   );

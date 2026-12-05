@@ -5,7 +5,10 @@ import { Page, PageIntro } from "@/common/ui";
 export default function HrActivityPage() {
   return (
     <Page>
-      <PageIntro>Who changed what in HR, newest first. Staff attendance saves are found by the action “Mark staff attendance” and the date.</PageIntro>
+      <PageIntro>
+        Who changed what in HR, newest first. Staff attendance saves are found by the action “Mark staff attendance” and
+        the date.
+      </PageIntro>
       <ActivityLog basePath="/hr/activity" module="hr" />
     </Page>
   );

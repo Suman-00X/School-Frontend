@@ -4,5 +4,12 @@ import { BehaviourPage } from "./pages/lazy";
 
 /* Inside the portal layout */
 export const childRoutes: RouteObject[] = [
-  { path: "behaviour", element: <RequirePermission permission="portal.behaviour.read"><BehaviourPage /></RequirePermission> }
+  {
+    path: "behaviour",
+    element: (
+      <RequirePermission permission="portal.behaviour.read">
+        <BehaviourPage />
+      </RequirePermission>
+    )
+  }
 ];

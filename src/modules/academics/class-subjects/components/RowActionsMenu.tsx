@@ -9,7 +9,18 @@ export function RowActionsMenu({ subjectName, items }: { subjectName: string; it
   if (!items.length) return null;
   return (
     <div className="row-actions">
-      <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`Actions for ${subjectName}`} title="More" />}>
+      <Menu
+        trigger={toggle => (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<MoreHorizontal />}
+            onClick={toggle}
+            aria-label={`Actions for ${subjectName}`}
+            title="More"
+          />
+        )}
+      >
         {close =>
           items.map(i => (
             <MenuItem

@@ -50,7 +50,11 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
       value: m,
       label: monthLabel(m),
       disabled: !!existing,
-      description: existing ? `Already run (${existing.status === "FINALIZED" ? "finalized" : "draft"})` : m === thisMonth ? "This month, so far" : undefined
+      description: existing
+        ? `Already run (${existing.status === "FINALIZED" ? "finalized" : "draft"})`
+        : m === thisMonth
+          ? "This month, so far"
+          : undefined
     };
   });
 
@@ -89,7 +93,8 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
     >
       <div className="stack">
         <p className="muted">
-          Computes a draft payslip for every employee with a salary, from attendance and approved leave. Nothing is final until you finalize it.
+          Computes a draft payslip for every employee with a salary, from attendance and approved leave. Nothing is
+          final until you finalize it.
         </p>
         <Select
           label="Month"
@@ -103,7 +108,14 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
             setError(null);
           }}
         />
-        <Textarea label="Notes" rows={2} maxLength={500} value={notes} placeholder="Salaries for October" onChange={e => setNotes(e.target.value)} />
+        <Textarea
+          label="Notes"
+          rows={2}
+          maxLength={500}
+          value={notes}
+          placeholder="Salaries for October"
+          onChange={e => setNotes(e.target.value)}
+        />
       </div>
     </Dialog>
   );

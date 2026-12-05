@@ -82,7 +82,8 @@ export const uploadStudentFile = ({
 
 export const deleteFile = (fileId: string) => api.delete<null>(`/files/${fileId}`);
 
-export const getDownloadLink = async (fileId: string) => (await api.get<DownloadLink>(`/files/${fileId}/download-url`)).data;
+export const getDownloadLink = async (fileId: string) =>
+  (await api.get<DownloadLink>(`/files/${fileId}/download-url`)).data;
 
 /* A signed link for showing an image. It lives 5 minutes; an image already shown needs no new
    one, so it is asked for again only when the photo is shown afresh after 4 minutes (each link
@@ -133,7 +134,16 @@ export type Statement = {
   academicYearId: string;
   installmentPlan: { id: string; name: string; installmentCount: number } | null;
   concessions: { grantId: string; name: string; amount: number }[];
-  totals: { gross: number; concessions: number; lateFees: number; billed: number; paid: number; refunded: number; balance: number; overdue: number };
+  totals: {
+    gross: number;
+    concessions: number;
+    lateFees: number;
+    billed: number;
+    paid: number;
+    refunded: number;
+    balance: number;
+    overdue: number;
+  };
   credit: { balance: number };
   invoices: StatementInvoice[];
   payments: StatementPayment[];
@@ -167,19 +177,31 @@ export type AttendanceSummary = {
   countableDays: number;
   dayPercentage: number | null;
   periods: { held: number; attended: number; excused: number; percentage: number | null } | null;
-  subjects: { subjectId: string; name: string; held: number; attended: number; excused: number; percentage: number | null }[] | null;
+  subjects:
+    | { subjectId: string; name: string; held: number; attended: number; excused: number; percentage: number | null }[]
+    | null;
   basis: "DAYS" | "PERIODS";
   percentage: number | null;
 };
 
 export const useStudentAttendance = (studentId: string, from: string, to: string) =>
-  useKeptGet<AttendanceSummary>(`/academics/attendance/students/${studentId}`, { from: from || undefined, to: to || undefined });
+  useKeptGet<AttendanceSummary>(`/academics/attendance/students/${studentId}`, {
+    from: from || undefined,
+    to: to || undefined
+  });
 
 /* ---- report cards ---- */
 
 export type StudentReport = {
   kind: string;
-  exam: { id: string; examName: string; examType: string; startDate: string | null; endDate: string | null; resultsPublishedAt: string | null };
+  exam: {
+    id: string;
+    examName: string;
+    examType: string;
+    startDate: string | null;
+    endDate: string | null;
+    resultsPublishedAt: string | null;
+  };
   totalObtained: number | null;
   totalMax: number | null;
   percentage: number | null;

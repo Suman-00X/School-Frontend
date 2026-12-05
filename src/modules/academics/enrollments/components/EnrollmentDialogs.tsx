@@ -9,7 +9,16 @@ import { formatDate, todayIso } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import { SETUP_PATHS } from "../../shared/utils/paths";
-import { ADMISSION_TYPES, enroll, ENROLLMENTS_PATH, promote, studentLabel, useYearSections, type AdmissionType, type Enrollment } from "../api/enrollments";
+import {
+  ADMISSION_TYPES,
+  enroll,
+  ENROLLMENTS_PATH,
+  promote,
+  studentLabel,
+  useYearSections,
+  type AdmissionType,
+  type Enrollment
+} from "../api/enrollments";
 import { useTargetYears } from "../hooks/useTargetYears";
 
 /* Enroll an existing student (one with no enrollment this year) in a section */
@@ -54,8 +63,14 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
             const reason = await capacity.ask(err);
             if (reason) return send(reason);
             /* The server names the clash: "Roll number 6A-012 is already used in Class 6-A, by …" */
-            if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))) setErrors({ rollNumber: err.message });
-            else if (isApiError(err) && err.status === 409 && !err.fieldErrors().capacityOverrideReason) setErrors({ studentId: err.message });
+            if (
+              isApiError(err) &&
+              err.status === 409 &&
+              (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))
+            )
+              setErrors({ rollNumber: err.message });
+            else if (isApiError(err) && err.status === 409 && !err.fieldErrors().capacityOverrideReason)
+              setErrors({ studentId: err.message });
             else if (isApiError(err) && err.isValidation) setErrors(err.fieldErrors());
             setFormError(errorMessage(err));
           }
@@ -91,7 +106,12 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
           }
           onChange={e => setStudentId(e.target.value)}
         />
-        <SectionSelect value={sectionId} required error={errors.sectionId} onChange={e => setSectionId(e.target.value)} />
+        <SectionSelect
+          value={sectionId}
+          required
+          error={errors.sectionId}
+          onChange={e => setSectionId(e.target.value)}
+        />
         <TextInput
           label="Roll number"
           maxLength={20}
@@ -103,9 +123,20 @@ export function EnrollDialog({ sectionId: initialSection, onClose }: { sectionId
           onChange={e => setRollNumber(e.target.value)}
         />
         <Field label="Joins as">
-          <RadioGroup aria-label="Admission type" options={ADMISSION_TYPES} value={admissionType} onChange={setAdmissionType} />
+          <RadioGroup
+            aria-label="Admission type"
+            options={ADMISSION_TYPES}
+            value={admissionType}
+            onChange={setAdmissionType}
+          />
         </Field>
-        <Textarea label="Note" rows={2} maxLength={1000} value={description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Note"
+          rows={2}
+          maxLength={1000}
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </form>
       {capacity.dialog}
     </Dialog>
@@ -185,7 +216,13 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="promote-form" variant="primary" loading={run.isPending} disabled={!targets.options.length}>
+          <Button
+            type="submit"
+            form="promote-form"
+            variant="primary"
+            loading={run.isPending}
+            disabled={!targets.options.length}
+          >
             Promote
           </Button>
         </>
@@ -193,7 +230,8 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
     >
       <form id="promote-form" className="stack" onSubmit={submit} noValidate>
         <p className="muted" style={{ margin: 0 }}>
-          {name} gets a place in the section you pick; their {year?.yearName ?? "current"} enrollment is closed (marked left).
+          {name} gets a place in the section you pick; their {year?.yearName ?? "current"} enrollment is closed (marked
+          left).
         </p>
         <Select
           label="Into year"
@@ -221,12 +259,25 @@ export function PromoteDialog({ enrollment, onClose }: { enrollment: Enrollment;
           options={sections.options}
           value={toSection}
           disabled={!toYear}
-          placeholder={!toYear ? "Pick the year first" : sections.isLoading ? "Loading sections…" : sections.options.length ? "Pick the section" : "That year has no sections yet"}
+          placeholder={
+            !toYear
+              ? "Pick the year first"
+              : sections.isLoading
+                ? "Loading sections…"
+                : sections.options.length
+                  ? "Pick the section"
+                  : "That year has no sections yet"
+          }
           error={errors.toSectionId}
           onChange={e => setToSection(e.target.value)}
         />
         <Field label="Joins as">
-          <RadioGroup aria-label="Admission type" options={ADMISSION_TYPES} value={admissionType} onChange={setAdmissionType} />
+          <RadioGroup
+            aria-label="Admission type"
+            options={ADMISSION_TYPES}
+            value={admissionType}
+            onChange={setAdmissionType}
+          />
         </Field>
       </form>
       {capacity.dialog}

@@ -39,7 +39,12 @@ export default function SchoolDetailPage() {
   const { schoolId = "" } = useParams();
   const school = useSchool(schoolId);
 
-  if (school.error) return <Page><ErrorState error={school.error} onRetry={() => void school.refetch()} /></Page>;
+  if (school.error)
+    return (
+      <Page>
+        <ErrorState error={school.error} onRetry={() => void school.refetch()} />
+      </Page>
+    );
   if (!school.data) return <PageLoader />;
   const s = school.data;
 
@@ -49,7 +54,8 @@ export default function SchoolDetailPage() {
         title={s.name}
         subtitle={
           <span className="inline-icon">
-            <span className="mono">{s.code}</span> · onboarded {formatDate(s.createdAt)} <StatusBadge status={s.status} />
+            <span className="mono">{s.code}</span> · onboarded {formatDate(s.createdAt)}{" "}
+            <StatusBadge status={s.status} />
           </span>
         }
         breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: s.name }]}
@@ -83,7 +89,10 @@ function ModulesCard({ school }: { school: SchoolDetail }) {
   const catalogue = useModuleCatalogue();
   const save = useSetModules(school.id);
   const toast = useToast();
-  const saved = useMemo(() => school.moduleStates.filter(m => !m.core && m.enabled).map(m => m.key), [school.moduleStates]);
+  const saved = useMemo(
+    () => school.moduleStates.filter(m => !m.core && m.enabled).map(m => m.key),
+    [school.moduleStates]
+  );
   const [value, setValue] = useState(saved);
   const dirty = value.length !== saved.length || value.some(k => !saved.includes(k));
   const switchedOff = saved.filter(k => !value.includes(k));
@@ -100,7 +109,8 @@ function ModulesCard({ school }: { school: SchoolDetail }) {
           <ModuleSwitchboard catalogue={catalogue.data} value={value} onChange={setValue} disabled={save.isPending} />
           {switchedOff.length > 0 && (
             <Alert tone="warning" title={`Switching off ${switchedOff.map(labelOf).join(", ")}`}>
-              Its pages disappear for everyone in the school. Its records are kept and come back if you switch it on again.
+              Its pages disappear for everyone in the school. Its records are kept and come back if you switch it on
+              again.
             </Alert>
           )}
           <FormActions error={save.error ? errorMessage(save.error) : null}>
@@ -111,7 +121,9 @@ function ModulesCard({ school }: { school: SchoolDetail }) {
               variant="primary"
               loading={save.isPending}
               disabled={!dirty}
-              onClick={() => save.mutate(value as OptionalModuleKey[], { onSuccess: res => toast.success(res.message) })}
+              onClick={() =>
+                save.mutate(value as OptionalModuleKey[], { onSuccess: res => toast.success(res.message) })
+              }
             >
               Save modules
             </Button>
@@ -130,7 +142,8 @@ function StudentsCard({ school }: { school: SchoolDetail }) {
   const [value, setValue] = useState(school.studentCount?.toString() ?? "");
   const n = Number(value);
   const valid = Number.isInteger(n) && n >= 1 && n <= 1_000_000;
-  const over = school.studentCount !== null && school.enrolledStudents !== null && school.enrolledStudents > school.studentCount;
+  const over =
+    school.studentCount !== null && school.enrolledStudents !== null && school.enrolledStudents > school.studentCount;
 
   return (
     <Card
@@ -170,7 +183,12 @@ function StudentsCard({ school }: { school: SchoolDetail }) {
             <Button onClick={() => setEditing(false)} disabled={save.isPending}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={save.isPending} disabled={!valid || n === school.studentCount}>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={save.isPending}
+              disabled={!valid || n === school.studentCount}
+            >
               Save
             </Button>
           </div>
@@ -187,7 +205,9 @@ function StudentsCard({ school }: { school: SchoolDetail }) {
               <div className="small muted">On the roll now</div>
             </div>
           </div>
-          {school.studentCount === null && <p className="small muted">Onboarded before the number of students was asked. Set it with Change.</p>}
+          {school.studentCount === null && (
+            <p className="small muted">Onboarded before the number of students was asked. Set it with Change.</p>
+          )}
           {over && <Alert tone="warning">The school has more students on its roll than it is charged for.</Alert>}
         </div>
       )}
@@ -229,8 +249,13 @@ function AdminsCard({ school }: { school: SchoolDetail }) {
           <div key={a.id} className="admin-row">
             <div className="school-cell">
               <span className="school-cell-name">{fullName(a, true)}</span>
-              <span className="small muted">{a.email}{a.phone ? ` · ${a.phone}` : ""}</span>
-              <span className="small muted">{a.lastLoginAt ? `Last signed in ${formatDateTime(a.lastLoginAt)}` : "Has not signed in yet"}</span>
+              <span className="small muted">
+                {a.email}
+                {a.phone ? ` · ${a.phone}` : ""}
+              </span>
+              <span className="small muted">
+                {a.lastLoginAt ? `Last signed in ${formatDateTime(a.lastLoginAt)}` : "Has not signed in yet"}
+              </span>
             </div>
             {a.invitationPending ? (
               <span className="stack-sm admin-row-end">

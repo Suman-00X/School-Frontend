@@ -11,7 +11,11 @@ export type StudentRef = Pick<Schemas["Student"], "id" | "userId" | "studentCode
 export const studentName = (s: Pick<StudentRef, "user">) => fullName(s.user);
 
 const STUDENTS_PATH = "/users/students";
-export const studentOption = (s: StudentRef): Option => ({ value: s.id, label: studentName(s), description: s.admissionNumber });
+export const studentOption = (s: StudentRef): Option => ({
+  value: s.id,
+  label: studentName(s),
+  description: s.admissionNumber
+});
 
 /* Students the person may list (a teacher: their sections only), searched on the server as they
    type: 20 matches by name, admission number, code, email, phone or roll number, plus the chosen
@@ -19,12 +23,26 @@ export const studentOption = (s: StudentRef): Option => ({ value: s.id, label: s
 export function useStudentSearch(chosen: (string | null | undefined)[] = [], enabled = true) {
   const { can } = useAuth();
   const allowed = enabled && can("users.students.read");
-  const s = useServerSearch<StudentRef>(STUDENTS_PATH, { chosen, enabled: allowed, query: { sort: "name" }, idOf: r => r.id });
+  const s = useServerSearch<StudentRef>(STUDENTS_PATH, {
+    chosen,
+    enabled: allowed,
+    query: { sort: "name" },
+    idOf: r => r.id
+  });
   const options = useMemo(() => {
     const seen = new Set<string>();
     return [...s.chosen, ...s.matches].filter(r => !seen.has(r.id) && !!seen.add(r.id)).map(studentOption);
   }, [s.chosen, s.matches]);
-  return { allowed, options, onSearch: s.setSearch, records: s.chosen, matches: s.matches, total: s.total, isLoading: s.isLoading, error: s.error };
+  return {
+    allowed,
+    options,
+    onSearch: s.setSearch,
+    records: s.chosen,
+    matches: s.matches,
+    total: s.total,
+    isLoading: s.isLoading,
+    error: s.error
+  };
 }
 
 /* One student by id (the chosen one in a form), or undefined */

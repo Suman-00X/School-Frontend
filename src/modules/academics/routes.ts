@@ -25,4 +25,29 @@ import { areaRoutes as assessmentAreaRoutes, routes as assessmentRoutes } from "
 import { routes as activityRoutes } from "./activity/routes";
 
 /* Setup pages share the Setup side list (setupArea); the other areas are header tabs of their own */
-export const routes: RouteObject[] = [setupArea([...academicYearRoutes, ...classRoutes, ...subjectRoutes, ...curriculumRoutes, ...teacherAssignmentRoutes, ...timetableRoutes, ...calendarRoutes, ...gradingRoutes, ...attendancePolicyRoutes, ...examEligibilityRoutes, ...subjectCodeRoutes, ...nepPolicyRoutes]), ...enrollmentRoutes, ...attendanceRoutes, ...homeworkRoutes, ...diaryRoutes, ...behaviourRoutes, ...certificateRoutes, resultsArea([...examAreaRoutes, ...marksAreaRoutes, ...assessmentAreaRoutes, ...resultsAreaRoutes]), ...examRoutes, ...assessmentRoutes, ...activityRoutes];
+export const routes: RouteObject[] = [
+  setupArea([
+    ...academicYearRoutes,
+    ...classRoutes,
+    ...subjectRoutes,
+    ...curriculumRoutes,
+    ...teacherAssignmentRoutes,
+    ...timetableRoutes,
+    ...calendarRoutes,
+    ...gradingRoutes,
+    ...attendancePolicyRoutes,
+    ...examEligibilityRoutes,
+    ...subjectCodeRoutes,
+    ...nepPolicyRoutes
+  ]),
+  ...enrollmentRoutes,
+  ...attendanceRoutes,
+  ...homeworkRoutes,
+  ...diaryRoutes,
+  ...behaviourRoutes,
+  ...certificateRoutes,
+  resultsArea([...examAreaRoutes, ...marksAreaRoutes, ...assessmentAreaRoutes, ...resultsAreaRoutes]),
+  ...examRoutes,
+  ...assessmentRoutes,
+  ...activityRoutes
+];

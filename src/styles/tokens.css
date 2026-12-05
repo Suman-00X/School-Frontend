@@ -1,6 +1,7 @@
 /* Design tokens. Components use these only; dark mode redefines them. */
 :root {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --bg: #f6f7f9;
@@ -125,47 +126,47 @@
 }
 
 :root[data-theme="dark"] {
-    --bg: #0b0f17;
-    --surface: #111722;
-    --surface-2: #151c28;
-    --surface-hover: #1a2231;
-    --border: #243042;
-    --border-strong: #334155;
-    --text: #e5e7eb;
-    --text-2: #b6bfcc;
-    --text-3: #8b96a7;
+  --bg: #0b0f17;
+  --surface: #111722;
+  --surface-2: #151c28;
+  --surface-hover: #1a2231;
+  --border: #243042;
+  --border-strong: #334155;
+  --text: #e5e7eb;
+  --text-2: #b6bfcc;
+  --text-3: #8b96a7;
 
-    --primary: #818cf8;
-    --primary-hover: #a5b4fc;
-    --primary-soft: #1e1b4b;
-    --primary-text: #c7d2fe;
-    /* White on #818cf8 was 2.98:1; buttons keep the deeper indigo in night mode (6.29:1) */
-    --primary-solid: #4f46e5;
-    --primary-solid-hover: #5b52f0;
-    --input-border: #6b7a90;
+  --primary: #818cf8;
+  --primary-hover: #a5b4fc;
+  --primary-soft: #1e1b4b;
+  --primary-text: #c7d2fe;
+  /* White on #818cf8 was 2.98:1; buttons keep the deeper indigo in night mode (6.29:1) */
+  --primary-solid: #4f46e5;
+  --primary-solid-hover: #5b52f0;
+  --input-border: #6b7a90;
 
-    --success-soft: #052e22;
-    --success-text: #6ee7b7;
-    --warning-soft: #2d1d05;
-    --warning-text: #fcd34d;
-    --danger: #ef4444;
-    --danger-hover: #f87171;
-    /* White on #ef4444 was 3.76:1 */
-    --danger-solid: #dc2626;
-    --danger-solid-hover: #b91c1c;
-    --danger-soft: #2c0b0b;
-    --danger-text: #fca5a5;
-    --info-soft: #0c1a3a;
-    --info-text: #93c5fd;
-    --neutral-soft: #1f2937;
-    --neutral-text: #d1d5db;
+  --success-soft: #052e22;
+  --success-text: #6ee7b7;
+  --warning-soft: #2d1d05;
+  --warning-text: #fcd34d;
+  --danger: #ef4444;
+  --danger-hover: #f87171;
+  /* White on #ef4444 was 3.76:1 */
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
+  --danger-soft: #2c0b0b;
+  --danger-text: #fca5a5;
+  --info-soft: #0c1a3a;
+  --info-text: #93c5fd;
+  --neutral-soft: #1f2937;
+  --neutral-text: #d1d5db;
 
-    --sidebar-bg: #0a0e15;
-    --sidebar-hover: #151c28;
-    --sidebar-active: #272463;
-    --header-bg: #121a2b;
-    --focus: #a5b4fc;
+  --sidebar-bg: #0a0e15;
+  --sidebar-hover: #151c28;
+  --sidebar-active: #272463;
+  --header-bg: #121a2b;
+  --focus: #a5b4fc;
 
-    --overlay: rgb(0 0 0 / 0.6);
-    color-scheme: dark;
-  }
+  --overlay: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}

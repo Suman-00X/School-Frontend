@@ -9,7 +9,10 @@ import "./home.css";
    student, Issue a book, Mark staff attendance, Collect a payment…), then their account */
 export function QuickLinks() {
   const { canAny } = useAuth();
-  const links = [...QUICK_ACTIONS.filter(a => canAny(...a.permissions)), { label: "My account", to: "/me/account", icon: UserRound }];
+  const links = [
+    ...QUICK_ACTIONS.filter(a => canAny(...a.permissions)),
+    { label: "My account", to: "/me/account", icon: UserRound }
+  ];
   return (
     <Card title="Quick links">
       <nav className="quick-links" aria-label="Quick links">

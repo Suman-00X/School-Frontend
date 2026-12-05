@@ -41,7 +41,8 @@ export type PrivacySettings = {
 export type PrivacySettingsChanges = ApiBody<"/privacy/settings", "patch">;
 export const SETTINGS_PATH = "/privacy/settings";
 export const usePrivacySettings = (enabled = true) => useApiGet<PrivacySettings>(SETTINGS_PATH, undefined, { enabled });
-export const updatePrivacySettings = (changes: PrivacySettingsChanges) => api.patch<PrivacySettings>(SETTINGS_PATH, changes);
+export const updatePrivacySettings = (changes: PrivacySettingsChanges) =>
+  api.patch<PrivacySettings>(SETTINGS_PATH, changes);
 
 export type PurgeRun = {
   id: string;
@@ -56,7 +57,8 @@ export type PurgeRun = {
 };
 export const PURGE_RUNS_PATH = "/privacy/retention/runs";
 export type RetentionDataClass = NonNullable<ApiBody<"/privacy/retention/runs", "post">["dataClasses"]>[number];
-export const runPurge = (dataClasses?: RetentionDataClass[]) => api.post<PurgeRun[]>(PURGE_RUNS_PATH, dataClasses ? { dataClasses } : {});
+export const runPurge = (dataClasses?: RetentionDataClass[]) =>
+  api.post<PurgeRun[]>(PURGE_RUNS_PATH, dataClasses ? { dataClasses } : {});
 
 /* ---- notices ---- */
 
@@ -76,9 +78,14 @@ export type PrivacyNotice = {
 };
 export const NOTICES_PATH = "/privacy/notices";
 export const useNotices = () => useApiGet<{ current: string | null; notices: PrivacyNotice[] }>(NOTICES_PATH);
-export const useNoticeTemplate = (enabled: boolean) => useApiGet<PrivacyNotice>(`${NOTICES_PATH}/template`, undefined, { enabled });
-export const createNoticeDraft = (body: ApiBody<"/privacy/notices", "post">) => api.post<PrivacyNotice>(NOTICES_PATH, body);
-export const updateNoticeDraft = ({ id, ...changes }: ApiBody<"/privacy/notices/{noticeId}", "patch"> & { id: string }) =>
+export const useNoticeTemplate = (enabled: boolean) =>
+  useApiGet<PrivacyNotice>(`${NOTICES_PATH}/template`, undefined, { enabled });
+export const createNoticeDraft = (body: ApiBody<"/privacy/notices", "post">) =>
+  api.post<PrivacyNotice>(NOTICES_PATH, body);
+export const updateNoticeDraft = ({
+  id,
+  ...changes
+}: ApiBody<"/privacy/notices/{noticeId}", "patch"> & { id: string }) =>
   api.patch<PrivacyNotice>(`${NOTICES_PATH}/${id}`, changes);
 export const deleteNoticeDraft = (id: string) => api.delete<PrivacyNotice>(`${NOTICES_PATH}/${id}`);
 export const publishNotice = (id: string) => api.post<PrivacyNotice>(`${NOTICES_PATH}/${id}/publication`);
@@ -104,7 +111,10 @@ export type ConsentStatus = "GIVEN" | "REFUSED" | "WITHDRAWN" | "NOT_RECORDED";
 export const PURPOSE_LABELS: Record<ConsentPurpose, { label: string; short: string }> = {
   CORE_EDUCATION: { label: "Processing the child's data for admission and schooling", short: "Core" },
   PHOTO_INTERNAL: { label: "Photographs for school records and ID cards", short: "Photos (school)" },
-  PHOTO_PUBLICITY: { label: "Photographs in school publicity (website, social media, prospectus)", short: "Photos (publicity)" },
+  PHOTO_PUBLICITY: {
+    label: "Photographs in school publicity (website, social media, prospectus)",
+    short: "Photos (publicity)"
+  },
   MESSAGES_SMS: { label: "Messages by SMS", short: "SMS" },
   MESSAGES_WHATSAPP: { label: "Messages by WhatsApp", short: "WhatsApp" },
   MESSAGES_EMAIL: { label: "Messages by email", short: "Email" },
@@ -113,7 +123,10 @@ export const PURPOSE_LABELS: Record<ConsentPurpose, { label: string; short: stri
   STUDENT_LOGIN: { label: "The child's own sign-in to the student portal", short: "Own sign-in" }
 };
 
-export const CONSENT_STATUS: Record<ConsentStatus, { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
+export const CONSENT_STATUS: Record<
+  ConsentStatus,
+  { label: string; tone: "success" | "danger" | "warning" | "neutral" }
+> = {
   GIVEN: { label: "Given", tone: "success" },
   REFUSED: { label: "Refused", tone: "danger" },
   WITHDRAWN: { label: "Withdrawn", tone: "warning" },
@@ -144,7 +157,11 @@ export type ConsentRecord = {
 
 export const CONSENTS_PATH = "/privacy/consents";
 export const useStudentConsents = (studentId: string, enabled = true) =>
-  useApiGet<{ studentId: string; purposes: ConsentState[]; history: ConsentRecord[] }>(CONSENTS_PATH, { studentId }, { enabled });
+  useApiGet<{ studentId: string; purposes: ConsentState[]; history: ConsentRecord[] }>(
+    CONSENTS_PATH,
+    { studentId },
+    { enabled }
+  );
 export type ConsentsInput = ApiBody<"/privacy/consents", "post">;
 export const recordConsents = (body: ConsentsInput) => api.post(CONSENTS_PATH, body);
 
@@ -215,7 +232,8 @@ export type StatutoryRecord = {
   payload?: unknown;
 };
 export const STATUTORY_PATH = "/privacy/statutory-records";
-export const useStatutoryRecord = (id: string | null) => useApiGet<StatutoryRecord>(id ? `${STATUTORY_PATH}/${id}` : null);
+export const useStatutoryRecord = (id: string | null) =>
+  useApiGet<StatutoryRecord>(id ? `${STATUTORY_PATH}/${id}` : null);
 
 /* ---- the portal: my privacy, a child's consents and data ---- */
 
@@ -228,11 +246,16 @@ export type MyPrivacy = {
 };
 export const MY_PRIVACY_PATH = "/me/privacy";
 export const useMyPrivacy = (enabled = true) => useApiGet<MyPrivacy>(MY_PRIVACY_PATH, undefined, { enabled });
-export const acknowledgeNotice = (noticeId: ApiBody<"/me/privacy/acknowledgements", "post">["noticeId"]) => api.post<MyPrivacy>(`${MY_PRIVACY_PATH}/acknowledgements`, { noticeId });
+export const acknowledgeNotice = (noticeId: ApiBody<"/me/privacy/acknowledgements", "post">["noticeId"]) =>
+  api.post<MyPrivacy>(`${MY_PRIVACY_PATH}/acknowledgements`, { noticeId });
 
 export const childConsentsPath = (studentId: string) => `/me/students/${studentId}/consents`;
 export const useChildConsents = (studentId: string) => useApiGet<ConsentState[]>(childConsentsPath(studentId));
-export const changeChildConsent = ({ studentId, purpose, given }: ApiBody<"/me/students/{studentId}/consents/{purpose}", "put"> & { studentId: string; purpose: ConsentPurpose }) =>
+export const changeChildConsent = ({
+  studentId,
+  purpose,
+  given
+}: ApiBody<"/me/students/{studentId}/consents/{purpose}", "put"> & { studentId: string; purpose: ConsentPurpose }) =>
   api.put<ConsentState[]>(`${childConsentsPath(studentId)}/${purpose}`, { given });
 
 /* The data the school holds: JSON to read here, or a file (JSON or a readable HTML page) */

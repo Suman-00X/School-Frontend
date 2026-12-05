@@ -62,7 +62,24 @@ type Place = { left: number; width: number; top?: number; bottom?: number; maxHe
    with a search box for long lists. Drop-in for the old native select: same props, and onChange
    gets { target: { value } }. The list is portalled, so drawers and dialogs never clip it. */
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(props, ref) {
-  const { label, hint, error, fieldClassName, id, className, required, options, placeholder, value = "", onChange, onBlur, name, disabled, style, title } = props;
+  const {
+    label,
+    hint,
+    error,
+    fieldClassName,
+    id,
+    className,
+    required,
+    options,
+    placeholder,
+    value = "",
+    onChange,
+    onBlur,
+    name,
+    disabled,
+    style,
+    title
+  } = props;
   const auto = useId();
   const triggerId = id ?? auto;
   const listId = `${triggerId}-list`;
@@ -82,11 +99,18 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const rows: Row[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     /* Server search (onSearch): the options already are the matches */
-    const matching: Row[] = q && !onSearch ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q)) : [...options];
-    if (creatable && q && !options.some(o => o.label.toLowerCase() === q)) matching.push({ value: query.trim(), label: `Use “${query.trim()}”` });
+    const matching: Row[] =
+      q && !onSearch
+        ? options.filter(o => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q))
+        : [...options];
+    if (creatable && q && !options.some(o => o.label.toLowerCase() === q))
+      matching.push({ value: query.trim(), label: `Use “${query.trim()}”` });
     /* A typed value from before stays visible (and ticked) at the top */
-    else if (creatable && !q && value && !options.some(o => o.value === value)) matching.unshift({ value, label: value });
-    return placeholder !== undefined && !required && !q ? [{ value: "", label: placeholder, clear: true }, ...matching] : matching;
+    else if (creatable && !q && value && !options.some(o => o.value === value))
+      matching.unshift({ value, label: value });
+    return placeholder !== undefined && !required && !q
+      ? [{ value: "", label: placeholder, clear: true }, ...matching]
+      : matching;
   }, [options, query, placeholder, required, creatable, value, onSearch]);
 
   const setRefs = useCallback(
@@ -115,7 +139,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     if (disabled) return;
     setQuery("");
     onSearch?.("");
-    setActive(Math.max(0, rows.findIndex(r => r.value === value)));
+    setActive(
+      Math.max(
+        0,
+        rows.findIndex(r => r.value === value)
+      )
+    );
     position();
     setOpen(true);
   };
@@ -155,7 +184,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   }, [open, searchable]);
 
   useLayoutEffect(() => {
-    if (open && active >= 0) listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+    if (open && active >= 0)
+      listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
   const step = (from: number, dir: 1 | -1) => {
@@ -238,7 +268,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       title={title ?? selected?.label}
       disabled={disabled}
       aria-label={props["aria-label"]}
-      aria-labelledby={label !== undefined && !props["aria-label"] ? `${fieldLabelId(triggerId)} ${valueId}` : undefined}
+      aria-labelledby={
+        label !== undefined && !props["aria-label"] ? `${fieldLabelId(triggerId)} ${valueId}` : undefined
+      }
       aria-describedby={wrapped ? fieldMessageId(triggerId) : undefined}
       aria-haspopup="listbox"
       aria-expanded={open}
@@ -262,7 +294,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <div
         ref={popRef}
         className="select-pop"
-        style={{ left: place.left, width: place.width, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight }}
+        style={{
+          left: place.left,
+          width: place.width,
+          top: place.top,
+          bottom: place.bottom,
+          maxHeight: place.maxHeight
+        }}
         onKeyDown={onListKey}
       >
         {searchable && (

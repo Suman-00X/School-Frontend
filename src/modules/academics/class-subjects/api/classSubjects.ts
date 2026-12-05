@@ -32,16 +32,24 @@ export const CLASS_SUBJECTS_PATH = "/academics/class-subjects";
 export const addClassSubject = (body: ClassSubjectInput) => api.post<ClassSubject>(CLASS_SUBJECTS_PATH, body);
 
 /* Made required: added to the sections that lack it; classes a week and the note follow to the sections */
-export const updateClassSubject = ({ id, ...body }: Settings & { id: string }) => api.patch<ClassSubject>(`${CLASS_SUBJECTS_PATH}/${id}`, body);
+export const updateClassSubject = ({ id, ...body }: Settings & { id: string }) =>
+  api.patch<ClassSubject>(`${CLASS_SUBJECTS_PATH}/${id}`, body);
 
 /* Also takes it off every section of the class */
 export const removeClassSubject = (id: string) => api.delete<null>(`${CLASS_SUBJECTS_PATH}/${id}`);
 
 /* A class's subjects (a class has a handful, so one page holds them): required first, then by name */
 export function useClassSubjects(classId: string | null | undefined) {
-  const list = useApiList<ClassSubject>(CLASS_SUBJECTS_PATH, { classId: classId ?? "", limit: 100 }, { enabled: !!classId });
+  const list = useApiList<ClassSubject>(
+    CLASS_SUBJECTS_PATH,
+    { classId: classId ?? "", limit: 100 },
+    { enabled: !!classId }
+  );
   const rows = list.rows
-    ? [...list.rows].sort((a, b) => Number(a.isOptional) - Number(b.isOptional) || a.subject.subjectName.localeCompare(b.subject.subjectName))
+    ? [...list.rows].sort(
+        (a, b) =>
+          Number(a.isOptional) - Number(b.isOptional) || a.subject.subjectName.localeCompare(b.subject.subjectName)
+      )
     : undefined;
   return { ...list, rows };
 }

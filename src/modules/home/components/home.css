@@ -55,7 +55,9 @@
   border-radius: var(--radius);
   color: var(--text);
   font-weight: 500;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 .quick-link:hover {
   background: var(--surface-hover);

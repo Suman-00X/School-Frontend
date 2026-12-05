@@ -25,12 +25,24 @@ export type Homework = {
   /* Detail only */
   attachments?: StoredFile[];
   /* Detail only: the teacher-assessment bucket it counts toward (null: none) */
-  assessment?: { id: string; bucketId: string; counts: boolean; bucket: { id: string; name: string; weight: number; scheme: { name: string } } | null } | null;
+  assessment?: {
+    id: string;
+    bucketId: string;
+    counts: boolean;
+    bucket: { id: string; name: string; weight: number; scheme: { name: string } } | null;
+  } | null;
   createdAt: string;
   updatedAt: string;
 };
 
-export type StoredFile = { id: string; fileName: string; contentType: string; size: number; createdAt: string; uploadedBy: string | null };
+export type StoredFile = {
+  id: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  createdAt: string;
+  uploadedBy: string | null;
+};
 
 /* bucketId: counts toward a scheme bucket (needs maxMarks) */
 export type HomeworkInput = ApiBody<"/academics/homework", "post">;
@@ -56,14 +68,22 @@ export type Submission = {
 /* GET /academics/homework/:homeworkId/submissions: every student of the section */
 export type Submissions = {
   homework: { id: string; title: string; dueDate: string; maxMarks: number | null };
-  students: { studentId: string; rollNumber: string | null; firstName?: string; lastName?: string; status: SubmissionStatus; submission: Submission | null }[];
+  students: {
+    studentId: string;
+    rollNumber: string | null;
+    firstName?: string;
+    lastName?: string;
+    status: SubmissionStatus;
+    submission: Submission | null;
+  }[];
 };
 
 export const HOMEWORK_PATH = "/academics/homework";
 export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${id}`;
 
 export const createHomework = (body: HomeworkInput) => api.post<Homework>(HOMEWORK_PATH, body);
-export const updateHomework = ({ id, version, ...body }: HomeworkChanges & { id: string; version?: string }) => api.patch<Homework>(homeworkPath(id), body, { version });
+export const updateHomework = ({ id, version, ...body }: HomeworkChanges & { id: string; version?: string }) =>
+  api.patch<Homework>(homeworkPath(id), body, { version });
 export const deleteHomework = (id: string) => api.delete<null>(homeworkPath(id));
 
 export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
@@ -71,12 +91,16 @@ export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
   form.append("file", file);
   return api.upload<StoredFile>(`${homeworkPath(id)}/attachments`, form);
 };
-export const removeAttachment = ({ id, fileId }: { id: string; fileId: string }) => api.delete<null>(`${homeworkPath(id)}/attachments/${fileId}`);
+export const removeAttachment = ({ id, fileId }: { id: string; fileId: string }) =>
+  api.delete<null>(`${homeworkPath(id)}/attachments/${fileId}`);
 /* A signed link valid for 5 minutes; needs no token */
-export const attachmentUrl = (id: string, fileId: string) => api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${fileId}/download-url`);
+export const attachmentUrl = (id: string, fileId: string) =>
+  api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${fileId}/download-url`);
 /* The same for a file a student attached to their submission */
 export const submissionAttachmentUrl = (id: string, submissionId: string, fileId: string) =>
-  api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/submissions/${submissionId}/attachments/${fileId}/download-url`);
+  api.get<{ url: string; fileName: string }>(
+    `${homeworkPath(id)}/submissions/${submissionId}/attachments/${fileId}/download-url`
+  );
 
 export const gradeSubmission = ({ id, submissionId, ...body }: GradingInput & { id: string; submissionId: string }) =>
   api.post<Submission>(`${homeworkPath(id)}/submissions/${submissionId}/grading`, body);
@@ -104,7 +128,8 @@ export function useSubjects() {
     queryKey: ["/academics/subjects", { all: true }],
     enabled: can("academics.subjects.read"),
     staleTime: 5 * 60_000,
-    queryFn: async () => (await fetchAll<SubjectRow>("/academics/subjects")).sort((a, b) => a.subjectName.localeCompare(b.subjectName))
+    queryFn: async () =>
+      (await fetchAll<SubjectRow>("/academics/subjects")).sort((a, b) => a.subjectName.localeCompare(b.subjectName))
   });
 }
 

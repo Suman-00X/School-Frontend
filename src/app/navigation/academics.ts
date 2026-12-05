@@ -63,7 +63,13 @@ export const ACADEMICS_MODULE: NavModule = {
     {
       label: "Exams & results",
       to: "/academics/exams",
-      permissions: ["academics.exams.read", "academics.marks.record", "academics.assessments.read", "academics.reportCards.read", "academics.assessmentSchemes.read"],
+      permissions: [
+        "academics.exams.read",
+        "academics.marks.record",
+        "academics.assessments.read",
+        "academics.reportCards.read",
+        "academics.assessmentSchemes.read"
+      ],
       match: ["/academics/marks", "/academics/assessments", "/academics/results"],
       opens: [
         { to: "/academics/exams", permission: "academics.exams.read" },
@@ -77,7 +83,11 @@ export const ACADEMICS_MODULE: NavModule = {
     { label: "Diary", to: "/academics/diary", permissions: ["academics.diary.read"] },
     { label: "Behaviour", to: "/academics/behaviour", permissions: ["academics.behaviourRemarks.read"] },
     /* Issued certificates and their formats (?tab=formats) */
-    { label: "Certificates", to: "/academics/certificates", permissions: ["academics.certificates.read", "academics.certificateFormats.read"] },
+    {
+      label: "Certificates",
+      to: "/academics/certificates",
+      permissions: ["academics.certificates.read", "academics.certificateFormats.read"]
+    },
     { label: "Activity", to: "/academics/activity", permissions: ["academics.activity.read"] }
   ]
 };

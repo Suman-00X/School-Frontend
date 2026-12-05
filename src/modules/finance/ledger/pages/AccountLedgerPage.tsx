@@ -2,12 +2,30 @@
 import { Link, useParams } from "react-router-dom";
 import { ListOrdered } from "lucide-react";
 import { useListParams, useMoney } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, ErrorState, Kpi, PageHeader, Skeleton, TextInput, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Kpi,
+  PageHeader,
+  Skeleton,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { Amount } from "../../shared/components/FinanceStatus";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { ACCOUNT_TYPE_LABELS, accountLabel, sourceLabel, useAccount, useAccountLedger, type LedgerLine } from "../api/ledger";
+import {
+  ACCOUNT_TYPE_LABELS,
+  accountLabel,
+  sourceLabel,
+  useAccount,
+  useAccountLedger,
+  type LedgerLine
+} from "../api/ledger";
 
 const DEFAULTS = { from: "", to: "", studentId: "" };
 
@@ -51,7 +69,12 @@ export default function AccountLedgerPage() {
     },
     { key: "sourceType", header: "Source", render: l => <span className="nowrap">{sourceLabel(l.sourceType)}</span> },
     { key: "debit", header: "Debit", align: "right", render: l => <Amount value={l.debit} format={money} dashZero /> },
-    { key: "credit", header: "Credit", align: "right", render: l => <Amount value={l.credit} format={money} dashZero /> },
+    {
+      key: "credit",
+      header: "Credit",
+      align: "right",
+      render: l => <Amount value={l.credit} format={money} dashZero />
+    },
     { key: "balance", header: "Balance", align: "right", render: l => <Amount value={l.balance} format={money} /> }
   ];
 
@@ -71,16 +94,42 @@ export default function AccountLedgerPage() {
         }
       />
       <div className="kpis">
-        <Kpi label={meta?.from ? `Opening on ${formatDate(meta.from)}` : "Opening balance"} value={kpi(meta?.openingBalance)} />
+        <Kpi
+          label={meta?.from ? `Opening on ${formatDate(meta.from)}` : "Opening balance"}
+          value={kpi(meta?.openingBalance)}
+        />
         <Kpi label="Debits" value={kpi(meta?.debits)} />
         <Kpi label="Credits" value={kpi(meta?.credits)} />
-        <Kpi label={meta?.to ? `Closing on ${formatDate(meta.to)}` : "Closing balance"} value={kpi(meta?.closingBalance)} />
+        <Kpi
+          label={meta?.to ? `Closing on ${formatDate(meta.to)}` : "Closing balance"}
+          value={kpi(meta?.closingBalance)}
+        />
       </div>
       <Card flush>
         <div className="filter-bar">
-          <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
-          <StudentSelect label="Student" className="select-sm" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} placeholder="Any student" />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            max={params.to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
+          <StudentSelect
+            label="Student"
+            className="select-sm"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            placeholder="Any student"
+          />
         </div>
         <DataTable
           columns={columns}

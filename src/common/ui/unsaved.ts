@@ -35,7 +35,10 @@ export type GuardOptions = {
   blockSearchChanges?: boolean;
 };
 
-export function useUnsavedGuard(dirty: boolean, { blockNavigation = true, blockSearchChanges = true }: GuardOptions = {}) {
+export function useUnsavedGuard(
+  dirty: boolean,
+  { blockNavigation = true, blockSearchChanges = true }: GuardOptions = {}
+) {
   const id = useId();
   const state = useRef({ dirty, released: false });
   useLayoutEffect(() => {
@@ -44,7 +47,11 @@ export function useUnsavedGuard(dirty: boolean, { blockNavigation = true, blockS
   }, [dirty]);
   useEffect(() => {
     if (!blockNavigation) return;
-    sources.set(id, (from, to) => state.current.dirty && !state.current.released && (from.pathname !== to.pathname || blockSearchChanges));
+    sources.set(
+      id,
+      (from, to) =>
+        state.current.dirty && !state.current.released && (from.pathname !== to.pathname || blockSearchChanges)
+    );
     return () => void sources.delete(id);
   }, [id, blockNavigation, blockSearchChanges]);
   useEffect(() => {

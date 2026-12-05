@@ -24,7 +24,8 @@ export const parentProfilePayload = (v: ParentProfileValues): ParentProfileBody 
 export function validateParentProfile(v: ParentProfileValues): Record<string, string> {
   const e: Record<string, string> = {};
   const income = v.annualIncome.trim();
-  if (income && (!Number.isFinite(Number(income)) || Number(income) < 0)) e.annualIncome = "must be a number, 0 or more";
+  if (income && (!Number.isFinite(Number(income)) || Number(income) < 0))
+    e.annualIncome = "must be a number, 0 or more";
   else if (income && Number(income) > 9_999_999_999) e.annualIncome = "is too large";
   if (v.occupation.length > 100) e.occupation = "must be at most 100 characters";
   return e;

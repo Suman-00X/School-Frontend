@@ -12,7 +12,17 @@ import "./certificates.css";
 /* An A4 page is 210 mm wide (794 CSS px) plus the screen margin the formats add */
 const PAGE_WIDTH = 794 + 32;
 
-export function CertificatePreview({ html, loading, empty, error }: { html: string | null; loading?: boolean; empty?: ReactNode; error?: ReactNode }) {
+export function CertificatePreview({
+  html,
+  loading,
+  empty,
+  error
+}: {
+  html: string | null;
+  loading?: boolean;
+  empty?: ReactNode;
+  error?: ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [width, setWidth] = useState(0);
@@ -54,7 +64,14 @@ export function CertificatePreview({ html, loading, empty, error }: { html: stri
               referrerPolicy="no-referrer"
               srcDoc={framed ?? ""}
               onLoad={measure}
-              style={{ width: PAGE_WIDTH, height, transform: `scale(${scale})`, transformOrigin: "top left", border: 0, display: "block" }}
+              style={{
+                width: PAGE_WIDTH,
+                height,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+                border: 0,
+                display: "block"
+              }}
             />
           </div>
         )

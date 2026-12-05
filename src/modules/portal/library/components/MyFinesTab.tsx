@@ -5,7 +5,19 @@ import { useSchoolCurrency } from "@/common/hooks";
 import type { LibraryAccount } from "../api/library";
 
 /* PO-07 · Library · Fines: each borrower's account, fines due and payments (paid at the desk) */
-export function MyFinesTab({ accounts, error, onRetry, who, forFamily }: { accounts: LibraryAccount[] | undefined; error: unknown; onRetry: () => void; who: string; forFamily: boolean }) {
+export function MyFinesTab({
+  accounts,
+  error,
+  onRetry,
+  who,
+  forFamily
+}: {
+  accounts: LibraryAccount[] | undefined;
+  error: unknown;
+  onRetry: () => void;
+  who: string;
+  forFamily: boolean;
+}) {
   const currency = useSchoolCurrency();
   const money = (n: number) => formatMoney(n, currency);
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
@@ -24,10 +36,19 @@ export function MyFinesTab({ accounts, error, onRetry, who, forFamily }: { accou
         <section key={a.borrower.id} className="stack-sm">
           {forFamily && <h3>{a.borrower.name}</h3>}
           <div className="kpis">
-            <Kpi label="Fines due" value={<span className={a.finesOutstanding > 0 ? "po-danger" : undefined}>{money(a.finesOutstanding)}</span>} hint="Paid at the library desk" />
+            <Kpi
+              label="Fines due"
+              value={
+                <span className={a.finesOutstanding > 0 ? "po-danger" : undefined}>{money(a.finesOutstanding)}</span>
+              }
+              hint="Paid at the library desk"
+            />
             <Kpi label="Credit" value={money(a.credit)} />
             <Kpi label="Books out" value={a.openLoans} />
-            <Kpi label="Overdue" value={<span className={a.overdueLoans > 0 ? "po-danger" : undefined}>{a.overdueLoans}</span>} />
+            <Kpi
+              label="Overdue"
+              value={<span className={a.overdueLoans > 0 ? "po-danger" : undefined}>{a.overdueLoans}</span>}
+            />
           </div>
           {!a.canBorrow && (
             <Alert tone="warning" title="Borrowing is paused">
@@ -47,10 +68,26 @@ export function MyFinesTab({ accounts, error, onRetry, who, forFamily }: { accou
                   key: "charges",
                   header: "Charges",
                   render: l =>
-                    [l.lateFine && `Late ${money(l.lateFine)}`, l.lostCharge && `Lost ${money(l.lostCharge)}`, l.damageCharge && `Damage ${money(l.damageCharge)}`].filter(Boolean).join(" · ") || "—"
+                    [
+                      l.lateFine && `Late ${money(l.lateFine)}`,
+                      l.lostCharge && `Lost ${money(l.lostCharge)}`,
+                      l.damageCharge && `Damage ${money(l.damageCharge)}`
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "—"
                 },
-                { key: "paid", header: "Paid or waived", align: "right", render: l => <span className="po-num">{money(l.finePaid + l.fineWaived)}</span> },
-                { key: "due", header: "Due now", align: "right", render: l => <strong className="po-num">{money(l.fineOutstanding)}</strong> }
+                {
+                  key: "paid",
+                  header: "Paid or waived",
+                  align: "right",
+                  render: l => <span className="po-num">{money(l.finePaid + l.fineWaived)}</span>
+                },
+                {
+                  key: "due",
+                  header: "Due now",
+                  align: "right",
+                  render: l => <strong className="po-num">{money(l.fineOutstanding)}</strong>
+                }
               ]}
             />
           )}
@@ -61,12 +98,23 @@ export function MyFinesTab({ accounts, error, onRetry, who, forFamily }: { accou
               columns={[
                 { key: "paidAt", header: "Paid", render: p => <span className="nowrap">{formatDate(p.paidAt)}</span> },
                 { key: "title", header: "For", render: p => p.title },
-                { key: "receiptNumber", header: "Receipt", render: p => <span className="mono">{p.receiptNumber}</span> },
-                { key: "amount", header: "Amount", align: "right", render: p => <span className="po-num">{money(p.amount)}</span> }
+                {
+                  key: "receiptNumber",
+                  header: "Receipt",
+                  render: p => <span className="mono">{p.receiptNumber}</span>
+                },
+                {
+                  key: "amount",
+                  header: "Amount",
+                  align: "right",
+                  render: p => <span className="po-num">{money(p.amount)}</span>
+                }
               ]}
             />
           )}
-          {!a.loansWithFines.length && !a.payments.length && <p className="muted">No fines. Thank you for returning books on time.</p>}
+          {!a.loansWithFines.length && !a.payments.length && (
+            <p className="muted">No fines. Thank you for returning books on time.</p>
+          )}
         </section>
       ))}
     </div>

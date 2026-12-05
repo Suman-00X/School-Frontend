@@ -12,7 +12,15 @@ const DATE_OPTIONS: Record<string, string> = { asOfDate: "Balances as of", dueDa
 
 /* AUD-031: one dialog for every kind the user may import. The kind's options (year, dates,
    keeping old admission numbers) come from GET /administration/imports/types. */
-export function UploadDialog({ open, onClose, slug: initialSlug }: { open: boolean; onClose: () => void; slug?: string }) {
+export function UploadDialog({
+  open,
+  onClose,
+  slug: initialSlug
+}: {
+  open: boolean;
+  onClose: () => void;
+  slug?: string;
+}) {
   const toast = useToast();
   const navigate = useNavigate();
   const { years, current } = useAcademicYear();
@@ -86,7 +94,10 @@ export function UploadDialog({ open, onClose, slug: initialSlug }: { open: boole
           navigate(`/administration/imports/${res.data.id}`);
         },
         onError: e =>
-          setError({ message: errorMessage(e), noYear: isApiError(e) && e.status === 422 && /academic year/i.test(e.message) })
+          setError({
+            message: errorMessage(e),
+            noYear: isApiError(e) && e.status === 422 && /academic year/i.test(e.message)
+          })
       }
     );
   };
@@ -150,7 +161,11 @@ export function UploadDialog({ open, onClose, slug: initialSlug }: { open: boole
             onChange={e => set("academicYearId", e.target.value || undefined)}
             options={yearOptions}
             placeholder={current ? undefined : "The current year"}
-            hint={students ? "Each row is enrolled in its class and section of this year." : "The previous dues are invoices of this year."}
+            hint={
+              students
+                ? "Each row is enrolled in its class and section of this year."
+                : "The previous dues are invoices of this year."
+            }
           />
         )}
         {kind && (has("asOfDate") || has("dueDate")) && (
@@ -161,7 +176,9 @@ export function UploadDialog({ open, onClose, slug: initialSlug }: { open: boole
                 <TextInput
                   key={option}
                   type="date"
-                  label={kind.type === "INVENTORY_STOCK" && option === "asOfDate" ? "Stock counted on" : DATE_OPTIONS[option]}
+                  label={
+                    kind.type === "INVENTORY_STOCK" && option === "asOfDate" ? "Stock counted on" : DATE_OPTIONS[option]
+                  }
                   value={String(options[option] ?? "")}
                   onChange={e => set(option, e.target.value || undefined)}
                   hint={describe(option)}

@@ -2,20 +2,39 @@ import { isApiError, type Account } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, TextInput, useToast } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { PERSON_TEXT_KEYS, PersonFields, patchFrom, personFromAccount, USERNAME_HINT, USERNAME_PATTERN, validatePerson } from "@/modules/users/shared";
+import {
+  PERSON_TEXT_KEYS,
+  PersonFields,
+  patchFrom,
+  personFromAccount,
+  USERNAME_HINT,
+  USERNAME_PATTERN,
+  validatePerson
+} from "@/modules/users/shared";
 import { updateAccount } from "../api/accounts";
 import { FAMILY_ROLES } from "../utils/roles";
 
 /* Name, email, username, mobile number and the rest of the person fields (ADMIN). Students and
    parents may have no email (AUD-013): theirs, the phone and the username can be cleared. */
-export function EditAccountDrawer({ account, open, onClose }: { account: Account; open: boolean; onClose: () => void }) {
+export function EditAccountDrawer({
+  account,
+  open,
+  onClose
+}: {
+  account: Account;
+  open: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const family = FAMILY_ROLES.includes(account.role);
   const original = { ...personFromAccount(account), username: account.username ?? "" };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string | null>) => updateAccount(account.id, body, account.updatedAt), {
-    invalidate: ["/users", "/auth/sign-in-methods"]
-  });
+  const save = useApiMutation(
+    (body: Record<string, string | null>) => updateAccount(account.id, body, account.updatedAt),
+    {
+      invalidate: ["/users", "/auth/sign-in-methods"]
+    }
+  );
   const emailChanged = form.values.email.trim().toLowerCase() !== (account.email ?? "").toLowerCase();
 
   const close = () => {
@@ -25,8 +44,12 @@ export function EditAccountDrawer({ account, open, onClose }: { account: Account
 
   const submit = async () => {
     const values = { ...form.values, username: form.values.username.trim().toLowerCase() };
-    const invalid: Record<string, string> = validatePerson(values, family ? (account.role === "PARENT" ? "emailOrPhone" : "none") : "email");
-    if (values.username && !USERNAME_PATTERN.test(values.username)) invalid.username = `must be ${USERNAME_HINT}, starting with a letter or digit`;
+    const invalid: Record<string, string> = validatePerson(
+      values,
+      family ? (account.role === "PARENT" ? "emailOrPhone" : "none") : "email"
+    );
+    if (values.username && !USERNAME_PATTERN.test(values.username))
+      invalid.username = `must be ${USERNAME_HINT}, starting with a letter or digit`;
     /* Cleared with null: the phone and username of anyone, the email of a student or parent */
     const clearable = ["phone", "username", ...(family ? ["email"] : [])];
     const { body, errors } = patchFrom(original, values, [...PERSON_TEXT_KEYS, ...clearable]);
@@ -35,7 +58,9 @@ export function EditAccountDrawer({ account, open, onClose }: { account: Account
       return;
     }
     if (!Object.keys(body).length) return close();
-    const nulled = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, v === "" && clearable.includes(k) ? null : v]));
+    const nulled = Object.fromEntries(
+      Object.entries(body).map(([k, v]) => [k, v === "" && clearable.includes(k) ? null : v])
+    );
     try {
       const res = await save.mutateAsync(nulled);
       toast.success(res.message);

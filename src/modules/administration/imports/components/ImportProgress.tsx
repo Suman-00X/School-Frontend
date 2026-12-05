@@ -2,7 +2,19 @@ import { useMemo, useState } from "react";
 import { Download, GraduationCap, Mail } from "lucide-react";
 import { saveBlob } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { Alert, Button, ButtonLink, Card, DataTable, DescriptionList, Kpi, Pagination, Spinner, useConfirm, useToast } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  DescriptionList,
+  Kpi,
+  Pagination,
+  Spinner,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";
 import { useSendInvitations, type ImportType, type ImportView, type RowError } from "../api/imports";
@@ -61,7 +73,11 @@ const DONE_NOUN: Record<ImportType, string> = {
 const OPEN_LINK: Record<ImportType, { to: string; label: string; permission: string }> = {
   STUDENTS: { to: "/users/students", label: "Open students", permission: "users.students.read" },
   STAFF: { to: "/users/staff", label: "Open staff", permission: "users.staff.read" },
-  FEE_BALANCES: { to: "/finance/invoices?kind=OPENING_BALANCE", label: "Open invoices", permission: "finance.invoices.read" },
+  FEE_BALANCES: {
+    to: "/finance/invoices?kind=OPENING_BALANCE",
+    label: "Open invoices",
+    permission: "finance.invoices.read"
+  },
   PAST_PAYMENTS: { to: "/finance/invoices", label: "Open finance", permission: "finance.invoices.read" },
   LIBRARY_BOOKS: { to: "/library/books", label: "Open the library", permission: "library.books.read" },
   INVENTORY_STOCK: { to: "/inventory/items", label: "Open inventory", permission: "inventory.items.read" }
@@ -83,11 +99,19 @@ function summaryItems(job: ImportView, money: (n: number) => string) {
   }
   if (s.openingBalances)
     items.push(
-      { label: "Previous dues billed", value: `${s.openingBalances.invoices} invoice(s), ${money(s.openingBalances.total)}` },
+      {
+        label: "Previous dues billed",
+        value: `${s.openingBalances.invoices} invoice(s), ${money(s.openingBalances.total)}`
+      },
       { label: "Balances as of", value: formatDate(s.openingBalances.asOfDate) }
     );
-  if (s.pastPayments) items.push({ label: "Past payments", value: `${s.pastPayments.recorded}, ${money(s.pastPayments.total)} (for reference only)` });
-  if (s.library) items.push({ label: "Library", value: `${s.library.books} new title(s), ${s.library.copies} cop(ies)` });
+  if (s.pastPayments)
+    items.push({
+      label: "Past payments",
+      value: `${s.pastPayments.recorded}, ${money(s.pastPayments.total)} (for reference only)`
+    });
+  if (s.library)
+    items.push({ label: "Library", value: `${s.library.books} new title(s), ${s.library.copies} cop(ies)` });
   if (s.openingStock)
     items.push(
       { label: "Opening stock", value: `${s.openingStock.items} item(s) worth ${money(s.openingStock.value)}` },
@@ -119,7 +143,12 @@ function InvitationsCard({ job }: { job: ImportView }) {
           : "The accounts were created without invitations. Send them when the school is ready."
       }
       actions={
-        <Button icon={<Mail />} variant={job.invitationsSentAt ? undefined : "primary"} loading={send.isPending} onClick={() => void go()}>
+        <Button
+          icon={<Mail />}
+          variant={job.invitationsSentAt ? undefined : "primary"}
+          loading={send.isPending}
+          onClick={() => void go()}
+        >
           {job.invitationsSentAt ? "Send again" : "Send invitations"}
         </Button>
       }
@@ -149,7 +178,9 @@ export function DoneStep({ job, canRun }: { job: ImportView; canRun: boolean }) 
         <Alert tone={job.failed ? "warning" : "success"} title="Import finished">
           {job.succeeded} {DONE_NOUN[job.type]}
           {job.skipped ? `; ${job.skipped} row(s) were already in the school and skipped` : ""}
-          {job.failed ? `; ${job.failed} row(s) failed. Fix them in the file and import it again: rows already in are skipped.` : "."}
+          {job.failed
+            ? `; ${job.failed} row(s) failed. Fix them in the file and import it again: rows already in are skipped.`
+            : "."}
           {job.finishedAt && <span className="muted"> Finished {formatDateTime(job.finishedAt)}.</span>}
         </Alert>
       )}

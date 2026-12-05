@@ -11,7 +11,10 @@ export function useFileNames(files: Pick<StoredFile, "ownerType" | "ownerId">[] 
   const { me, can } = useAuth();
   const canStudents = can("users.students.read");
   const studentIds = files.filter(f => f.ownerType === "STUDENT").map(f => f.ownerId);
-  const students = { allowed: canStudents, byId: useRecordsById<StudentRef>("/users/students", studentIds, { enabled: canStudents, idOf: r => r.id }) };
+  const students = {
+    allowed: canStudents,
+    byId: useRecordsById<StudentRef>("/users/students", studentIds, { enabled: canStudents, idOf: r => r.id })
+  };
   const staff = useStaffById(files.filter(f => f.ownerType === "STAFF").map(f => f.ownerId));
   return {
     owner: (f: Pick<StoredFile, "ownerType" | "ownerId" | "ownerName">): string | null => {
@@ -25,7 +28,11 @@ export function useFileNames(files: Pick<StoredFile, "ownerType" | "ownerId">[] 
       return s ? fullName(s.user) : null;
     },
     ownerLink: (f: Pick<StoredFile, "ownerType" | "ownerId">): string | null =>
-      f.ownerType === "STUDENT" && students.allowed ? `/users/students/${f.ownerId}?tab=documents` : f.ownerType === "STAFF" && staff.allowed ? `/users/staff/${f.ownerId}` : null,
+      f.ownerType === "STUDENT" && students.allowed
+        ? `/users/students/${f.ownerId}?tab=documents`
+        : f.ownerType === "STAFF" && staff.allowed
+          ? `/users/staff/${f.ownerId}`
+          : null,
     uploader: (f: Pick<StoredFile, "uploadedBy" | "uploadedByName">): string | null =>
       !f.uploadedBy ? null : f.uploadedBy === me?.account.id ? "You" : f.uploadedByName
   };

@@ -25,7 +25,16 @@ import {
 import { formatDateTime, monthLabel } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
 import { DeleteRecordButton } from "@/common/components/delete-record";
-import { deleteRun, downloadPayslip, finalizeRun, recalculateRun, RUNS_PATH, useRunPayslips, type PayrollRun, type Payslip } from "../api/payroll";
+import {
+  deleteRun,
+  downloadPayslip,
+  finalizeRun,
+  recalculateRun,
+  RUNS_PATH,
+  useRunPayslips,
+  type PayrollRun,
+  type Payslip
+} from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
 import "../../shared/hr.css";
 
@@ -49,10 +58,14 @@ export default function PayrollRunDetailPage() {
   const [showMissing, setShowMissing] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   /* Returned by the run and by recalculation only */
-  const [fromAction, setFromAction] = useState<Missing[] | null>((location.state as { withoutSalary?: Missing[] } | null)?.withoutSalary ?? null);
+  const [fromAction, setFromAction] = useState<Missing[] | null>(
+    (location.state as { withoutSalary?: Missing[] } | null)?.withoutSalary ?? null
+  );
 
   const recalc = useApiMutation(recalculateRun, { invalidate: [RUNS_PATH, "/hr/payslips"] });
-  const finalize = useApiMutation(finalizeRun, { invalidate: [RUNS_PATH, "/hr/payslips", "/hr/staff-attendance", "/hr/leave-requests"] });
+  const finalize = useApiMutation(finalizeRun, {
+    invalidate: [RUNS_PATH, "/hr/payslips", "/hr/staff-attendance", "/hr/leave-requests"]
+  });
 
   const r = run.data;
   const label = r ? (r.monthLabel ?? monthLabel(r.month)) : "";
@@ -112,19 +125,54 @@ export default function PayrollRunDetailPage() {
   const total = slips.meta?.total;
 
   const columns: Column<Payslip>[] = [
-    { key: "name", header: "Employee", render: s => <PersonCell name={s.employeeName} sub={s.designation ?? undefined} /> },
+    {
+      key: "name",
+      header: "Employee",
+      render: s => <PersonCell name={s.employeeName} sub={s.designation ?? undefined} />
+    },
     { key: "code", header: "Code", render: s => <span className="mono small">{s.employeeCode ?? "—"}</span> },
     { key: "paid", header: "Paid days", align: "right", render: s => <span className="hr-num">{s.paidDays}</span> },
     {
       key: "lop",
       header: "LOP days",
       align: "right",
-      render: s => (s.lopDays ? <strong className="hr-num" style={{ color: "var(--danger-text)" }}>{s.lopDays}</strong> : <span className="hr-num muted">0</span>)
+      render: s =>
+        s.lopDays ? (
+          <strong className="hr-num" style={{ color: "var(--danger-text)" }}>
+            {s.lopDays}
+          </strong>
+        ) : (
+          <span className="hr-num muted">0</span>
+        )
     },
-    { key: "gross", header: "Gross", align: "right", render: s => <span className="hr-num nowrap">{money(s.grossPay)}</span> },
-    { key: "deductions", header: "Deductions", align: "right", render: s => <span className="hr-num nowrap">{money(s.totalDeductions)}</span> },
-    { key: "net", header: "Net", align: "right", render: s => <strong className="hr-num nowrap">{money(s.netPay)}</strong> },
-    { key: "number", header: "Payslip no.", render: s => (s.payslipNumber ? <span className="mono small">{s.payslipNumber}</span> : <span className="muted small">On finalizing</span>) },
+    {
+      key: "gross",
+      header: "Gross",
+      align: "right",
+      render: s => <span className="hr-num nowrap">{money(s.grossPay)}</span>
+    },
+    {
+      key: "deductions",
+      header: "Deductions",
+      align: "right",
+      render: s => <span className="hr-num nowrap">{money(s.totalDeductions)}</span>
+    },
+    {
+      key: "net",
+      header: "Net",
+      align: "right",
+      render: s => <strong className="hr-num nowrap">{money(s.netPay)}</strong>
+    },
+    {
+      key: "number",
+      header: "Payslip no.",
+      render: s =>
+        s.payslipNumber ? (
+          <span className="mono small">{s.payslipNumber}</span>
+        ) : (
+          <span className="muted small">On finalizing</span>
+        )
+    },
     {
       key: "pdf",
       header: "",
@@ -132,7 +180,15 @@ export default function PayrollRunDetailPage() {
       width: 48,
       render: s => (
         <div className="row-actions" onClick={e => e.stopPropagation()}>
-          <Button size="sm" variant="ghost" icon={<FileDown />} loading={downloading === s.id} onClick={() => void pdf(s)} aria-label={`PDF payslip for ${s.employeeName}`} title="Download PDF" />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<FileDown />}
+            loading={downloading === s.id}
+            onClick={() => void pdf(s)}
+            aria-label={`PDF payslip for ${s.employeeName}`}
+            title="Download PDF"
+          />
         </div>
       )
     }
@@ -150,7 +206,8 @@ export default function PayrollRunDetailPage() {
   ) : (
     <>
       <span style={{ color: "var(--warning-text)" }}>
-        {missing.length} employee{missing.length === 1 ? " has" : "s have"} no salary and {missing.length === 1 ? "is" : "are"} left out.
+        {missing.length} employee{missing.length === 1 ? " has" : "s have"} no salary and{" "}
+        {missing.length === 1 ? "is" : "are"} left out.
       </span>{" "}
       <Button variant="link" size="sm" onClick={() => setShowMissing(true)}>
         See who
@@ -187,12 +244,23 @@ export default function PayrollRunDetailPage() {
                 />
               )}
               {draft && can("hr.payrollRuns.run") && (
-                <Button icon={<RefreshCw />} loading={recalc.isPending} disabled={finalize.isPending} onClick={doRecalc}>
+                <Button
+                  icon={<RefreshCw />}
+                  loading={recalc.isPending}
+                  disabled={finalize.isPending}
+                  onClick={doRecalc}
+                >
                   Recalculate
                 </Button>
               )}
               {draft && can("hr.payrollRuns.finalize") && (
-                <Button variant="primary" icon={<CheckCircle2 />} loading={finalize.isPending} disabled={recalc.isPending} onClick={() => void doFinalize()}>
+                <Button
+                  variant="primary"
+                  icon={<CheckCircle2 />}
+                  loading={finalize.isPending}
+                  disabled={recalc.isPending}
+                  onClick={() => void doFinalize()}
+                >
                   Finalize
                 </Button>
               )}
@@ -201,7 +269,12 @@ export default function PayrollRunDetailPage() {
           <StatTiles>
             <StatTile label="Employees" value={r?.employeeCount} hint="Payslips in this run" loading={!r} />
             <StatTile label="Total gross" value={r && money(r.totalGross)} hint="After loss of pay" loading={!r} />
-            <StatTile label="Total deductions" value={r && money(r.totalDeductions)} hint="PF, tax and other deductions" loading={!r} />
+            <StatTile
+              label="Total deductions"
+              value={r && money(r.totalDeductions)}
+              hint="PF, tax and other deductions"
+              loading={!r}
+            />
             <StatTile label="Total net" value={r && money(r.totalNet)} hint="To be paid" loading={!r} />
           </StatTiles>
           <div className="small muted hr-status-line">{statusLine}</div>
@@ -237,21 +310,35 @@ export default function PayrollRunDetailPage() {
             term ? (
               <EmptyState icon={<Users />} title="Nobody matches" />
             ) : (
-              <EmptyState icon={<Users />} title="No payslips in this run" message="Nobody had a salary effective on the 1st of the month. Add salaries, then recalculate." />
+              <EmptyState
+                icon={<Users />}
+                title="No payslips in this run"
+                message="Nobody had a salary effective on the 1st of the month. Add salaries, then recalculate."
+              />
             )
           }
         />
       </Card>
 
-      <Dialog open={showMissing} onClose={() => setShowMissing(false)} title="Left out: no salary" footer={<Button onClick={() => setShowMissing(false)}>Close</Button>}>
+      <Dialog
+        open={showMissing}
+        onClose={() => setShowMissing(false)}
+        title="Left out: no salary"
+        footer={<Button onClick={() => setShowMissing(false)}>Close</Button>}
+      >
         <div className="stack-sm">
-          <p className="muted">These active employees have no salary effective on the 1st of {label}. Add one, then recalculate.</p>
+          <p className="muted">
+            These active employees have no salary effective on the 1st of {label}. Add one, then recalculate.
+          </p>
           <ul className="stack-sm" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {(missing ?? []).map(m => (
               <li key={m.userId} className="row-between">
                 <span>{m.name}</span>
                 {can("hr.employeeSalaries.manage") && (
-                  <Link className="small" to={`/hr/employee-salaries?new=${m.userId}&name=${encodeURIComponent(m.name)}`}>
+                  <Link
+                    className="small"
+                    to={`/hr/employee-salaries?new=${m.userId}&name=${encodeURIComponent(m.name)}`}
+                  >
                     Add salary
                   </Link>
                 )}

@@ -18,7 +18,13 @@ import {
 } from "../../shared/utils/format";
 import { useAllHostels } from "../../hostels/api/hostels";
 import { ROOMS_PATH, type Room } from "../../rooms/api/rooms";
-import { createResource, updateResource, type Resource, type ResourceInput, type ResourcePatch } from "../api/resources";
+import {
+  createResource,
+  updateResource,
+  type Resource,
+  type ResourceInput,
+  type ResourcePatch
+} from "../api/resources";
 
 type Values = {
   resourceType: ResourceType | "";
@@ -32,7 +38,17 @@ type Values = {
   description: string;
 };
 
-const EMPTY: Values = { resourceType: "", hostelId: "", roomId: "", name: "", customType: "", capacity: "", monthlyFee: "", status: "AVAILABLE", description: "" };
+const EMPTY: Values = {
+  resourceType: "",
+  hostelId: "",
+  roomId: "",
+  name: "",
+  customType: "",
+  capacity: "",
+  monthlyFee: "",
+  status: "AVAILABLE",
+  description: ""
+};
 
 const TYPE_HINTS: Record<ResourceType, string> = {
   LOCKER: "In a room, or hostel-wide; one holder unless you say",
@@ -64,7 +80,17 @@ function fieldOf(err: unknown): string | null {
 }
 
 /* HO-03 drawer: add a resource (type first) or edit one (type, hostel and room are fixed) */
-export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boolean; resource: Resource | null; canEdit: boolean; onClose: () => void }) {
+export function ResourceDrawer({
+  open,
+  resource,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  resource: Resource | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const { can } = useAuth();
   const currency = useSchoolCurrency();
@@ -75,7 +101,11 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
   const { values, errors } = form;
   const type = values.resourceType;
   const isPlan = !!type && PLAN_TYPES.includes(type);
-  const rooms = useApiList<Room>(ROOMS_PATH, { hostelId: values.hostelId, limit: 100 }, { enabled: open && !resource && !!values.hostelId && !isPlan && can("hostel.rooms.read") });
+  const rooms = useApiList<Room>(
+    ROOMS_PATH,
+    { hostelId: values.hostelId, limit: 100 },
+    { enabled: open && !resource && !!values.hostelId && !isPlan && can("hostel.rooms.read") }
+  );
 
   /* Fill the form when the drawer opens or shows another resource, not when the same one refetches */
   const fill = useEffectEvent(() => form.reset(resource ? toValues(resource) : EMPTY));
@@ -91,7 +121,8 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
     if (name !== before.name) out.name = name;
     if (values.capacity.trim() !== before.capacity) out.capacity = Number(values.capacity);
     if (type === "CUSTOM" && values.customType.trim() !== before.customType) out.customType = values.customType.trim();
-    if (values.monthlyFee.trim() !== before.monthlyFee) out.monthlyFee = values.monthlyFee.trim() ? Number(values.monthlyFee) : 0;
+    if (values.monthlyFee.trim() !== before.monthlyFee)
+      out.monthlyFee = values.monthlyFee.trim() ? Number(values.monthlyFee) : 0;
     if (values.status !== before.status) out.status = values.status;
     if (values.description.trim() !== before.description) out.description = values.description.trim();
     return out;
@@ -105,8 +136,10 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
     if (type === "CUSTOM" && !values.customType.trim()) e.customType = "Say what it is, e.g. Bicycle stand";
     const cap = values.capacity.trim();
     if (!cap) {
-      if (resource || (type && !ROOM_ITEM_TYPES.includes(type))) e.capacity = "How many students may hold it on one day";
-    } else if (!Number.isInteger(Number(cap)) || Number(cap) < 1 || Number(cap) > 10000) e.capacity = "A whole number from 1 to 10,000";
+      if (resource || (type && !ROOM_ITEM_TYPES.includes(type)))
+        e.capacity = "How many students may hold it on one day";
+    } else if (!Number.isInteger(Number(cap)) || Number(cap) < 1 || Number(cap) > 10000)
+      e.capacity = "A whole number from 1 to 10,000";
     if (values.monthlyFee.trim()) {
       const fee = Number(values.monthlyFee);
       if (!Number.isFinite(fee) || fee < 0) e.monthlyFee = "0 or more";
@@ -133,17 +166,25 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
       onClose();
     };
     if (!resource) {
-      const body: ResourceInput = { hostelId: values.hostelId, resourceType: type as ResourceType, name: values.name.trim(), status: values.status };
+      const body: ResourceInput = {
+        hostelId: values.hostelId,
+        resourceType: type as ResourceType,
+        name: values.name.trim(),
+        status: values.status
+      };
       if (values.roomId && !isPlan) body.roomId = values.roomId;
       if (values.capacity.trim()) body.capacity = Number(values.capacity);
       if (type === "CUSTOM") body.customType = values.customType.trim();
       if (values.monthlyFee.trim()) body.monthlyFee = Number(values.monthlyFee);
       if (values.description.trim()) body.description = values.description.trim();
       create.mutate(body, { onSuccess: done, onError });
-    } else if (changes && Object.keys(changes).length) update.mutate({ id: resource.id, ...changes }, { onSuccess: done, onError });
+    } else if (changes && Object.keys(changes).length)
+      update.mutate({ id: resource.id, ...changes }, { onSuccess: done, onError });
   };
 
-  const place = resource ? `${resource.hostel.name} · ${resource.room ? `Room ${resource.room.roomNumber}` : "Hostel-wide"}` : undefined;
+  const place = resource
+    ? `${resource.hostel.name} · ${resource.room ? `Room ${resource.room.roomNumber}` : "Hostel-wide"}`
+    : undefined;
   const holdersLink = resource && can("hostel.resourceAssignments.read") && (
     <Link to={`/hostel/resource-assignments?resourceId=${resource.id}&phase=ALL`}>See who holds it</Link>
   );
@@ -177,7 +218,13 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="resource-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!changes && !Object.keys(changes).length}>
+          <Button
+            type="submit"
+            form="resource-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!changes && !Object.keys(changes).length}
+          >
             {resource ? "Save changes" : "Add resource"}
           </Button>
         </>
@@ -203,7 +250,11 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
                 form.set("resourceType", t);
                 if (PLAN_TYPES.includes(t)) form.set("roomId", "");
               }}
-              options={RESOURCE_TYPES.map(t => ({ value: t, label: RESOURCE_TYPE_LABELS[t], description: TYPE_HINTS[t] }))}
+              options={RESOURCE_TYPES.map(t => ({
+                value: t,
+                label: RESOURCE_TYPE_LABELS[t],
+                description: TYPE_HINTS[t]
+              }))}
               placeholder="What is it?"
               error={errors.resourceType}
             />
@@ -225,7 +276,11 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
                   label="Room"
                   value={values.roomId}
                   onChange={e => form.set("roomId", e.target.value)}
-                  options={(rooms.rows ?? []).map(r => ({ value: r.id, label: `Room ${r.roomNumber}`, description: r.roomType ?? undefined }))}
+                  options={(rooms.rows ?? []).map(r => ({
+                    value: r.id,
+                    label: `Room ${r.roomNumber}`,
+                    description: r.roomType ?? undefined
+                  }))}
                   placeholder="Hostel-wide"
                   disabled={!values.hostelId}
                   error={errors.roomId}
@@ -233,7 +288,11 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
                 />
               ) : (
                 <Field label="Room" hint="Plans are always hostel-wide">
-                  <div className="input" aria-disabled style={{ display: "flex", alignItems: "center", color: "var(--text-3)" }}>
+                  <div
+                    className="input"
+                    aria-disabled
+                    style={{ display: "flex", alignItems: "center", color: "var(--text-3)" }}
+                  >
                     Hostel-wide
                   </div>
                 </Field>
@@ -242,9 +301,21 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
           </>
         )}
         <div className="form-grid">
-          <TextInput label="Name" required maxLength={100} placeholder={isPlan ? "e.g. Vegetarian mess plan" : "e.g. Locker A-12"} {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            maxLength={100}
+            placeholder={isPlan ? "e.g. Vegetarian mess plan" : "e.g. Locker A-12"}
+            {...form.text("name")}
+          />
           {type === "CUSTOM" ? (
-            <TextInput label="What it is" required maxLength={50} placeholder="e.g. Bicycle stand" {...form.text("customType")} />
+            <TextInput
+              label="What it is"
+              required
+              maxLength={50}
+              placeholder="e.g. Bicycle stand"
+              {...form.text("customType")}
+            />
           ) : (
             <span />
           )}
@@ -254,15 +325,29 @@ export function ResourceDrawer({ open, resource, canEdit, onClose }: { open: boo
             inputMode="numeric"
             min={1}
             required={!!type && !ROOM_ITEM_TYPES.includes(type)}
-            hint={type && ROOM_ITEM_TYPES.includes(type) ? "Blank: one student" : "How many students may hold it on one day"}
+            hint={
+              type && ROOM_ITEM_TYPES.includes(type) ? "Blank: one student" : "How many students may hold it on one day"
+            }
             {...form.text("capacity")}
           />
-          <TextInput label={`Monthly fee (${currency})`} type="number" inputMode="decimal" min={0} step="0.01" hint="Stored for reference; not invoiced" {...form.text("monthlyFee")} />
+          <TextInput
+            label={`Monthly fee (${currency})`}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            hint="Stored for reference; not invoiced"
+            {...form.text("monthlyFee")}
+          />
         </div>
         <Field label="Status">
           <RadioGroup
             aria-label="Status"
-            options={RESOURCE_STATUSES.map(s => ({ value: s, label: RESOURCE_STATUS_LABELS[s], description: s === "AVAILABLE" ? "Can be given out" : "Current holders keep it; nobody new" }))}
+            options={RESOURCE_STATUSES.map(s => ({
+              value: s,
+              label: RESOURCE_STATUS_LABELS[s],
+              description: s === "AVAILABLE" ? "Can be given out" : "Current holders keep it; nobody new"
+            }))}
             value={values.status}
             onChange={v => form.set("status", v)}
           />

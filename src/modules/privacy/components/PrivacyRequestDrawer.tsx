@@ -48,7 +48,11 @@ export function PrivacyRequestDrawer({ studentId, onClose }: { studentId?: strin
     >
       <div className="stack">
         <Field label="What you ask for" required>
-          <RadioGroup value={type} onChange={setType} options={REQUEST_TYPES.map(t => ({ value: t.value, label: t.label, description: t.description }))} />
+          <RadioGroup
+            value={type}
+            onChange={setType}
+            options={REQUEST_TYPES.map(t => ({ value: t.value, label: t.label, description: t.description }))}
+          />
         </Field>
         <Field label="Details" required hint="For a correction: what is wrong and what it should say">
           <Textarea rows={6} maxLength={3000} value={details} onChange={e => setDetails(e.target.value)} />

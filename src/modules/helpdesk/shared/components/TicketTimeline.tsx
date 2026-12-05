@@ -10,7 +10,10 @@ export function TicketTimeline({ events, raiserName }: { events: TimelineEvent[]
     <ol className="hd-timeline">
       {events.map(e => (
         <li key={e.id}>
-          <span className={`hd-timeline-dot${e.isPublic === false ? "" : " is-public"}`} title={e.isPublic === false ? "Only handlers see this" : undefined} />
+          <span
+            className={`hd-timeline-dot${e.isPublic === false ? "" : " is-public"}`}
+            title={e.isPublic === false ? "Only handlers see this" : undefined}
+          />
           <span>
             <span>
               <strong>{actorName(e, raiserName)}</strong> · {eventText(e)}

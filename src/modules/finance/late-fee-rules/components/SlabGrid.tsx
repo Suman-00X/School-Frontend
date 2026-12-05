@@ -25,7 +25,8 @@ export function SlabGrid({
   message: string | null;
 }) {
   const from = fromDays(rows);
-  const set = (key: string, patch: Partial<SlabRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
+  const set = (key: string, patch: Partial<SlabRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
   return (
     <div className="grid-editor">
       <div className="grid-editor-head" style={{ gridTemplateColumns: COLS }}>
@@ -39,7 +40,15 @@ export function SlabGrid({
         const last = i === rows.length - 1;
         return (
           <div key={r.key} className="grid-editor-row" style={{ gridTemplateColumns: COLS }}>
-            <TextInput label="From day" aria-label={`Slab ${i + 1} starts on day`} value={from[i] === null ? "" : String(from[i])} placeholder="—" disabled readOnly error={undefined} />
+            <TextInput
+              label="From day"
+              aria-label={`Slab ${i + 1} starts on day`}
+              value={from[i] === null ? "" : String(from[i])}
+              placeholder="—"
+              disabled
+              readOnly
+              error={undefined}
+            />
             <TextInput
               label="To day"
               aria-label={`Slab ${i + 1} ends on day`}
@@ -49,7 +58,15 @@ export function SlabGrid({
               onChange={e => set(r.key, { toDay: e.target.value.replace(/\D/g, "") })}
               error={errors[`slabs.${i}.toDay`]}
             />
-            <Select label="Type" aria-label={`Slab ${i + 1} charge type`} required options={TYPE_OPTIONS} value={r.chargeType} onChange={e => set(r.key, { chargeType: e.target.value as ChargeType })} error={undefined} />
+            <Select
+              label="Type"
+              aria-label={`Slab ${i + 1} charge type`}
+              required
+              options={TYPE_OPTIONS}
+              value={r.chargeType}
+              onChange={e => set(r.key, { chargeType: e.target.value as ChargeType })}
+              error={undefined}
+            />
             <MoneyInput
               label="Amount"
               aria-label={`Slab ${i + 1} amount`}
@@ -80,14 +97,21 @@ export function SlabGrid({
             /* The open last slab gets an end so the new one can follow it */
             const lastRow = rows.at(-1);
             const lastFrom = from.at(-1);
-            const closed = lastRow && !lastRow.toDay && lastFrom ? rows.map(r => (r.key === lastRow.key ? { ...r, toDay: String(lastFrom + 29) } : r)) : rows;
+            const closed =
+              lastRow && !lastRow.toDay && lastFrom
+                ? rows.map(r => (r.key === lastRow.key ? { ...r, toDay: String(lastFrom + 29) } : r))
+                : rows;
             onChange([...closed, newSlab()]);
           }}
         >
           Add slab
         </Button>
       </div>
-      <div className={`grid-editor-message${message ? " field-error" : ""}`} role={message ? "alert" : undefined} title={message ?? undefined}>
+      <div
+        className={`grid-editor-message${message ? " field-error" : ""}`}
+        role={message ? "alert" : undefined}
+        title={message ?? undefined}
+      >
         {message ?? "Leave the last slab's “to day” empty for “and beyond”."}
       </div>
     </div>

@@ -4,5 +4,12 @@ import { LateFeeRulesPage } from "./pages/lazy";
 
 /* Inside Finance › Setup (side list) */
 export const routes: RouteObject[] = [
-  { path: "/finance/late-fee-rules", element: <RequirePermission permission="finance.lateFeeRules.read"><LateFeeRulesPage /></RequirePermission> }
+  {
+    path: "/finance/late-fee-rules",
+    element: (
+      <RequirePermission permission="finance.lateFeeRules.read">
+        <LateFeeRulesPage />
+      </RequirePermission>
+    )
+  }
 ];

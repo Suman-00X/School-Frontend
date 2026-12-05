@@ -22,7 +22,9 @@ export function LeaderboardTab() {
     for (const s of visible) if (s.class && !seen.has(s.classId)) seen.set(s.classId, s.class.className);
     return [...seen].map(([value, label]) => ({ value, label }));
   }, [visible]);
-  const sectionOptions = sections.options.filter(o => visible.some(s => s.id === o.value && (!params.classId || s.classId === params.classId)));
+  const sectionOptions = sections.options.filter(o =>
+    visible.some(s => s.id === o.value && (!params.classId || s.classId === params.classId))
+  );
 
   /* A section, else the whole class; nothing picked: the first section */
   const sectionId = params.sectionId || (!params.classId ? (sectionOptions[0]?.value ?? "") : "");
@@ -45,8 +47,25 @@ export function LeaderboardTab() {
         </div>
       )
     },
-    ...(wholeClass ? [{ key: "section", header: "Section", render: (r: LeaderboardRow) => <span className="nowrap">{r.sectionName ?? "—"}</span> }] : []),
-    { key: "net", header: "Net points", align: "right", render: r => <strong className={`bh-points ${r.net > 0 ? "is-up" : r.net < 0 ? "is-down" : ""}`}>{formatPoints(r.net)}</strong> },
+    ...(wholeClass
+      ? [
+          {
+            key: "section",
+            header: "Section",
+            render: (r: LeaderboardRow) => <span className="nowrap">{r.sectionName ?? "—"}</span>
+          }
+        ]
+      : []),
+    {
+      key: "net",
+      header: "Net points",
+      align: "right",
+      render: r => (
+        <strong className={`bh-points ${r.net > 0 ? "is-up" : r.net < 0 ? "is-down" : ""}`}>
+          {formatPoints(r.net)}
+        </strong>
+      )
+    },
     { key: "earned", header: "Earned", align: "right", render: r => r.earned },
     { key: "lost", header: "Lost", align: "right", render: r => r.lost },
     { key: "appreciations", header: "Appreciation", align: "right", render: r => r.appreciations },
@@ -56,10 +75,20 @@ export function LeaderboardTab() {
 
   return (
     <>
-      <PageIntro>Merit points this year: earned with appreciation, lost with concerns and incidents. Pick a class to compare all its sections.</PageIntro>
+      <PageIntro>
+        Merit points this year: earned with appreciation, lost with concerns and incidents. Pick a class to compare all
+        its sections.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
-          <Select label="Class" className="select-sm" value={params.classId} onChange={e => setParams({ classId: e.target.value, sectionId: "" })} options={classOptions} placeholder="Pick a class" />
+          <Select
+            label="Class"
+            className="select-sm"
+            value={params.classId}
+            onChange={e => setParams({ classId: e.target.value, sectionId: "" })}
+            options={classOptions}
+            placeholder="Pick a class"
+          />
           <Select
             label="Section"
             className="select-sm"
@@ -76,7 +105,17 @@ export function LeaderboardTab() {
           error={board.error}
           onRetry={() => void board.refetch()}
           columns={columns}
-          empty={<EmptyState icon={<Trophy />} title={query ? "No students" : "Pick a section"} message={query ? "No students are enrolled here this year." : "The leaderboard shows one section or one class at a time."} />}
+          empty={
+            <EmptyState
+              icon={<Trophy />}
+              title={query ? "No students" : "Pick a section"}
+              message={
+                query
+                  ? "No students are enrolled here this year."
+                  : "The leaderboard shows one section or one class at a time."
+              }
+            />
+          }
         />
       </Card>
     </>

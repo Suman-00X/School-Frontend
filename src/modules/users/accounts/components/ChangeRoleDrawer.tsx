@@ -57,8 +57,15 @@ export function ChangeRoleDrawer({ account, onClose }: { account: Account; onClo
         />
         <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
           <li>They are signed out of every device; their next sign-in has the new role's access.</li>
-          {fromTeacher && <li>A teacher must hand over their class, deputy and subject duties first. Their teaching history stays as it was.</li>}
-          {toTeacher && <li>A teacher profile is created from their employment details; their staff record and documents stay.</li>}
+          {fromTeacher && (
+            <li>
+              A teacher must hand over their class, deputy and subject duties first. Their teaching history stays as it
+              was.
+            </li>
+          )}
+          {toTeacher && (
+            <li>A teacher profile is created from their employment details; their staff record and documents stay.</li>
+          )}
           {!fromTeacher && !toTeacher && role && <li>Their staff profile stays as it is.</li>}
           <li>Operator roles and module ownership they hold are not changed; review them on the Access tab.</li>
         </ul>

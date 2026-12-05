@@ -32,7 +32,8 @@ export const ASSIGNMENTS_PATH = "/finance/plan-assignments";
 export const MAX_INSTALLMENTS = 24;
 
 export const createPlan = (body: PlanInput) => api.post<InstallmentPlan>(PLANS_PATH, body);
-export const updatePlan = ({ id, ...body }: PlanChanges & { id: string }) => api.patch<InstallmentPlan>(`${PLANS_PATH}/${id}`, body);
+export const updatePlan = ({ id, ...body }: PlanChanges & { id: string }) =>
+  api.patch<InstallmentPlan>(`${PLANS_PATH}/${id}`, body);
 export const removePlan = (id: string) => api.delete<unknown>(`${PLANS_PATH}/${id}`);
 
 /* "4 installments" */
@@ -83,7 +84,8 @@ export type AssignResult = {
 };
 
 /* installmentPlanId null: back to each fee structure's default plan */
-export const assignPlan = (body: ApiBody<"/finance/plan-assignments", "post">) => api.post<AssignResult>(ASSIGNMENTS_PATH, body);
+export const assignPlan = (body: ApiBody<"/finance/plan-assignments", "post">) =>
+  api.post<AssignResult>(ASSIGNMENTS_PATH, body);
 
 /* Exactly one scope (the API checks it; the type says it too) */
 export type BulkScope = { sectionId: string } | { classId: string } | { studentIds: string[] };

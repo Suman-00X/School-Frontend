@@ -3,13 +3,29 @@ import { Pencil, UserCog } from "lucide-react";
 import type { Account } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
-import { Alert, Button, ButtonLink, DescriptionList, Drawer, ErrorState, Skeleton, StatusBadge, useToast, type DLItem } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  DescriptionList,
+  Drawer,
+  ErrorState,
+  Skeleton,
+  StatusBadge,
+  useToast,
+  type DLItem
+} from "@/common/ui";
 import { formatDate, formatDateTime, formatMoney, fullName, enumLabel } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
 import { EraseButton } from "@/modules/privacy";
 import { nestedFieldMap, passwordSetText, patchFrom } from "@/modules/users/shared";
 import { updateParent, useParent, type Parent } from "../api/parents";
-import { PARENT_PROFILE_KEYS, PARENT_PROFILE_TEXT_KEYS, parentProfileFrom, validateParentProfile } from "../utils/profile";
+import {
+  PARENT_PROFILE_KEYS,
+  PARENT_PROFILE_TEXT_KEYS,
+  parentProfileFrom,
+  validateParentProfile
+} from "../utils/profile";
 import { ParentProfileFields } from "./ParentProfileFields";
 
 /* PE-04 detail: contact, profile, account, children (gap). Viewing and editing are two drawers
@@ -43,7 +59,12 @@ function ParentDrawerFor({ parentId, onClose }: { parentId: string | null; onClo
           )}
           <InviteButton userIds={p ? [p.userId] : []} names={p ? { [p.userId]: fullName(p.user) } : {}} />
           <SlipsButton userIds={p ? [p.userId] : []} label="Print slip" />
-          <EraseButton subjectType="PARENT" subjectId={p?.id ?? ""} name={p ? fullName(p.user) : ""} backTo="/users/parents" />
+          <EraseButton
+            subjectType="PARENT"
+            subjectId={p?.id ?? ""}
+            name={p ? fullName(p.user) : ""}
+            backTo="/users/parents"
+          />
           {can("users.parents.update") && (
             <Button variant="primary" icon={<Pencil />} disabled={!p} onClick={() => setEditing(true)}>
               Edit
@@ -52,7 +73,11 @@ function ParentDrawerFor({ parentId, onClose }: { parentId: string | null; onClo
         </>
       }
     >
-      {parent.error ? <ErrorState error={parent.error} onRetry={() => void parent.refetch()} /> : <ParentDetails parent={p} />}
+      {parent.error ? (
+        <ErrorState error={parent.error} onRetry={() => void parent.refetch()} />
+      ) : (
+        <ParentDetails parent={p} />
+      )}
     </Drawer>
   );
 }
@@ -71,7 +96,10 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
     { label: "Gender", value: a ? enumLabel(a.gender) : wait("40%") },
     { label: "Date of birth", value: a ? formatDate(a.dob) : wait("50%") },
     { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : wait() },
-    { label: "Password set", value: a ? passwordSetText(a, "Not yet (invite them or print a slip)", formatDateTime) : wait() },
+    {
+      label: "Password set",
+      value: a ? passwordSetText(a, "Not yet (invite them or print a slip)", formatDateTime) : wait()
+    },
     { label: "Address", value: a ? a.address : wait("80%"), wide: true }
   ];
   return (
@@ -81,7 +109,11 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
         items={[
           { label: "Email", value: p ? p.user.email : wait() },
           { label: "Mobile number", value: p ? p.user.phone : wait("50%") },
-          { label: "Username", value: p ? p.user.username && <span className="mono">{p.user.username}</span> : wait("50%"), hidden: !!p && !p.user.username }
+          {
+            label: "Username",
+            value: p ? p.user.username && <span className="mono">{p.user.username}</span> : wait("50%"),
+            hidden: !!p && !p.user.username
+          }
         ]}
       />
       {/* Occupation, income and notes: the office and management only (users.parents.readSensitive) */}
@@ -91,7 +123,10 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
           <DescriptionList
             items={[
               { label: "Occupation", value: p ? p.occupation : wait("50%") },
-              { label: "Annual income", value: p ? (p.annualIncome != null ? formatMoney(p.annualIncome, currency) : null) : wait("40%") },
+              {
+                label: "Annual income",
+                value: p ? (p.annualIncome != null ? formatMoney(p.annualIncome, currency) : null) : wait("40%")
+              },
               { label: "Notes", value: p ? p.description : wait("80%"), wide: true }
             ]}
           />
@@ -105,8 +140,8 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
       )}
       <div className="section-title">Children</div>
       <Alert tone="info">
-        The API can't list a parent's children yet: links are readable only from each student's profile (Parents tab). Needs{" "}
-        <span className="mono">GET /users/parents/:parentId/students</span>.
+        The API can't list a parent's children yet: links are readable only from each student's profile (Parents tab).
+        Needs <span className="mono">GET /users/parents/:parentId/students</span>.
       </Alert>
     </div>
   );
@@ -129,7 +164,12 @@ function EditParentDrawer({ parent, onClose }: { parent: Parent; onClose: () => 
     if (!Object.keys(body).length) return onClose();
     const { annualIncome, ...text } = body;
     save.mutate(
-      { parentId: parent.id, version: parent.updatedAt, ...text, ...(annualIncome !== undefined && { annualIncome: Number(annualIncome) }) },
+      {
+        parentId: parent.id,
+        version: parent.updatedAt,
+        ...text,
+        ...(annualIncome !== undefined && { annualIncome: Number(annualIncome) })
+      },
       {
         onSuccess: res => {
           toast.success(res.message);

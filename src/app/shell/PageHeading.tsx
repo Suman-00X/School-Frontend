@@ -30,7 +30,13 @@ export function PageHeading({ fallback, mainRef }: { fallback: string; mainRef: 
         const stand = main.querySelector<HTMLElement>("[data-shell-h1]");
         const focused = document.activeElement;
         const target = own ?? stand;
-        if (target && focused !== target && (wantFocus.current ? focused === main || focused === document.body || focused === stand : own && focused === stand)) {
+        if (
+          target &&
+          focused !== target &&
+          (wantFocus.current
+            ? focused === main || focused === document.body || focused === stand
+            : own && focused === stand)
+        ) {
           if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
           target.focus({ preventScroll: true });
           wantFocus.current = false;
@@ -60,7 +66,8 @@ export function PageHeading({ fallback, mainRef }: { fallback: string; mainRef: 
     const frame = requestAnimationFrame(() => {
       const focused = document.activeElement;
       /* The new page focused a field itself, or a dialog is open: leave it */
-      if (focused && main.contains(focused) && focused.matches("input, textarea, select, [contenteditable='true']")) return;
+      if (focused && main.contains(focused) && focused.matches("input, textarea, select, [contenteditable='true']"))
+        return;
       if (document.querySelector('[aria-modal="true"]')) return;
       const target = document.querySelector<HTMLElement>(".content h1:not([data-shell-h1]), .header h1");
       /* No heading yet: hold focus on the content area until it appears */

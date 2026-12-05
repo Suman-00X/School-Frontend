@@ -4,7 +4,19 @@ import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, Kpi, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  Kpi,
+  Select,
+  SkeletonBlock,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDateTime, plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
@@ -43,7 +55,15 @@ type View = { kind: "section" | "teacher"; id: string };
 
 /* AC-07b step 3: a draft run. Its summary and problems, a preview of any section's or
    teacher's week as the draft would leave it, and Try another / Apply / Discard. */
-export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: string; onOpenRun: (runId: string) => void; onEditRules: (request: ClassRequest) => void }) {
+export function ClassDraftView({
+  runId,
+  onOpenRun,
+  onEditRules
+}: {
+  runId: string;
+  onOpenRun: (runId: string) => void;
+  onEditRules: (request: ClassRequest) => void;
+}) {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const toast = useToast();
@@ -64,7 +84,11 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
       (r?.result?.sectionIds ?? [])
         .map(id => {
           const s = sections.byId.get(id);
-          return { value: id, label: s ? sectionTitle(s) : (r?.report.unplaced.find(u => u.sectionId === id)?.sectionName ?? "Section"), order: s?.class?.classOrder ?? 0 };
+          return {
+            value: id,
+            label: s ? sectionTitle(s) : (r?.report.unplaced.find(u => u.sectionId === id)?.sectionName ?? "Section"),
+            order: s?.class?.classOrder ?? 0
+          };
         })
         .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label)),
     [r, sections.byId]
@@ -76,7 +100,13 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
     const ids = new Set((r?.result?.placements ?? []).map(p => p.teacherId));
     const named = new Map(teachers.options.map(o => [o.value, o]));
     return [...ids]
-      .map(id => named.get(id) ?? { value: id, label: r?.report.unplaced.find(u => u.teacherId === id)?.teacherName ?? "Teacher" })
+      .map(
+        id =>
+          named.get(id) ?? {
+            value: id,
+            label: r?.report.unplaced.find(u => u.teacherId === id)?.teacherName ?? "Teacher"
+          }
+      )
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [r, teachers.options]);
 
@@ -114,14 +144,19 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
       message: (
         <div className="stack-sm">
           <p>{what}</p>
-          {missing > 0 && <p>{plural(missing, "period")} could not be placed: add them by hand on Timetables afterwards.</p>}
+          {missing > 0 && (
+            <p>{plural(missing, "period")} could not be placed: add them by hand on Timetables afterwards.</p>
+          )}
         </div>
       ),
       confirmLabel: missing ? "Apply anyway" : "Apply",
       tone: "primary"
     });
     if (!ok) return;
-    apply.mutate({ runId: r.id, allowIncomplete: missing > 0 || undefined }, { onSuccess: res => toast.success(res.message), onError: fail });
+    apply.mutate(
+      { runId: r.id, allowIncomplete: missing > 0 || undefined },
+      { onSuccess: res => toast.success(res.message), onError: fail }
+    );
   };
 
   const askDiscard = async () => {
@@ -161,19 +196,34 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
           </span>
         }
         subtitle={`Generated ${formatDateTime(r.createdAt)} · ${replace ? "Plans the whole week again" : "Keeps the lessons already placed"} · seed ${r.seed}${
-          r.appliedAt ? ` · applied ${formatDateTime(r.appliedAt)}` : r.discardedAt ? ` · discarded ${formatDateTime(r.discardedAt)}` : ""
+          r.appliedAt
+            ? ` · applied ${formatDateTime(r.appliedAt)}`
+            : r.discardedAt
+              ? ` · discarded ${formatDateTime(r.discardedAt)}`
+              : ""
         }`}
       >
         <div className="kpis">
-          <Kpi label="Periods placed" value={`${score.placedPeriods} / ${score.requiredPeriods}`} hint={missing ? `${missing} left to place by hand` : "Complete"} />
-          <Kpi label="Lessons added" value={changes.add} hint={replace ? `${changes.remove} current removed` : `${changes.keep} already there stay`} />
+          <Kpi
+            label="Periods placed"
+            value={`${score.placedPeriods} / ${score.requiredPeriods}`}
+            hint={missing ? `${missing} left to place by hand` : "Complete"}
+          />
+          <Kpi
+            label="Lessons added"
+            value={changes.add}
+            hint={replace ? `${changes.remove} current removed` : `${changes.keep} already there stay`}
+          />
           <Kpi label="Penalty" value={Math.round(score.cost * 10) / 10} hint="Soft rules missed; lower is better" />
           <Kpi label="Search" value={seconds(stats.elapsedMs)} hint={`${plural(stats.attempts, "fresh start")}`} />
         </div>
       </Card>
 
       {(issues.length > 0 || unplaced.length > 0) && (
-        <Card title={unplaced.length ? "Not placed" : "Problems"} subtitle={unplaced.length ? "What the draft could not fit, and why" : undefined}>
+        <Card
+          title={unplaced.length ? "Not placed" : "Problems"}
+          subtitle={unplaced.length ? "What the draft could not fit, and why" : undefined}
+        >
           <div className="stack">
             {unplaced.length > 0 && (
               <ul className="sch-unplaced">
@@ -219,7 +269,11 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
           <span className="tt-toolbar-note">{g && `${plural(lessons, "lesson")} · ${added} new`}</span>
         </div>
         {!view ? (
-          <EmptyState icon={<CalendarDays />} title="Pick a section or a teacher" message="Their week appears here as the draft would leave it." />
+          <EmptyState
+            icon={<CalendarDays />}
+            title="Pick a section or a teacher"
+            message="Their week appears here as the draft would leave it."
+          />
         ) : grid.error ? (
           <ErrorState error={grid.error} onRetry={() => void grid.refetch()} />
         ) : !g ? (
@@ -232,7 +286,11 @@ export function ClassDraftView({ runId, onOpenRun, onEditRules }: { runId: strin
               grid={g as unknown as TimetableGridData}
               show={view.kind === "section" ? "teacher" : "section"}
               slotClassName={slotClass}
-              aria-label={view.kind === "section" ? `Draft timetable of ${sectionGrid.data?.section.name ?? "the section"}` : "Draft teacher timetable"}
+              aria-label={
+                view.kind === "section"
+                  ? `Draft timetable of ${sectionGrid.data?.section.name ?? "the section"}`
+                  : "Draft teacher timetable"
+              }
             />
             <div className="sch-legend">
               {LEGEND.filter(l => view.kind === "teacher" || l.status !== "other").map(l => (

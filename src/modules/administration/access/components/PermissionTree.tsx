@@ -51,7 +51,12 @@ export function PermissionTree({
               {r.permissions.map(p => (
                 <div key={p.key} className="perm-item">
                   <label className="check">
-                    <input type="checkbox" checked={selected.has(p.key)} disabled={disabled} onChange={e => toggle([p.key], e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={selected.has(p.key)}
+                      disabled={disabled}
+                      onChange={e => toggle([p.key], e.target.checked)}
+                    />
                     <span>
                       {p.label}
                       <span className="perm-key">{p.key}</span>

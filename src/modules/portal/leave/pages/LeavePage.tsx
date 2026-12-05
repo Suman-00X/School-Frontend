@@ -3,9 +3,30 @@ import { CalendarPlus, Plane } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Page, PageHeader, StatusBadge, Tabs, Textarea, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  Page,
+  PageHeader,
+  StatusBadge,
+  Tabs,
+  Textarea,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
-import { ON_LEAVE_PATH, STUDENT_LEAVES_PATH, leaveDates, leaveDays, reasonLabel, type StudentLeave } from "@/modules/academics";
+import {
+  ON_LEAVE_PATH,
+  STUDENT_LEAVES_PATH,
+  leaveDates,
+  leaveDays,
+  reasonLabel,
+  type StudentLeave
+} from "@/modules/academics";
 import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
@@ -23,10 +44,20 @@ const TABS = [
 /* What the school said, or why it was withdrawn */
 const outcome = (r: StudentLeave) => {
   if (r.status === "PENDING") return <span className="muted">Waiting for the class teacher</span>;
-  if (r.status === "CANCELLED") return <span className="muted">Cancelled on {formatDate(r.cancelledAt)}{r.cancelReason ? `: ${r.cancelReason}` : ""}</span>;
+  if (r.status === "CANCELLED")
+    return (
+      <span className="muted">
+        Cancelled on {formatDate(r.cancelledAt)}
+        {r.cancelReason ? `: ${r.cancelReason}` : ""}
+      </span>
+    );
   return (
     <span>
-      {r.decider && <span className="muted">{fullName(r.decider)}, {formatDate(r.decidedAt)}</span>}
+      {r.decider && (
+        <span className="muted">
+          {fullName(r.decider)}, {formatDate(r.decidedAt)}
+        </span>
+      )}
       {r.decisionNote && <span style={{ display: "block" }}>{r.decisionNote}</span>}
     </span>
   );
@@ -43,7 +74,11 @@ export default function LeavePage() {
   const canCancel = can("portal.leaveRequests.cancel") && !readOnly;
   const { params, setParams, setPage } = useListParams({ status: "" });
   const path = leavePath(student.id);
-  const list = useApiList<StudentLeave>(path, { status: params.status || undefined, page: params.page, limit: params.limit }, { academicYearId });
+  const list = useApiList<StudentLeave>(
+    path,
+    { status: params.status || undefined, page: params.page, limit: params.limit },
+    { academicYearId }
+  );
   const [applying, setApplying] = useState(false);
   const [cancelling, setCancelling] = useState<StudentLeave | null>(null);
   const [reason, setReason] = useState("");
@@ -81,20 +116,33 @@ export default function LeavePage() {
         </span>
       )
     },
-    { key: "days", header: "School days", align: "right", render: r => <span className="nowrap">{leaveDays(r.days)}</span> },
+    {
+      key: "days",
+      header: "School days",
+      align: "right",
+      render: r => <span className="nowrap">{leaveDays(r.days)}</span>
+    },
     {
       key: "reason",
       header: "Reason",
       render: r => (
         <span style={{ display: "flex", flexDirection: "column", gap: 2, maxWidth: 300 }}>
           <span>{reasonLabel(r.reasonCategory)}</span>
-          <span className="small muted" title={r.reason} style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <span
+            className="small muted"
+            title={r.reason}
+            style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+          >
             {r.reason}
           </span>
         </span>
       )
     },
-    { key: "status", header: "Status", render: r => <StatusBadge status={r.status} label={r.status === "REJECTED" ? "Not approved" : undefined} /> },
+    {
+      key: "status",
+      header: "Status",
+      render: r => <StatusBadge status={r.status} label={r.status === "REJECTED" ? "Not approved" : undefined} />
+    },
     { key: "outcome", header: "From the school", render: outcome },
     {
       key: "actions",
@@ -140,15 +188,32 @@ export default function LeavePage() {
             empty={
               <EmptyState
                 icon={<Plane />}
-                title={params.status ? "No requests here" : readOnly && year ? `No leave requests in ${year.yearName}` : "No leave requests this year"}
-                message={canApply ? "When your child will miss school, apply here: the class teacher approves it and the absence is excused." : "Leave your parents apply for shows here."}
+                title={
+                  params.status
+                    ? "No requests here"
+                    : readOnly && year
+                      ? `No leave requests in ${year.yearName}`
+                      : "No leave requests this year"
+                }
+                message={
+                  canApply
+                    ? "When your child will miss school, apply here: the class teacher approves it and the absence is excused."
+                    : "Leave your parents apply for shows here."
+                }
               />
             }
           />
         </Card>
       )}
 
-      {canApply && <ApplyLeaveDrawer studentId={student.id} childName={studentFullName(student)} open={applying} onClose={() => setApplying(false)} />}
+      {canApply && (
+        <ApplyLeaveDrawer
+          studentId={student.id}
+          childName={studentFullName(student)}
+          open={applying}
+          onClose={() => setApplying(false)}
+        />
+      )}
 
       <Dialog
         open={!!cancelling}
@@ -165,8 +230,19 @@ export default function LeavePage() {
         }
       >
         <div className="stack-sm">
-          <p>{cancelling?.status === "APPROVED" ? "The class teacher is told that your child will be in school after all." : "The request is withdrawn before the class teacher decides."}</p>
-          <Textarea label="Reason" rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} hint="Optional" />
+          <p>
+            {cancelling?.status === "APPROVED"
+              ? "The class teacher is told that your child will be in school after all."
+              : "The request is withdrawn before the class teacher decides."}
+          </p>
+          <Textarea
+            label="Reason"
+            rows={3}
+            maxLength={500}
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            hint="Optional"
+          />
         </div>
       </Dialog>
     </Page>

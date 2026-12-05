@@ -23,7 +23,8 @@ export const SECTIONS_PATH = "/academics/sections";
 export const createSection = (body: SectionInput) => api.post<SavedSection>(SECTIONS_PATH, body);
 
 /* All or nothing, at most 200 */
-export const createSections = (sections: SectionInput[]) => api.post<SavedSection[]>(`${SECTIONS_PATH}/bulk`, { sections });
+export const createSections = (sections: SectionInput[]) =>
+  api.post<SavedSection[]>(`${SECTIONS_PATH}/bulk`, { sections });
 
 /* Only a section nothing uses yet (409 names what does); its subjects go with it */
 export const deleteSection = (id: string) => api.delete<null>(`${SECTIONS_PATH}/${id}`);
@@ -48,6 +49,10 @@ export function useTeacherOptions() {
     const t = byId.get(ref.id);
     return t ? `${t.user.firstName} ${t.user.lastName} (${t.employeeCode})` : ref.employeeCode;
   };
-  const options = (list.rows ?? []).map(t => ({ value: t.id, label: `${t.user.firstName} ${t.user.lastName}`, description: t.employeeCode }));
+  const options = (list.rows ?? []).map(t => ({
+    value: t.id,
+    label: `${t.user.firstName} ${t.user.lastName}`,
+    description: t.employeeCode
+  }));
   return { enabled, options, label, isLoading: list.isLoading };
 }

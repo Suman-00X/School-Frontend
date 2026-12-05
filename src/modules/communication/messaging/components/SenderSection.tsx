@@ -4,17 +4,27 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
 import { Alert, Button, Card, Field, PasswordInput, RadioGroup, TextInput, useToast } from "@/common/ui";
-import { MESSAGING_PATH, driverNote, updateMessagingSettings, type MessagingSettings, type MessagingSettingsChanges } from "../api/messaging";
+import {
+  MESSAGING_PATH,
+  driverNote,
+  updateMessagingSettings,
+  type MessagingSettings,
+  type MessagingSettingsChanges
+} from "../api/messaging";
 
 const SCHOOL_NAME_MAX = 30;
 
 /* Only what changed; "" clears (sent as null) */
-function changed<T extends Record<string, string | boolean>>(before: T, now: T): Partial<Record<keyof T, string | boolean | null>> {
+function changed<T extends Record<string, string | boolean>>(
+  before: T,
+  now: T
+): Partial<Record<keyof T, string | boolean | null>> {
   const out: Partial<Record<keyof T, string | boolean | null>> = {};
   for (const key of Object.keys(now) as (keyof T)[]) {
     const a = before[key];
     const b = now[key];
-    if (typeof b === "string" ? b.trim() !== String(a ?? "").trim() : b !== a) out[key] = typeof b === "string" ? b.trim() || null : b;
+    if (typeof b === "string" ? b.trim() !== String(a ?? "").trim() : b !== a)
+      out[key] = typeof b === "string" ? b.trim() || null : b;
   }
   return out;
 }
@@ -94,7 +104,12 @@ function SenderCard({
 
 /* SMS: the platform's sender, or the school's own DLT header and principal entity id */
 function SmsCard({ s, editable }: { s: MessagingSettings["sms"]; editable: boolean }) {
-  const initial = { ownSender: s.ownSender, senderId: s.senderId ?? "", entityId: s.entityId ?? "", schoolName: s.schoolName ?? "" };
+  const initial = {
+    ownSender: s.ownSender,
+    senderId: s.senderId ?? "",
+    entityId: s.entityId ?? "",
+    schoolName: s.schoolName ?? ""
+  };
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useSave("sms", setErrors);
@@ -104,7 +119,8 @@ function SmsCard({ s, editable }: { s: MessagingSettings["sms"]; editable: boole
   const submit = () => {
     const e: Record<string, string> = {};
     if (v.ownSender && !v.senderId.trim()) e.senderId = "is required for the school's own sender";
-    else if (v.senderId.trim() && !/^[A-Za-z0-9]{3,11}$/.test(v.senderId.trim())) e.senderId = "must be the registered header (usually 6 letters)";
+    else if (v.senderId.trim() && !/^[A-Za-z0-9]{3,11}$/.test(v.senderId.trim()))
+      e.senderId = "must be the registered header (usually 6 letters)";
     if (v.ownSender && !v.entityId.trim()) e.entityId = "is required for the school's own sender";
     else if (v.entityId.trim() && !/^\d{10,25}$/.test(v.entityId.trim())) e.entityId = "must be the DLT id (digits)";
     if (v.schoolName.trim() && v.schoolName.trim().length < 2) e.schoolName = "needs at least 2 characters";
@@ -132,8 +148,16 @@ function SmsCard({ s, editable }: { s: MessagingSettings["sms"]; editable: boole
           value={v.ownSender ? "own" : "platform"}
           onChange={x => set("ownSender", x === "own")}
           options={[
-            { value: "platform", label: "The platform's sender", description: `Its ${platform} and its registered templates. Nothing to register.` },
-            { value: "own", label: "The school's own sender", description: "Your DLT header and principal entity id; register each template under Templates." }
+            {
+              value: "platform",
+              label: "The platform's sender",
+              description: `Its ${platform} and its registered templates. Nothing to register.`
+            },
+            {
+              value: "own",
+              label: "The school's own sender",
+              description: "Your DLT header and principal entity id; register each template under Templates."
+            }
           ]}
         />
       </Field>
@@ -192,7 +216,8 @@ function WhatsAppCard({ w, editable }: { w: MessagingSettings["whatsapp"]; edita
   const submit = () => {
     const e: Record<string, string> = {};
     if (v.ownNumber && !v.phoneNumberId.trim()) e.phoneNumberId = "is required for the school's own number";
-    else if (v.phoneNumberId.trim() && !/^\d{5,25}$/.test(v.phoneNumberId.trim())) e.phoneNumberId = "must be the phone number id (digits)";
+    else if (v.phoneNumberId.trim() && !/^\d{5,25}$/.test(v.phoneNumberId.trim()))
+      e.phoneNumberId = "must be the phone number id (digits)";
     if (v.ownNumber && !w.accessTokenSet && !token.trim()) e.accessToken = "is required for the school's own number";
     else if (token.trim() && token.trim().length < 20) e.accessToken = "looks too short for an access token";
     if (Object.keys(e).length) return setErrors(e);
@@ -221,9 +246,15 @@ function WhatsAppCard({ w, editable }: { w: MessagingSettings["whatsapp"]; edita
             {
               value: "platform",
               label: "The platform's number",
-              description: w.platform.phoneNumberId ? "Its WhatsApp Business number and approved templates." : "Not set up by the platform yet."
+              description: w.platform.phoneNumberId
+                ? "Its WhatsApp Business number and approved templates."
+                : "Not set up by the platform yet."
             },
-            { value: "own", label: "The school's own number", description: "Your WhatsApp Business number; add each approved template's name under Templates." }
+            {
+              value: "own",
+              label: "The school's own number",
+              description: "Your WhatsApp Business number; add each approved template's name under Templates."
+            }
           ]}
         />
       </Field>

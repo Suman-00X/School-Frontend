@@ -49,11 +49,17 @@ const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const key = name => (IDENTIFIER.test(name) ? name : JSON.stringify(name));
 const pad = depth => "  ".repeat(depth);
 const comment = (text, depth) =>
-  text ? `${pad(depth)}/** ${String(text).replace(/\*\//g, "*\\/").replace(/\s*\n\s*/g, " ")} */\n` : "";
+  text
+    ? `${pad(depth)}/** ${String(text)
+        .replace(/\*\//g, "*\\/")
+        .replace(/\s*\n\s*/g, " ")} */\n`
+    : "";
 const union = parts => {
   const unique = [...new Set(parts)];
   if (unique.includes("unknown")) return "unknown";
-  return unique.length === 1 ? unique[0] : unique.map(p => (/[&|]/.test(p) && !p.startsWith("(") ? `(${p})` : p)).join(" | ");
+  return unique.length === 1
+    ? unique[0]
+    : unique.map(p => (/[&|]/.test(p) && !p.startsWith("(") ? `(${p})` : p)).join(" | ");
 };
 const literal = value => JSON.stringify(value);
 
@@ -120,7 +126,8 @@ const objectType = (schema, depth) => {
     ([name, property]) =>
       `${comment(property?.description, depth + 1)}${pad(depth + 1)}${key(name)}${required.has(name) ? "" : "?"}: ${typeOf(property, depth + 1)};`
   );
-  const record = extra && extra !== false ? `{ [key: string]: ${typeOf(extra === true ? {} : extra, depth + 1)} }` : null;
+  const record =
+    extra && extra !== false ? `{ [key: string]: ${typeOf(extra === true ? {} : extra, depth + 1)} }` : null;
   if (!lines.length) return record ?? "{ [key: string]: unknown }";
   const shape = `{\n${lines.join("\n")}\n${pad(depth)}}`;
   return record ? `${shape} & ${record}` : shape;

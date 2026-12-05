@@ -18,16 +18,21 @@ async function request<T>(method: string, path: string, { body, query }: { body?
     const error = toApiError(res, json);
     /* A session that ends mid-way (expired, signed out elsewhere). Not the sign-in itself, nor
        the check of who is signed in: there being nobody yet is not an ending. */
-    if (res.status === 401 && !path.startsWith("/auth/login") && path !== "/auth/totp/enrolment" && path !== "/auth/me") consoleSession.ended(error.message);
+    if (res.status === 401 && !path.startsWith("/auth/login") && path !== "/auth/totp/enrolment" && path !== "/auth/me")
+      consoleSession.ended(error.message);
     throw error;
   }
-  return { data: json?.data as T, meta: json?.meta as (ListMeta & Record<string, unknown>) | undefined, message: (json?.message as string | undefined) ?? "" };
+  return {
+    data: json?.data as T,
+    meta: json?.meta as (ListMeta & Record<string, unknown>) | undefined,
+    message: (json?.message as string | undefined) ?? ""
+  };
 }
 
 export const platformApi = {
-  get: <T,>(path: string, query?: Query) => request<T>("GET", path, { query }),
-  post: <T,>(path: string, body?: unknown) => request<T>("POST", path, { body }),
-  put: <T,>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
-  patch: <T,>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
-  delete: <T,>(path: string) => request<T>("DELETE", path)
+  get: <T>(path: string, query?: Query) => request<T>("GET", path, { query }),
+  post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
+  put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
+  patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
+  delete: <T>(path: string) => request<T>("DELETE", path)
 };

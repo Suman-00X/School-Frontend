@@ -49,7 +49,10 @@ export function OverviewTab({ student: s }: { student: Student }) {
           <DescriptionList
             items={[
               { label: "Section", value: placement ? placement.section.name : <Skeleton width="60%" /> },
-              { label: "Roll number", value: placement ? <span className="mono">{placement.rollNumber}</span> : <Skeleton width="40%" /> }
+              {
+                label: "Roll number",
+                value: placement ? <span className="mono">{placement.rollNumber}</span> : <Skeleton width="40%" />
+              }
             ]}
           />
         ) : (
@@ -69,8 +72,18 @@ export function OverviewTab({ student: s }: { student: Student }) {
                 { label: "Status", value: a ? <StatusBadge status={a.status} /> : <Skeleton width="50%" /> },
                 { label: "Gender", value: a ? enumLabel(a.gender) : <Skeleton width="50%" /> },
                 { label: "Date of birth", value: a ? formatDate(a.dob) : <Skeleton width="50%" /> },
-                { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : <Skeleton width="60%" /> },
-                { label: "Password set", value: a ? passwordSetText(a, "Not yet (send an invitation or print a slip)", formatDateTime) : <Skeleton width="60%" /> },
+                {
+                  label: "Last sign-in",
+                  value: a ? a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never" : <Skeleton width="60%" />
+                },
+                {
+                  label: "Password set",
+                  value: a ? (
+                    passwordSetText(a, "Not yet (send an invitation or print a slip)", formatDateTime)
+                  ) : (
+                    <Skeleton width="60%" />
+                  )
+                },
                 { label: "Address", value: a ? a.address : <Skeleton width="70%" /> }
               ]}
             />

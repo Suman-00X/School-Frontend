@@ -52,13 +52,25 @@ export function SectionPickers({
   );
 }
 
-export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionId: string; page: number; onPageChange: (page: number) => void }) {
+export function SectionRosterTable({
+  sectionId,
+  page,
+  onPageChange
+}: {
+  sectionId: string;
+  page: number;
+  onPageChange: (page: number) => void;
+}) {
   const roster = useRoster(sectionId, page);
 
   if (!sectionId)
     return (
       <div className="table-empty">
-        <EmptyState icon={<Layers />} title="Choose a class and section" message="The roster shows who is enrolled in the section this year." />
+        <EmptyState
+          icon={<Layers />}
+          title="Choose a class and section"
+          message="The roster shows who is enrolled in the section this year."
+        />
       </div>
     );
   return (
@@ -72,7 +84,12 @@ export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionI
       onPageChange={onPageChange}
       rowHref={e => `/users/students/${e.studentId}`}
       columns={[
-        { key: "rollNumber", header: "Roll no.", width: 110, render: e => <span className="mono">{e.rollNumber}</span> },
+        {
+          key: "rollNumber",
+          header: "Roll no.",
+          width: 110,
+          render: e => <span className="mono">{e.rollNumber}</span>
+        },
         {
           key: "student",
           primary: true,
@@ -87,7 +104,13 @@ export function SectionRosterTable({ sectionId, page, onPageChange }: { sectionI
         { key: "admissionType", header: "Admission", render: e => <Badge>{enumLabel(e.admissionType)}</Badge> },
         { key: "status", header: "Status", render: e => <StatusBadge status={e.status} /> }
       ]}
-      empty={<EmptyState icon={<Layers />} title="No students in this section" message="Nobody is enrolled in it for this year." />}
+      empty={
+        <EmptyState
+          icon={<Layers />}
+          title="No students in this section"
+          message="Nobody is enrolled in it for this year."
+        />
+      }
     />
   );
 }

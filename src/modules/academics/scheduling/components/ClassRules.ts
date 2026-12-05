@@ -18,8 +18,20 @@ export type SubjectRow = {
 };
 
 export type AwayRow = { key: string; weekday: string; periodNumbers: string[] };
-export type TeacherRow = { key: string; teacherId: string; maxPerDay: string; maxConsecutive: string; unavailable: AwayRow[] };
-export type ClosedRow = { key: string; weekday: string; periodNumbers: string[]; sectionIds: string[]; classIds?: string[] };
+export type TeacherRow = {
+  key: string;
+  teacherId: string;
+  maxPerDay: string;
+  maxConsecutive: string;
+  unavailable: AwayRow[];
+};
+export type ClosedRow = {
+  key: string;
+  weekday: string;
+  periodNumbers: string[];
+  sectionIds: string[];
+  classIds?: string[];
+};
 
 export type ClassRules = {
   /* [] = every section of the year */
@@ -66,9 +78,24 @@ export const EMPTY_RULES: ClassRules = {
   seed: ""
 };
 
-export const newSubjectRow = (): SubjectRow => ({ key: rowKey(), subjectId: "", sectionIds: [], doublePeriods: "", maxPerDay: "", preferredPeriods: [], avoidPeriods: [], room: "" });
+export const newSubjectRow = (): SubjectRow => ({
+  key: rowKey(),
+  subjectId: "",
+  sectionIds: [],
+  doublePeriods: "",
+  maxPerDay: "",
+  preferredPeriods: [],
+  avoidPeriods: [],
+  room: ""
+});
 export const newAwayRow = (): AwayRow => ({ key: rowKey(), weekday: "", periodNumbers: [] });
-export const newTeacherRow = (): TeacherRow => ({ key: rowKey(), teacherId: "", maxPerDay: "", maxConsecutive: "", unavailable: [newAwayRow()] });
+export const newTeacherRow = (): TeacherRow => ({
+  key: rowKey(),
+  teacherId: "",
+  maxPerDay: "",
+  maxConsecutive: "",
+  unavailable: [newAwayRow()]
+});
 export const newClosedRow = (): ClosedRow => ({ key: rowKey(), weekday: "", periodNumbers: [], sectionIds: [] });
 
 const str = (n: number | undefined) => (n === undefined || n === null ? "" : String(n));
@@ -102,7 +129,11 @@ export function rulesFrom(request: ClassRequest): ClassRules {
       teacherId: t.teacherId,
       maxPerDay: str(t.maxPerDay),
       maxConsecutive: str(t.maxConsecutive),
-      unavailable: (t.unavailable ?? []).map(u => ({ key: rowKey(), weekday: String(u.weekday), periodNumbers: strs(u.periodNumbers) }))
+      unavailable: (t.unavailable ?? []).map(u => ({
+        key: rowKey(),
+        weekday: String(u.weekday),
+        periodNumbers: strs(u.periodNumbers)
+      }))
     })),
     closed: (request.closedPeriods ?? []).map(c => ({
       key: rowKey(),
@@ -144,12 +175,19 @@ export function requestFrom(rules: ClassRules): ClassRequest {
       teacherId: t.teacherId,
       maxPerDay: num(t.maxPerDay),
       maxConsecutive: num(t.maxConsecutive),
-      unavailable: t.unavailable.filter(u => u.weekday).map(u => ({ weekday: Number(u.weekday), periodNumbers: nums(u.periodNumbers) }))
+      unavailable: t.unavailable
+        .filter(u => u.weekday)
+        .map(u => ({ weekday: Number(u.weekday), periodNumbers: nums(u.periodNumbers) }))
     }));
   if (teachers.length) body.teachers = teachers;
   const closed = rules.closed
     .filter(c => c.weekday)
-    .map(c => ({ weekday: Number(c.weekday), periodNumbers: nums(c.periodNumbers), sectionIds: list(c.sectionIds), classIds: list(c.classIds) }));
+    .map(c => ({
+      weekday: Number(c.weekday),
+      periodNumbers: nums(c.periodNumbers),
+      sectionIds: list(c.sectionIds),
+      classIds: list(c.classIds)
+    }));
   if (closed.length) body.closedPeriods = closed;
   if (rules.pinned.length) body.pinned = rules.pinned;
   const weights: Partial<Record<WeightKey, number>> = {};
@@ -164,7 +202,8 @@ export function requestFrom(rules: ClassRules): ClassRequest {
 /* Problems the form can see before sending, keyed like "subjects.<rowKey>.subjectId" */
 export function validateRules(rules: ClassRules): Record<string, string> {
   const e: Record<string, string> = {};
-  const whole = (s: string, min: number, max: number) => s.trim() === "" || (Number.isInteger(Number(s)) && Number(s) >= min && Number(s) <= max);
+  const whole = (s: string, min: number, max: number) =>
+    s.trim() === "" || (Number.isInteger(Number(s)) && Number(s) >= min && Number(s) <= max);
   for (const s of rules.subjects) {
     if (!s.subjectId) e[`subjects.${s.key}.subjectId`] = "Pick the subject";
     const both = s.preferredPeriods.filter(p => s.avoidPeriods.includes(p));
@@ -176,7 +215,8 @@ export function validateRules(rules: ClassRules): Record<string, string> {
     if (!t.teacherId) e[`teachers.${t.key}.teacherId`] = "Pick the teacher";
     else if (seen.has(t.teacherId)) e[`teachers.${t.key}.teacherId`] = "This teacher already has rules above";
     seen.add(t.teacherId);
-    for (const u of t.unavailable) if (!u.weekday && u.periodNumbers.length) e[`teachers.${t.key}.${u.key}.weekday`] = "Pick the day";
+    for (const u of t.unavailable)
+      if (!u.weekday && u.periodNumbers.length) e[`teachers.${t.key}.${u.key}.weekday`] = "Pick the day";
   }
   for (const c of rules.closed) if (!c.weekday) e[`closed.${c.key}.weekday`] = "Pick the day";
   const inRange = (s: string) => s.trim() === "" || (Number(s) >= 0 && Number(s) <= 100);
@@ -187,4 +227,8 @@ export function validateRules(rules: ClassRules): Record<string, string> {
 }
 
 export const ruleCount = (rules: ClassRules) =>
-  rules.subjects.length + rules.teachers.length + rules.closed.length + (rules.teacherMaxPerDay ? 1 : 0) + (rules.teacherMaxConsecutive ? 1 : 0);
+  rules.subjects.length +
+  rules.teachers.length +
+  rules.closed.length +
+  (rules.teacherMaxPerDay ? 1 : 0) +
+  (rules.teacherMaxConsecutive ? 1 : 0);

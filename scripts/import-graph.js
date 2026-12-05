@@ -21,7 +21,11 @@ const DYNAMIC = /\bimport\(\s*["']([^"']+)["']\s*\)/g;
 const typeOnly = names => {
   const list = names.trim();
   if (!/^\{[^}]*\}$/.test(list)) return false;
-  const parts = list.slice(1, -1).split(",").map(n => n.trim()).filter(Boolean);
+  const parts = list
+    .slice(1, -1)
+    .split(",")
+    .map(n => n.trim())
+    .filter(Boolean);
   return parts.length > 0 && parts.every(n => n.startsWith("type "));
 };
 

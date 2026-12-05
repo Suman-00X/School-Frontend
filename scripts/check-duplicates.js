@@ -19,7 +19,9 @@ const HOMES = {
   useMoney: "common/hooks/useMoney.ts"
 };
 
-const DEFINITION = new RegExp(`^(?:export\\s+)?(?:async\\s+)?(?:const|let|function)\\s+(${Object.keys(HOMES).join("|")})\\b`);
+const DEFINITION = new RegExp(
+  `^(?:export\\s+)?(?:async\\s+)?(?:const|let|function)\\s+(${Object.keys(HOMES).join("|")})\\b`
+);
 
 const files = [];
 (function walk(dir) {

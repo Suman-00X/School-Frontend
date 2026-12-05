@@ -5,7 +5,19 @@ import { useEffect, useState } from "react";
 import { FileBadge, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useDebounce, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, PageIntro, SearchInput, Select, Tabs, useTabParam, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  SearchInput,
+  Select,
+  Tabs,
+  useTabParam,
+  type Column
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { CERTIFICATES_PATH, TYPE_ORDER, TYPE_SHORT, type Certificate } from "../api/certificates";
 import { CertificateDialog, CertificateStatus } from "../components/CertificateDialog";
@@ -76,10 +88,17 @@ function IssuedCertificates() {
 
   return (
     <>
-      <PageIntro actions={issueButton}>Certificates issued to students, newest first. Open one to view, print or cancel it.</PageIntro>
+      <PageIntro actions={issueButton}>
+        Certificates issued to students, newest first. Open one to view, print or cancel it.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
-          <SearchInput placeholder="Student, admission or certificate number" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search" />
+          <SearchInput
+            placeholder="Student, admission or certificate number"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            aria-label="Search"
+          />
           <Select
             label="Certificate"
             className="select-sm"
@@ -112,9 +131,18 @@ function IssuedCertificates() {
           columns={columns}
           empty={
             filtered ? (
-              <EmptyState icon={<FileBadge />} title="No certificates match" message="Try another name, number or filter." />
+              <EmptyState
+                icon={<FileBadge />}
+                title="No certificates match"
+                message="Try another name, number or filter."
+              />
             ) : (
-              <EmptyState icon={<FileBadge />} title="No certificates yet" message="Bonafide, character and transfer certificates you issue are listed here." actions={issueButton} />
+              <EmptyState
+                icon={<FileBadge />}
+                title="No certificates yet"
+                message="Bonafide, character and transfer certificates you issue are listed here."
+                actions={issueButton}
+              />
             )
           }
         />

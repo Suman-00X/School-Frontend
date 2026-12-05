@@ -5,7 +5,20 @@ import { FlaskConical, Layers, Plus, Scale, Sigma } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, Select, Tabs, useTabParam, type TabItem } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageHeader,
+  Select,
+  Tabs,
+  useTabParam,
+  type TabItem
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { SCHEMES_PATH, type AssessmentScheme } from "../api/assessmentSchemes";
 import { GRADE_SCALES_PATH, bandSummary, passFrom, type GradeScale } from "../api/gradeScales";
@@ -58,15 +71,57 @@ export default function GradingPage() {
 
   return (
     <Page>
-      <PageHeader title="Grading" subtitle={tab === "schemes" ? `${SUBTITLES.schemes} ${year ? `Showing ${year.yearName}.` : ""}` : SUBTITLES[tab]} actions={action} />
+      <PageHeader
+        title="Grading"
+        subtitle={
+          tab === "schemes" ? `${SUBTITLES.schemes} ${year ? `Showing ${year.yearName}.` : ""}` : SUBTITLES[tab]
+        }
+        actions={action}
+      />
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
-      {tab === "scales" && <ScalesTab onOpen={s => setScale({ scale: s })} onCreate={canScales ? () => setScale({ scale: null }) : undefined} />}
-      {tab === "policies" && <PoliciesTab onOpen={p => setPolicy({ policy: p })} onCreate={canPolicies ? () => setPolicy({ policy: null }) : undefined} />}
+      {tab === "scales" && (
+        <ScalesTab
+          onOpen={s => setScale({ scale: s })}
+          onCreate={canScales ? () => setScale({ scale: null }) : undefined}
+        />
+      )}
+      {tab === "policies" && (
+        <PoliciesTab
+          onOpen={p => setPolicy({ policy: p })}
+          onCreate={canPolicies ? () => setPolicy({ policy: null }) : undefined}
+        />
+      )}
       {tab === "assignments" && <PolicyAssignments canManage={canPolicies} />}
-      {tab === "schemes" && <SchemesTab onOpen={s => setScheme({ scheme: s })} onCreate={canSchemes ? () => setScheme({ scheme: null }) : undefined} />}
-      {scale && <GradeScaleDrawer key={scale.scale?.id ?? "new"} scale={scale.scale} canManage={canScales} onClose={() => setScale(null)} />}
-      {policy && <PolicyDrawer key={policy.policy?.id ?? "new"} policy={policy.policy} canManage={canPolicies} onClose={() => setPolicy(null)} />}
-      {scheme && <SchemeDrawer key={scheme.scheme?.id ?? "new"} scheme={scheme.scheme} canManage={canSchemes} onClose={() => setScheme(null)} />}
+      {tab === "schemes" && (
+        <SchemesTab
+          onOpen={s => setScheme({ scheme: s })}
+          onCreate={canSchemes ? () => setScheme({ scheme: null }) : undefined}
+        />
+      )}
+      {scale && (
+        <GradeScaleDrawer
+          key={scale.scale?.id ?? "new"}
+          scale={scale.scale}
+          canManage={canScales}
+          onClose={() => setScale(null)}
+        />
+      )}
+      {policy && (
+        <PolicyDrawer
+          key={policy.policy?.id ?? "new"}
+          policy={policy.policy}
+          canManage={canPolicies}
+          onClose={() => setPolicy(null)}
+        />
+      )}
+      {scheme && (
+        <SchemeDrawer
+          key={scheme.scheme?.id ?? "new"}
+          scheme={scheme.scheme}
+          canManage={canSchemes}
+          onClose={() => setScheme(null)}
+        />
+      )}
     </Page>
   );
 }
@@ -122,7 +177,16 @@ function ScalesTab({ onOpen, onCreate }: { onOpen: (s: GradeScale) => void; onCr
               return p === null ? <span className="muted">Every grade passes</span> : `${p}%`;
             }
           },
-          { key: "points", header: "Grade points", render: s => (s.bands.some(b => b.gradePoint !== null && b.gradePoint !== undefined) ? `Up to ${Math.max(...s.bands.map(b => b.gradePoint ?? 0))}` : <span className="muted">None</span>) }
+          {
+            key: "points",
+            header: "Grade points",
+            render: s =>
+              s.bands.some(b => b.gradePoint !== null && b.gradePoint !== undefined) ? (
+                `Up to ${Math.max(...s.bands.map(b => b.gradePoint ?? 0))}`
+              ) : (
+                <span className="muted">None</span>
+              )
+          }
         ]}
       />
     </Card>
@@ -136,11 +200,21 @@ function PoliciesTab({ onOpen, onCreate }: { onOpen: (p: ResultPolicy) => void; 
   const { can } = useAuth();
   const canPreview = can("academics.reportCards.preview");
   const { params, setParam, setPage } = useListParams({ mode: "" });
-  const list = useApiList<ResultPolicy>(RESULT_POLICIES_PATH, { page: params.page, limit: params.limit, gradingMode: params.mode || undefined });
+  const list = useApiList<ResultPolicy>(RESULT_POLICIES_PATH, {
+    page: params.page,
+    limit: params.limit,
+    gradingMode: params.mode || undefined
+  });
   return (
     <Card flush>
       <div className="filter-bar">
-        <Select label="Results show" options={GRADING_MODES.map(m => ({ value: m.value, label: m.label }))} value={params.mode} placeholder="Any" onChange={e => setParam("mode", e.target.value)} />
+        <Select
+          label="Results show"
+          options={GRADING_MODES.map(m => ({ value: m.value, label: m.label }))}
+          value={params.mode}
+          placeholder="Any"
+          onChange={e => setParam("mode", e.target.value)}
+        />
       </div>
       <DataTable
         rows={list.rows}
@@ -154,8 +228,14 @@ function PoliciesTab({ onOpen, onCreate }: { onOpen: (p: ResultPolicy) => void; 
         empty={
           <EmptyState
             icon={<Layers />}
-            title={params.mode ? `No ${gradingModeLabel(params.mode).toLowerCase()} policies` : "No result policies yet"}
-            message={params.mode ? undefined : "Results follow the built-in standard rules until you create a policy and make it the school default."}
+            title={
+              params.mode ? `No ${gradingModeLabel(params.mode).toLowerCase()} policies` : "No result policies yet"
+            }
+            message={
+              params.mode
+                ? undefined
+                : "Results follow the built-in standard rules until you create a policy and make it the school default."
+            }
             actions={
               onCreate &&
               !params.mode && (
@@ -180,16 +260,38 @@ function PoliciesTab({ onOpen, onCreate }: { onOpen: (p: ResultPolicy) => void; 
               </div>
             )
           },
-          { key: "mode", header: "Results show", render: p => <Badge>{p.gradingMode === "GPA" ? `GPA (${p.gpaScale}-point)` : gradingModeLabel(p.gradingMode)}</Badge> },
+          {
+            key: "mode",
+            header: "Results show",
+            render: p => (
+              <Badge>{p.gradingMode === "GPA" ? `GPA (${p.gpaScale}-point)` : gradingModeLabel(p.gradingMode)}</Badge>
+            )
+          },
           {
             key: "pass",
             header: "Pass marks",
             render: p =>
-              [p.subjectMinPercent !== null && `${p.subjectMinPercent}% a subject`, p.overallMinPercent !== null && `${p.overallMinPercent}% overall`].filter(Boolean).join(", ") || (
-                <span className="muted">{p.usePaperPassMarks ? "Paper pass marks" : "—"}</span>
+              [
+                p.subjectMinPercent !== null && `${p.subjectMinPercent}% a subject`,
+                p.overallMinPercent !== null && `${p.overallMinPercent}% overall`
+              ]
+                .filter(Boolean)
+                .join(", ") || <span className="muted">{p.usePaperPassMarks ? "Paper pass marks" : "—"}</span>
+          },
+          {
+            key: "ranking",
+            header: "Ranks",
+            render: p =>
+              p.rankingMethod === "NONE" ? (
+                <span className="muted">No ranks</span>
+              ) : p.rankScope === "BOTH" ? (
+                "Section and class"
+              ) : p.rankScope === "CLASS" ? (
+                "Class"
+              ) : (
+                "Section"
               )
           },
-          { key: "ranking", header: "Ranks", render: p => (p.rankingMethod === "NONE" ? <span className="muted">No ranks</span> : p.rankScope === "BOTH" ? "Section and class" : p.rankScope === "CLASS" ? "Class" : "Section") },
           ...(canPreview
             ? [
                 {
@@ -260,10 +362,27 @@ function SchemesTab({ onOpen, onCreate }: { onOpen: (s: AssessmentScheme) => voi
           {
             key: "exams",
             header: "Weights",
-            render: s => [...s.exams.map(e => `${e.exam?.examName ?? "Exam"} ${e.weight}%`), ...(s.buckets ?? []).map(b => `${b.name} ${b.weight}%`)].join(" + ")
+            render: s =>
+              [
+                ...s.exams.map(e => `${e.exam?.examName ?? "Exam"} ${e.weight}%`),
+                ...(s.buckets ?? []).map(b => `${b.name} ${b.weight}%`)
+              ].join(" + ")
           },
-          { key: "policy", header: "Policy", render: s => s.policy?.name ?? <span className="muted">Class or school default</span> },
-          { key: "published", header: "Results", render: s => (s.resultsPublishedAt ? <Badge tone="success">Published {formatDate(s.resultsPublishedAt)}</Badge> : <span className="muted">Not published</span>) }
+          {
+            key: "policy",
+            header: "Policy",
+            render: s => s.policy?.name ?? <span className="muted">Class or school default</span>
+          },
+          {
+            key: "published",
+            header: "Results",
+            render: s =>
+              s.resultsPublishedAt ? (
+                <Badge tone="success">Published {formatDate(s.resultsPublishedAt)}</Badge>
+              ) : (
+                <span className="muted">Not published</span>
+              )
+          }
         ]}
       />
     </Card>

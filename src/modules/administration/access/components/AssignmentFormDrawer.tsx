@@ -36,12 +36,22 @@ export function AssignmentFormDrawer({
   return open ? <FormDrawer kind={kind} onClose={onClose} prefill={prefill} /> : null;
 }
 
-function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose: () => void; prefill: AssignmentPrefill }) {
+function FormDrawer({
+  kind,
+  onClose,
+  prefill
+}: {
+  kind: AssignmentKind;
+  onClose: () => void;
+  prefill: AssignmentPrefill;
+}) {
   const toast = useToast();
   const { can } = useAuth();
   const create = useCreateAssignment();
   const { modules } = useManagedModules();
-  const prefRole = useOperatorRole(kind === "OPERATOR" && prefill.operatorRoleId && !prefill.module ? prefill.operatorRoleId : null);
+  const prefRole = useOperatorRole(
+    kind === "OPERATOR" && prefill.operatorRoleId && !prefill.module ? prefill.operatorRoleId : null
+  );
 
   const form = useForm<Values>({
     module: prefill.module ?? "",
@@ -65,9 +75,15 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
   });
   useEffect(() => pickOnlyModule(), [modules]);
 
-  const roles = useOperatorRoles({ module: values.module as AccessModule, limit: 100 }, kind === "OPERATOR" && !!values.module);
+  const roles = useOperatorRoles(
+    { module: values.module as AccessModule, limit: 100 },
+    kind === "OPERATOR" && !!values.module
+  );
   /* Owners can't list employees: offer the people already working in the module */
-  const inModule = useAssignments({ module: values.module as AccessModule, limit: 100 }, !!values.module && !can("users.staff.read"));
+  const inModule = useAssignments(
+    { module: values.module as AccessModule, limit: 100 },
+    !!values.module && !can("users.staff.read")
+  );
   const known = usePeopleFrom(inModule.rows);
 
   const prefPerson = usePersonById(prefill.userId, known);
@@ -84,7 +100,8 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
     if (!values.module) errors.module = "is required";
     if (kind === "OPERATOR" && !values.operatorRoleId) errors.operatorRoleId = "is required";
     if (!chosen) errors.userId = "pick a person";
-    if (values.validFrom && values.validTo && values.validTo < values.validFrom) errors.validTo = "cannot be before the start date";
+    if (values.validFrom && values.validTo && values.validTo < values.validFrom)
+      errors.validTo = "cannot be before the start date";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       form.setFormError(null);
@@ -146,7 +163,15 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
           <Select
             label="Operator role"
             required
-            placeholder={!values.module ? "Choose a module first" : roles.isLoading ? "Loading roles…" : roleOptions.length ? "Choose a role" : "This module has no roles yet"}
+            placeholder={
+              !values.module
+                ? "Choose a module first"
+                : roles.isLoading
+                  ? "Loading roles…"
+                  : roleOptions.length
+                    ? "Choose a role"
+                    : "This module has no roles yet"
+            }
             options={roleOptions}
             disabled={!values.module || !roleOptions.length}
             {...form.text("operatorRoleId")}
@@ -167,9 +192,21 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
         />
         <div className="form-grid">
           <TextInput label="From" type="date" hint="Blank: from today" {...form.text("validFrom")} />
-          <TextInput label="Until" type="date" hint="Inclusive. Blank: no end date" min={values.validFrom > todayIso() ? values.validFrom : todayIso()} {...form.text("validTo")} />
+          <TextInput
+            label="Until"
+            type="date"
+            hint="Inclusive. Blank: no end date"
+            min={values.validFrom > todayIso() ? values.validFrom : todayIso()}
+            {...form.text("validTo")}
+          />
         </div>
-        <Textarea label="Note" rows={2} maxLength={500} placeholder="e.g. Covering the front desk this term" {...form.text("note")} />
+        <Textarea
+          label="Note"
+          rows={2}
+          maxLength={500}
+          placeholder="e.g. Covering the front desk this term"
+          {...form.text("note")}
+        />
       </form>
     </Drawer>
   );

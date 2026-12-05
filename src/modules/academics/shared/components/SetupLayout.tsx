@@ -14,7 +14,12 @@ export function SetupLayout() {
       <SideNavLayout
         groups={[
           /* A page of its own, first and shown as a heading: its tabs hold each section's subjects and teachers, and each teacher's */
-          { label: "Curriculum", to: P.curriculum, hidden: !canAny("academics.sectionSubjects.read", "academics.teacherAssignments.read"), items: [] },
+          {
+            label: "Curriculum",
+            to: P.curriculum,
+            hidden: !canAny("academics.sectionSubjects.read", "academics.teacherAssignments.read"),
+            items: []
+          },
           {
             label: "School structure",
             items: [
@@ -36,12 +41,20 @@ export function SetupLayout() {
             items: [
               { label: "Roll numbers", to: P.rollNumbers, hidden: !can("academics.enrollments.readPolicy") },
               { label: "Attendance", to: P.attendancePolicy, hidden: !can("academics.attendance.read") },
-              { label: "Exam eligibility", to: P.examEligibility, hidden: !can("academics.examEligibility.readPolicy") },
+              {
+                label: "Exam eligibility",
+                to: P.examEligibility,
+                hidden: !can("academics.examEligibility.readPolicy")
+              },
               { label: "Subject codes", to: P.subjectCodes, hidden: !can("academics.subjectCodes.read") },
               {
                 label: "Grading",
                 to: P.grading,
-                hidden: !canAny("academics.gradeScales.read", "academics.resultPolicies.read", "academics.assessmentSchemes.read")
+                hidden: !canAny(
+                  "academics.gradeScales.read",
+                  "academics.resultPolicies.read",
+                  "academics.assessmentSchemes.read"
+                )
               },
               { label: "NEP 2020", to: P.nepPolicy, hidden: !can("academics.nepPolicy.read") }
             ]

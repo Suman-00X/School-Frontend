@@ -13,7 +13,12 @@ export function MovementDetailDrawer({ movement: m, onClose }: { movement: Movem
   const { can } = useAuth();
   const money = useMoney({ missingAsZero: true });
   return (
-    <Drawer open={!!m} onClose={onClose} title={m ? m.movementNumber : ""} subtitle={m && <MovementTypeBadge type={m.type} />}>
+    <Drawer
+      open={!!m}
+      onClose={onClose}
+      title={m ? m.movementNumber : ""}
+      subtitle={m && <MovementTypeBadge type={m.type} />}
+    >
       {m && (
         <div className="stack">
           <DescriptionList

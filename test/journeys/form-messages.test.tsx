@@ -8,7 +8,16 @@ const tomorrow = () => new Date(Date.now() + 2 * 86_400_000).toISOString().slice
 
 function openDialog() {
   const onSubmit = vi.fn(() => Promise.resolve());
-  const view = renderScreen(<ReasonDialog open onClose={() => {}} title="Cancel invoice" confirmLabel="Cancel invoice" withDate onSubmit={onSubmit} />);
+  const view = renderScreen(
+    <ReasonDialog
+      open
+      onClose={() => {}}
+      title="Cancel invoice"
+      confirmLabel="Cancel invoice"
+      withDate
+      onSubmit={onSubmit}
+    />
+  );
   return { ...view, onSubmit };
 }
 

@@ -56,7 +56,14 @@ export type Duty = CoverPlan & {
   absentTeacher: Ref;
 };
 
-export type CoverCounts = { periods: number; needed: number; substitute: number; activity: number; leisure: number; notNeeded: number };
+export type CoverCounts = {
+  periods: number;
+  needed: number;
+  substitute: number;
+  activity: number;
+  leisure: number;
+  notNeeded: number;
+};
 
 export type DayPlan = {
   date: string;
@@ -84,7 +91,13 @@ export type Candidate = {
   coversThatDay: number;
   current: boolean;
 };
-export type Candidates = { date: string; timetableSlotId: string; lesson: CoverItem; teachers: Candidate[]; subjects: SubjectRef[] };
+export type Candidates = {
+  date: string;
+  timetableSlotId: string;
+  lesson: CoverItem;
+  teachers: Candidate[];
+  subjects: SubjectRef[];
+};
 
 export type AssignInput = ApiBody<"/academics/substitutions", "put">;
 export const SUBSTITUTIONS_PATH = "/academics/substitutions";

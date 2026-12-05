@@ -26,7 +26,13 @@ function items(m: SignInMethods, own: boolean) {
       label: "Email and password",
       value: (
         <Method on={m.methods.emailPassword}>
-          {m.email ? (m.hasPassword ? m.email : `${m.email} · ${noPassword}`) : family ? "No email (not needed)" : "No email"}
+          {m.email
+            ? m.hasPassword
+              ? m.email
+              : `${m.email} · ${noPassword}`
+            : family
+              ? "No email (not needed)"
+              : "No email"}
         </Method>
       )
     },
@@ -58,7 +64,15 @@ function items(m: SignInMethods, own: boolean) {
 
 /* AUD-013: the ways an account can sign in (email, username, mobile code), and why a student
    can't when their own sign-in is off. No userId: "How you sign in" for the person signed in. */
-export function SignInMethodsCard({ userId, title, actions }: { userId?: string; title?: string; actions?: ReactNode }) {
+export function SignInMethodsCard({
+  userId,
+  title,
+  actions
+}: {
+  userId?: string;
+  title?: string;
+  actions?: ReactNode;
+}) {
   const own = !userId;
   const q = useSignInMethods(userId);
   const m = q.data;
@@ -68,7 +82,10 @@ export function SignInMethodsCard({ userId, title, actions }: { userId?: string;
     body = (
       <DescriptionList
         columns={1}
-        items={["Email and password", "Username and password", "Mobile number and code"].map(label => ({ label, value: <Skeleton width="60%" /> }))}
+        items={["Email and password", "Username and password", "Mobile number and code"].map(label => ({
+          label,
+          value: <Skeleton width="60%" />
+        }))}
       />
     );
   else
@@ -76,8 +93,11 @@ export function SignInMethodsCard({ userId, title, actions }: { userId?: string;
       <div className="stack-sm">
         {m.studentLogin && !m.studentLogin.allowed && (
           <Alert tone="warning" title={own ? "Your own sign-in is off" : "No own sign-in for this student"}>
-            {m.studentLogin.reason ?? (own ? "Ask the school office." : "The student, their class or the parents' consent turns it off.")}{" "}
-            {own ? "Your parents follow your school work from their account." : "The parents follow the child through their own account."}
+            {m.studentLogin.reason ??
+              (own ? "Ask the school office." : "The student, their class or the parents' consent turns it off.")}{" "}
+            {own
+              ? "Your parents follow your school work from their account."
+              : "The parents follow the child through their own account."}
           </Alert>
         )}
         <DescriptionList columns={1} items={items(m, own)} />

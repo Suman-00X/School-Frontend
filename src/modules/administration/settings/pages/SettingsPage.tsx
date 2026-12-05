@@ -1,7 +1,20 @@
 import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent } from "react";
 import { useAuth } from "@/common/auth";
 import { changedFields, useForm } from "@/common/hooks";
-import { Alert, Button, Card, ErrorState, FormActions, Page, PageIntro, Select, TextInput, Textarea, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorState,
+  FormActions,
+  Page,
+  PageIntro,
+  Select,
+  TextInput,
+  Textarea,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { relativeTime } from "@/common/utils/format";
 import { useSettings, useUpdateSettings, type SchoolSettings, type SettingsChanges } from "../api/settings";
 import { LogoCard } from "../components/LogoCard";
@@ -58,7 +71,9 @@ export default function SettingsPage() {
     <Page>
       {/* The header tab already says "School settings": no title */}
       <PageIntro tooltip={false}>
-        {settings.data ? `The school's profile, region and logo · last updated ${relativeTime(settings.data.updatedAt)}` : "The school's profile, region and logo"}
+        {settings.data
+          ? `The school's profile, region and logo · last updated ${relativeTime(settings.data.updatedAt)}`
+          : "The school's profile, region and logo"}
       </PageIntro>
       {!canEdit && <Alert tone="info">Only an administrator can change the school's settings.</Alert>}
       {settings.error ? (
@@ -67,7 +82,12 @@ export default function SettingsPage() {
         <div className="settings-layout">
           <SettingsForm settings={settings.data ?? LOADING} canEdit={canEdit} loading={loading} />
           <div>
-            <LogoCard settings={settings.data ?? LOADING} canEdit={canEdit} loading={loading} onExpired={() => void settings.refetch()} />
+            <LogoCard
+              settings={settings.data ?? LOADING}
+              canEdit={canEdit}
+              loading={loading}
+              onExpired={() => void settings.refetch()}
+            />
           </div>
         </div>
       )}
@@ -75,7 +95,15 @@ export default function SettingsPage() {
   );
 }
 
-function SettingsForm({ settings, canEdit, loading }: { settings: SchoolSettings; canEdit: boolean; loading: boolean }) {
+function SettingsForm({
+  settings,
+  canEdit,
+  loading
+}: {
+  settings: SchoolSettings;
+  canEdit: boolean;
+  loading: boolean;
+}) {
   const toast = useToast();
   const update = useUpdateSettings();
   const original = useMemo(() => toValues(settings), [settings]);
@@ -100,8 +128,10 @@ function SettingsForm({ settings, canEdit, loading }: { settings: SchoolSettings
     const errors: Record<string, string> = {};
     if (!values.name.trim()) errors.name = "is required";
     /* The API takes no empty email or phone: once set they can be changed, not removed */
-    if ("contactEmail" in changes && !values.contactEmail.trim()) errors.contactEmail = "can be changed but not removed";
-    if ("contactPhone" in changes && !values.contactPhone.trim()) errors.contactPhone = "can be changed but not removed";
+    if ("contactEmail" in changes && !values.contactEmail.trim())
+      errors.contactEmail = "can be changed but not removed";
+    if ("contactPhone" in changes && !values.contactPhone.trim())
+      errors.contactPhone = "can be changed but not removed";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       form.setFormError("Please correct the highlighted fields.");
@@ -123,7 +153,13 @@ function SettingsForm({ settings, canEdit, loading }: { settings: SchoolSettings
       <Card title="School" subtitle="How the school appears on documents and messages">
         <div className="form-grid">
           <TextInput label="School name" required maxLength={150} {...field("name")} />
-          <TextInput label="School code" value={settings.code} disabled readOnly hint="Used at sign-in. It can't be changed." />
+          <TextInput
+            label="School code"
+            value={settings.code}
+            disabled
+            readOnly
+            hint="Used at sign-in. It can't be changed."
+          />
           <TextInput label="Contact email" type="email" maxLength={254} {...field("contactEmail")} />
           <TextInput label="Contact phone" type="tel" placeholder="+91 98765 43210" {...field("contactPhone")} />
           <Textarea label="Address" rows={2} maxLength={500} fieldClassName="span-2" {...field("address")} />

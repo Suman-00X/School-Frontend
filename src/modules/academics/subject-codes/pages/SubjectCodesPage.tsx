@@ -5,7 +5,19 @@ import { Lock, RotateCcw, Save } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Alert, Badge, Button, Card, ErrorState, Page, PageHeader, Select, Skeleton, useConfirm, useToast } from "@/common/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  Page,
+  PageHeader,
+  Select,
+  Skeleton,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { CLASS_SUBJECTS_PATH } from "../../class-subjects/api/classSubjects";
 import { SECTION_SUBJECTS_PATH } from "../../section-subjects/api/sectionSubjects";
 import { placeLabel, saveCodeSlots, SLOT_DIGITS, SUBJECT_CODE_SLOTS_PATH, type CodeSlot } from "../api/subjectCodes";
@@ -51,7 +63,9 @@ export default function SubjectCodesPage() {
 function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boolean; canEdit: boolean }) {
   const toast = useToast();
   const confirm = useConfirm();
-  const save = useApiMutation(saveCodeSlots, { invalidate: [SUBJECT_CODE_SLOTS_PATH, CLASS_SUBJECTS_PATH, SECTION_SUBJECTS_PATH] });
+  const save = useApiMutation(saveCodeSlots, {
+    invalidate: [SUBJECT_CODE_SLOTS_PATH, CLASS_SUBJECTS_PATH, SECTION_SUBJECTS_PATH]
+  });
   const [draft, setDraft] = useState<Draft>({});
   const [error, setError] = useState<string | null>(null);
 
@@ -81,7 +95,12 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
   /* Unlocked classes go back to their level's default place, when no other class keeps it */
   const useDefaults = () => {
     const next: Draft = { ...draft };
-    const held = new Set(rows.filter(r => r.locked || !r.defaultStage).map(r => placeKey(next[r.classId] ?? r)).filter(Boolean));
+    const held = new Set(
+      rows
+        .filter(r => r.locked || !r.defaultStage)
+        .map(r => placeKey(next[r.classId] ?? r))
+        .filter(Boolean)
+    );
     for (const r of rows) {
       if (r.locked || !r.defaultStage || !r.defaultPosition) continue;
       const fallback = { stage: r.defaultStage, position: r.defaultPosition };
@@ -89,7 +108,9 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
     }
     setDraft(next);
   };
-  const offDefault = rows.some(r => !r.locked && r.defaultStage && !same(placeOf(r), { stage: r.defaultStage, position: r.defaultPosition }));
+  const offDefault = rows.some(
+    r => !r.locked && r.defaultStage && !same(placeOf(r), { stage: r.defaultStage, position: r.defaultPosition })
+  );
 
   const submit = async () => {
     setError(null);
@@ -140,7 +161,13 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
               <Button onClick={() => setDraft({})} disabled={!changed.length || save.isPending}>
                 Discard
               </Button>
-              <Button variant="primary" icon={<Save />} loading={save.isPending} disabled={!changed.length || incomplete || clashing} onClick={() => void submit()}>
+              <Button
+                variant="primary"
+                icon={<Save />}
+                loading={save.isPending}
+                disabled={!changed.length || incomplete || clashing}
+                onClick={() => void submit()}
+              >
                 Save places
               </Button>
             </div>
@@ -180,14 +207,28 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
                       </td>
                       <td className="subject-codes-digit">
                         {editable ? (
-                          <Select aria-label={`${r.className} stage`} options={DIGIT_OPTIONS} value={p.stage ? String(p.stage) : ""} placeholder="–" disabled={save.isPending} onChange={e => set(r, "stage", e.target.value)} />
+                          <Select
+                            aria-label={`${r.className} stage`}
+                            options={DIGIT_OPTIONS}
+                            value={p.stage ? String(p.stage) : ""}
+                            placeholder="–"
+                            disabled={save.isPending}
+                            onChange={e => set(r, "stage", e.target.value)}
+                          />
                         ) : (
                           <span className="mono">{p.stage ?? "–"}</span>
                         )}
                       </td>
                       <td className="subject-codes-digit">
                         {editable ? (
-                          <Select aria-label={`${r.className} position`} options={DIGIT_OPTIONS} value={p.position ? String(p.position) : ""} placeholder="–" disabled={save.isPending} onChange={e => set(r, "position", e.target.value)} />
+                          <Select
+                            aria-label={`${r.className} position`}
+                            options={DIGIT_OPTIONS}
+                            value={p.position ? String(p.position) : ""}
+                            placeholder="–"
+                            disabled={save.isPending}
+                            onChange={e => set(r, "position", e.target.value)}
+                          />
                         ) : (
                           <span className="mono">{p.position ?? "–"}</span>
                         )}
@@ -196,8 +237,11 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
                         {placeKey(p) ? (
                           <span className="mono" title="Required / optional">
                             {p.stage}
-                            {p.position}1 <span className="muted">/ {p.stage}
-                            {p.position}0</span>
+                            {p.position}1{" "}
+                            <span className="muted">
+                              / {p.stage}
+                              {p.position}0
+                            </span>
                           </span>
                         ) : (
                           <span className="muted">—</span>
@@ -222,7 +266,10 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
       </div>
       {!loading && rows.some(r => !r.stage) && (
         <div className="subject-codes-note">
-          <Alert tone="warning">A class with no place can't be given subjects until it has one: its level's usual place is taken by another class.</Alert>
+          <Alert tone="warning">
+            A class with no place can't be given subjects until it has one: its level's usual place is taken by another
+            class.
+          </Alert>
         </div>
       )}
     </Card>
@@ -231,13 +278,16 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
 
 /* How a code is built, with this school's stages */
 function AnatomyCard({ rows }: { rows: CodeSlot[] }) {
-  const sample = rows.find(r => r.stage && r.position && r.level === "GRADE_2") ?? rows.find(r => r.stage && r.position);
+  const sample =
+    rows.find(r => r.stage && r.position && r.level === "GRADE_2") ?? rows.find(r => r.stage && r.position);
   const stage = sample?.stage ?? 2;
   const position = sample?.position ?? 2;
   const stages = useMemo(() => {
     const byStage = new Map<number, CodeSlot[]>();
     for (const r of rows) if (r.stage) byStage.set(r.stage, [...(byStage.get(r.stage) ?? []), r]);
-    return [...byStage].sort(([a], [b]) => a - b).map(([n, list]) => [n, list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))] as const);
+    return [...byStage]
+      .sort(([a], [b]) => a - b)
+      .map(([n, list]) => [n, list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0))] as const);
   }, [rows]);
 
   return (
@@ -262,8 +312,22 @@ function AnatomyCard({ rows }: { rows: CodeSlot[] }) {
           </span>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Mathematics (MA) in {sample?.className ?? "Class 2"}: <span className="mono">MA{stage}{position}1</span> when required,{" "}
-          <span className="mono">MA{stage}{position}0</span> when optional. Section A teaches it as <span className="mono">MA{stage}{position}1-A</span>.
+          Mathematics (MA) in {sample?.className ?? "Class 2"}:{" "}
+          <span className="mono">
+            MA{stage}
+            {position}1
+          </span>{" "}
+          when required,{" "}
+          <span className="mono">
+            MA{stage}
+            {position}0
+          </span>{" "}
+          when optional. Section A teaches it as{" "}
+          <span className="mono">
+            MA{stage}
+            {position}1-A
+          </span>
+          .
         </p>
         {stages.length > 0 && (
           <ul className="code-stages">
@@ -276,8 +340,13 @@ function AnatomyCard({ rows }: { rows: CodeSlot[] }) {
           </ul>
         )}
         <ul className="small muted enrollments-notes">
-          <li>A class's place, or a subject's required/optional setting, can change only while no exam paper or assessment uses its codes.</li>
-          <li>A subject's own code is letters only (MA, ENG); renaming it renames its codes, under the same condition.</li>
+          <li>
+            A class's place, or a subject's required/optional setting, can change only while no exam paper or assessment
+            uses its codes.
+          </li>
+          <li>
+            A subject's own code is letters only (MA, ENG); renaming it renames its codes, under the same condition.
+          </li>
         </ul>
       </div>
     </Card>

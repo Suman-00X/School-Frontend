@@ -19,7 +19,8 @@ export type TeacherAssignmentInput = ApiBody<"/academics/teacher-assignments", "
 
 export const TEACHER_ASSIGNMENTS_PATH = "/academics/teacher-assignments";
 
-export const assignTeacher = (body: TeacherAssignmentInput) => api.post<TeacherAssignment>(TEACHER_ASSIGNMENTS_PATH, body);
+export const assignTeacher = (body: TeacherAssignmentInput) =>
+  api.post<TeacherAssignment>(TEACHER_ASSIGNMENTS_PATH, body);
 
 export const removeAssignment = (id: string) => api.delete<TeacherAssignment>(`${TEACHER_ASSIGNMENTS_PATH}/${id}`);
 
@@ -27,7 +28,11 @@ export const removeAssignment = (id: string) => api.delete<TeacherAssignment>(`$
    If the add fails the old one is put back. */
 export async function changeTeacher({ assignment, teacherId }: { assignment: TeacherAssignment; teacherId: string }) {
   await removeAssignment(assignment.id);
-  const body = { sectionId: assignment.sectionId, subjectId: assignment.subjectId, ...(assignment.description ? { description: assignment.description } : {}) };
+  const body = {
+    sectionId: assignment.sectionId,
+    subjectId: assignment.subjectId,
+    ...(assignment.description ? { description: assignment.description } : {})
+  };
   try {
     return await assignTeacher({ ...body, teacherId });
   } catch (err) {

@@ -16,16 +16,22 @@ export function DateSheetTab({ exam }: { exam: Exam }) {
     const sectionIds = [...new Set(rows.map(p => p.sectionId))].sort((a, b) => {
       const sa = sectionsById.get(a);
       const sb = sectionsById.get(b);
-      return (sa?.class?.classOrder ?? 0) - (sb?.class?.classOrder ?? 0) || (sa?.sectionName ?? "").localeCompare(sb?.sectionName ?? "");
+      return (
+        (sa?.class?.classOrder ?? 0) - (sb?.class?.classOrder ?? 0) ||
+        (sa?.sectionName ?? "").localeCompare(sb?.sectionName ?? "")
+      );
     });
-    const dayKeys = [...new Set(rows.map(p => p.examDate ?? ""))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+    const dayKeys = [...new Set(rows.map(p => p.examDate ?? ""))].sort((a, b) =>
+      a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)
+    );
     const map = new Map<string, ExamPaper[]>();
     for (const p of rows) {
       const k = `${p.examDate ?? ""}|${p.sectionId}`;
       if (!map.has(k)) map.set(k, []);
       map.get(k)!.push(p);
     }
-    for (const list of map.values()) list.sort((a, b) => String(a.startTime ?? "").localeCompare(String(b.startTime ?? "")));
+    for (const list of map.values())
+      list.sort((a, b) => String(a.startTime ?? "").localeCompare(String(b.startTime ?? "")));
     return {
       days: dayKeys,
       sections: sectionIds,
@@ -38,7 +44,11 @@ export function DateSheetTab({ exam }: { exam: Exam }) {
   if (!days.length)
     return (
       <Card>
-        <EmptyState icon={<CalendarDays />} title="No papers to schedule yet" message="The date sheet fills in as papers are given a date." />
+        <EmptyState
+          icon={<CalendarDays />}
+          title="No papers to schedule yet"
+          message="The date sheet fills in as papers are given a date."
+        />
       </Card>
     );
 
@@ -80,7 +90,9 @@ export function DateSheetTab({ exam }: { exam: Exam }) {
                           {p.subject.subjectName}
                           {p.component ? ` · ${componentLabel(p.component)}` : ""}
                         </span>
-                        <span className="small muted">{[timeRange(p), p.room].filter(Boolean).join(" · ") || "Time not set"}</span>
+                        <span className="small muted">
+                          {[timeRange(p), p.room].filter(Boolean).join(" · ") || "Time not set"}
+                        </span>
                       </div>
                     ))}
                   </td>

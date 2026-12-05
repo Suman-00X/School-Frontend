@@ -31,20 +31,38 @@ export default function RulesPage() {
     { key: "appliesTo", header: "Applies to", render: r => r.appliesTo.charAt(0).toUpperCase() + r.appliesTo.slice(1) },
     { key: "loanDays", header: "Loan days", align: "right", render: r => <span className="num">{r.loanDays}</span> },
     { key: "maxLoans", header: "Max loans", align: "right", render: r => <span className="num">{r.maxLoans}</span> },
-    { key: "maxRenewals", header: "Renewals", align: "right", render: r => <span className="num">{r.maxRenewals}</span> },
-    { key: "finePerDay", header: "Fine/day", align: "right", render: r => <span className="num">{money(r.finePerDay)}</span> },
-    { key: "fineGraceDays", header: "Grace days", align: "right", render: r => <span className="num">{r.fineGraceDays}</span> },
+    {
+      key: "maxRenewals",
+      header: "Renewals",
+      align: "right",
+      render: r => <span className="num">{r.maxRenewals}</span>
+    },
+    {
+      key: "finePerDay",
+      header: "Fine/day",
+      align: "right",
+      render: r => <span className="num">{money(r.finePerDay)}</span>
+    },
+    {
+      key: "fineGraceDays",
+      header: "Grace days",
+      align: "right",
+      render: r => <span className="num">{r.fineGraceDays}</span>
+    },
     {
       key: "maxFine",
       header: "Max fine",
       align: "right",
-      render: r => (r.maxFine === null ? <span className="muted">No cap</span> : <span className="num">{money(r.maxFine)}</span>)
+      render: r =>
+        r.maxFine === null ? <span className="muted">No cap</span> : <span className="num">{money(r.maxFine)}</span>
     }
   ];
 
   return (
     <div className="stack">
-      <LibraryIntro actions={newButton}>Loan terms per kind of borrower. The most specific rule applies; changes don't touch loans already issued.</LibraryIntro>
+      <LibraryIntro actions={newButton}>
+        Loan terms per kind of borrower. The most specific rule applies; changes don't touch loans already issued.
+      </LibraryIntro>
       <Card flush>
         <div className="filter-bar">
           <Select
@@ -55,7 +73,14 @@ export default function RulesPage() {
             placeholder="Any borrower"
             options={BORROWER_ROLES.map(r => ({ value: r, label: roleLabel(r) }))}
           />
-          <Select label="Class" className="select-sm" value={params.classId} onChange={e => setParam("classId", e.target.value)} placeholder="Any class" options={classes} />
+          <Select
+            label="Class"
+            className="select-sm"
+            value={params.classId}
+            onChange={e => setParam("classId", e.target.value)}
+            placeholder="Any class"
+            options={classes}
+          />
           <Select
             label="Item type"
             className="select-sm"
@@ -77,9 +102,18 @@ export default function RulesPage() {
           onRowClick={r => setDrawer({ rule: r })}
           empty={
             filtered ? (
-              <EmptyState icon={<Scale />} title="No rule matches these filters" message="The rule for any borrower still applies to them." />
+              <EmptyState
+                icon={<Scale />}
+                title="No rule matches these filters"
+                message="The rule for any borrower still applies to them."
+              />
             ) : (
-              <EmptyState icon={<Scale />} title="No circulation rules" message="Without a rule nobody can borrow. Add one for any borrower first." actions={newButton} />
+              <EmptyState
+                icon={<Scale />}
+                title="No circulation rules"
+                message="Without a rule nobody can borrow. Add one for any borrower first."
+                actions={newButton}
+              />
             )
           }
         />

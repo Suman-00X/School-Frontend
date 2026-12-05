@@ -55,7 +55,7 @@ function describe(entry: AuditEntry): string {
     add("step", d.step);
     add("email", d.email);
     add("due", d.dueAt ? formatDateTime(String(d.dueAt)) : undefined);
-    add("override", d.exportOverridden ? d.overrideReason ?? "yes" : undefined);
+    add("override", d.exportOverridden ? (d.overrideReason ?? "yes") : undefined);
     add("from", d.from);
     add("to", d.to);
     add("sessions ended", d.sessionsEnded);
@@ -70,7 +70,13 @@ export function AuditTrail({ schoolId, limit = 20 }: { schoolId?: string; limit?
   const [family, setFamily] = useState("");
   const [outcome, setOutcome] = useState("");
   const [page, setPage] = useState(1);
-  const log = useAuditLog({ ...(schoolId && { schoolId }), ...(family && { action: family }), ...(outcome && { outcome: outcome as AuditFilters["outcome"] }), page, limit });
+  const log = useAuditLog({
+    ...(schoolId && { schoolId }),
+    ...(family && { action: family }),
+    ...(outcome && { outcome: outcome as AuditFilters["outcome"] }),
+    page,
+    limit
+  });
 
   const columns: Column<AuditEntry>[] = [
     { key: "when", header: "When", width: 170, render: e => formatDateTime(e.occurredAt) },
@@ -92,14 +98,24 @@ export function AuditTrail({ schoolId, limit = 20 }: { schoolId?: string; limit?
       header: "Who",
       render: e => (
         <span className="school-cell">
-          <span>{e.actor.label ?? (e.actor.type === "ANONYMOUS" ? "Unknown" : e.actor.type === "SYSTEM" ? "The platform" : "—")}</span>
+          <span>
+            {e.actor.label ??
+              (e.actor.type === "ANONYMOUS" ? "Unknown" : e.actor.type === "SYSTEM" ? "The platform" : "—")}
+          </span>
           {e.actor.type === "CLI" && <span className="small muted">Command line</span>}
         </span>
       )
     },
     ...(schoolId
       ? []
-      : [{ key: "school", header: "School", width: 110, render: (e: AuditEntry) => <span className="mono">{e.school?.code ?? "—"}</span> }]),
+      : [
+          {
+            key: "school",
+            header: "School",
+            width: 110,
+            render: (e: AuditEntry) => <span className="mono">{e.school?.code ?? "—"}</span>
+          }
+        ]),
     {
       key: "from",
       header: "From",

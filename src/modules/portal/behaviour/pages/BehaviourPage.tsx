@@ -2,7 +2,14 @@ import { CheckCheck } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Button, Card, Page, PageHeader, Tabs, useToast } from "@/common/ui";
-import { BehaviourKpis, BehaviourLog, MonthlyKindsChart, MonthlyPointsChart, NoRemarks, type BehaviourRemark } from "@/modules/academics";
+import {
+  BehaviourKpis,
+  BehaviourLog,
+  MonthlyKindsChart,
+  MonthlyPointsChart,
+  NoRemarks,
+  type BehaviourRemark
+} from "@/modules/academics";
 import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
@@ -22,7 +29,11 @@ export default function BehaviourPage() {
   const toast = useToast();
   const { params, setParams, setPage } = useListParams({ unacknowledged: "" });
   const path = behaviourPath(student.id);
-  const list = useApiList<BehaviourRemark>(path, { unacknowledged: params.unacknowledged || undefined, page: params.page, limit: params.limit }, { academicYearId });
+  const list = useApiList<BehaviourRemark>(
+    path,
+    { unacknowledged: params.unacknowledged || undefined, page: params.page, limit: params.limit },
+    { academicYearId }
+  );
   const summary = useMyBehaviourSummary(student.id, academicYearId);
   const trends = useMyBehaviourTrends(student.id, academicYearId);
   const ack = useApiMutation(acknowledgeRemark, { invalidate: [path] });
@@ -31,7 +42,10 @@ export default function BehaviourPage() {
   const error = list.error ?? summary.error;
   return (
     <Page>
-      <PageHeader title="Behaviour" subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)} />
+      <PageHeader
+        title="Behaviour"
+        subtitle={readOnly && year ? `${studentFullName(student)} · ${year.yearName}` : studentFullName(student)}
+      />
       {error ? (
         <PortalError error={error} onRetry={() => void list.refetch()} />
       ) : (
@@ -75,7 +89,10 @@ export default function BehaviourPage() {
                       icon={<CheckCheck />}
                       loading={ack.isPending && ack.variables?.remarkId === r.id}
                       onClick={() =>
-                        ack.mutate({ studentId: student.id, remarkId: r.id }, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) })
+                        ack.mutate(
+                          { studentId: student.id, remarkId: r.id },
+                          { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) }
+                        )
                       }
                     >
                       Acknowledge

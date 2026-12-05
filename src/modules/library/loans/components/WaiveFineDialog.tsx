@@ -7,7 +7,15 @@ import { isMoney } from "../../shared/utils/labels";
 import { useWaiveFine } from "../api/loans";
 
 /* Waive a loan's fine (an amount, or everything owed so far), with a reason */
-export function WaiveFineDialog({ loan, onClose, onDone }: { loan: Loan | null; onClose: () => void; onDone: (l: Loan, message: string) => void }) {
+export function WaiveFineDialog({
+  loan,
+  onClose,
+  onDone
+}: {
+  loan: Loan | null;
+  onClose: () => void;
+  onDone: (l: Loan, message: string) => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const money = useMoney();
@@ -29,7 +37,8 @@ export function WaiveFineDialog({ loan, onClose, onDone }: { loan: Loan | null; 
     const amount = form.values.amount.trim();
     const errs: Record<string, string> = {};
     if (amount && (!isMoney(amount) || Number(amount) <= 0)) errs.amount = "must be an amount above 0, or blank";
-    else if (amount && Number(amount) > loan.fineOutstanding) errs.amount = `must be at most ${money(loan.fineOutstanding)}`;
+    else if (amount && Number(amount) > loan.fineOutstanding)
+      errs.amount = `must be at most ${money(loan.fineOutstanding)}`;
     if (!form.values.reason.trim()) errs.reason = "Say why the fine is waived";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -69,10 +78,25 @@ export function WaiveFineDialog({ loan, onClose, onDone }: { loan: Loan | null; 
     >
       <form id="waive-form" className="stack" onSubmit={e => void submit(e)} noValidate>
         <p className="muted">
-          {loan.book.title} · {money(loan.fineOutstanding)} outstanding{loan.status === "ISSUED" ? " so far; days still to come can add to it" : ""}.
+          {loan.book.title} · {money(loan.fineOutstanding)} outstanding
+          {loan.status === "ISSUED" ? " so far; days still to come can add to it" : ""}.
         </p>
-        <TextInput label={`Amount (${currency})`} autoFocus inputMode="decimal" placeholder="Everything owed so far" {...form.text("amount")} hint="Blank waives the whole fine so far" />
-        <Textarea label="Reason" required rows={2} maxLength={500} {...form.text("reason")} placeholder="e.g. Book returned late because of illness" />
+        <TextInput
+          label={`Amount (${currency})`}
+          autoFocus
+          inputMode="decimal"
+          placeholder="Everything owed so far"
+          {...form.text("amount")}
+          hint="Blank waives the whole fine so far"
+        />
+        <Textarea
+          label="Reason"
+          required
+          rows={2}
+          maxLength={500}
+          {...form.text("reason")}
+          placeholder="e.g. Book returned late because of illness"
+        />
       </form>
     </Dialog>
   );

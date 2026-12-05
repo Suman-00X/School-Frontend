@@ -10,14 +10,24 @@ type Kind = "required" | "optional";
 
 /* AC-03: a subject's settings for the whole class. Required goes to every section (a section may
    drop it), optional only to the sections given it; classes a week and the note follow to the sections. */
-export function ClassSubjectDialog({ row, className, onClose }: { row: ClassSubject; className: string; onClose: () => void }) {
+export function ClassSubjectDialog({
+  row,
+  className,
+  onClose
+}: {
+  row: ClassSubject;
+  className: string;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const [kind, setKind] = useState<Kind>(row.isOptional ? "optional" : "required");
   const [weekly, setWeekly] = useState(row.weeklyNoOfClasses ? String(row.weeklyNoOfClasses) : "");
   const [description, setDescription] = useState(row.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const update = useApiMutation(updateClassSubject, { invalidate: [CLASS_SUBJECTS_PATH, SECTION_SUBJECTS_PATH, TEACHER_ASSIGNMENTS_PATH] });
+  const update = useApiMutation(updateClassSubject, {
+    invalidate: [CLASS_SUBJECTS_PATH, SECTION_SUBJECTS_PATH, TEACHER_ASSIGNMENTS_PATH]
+  });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -29,7 +39,12 @@ export function ClassSubjectDialog({ row, className, onClose }: { row: ClassSubj
     }
     setErrors({});
     update.mutate(
-      { id: row.id, isOptional: kind === "optional", ...(n !== undefined ? { weeklyNoOfClasses: n } : {}), description: description.trim() },
+      {
+        id: row.id,
+        isOptional: kind === "optional",
+        ...(n !== undefined ? { weeklyNoOfClasses: n } : {}),
+        description: description.trim()
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -68,16 +83,22 @@ export function ClassSubjectDialog({ row, className, onClose }: { row: ClassSubj
               {
                 value: "required",
                 label: "Required",
-                description: row.isOptional ? "The sections without it get it now" : "Every section gets it, also ones added later; one can be taken off"
+                description: row.isOptional
+                  ? "The sections without it get it now"
+                  : "Every section gets it, also ones added later; one can be taken off"
               },
-              { value: "optional", label: "Optional", description: "Sections keep it; give it to others or take it off section by section" }
+              {
+                value: "optional",
+                label: "Optional",
+                description: "Sections keep it; give it to others or take it off section by section"
+              }
             ]}
           />
         </Field>
         {kind !== (row.isOptional ? "optional" : "required") && (
           <p className="small muted" style={{ margin: 0 }}>
-            Its code becomes <span className="mono">{row.code.slice(0, -1) + (kind === "optional" ? "0" : "1")}</span> (now{" "}
-            <span className="mono">{row.code}</span>). Not possible once an exam paper or assessment uses the code.
+            Its code becomes <span className="mono">{row.code.slice(0, -1) + (kind === "optional" ? "0" : "1")}</span>{" "}
+            (now <span className="mono">{row.code}</span>). Not possible once an exam paper or assessment uses the code.
           </p>
         )}
         <TextInput
@@ -92,7 +113,14 @@ export function ClassSubjectDialog({ row, className, onClose }: { row: ClassSubj
           error={errors.weeklyNoOfClasses}
           onChange={e => setWeekly(e.target.value)}
         />
-        <Textarea label="Note" rows={2} maxLength={1000} value={description} error={errors.description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Note"
+          rows={2}
+          maxLength={1000}
+          value={description}
+          error={errors.description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </form>
     </Dialog>
   );

@@ -17,7 +17,10 @@ export default function RollNumbersPage() {
 
   return (
     <Page>
-      <PageHeader title="Roll numbers" subtitle="How students are numbered within each section, the same way across the school" />
+      <PageHeader
+        title="Roll numbers"
+        subtitle="How students are numbered within each section, the same way across the school"
+      />
       <div className="policy-layout">
         <RollNumberRuleCard onAssignAll={() => setRollAll(true)} />
         <Card title="How numbering works">
@@ -25,13 +28,18 @@ export default function RollNumbersPage() {
             <li>New admissions and transfers get the next number at the end of the section, until it is renumbered.</li>
             <li>Promoting a section numbers the new section by the rule.</li>
             <li>Students who left are numbered after the current ones.</li>
-            <li>Changing the rule renumbers nobody: renumber a section or a class on Classes & sections, or the whole year here.</li>
+            <li>
+              Changing the rule renumbers nobody: renumber a section or a class on Classes & sections, or the whole year
+              here.
+            </li>
           </ul>
         </Card>
         <AdmissionAgeCard />
         <AdmissionNumberCard />
       </div>
-      {rollAll && <RollNumbersDialog target={{ all: true }} label={`all of ${yearName}`} onClose={() => setRollAll(false)} />}
+      {rollAll && (
+        <RollNumbersDialog target={{ all: true }} label={`all of ${yearName}`} onClose={() => setRollAll(false)} />
+      )}
     </Page>
   );
 }

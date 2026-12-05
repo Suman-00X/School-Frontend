@@ -28,64 +28,64 @@ export function AccountHead({
   const { years, readOnly } = useAcademicYear();
   return (
     <>
-    <Card>
-      <div className="record-head">
-        <div className="record-head-facts">
-          <span className="row" style={{ gap: 8 }}>
-            <Badge tone="primary">{who ? <span className="mono">{who.admissionNumber}</span> : "…"}</Badge>
-            {s && <span className="small muted">Plan: {s.installmentPlan?.name ?? "the structure's default"}</span>}
-          </span>
-          {years.length > 0 && (
-            <Select
-              className="select-sm"
-              aria-label="Academic year"
-              style={{ width: "auto", minWidth: 140 }}
-              value={yearId || s?.academicYearId || ""}
-              options={years.map(y => ({ value: y.id, label: y.yearName + (y.isCurrent ? " (current)" : "") }))}
-              onChange={e => onYearChange(e.target.value)}
-            />
-          )}
+      <Card>
+        <div className="record-head">
+          <div className="record-head-facts">
+            <span className="row" style={{ gap: 8 }}>
+              <Badge tone="primary">{who ? <span className="mono">{who.admissionNumber}</span> : "…"}</Badge>
+              {s && <span className="small muted">Plan: {s.installmentPlan?.name ?? "the structure's default"}</span>}
+            </span>
+            {years.length > 0 && (
+              <Select
+                className="select-sm"
+                aria-label="Academic year"
+                style={{ width: "auto", minWidth: 140 }}
+                value={yearId || s?.academicYearId || ""}
+                options={years.map(y => ({ value: y.id, label: y.yearName + (y.isCurrent ? " (current)" : "") }))}
+                onChange={e => onYearChange(e.target.value)}
+              />
+            )}
+          </div>
+          <div className="row">
+            {can("users.students.read") && (
+              <ButtonLink to={`/users/students/${studentId}`} icon={<UserRound />}>
+                Profile
+              </ButtonLink>
+            )}
+            {can("finance.invoices.issue") && !readOnly && (
+              <Button icon={<SquarePlus />} onClick={onCharge}>
+                Charge
+              </Button>
+            )}
+            {can("finance.payments.collect") && (
+              <ButtonLink variant="primary" icon={<HandCoins />} to={OPS_PATHS.collect(studentId)}>
+                Collect payment
+              </ButtonLink>
+            )}
+          </div>
         </div>
-        <div className="row">
-          {can("users.students.read") && (
-            <ButtonLink to={`/users/students/${studentId}`} icon={<UserRound />}>
-              Profile
-            </ButtonLink>
-          )}
-          {can("finance.invoices.issue") && !readOnly && (
-            <Button icon={<SquarePlus />} onClick={onCharge}>
-              Charge
-            </Button>
-          )}
-          {can("finance.payments.collect") && (
-            <ButtonLink variant="primary" icon={<HandCoins />} to={OPS_PATHS.collect(studentId)}>
-              Collect payment
-            </ButtonLink>
-          )}
-        </div>
+      </Card>
+      <div className="kpis">
+        <Kpi label="Billed" value={s ? money(s.totals.billed) : <Skeleton width={90} height={22} />} />
+        <Kpi label="Paid" value={s ? money(s.totals.paid) : <Skeleton width={90} height={22} />} />
+        <Kpi
+          label="Balance"
+          value={s ? money(s.totals.balance) : <Skeleton width={90} height={22} />}
+          hint={s?.totals.carriedForward ? `${money(s.totals.carriedForward)} carried to a later year` : undefined}
+        />
+        <Kpi
+          label="Overdue"
+          value={
+            s ? (
+              <span className={s.totals.overdue > 0 ? "negative" : undefined}>{money(s.totals.overdue)}</span>
+            ) : (
+              <Skeleton width={90} height={22} />
+            )
+          }
+        />
+        <Kpi label="Refunded" value={s ? money(s.totals.refunded) : <Skeleton width={90} height={22} />} />
+        <Kpi label="Credit" value={s ? money(s.credit.balance) : <Skeleton width={90} height={22} />} />
       </div>
-    </Card>
-    <div className="kpis">
-      <Kpi label="Billed" value={s ? money(s.totals.billed) : <Skeleton width={90} height={22} />} />
-      <Kpi label="Paid" value={s ? money(s.totals.paid) : <Skeleton width={90} height={22} />} />
-      <Kpi
-        label="Balance"
-        value={s ? money(s.totals.balance) : <Skeleton width={90} height={22} />}
-        hint={s?.totals.carriedForward ? `${money(s.totals.carriedForward)} carried to a later year` : undefined}
-      />
-      <Kpi
-        label="Overdue"
-        value={
-          s ? (
-            <span className={s.totals.overdue > 0 ? "negative" : undefined}>{money(s.totals.overdue)}</span>
-          ) : (
-            <Skeleton width={90} height={22} />
-          )
-        }
-      />
-      <Kpi label="Refunded" value={s ? money(s.totals.refunded) : <Skeleton width={90} height={22} />} />
-      <Kpi label="Credit" value={s ? money(s.credit.balance) : <Skeleton width={90} height={22} />} />
-    </div>
     </>
   );
 }

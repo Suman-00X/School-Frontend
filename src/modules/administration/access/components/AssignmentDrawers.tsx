@@ -89,7 +89,11 @@ export function AssignmentDetailDrawer({
               }
             ]}
           />
-          {!isLive(a) && <Alert tone="info">{a.status === "REVOKED" ? "Revoked" : "Expired"} assignments are kept as history and can't be changed.</Alert>}
+          {!isLive(a) && (
+            <Alert tone="info">
+              {a.status === "REVOKED" ? "Revoked" : "Expired"} assignments are kept as history and can't be changed.
+            </Alert>
+          )}
         </div>
       )}
     </Drawer>
@@ -143,7 +147,13 @@ function EditDates({ assignment: a, onClose }: { assignment: Assignment; onClose
           <Button onClick={onClose} disabled={update.isPending}>
             Cancel
           </Button>
-          <Button variant="primary" type="submit" form="assignment-dates-form" loading={update.isPending} disabled={!dirty}>
+          <Button
+            variant="primary"
+            type="submit"
+            form="assignment-dates-form"
+            loading={update.isPending}
+            disabled={!dirty}
+          >
             Save
           </Button>
         </>
@@ -152,10 +162,18 @@ function EditDates({ assignment: a, onClose }: { assignment: Assignment; onClose
       <form id="assignment-dates-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
           <TextInput label="From" type="date" hint="Blank: from the start" {...form.text("validFrom")} />
-          <TextInput label="Until" type="date" hint="Inclusive. Blank: no end date" min={todayIso()} {...form.text("validTo")} />
+          <TextInput
+            label="Until"
+            type="date"
+            hint="Inclusive. Blank: no end date"
+            min={todayIso()}
+            {...form.text("validTo")}
+          />
         </div>
         <Textarea label="Note" rows={2} maxLength={500} {...form.text("note")} />
-        <div className="small muted">To end it today, revoke it instead. Changes apply on the person's next request.</div>
+        <div className="small muted">
+          To end it today, revoke it instead. Changes apply on the person's next request.
+        </div>
       </form>
     </Drawer>
   );

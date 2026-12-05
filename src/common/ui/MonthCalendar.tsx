@@ -52,7 +52,9 @@ export type MonthCalendarProps = {
   today?: string;
 };
 
-const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2026, 1, 1 + i).toLocaleDateString(undefined, { weekday: "short" }));
+const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i =>
+  new Date(2026, 1, 1 + i).toLocaleDateString(undefined, { weekday: "short" })
+);
 
 export function MonthCalendar({
   month,
@@ -74,14 +76,17 @@ export function MonthCalendar({
 
   const days = useMemo(() => {
     const start = new Date(from + "T00:00:00");
-    return Array.from({ length: 42 }, (_, i) => iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
+    return Array.from({ length: 42 }, (_, i) =>
+      iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))
+    );
   }, [from]);
 
   /* Events per day, longest first so multi-day events line up across a week */
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarItem[]>();
     const sorted = [...events].sort(
-      (a, b) => a.startDate.localeCompare(b.startDate) || (b.endDate ?? b.startDate).localeCompare(a.endDate ?? a.startDate)
+      (a, b) =>
+        a.startDate.localeCompare(b.startDate) || (b.endDate ?? b.startDate).localeCompare(a.endDate ?? a.startDate)
     );
     for (const e of sorted) {
       const end = e.endDate && e.endDate > e.startDate ? e.endDate : e.startDate;
@@ -100,8 +105,22 @@ export function MonthCalendar({
         <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
           {onMonthChange && (
             <>
-              <Button size="sm" variant="ghost" icon={<ChevronLeft />} disabled={!canPrev} onClick={() => onMonthChange(addMonths(month, -1))} aria-label="Previous month" />
-              <Button size="sm" variant="ghost" icon={<ChevronRight />} disabled={!canNext} onClick={() => onMonthChange(addMonths(month, 1))} aria-label="Next month" />
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<ChevronLeft />}
+                disabled={!canPrev}
+                onClick={() => onMonthChange(addMonths(month, -1))}
+                aria-label="Previous month"
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<ChevronRight />}
+                disabled={!canNext}
+                onClick={() => onMonthChange(addMonths(month, 1))}
+                aria-label="Next month"
+              />
             </>
           )}
           <h3 className="cal-title">{monthLabel(month)}</h3>
@@ -113,7 +132,11 @@ export function MonthCalendar({
           {onMonthChange && (
             <Button
               size="sm"
-              disabled={monthOf(todayIso) === month || (!!minMonth && monthOf(todayIso) < minMonth) || (!!maxMonth && monthOf(todayIso) > maxMonth)}
+              disabled={
+                monthOf(todayIso) === month ||
+                (!!minMonth && monthOf(todayIso) < minMonth) ||
+                (!!maxMonth && monthOf(todayIso) > maxMonth)
+              }
               onClick={() => onMonthChange(monthOf(todayIso))}
             >
               Today
@@ -134,7 +157,13 @@ export function MonthCalendar({
           const outside = monthOf(d) !== month;
           const shown = items.slice(0, maxChips);
           const more = items.length - shown.length;
-          const cls = ["cal-day", outside && "is-outside", closed !== undefined && "is-closed", d === todayIso && "is-today", onDayClick && "is-clickable"]
+          const cls = [
+            "cal-day",
+            outside && "is-outside",
+            closed !== undefined && "is-closed",
+            d === todayIso && "is-today",
+            onDayClick && "is-clickable"
+          ]
             .filter(Boolean)
             .join(" ");
           /* The day's name says what is on it (a screen reader hears "Monday 3 November, Absent") */
@@ -162,7 +191,8 @@ export function MonthCalendar({
               <span className="cal-date">{Number(d.slice(8))}</span>
               <div className="cal-chips">
                 {shown.map(e => {
-                  const starts = d === e.startDate || d === days[0] || new Date(d + "T00:00:00").getDay() === weekStartsOn;
+                  const starts =
+                    d === e.startDate || d === days[0] || new Date(d + "T00:00:00").getDay() === weekStartsOn;
                   return (
                     <button
                       key={e.id}

@@ -16,7 +16,14 @@ export function UserMenu() {
   return (
     <Menu
       trigger={(toggleMenu, open) => (
-        <button className="avatar-button" onClick={toggleMenu} aria-expanded={open} aria-haspopup="menu" aria-label="Account menu" title={name}>
+        <button
+          className="avatar-button"
+          onClick={toggleMenu}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label="Account menu"
+          title={name}
+        >
           <Avatar name={name} />
         </button>
       )}
@@ -52,7 +59,8 @@ export function UserMenu() {
             onClick={async () => {
               close();
               /* Signing out drops the page's unsaved work too: ask first */
-              if (hasUnsavedChanges() && !(await confirm({ ...DISCARD_CHANGES, confirmLabel: "Discard and sign out" }))) return;
+              if (hasUnsavedChanges() && !(await confirm({ ...DISCARD_CHANGES, confirmLabel: "Discard and sign out" })))
+                return;
               void signOut();
             }}
           >

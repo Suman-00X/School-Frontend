@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
 import { createPortal } from "react-dom";
 import { focusFirstMenuItem, menuKeyDown } from "./focus";
 
@@ -32,7 +40,8 @@ export function Menu({
   useEffect(() => {
     if (!open) return;
     returnFocus.current = false;
-    const outside = (e: Event) => !ref.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node);
+    const outside = (e: Event) =>
+      !ref.current?.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node);
     const onDoc = (e: MouseEvent) => outside(e) && setOpen(false);
     /* Escape while focus is still on the trigger */
     const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setOpen(false);
@@ -58,11 +67,22 @@ export function Menu({
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
     if (align === "side") {
-      setPlace({ position: "fixed", top: Math.max(8, Math.min(t.top, vh - height - 8)), right: vw - t.left + 8, left: "auto", bottom: "auto" });
+      setPlace({
+        position: "fixed",
+        top: Math.max(8, Math.min(t.top, vh - height - 8)),
+        right: vw - t.left + 8,
+        left: "auto",
+        bottom: "auto"
+      });
       return;
     }
     const top = t.bottom + 4 + height > vh - 8 && t.top - 4 - height >= 8 ? t.top - 4 - height : t.bottom + 4;
-    setPlace({ position: "fixed", top, bottom: "auto", ...(align === "left" ? { left: t.left, right: "auto" } : { right: vw - t.right, left: "auto" }) });
+    setPlace({
+      position: "fixed",
+      top,
+      bottom: "auto",
+      ...(align === "left" ? { left: t.left, right: "auto" } : { right: vw - t.right, left: "auto" })
+    });
   }, [open, align]);
   /* Once placed (it is hidden until then): focus the first item */
   const placed = !!place;
@@ -117,7 +137,14 @@ export function MenuItem({
   disabled?: boolean;
 }) {
   return (
-    <button type="button" role="menuitem" tabIndex={-1} className={`menu-item${danger ? " danger" : ""}`} onClick={onClick} disabled={disabled}>
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      className={`menu-item${danger ? " danger" : ""}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {icon}
       {children}
     </button>

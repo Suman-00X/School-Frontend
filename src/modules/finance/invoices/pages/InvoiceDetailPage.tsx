@@ -5,7 +5,21 @@ import { Ban, Download, HandCoins, PiggyBank, RotateCcw, ShieldOff } from "lucid
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Button, ButtonLink, Card, DataTable, DescriptionList, EmptyState, ErrorState, Page, SkeletonBlock, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  DescriptionList,
+  EmptyState,
+  ErrorState,
+  Page,
+  SkeletonBlock,
+  useConfirm,
+  useTabParam,
+  useToast,
+  type TabItem
+} from "@/common/ui";
 import { formatDate, formatDateTime } from "@/common/utils/format";
 import { useMoney } from "@/common/hooks";
 import { UserName } from "../../shared";
@@ -17,7 +31,16 @@ import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { useStudentCredit } from "../../credits/api/credits";
 import { ApplyCreditDialog } from "../../credits/components/ApplyCreditDialog";
 import { downloadReceipt } from "../../payments/api/payments";
-import { cancelInvoice, isOpen, reinstateLateFee, useInvoice, useInvoiceMutation, waiveLateFee, type InvoiceDetail, type InvoicePayment } from "../api/invoices";
+import {
+  cancelInvoice,
+  isOpen,
+  reinstateLateFee,
+  useInvoice,
+  useInvoiceMutation,
+  waiveLateFee,
+  type InvoiceDetail,
+  type InvoicePayment
+} from "../api/invoices";
 import "../../shared/operations.css";
 
 export default function InvoiceDetailPage() {
@@ -91,7 +114,11 @@ function InvoiceHead({ invoice: inv }: { invoice: InvoiceDetail | undefined }) {
   const canApply = can("finance.credits.apply") && open && creditBalance > 0;
   /* A carried invoice is undone by cancelling the previous-dues invoice that took it over */
   const canCancel =
-    can("finance.invoices.cancel") && !!inv && inv.status !== "CANCELLED" && inv.status !== "CARRIED_FORWARD" && inv.amountPaid === 0;
+    can("finance.invoices.cancel") &&
+    !!inv &&
+    inv.status !== "CANCELLED" &&
+    inv.status !== "CARRIED_FORWARD" &&
+    inv.amountPaid === 0;
 
   return (
     <Card>
@@ -188,17 +215,38 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
                 render: l => (
                   <div>
                     <div>
-                      {l.carriedFromInvoiceId ? <Link to={OPS_PATHS.invoice(l.carriedFromInvoiceId)}>{l.description}</Link> : l.description}
+                      {l.carriedFromInvoiceId ? (
+                        <Link to={OPS_PATHS.invoice(l.carriedFromInvoiceId)}>{l.description}</Link>
+                      ) : (
+                        l.description
+                      )}
                     </div>
                     {l.concessions.length > 0 && (
-                      <div className="small muted">{l.concessions.map(c => `${c.name} −${money(c.amount)}`).join(" · ")}</div>
+                      <div className="small muted">
+                        {l.concessions.map(c => `${c.name} −${money(c.amount)}`).join(" · ")}
+                      </div>
                     )}
                   </div>
                 )
               },
-              { key: "amount", header: "Gross", align: "right", render: l => <Amount value={l.amount} format={money} /> },
-              { key: "discount", header: "Concession", align: "right", render: l => <Amount value={l.discount ? -l.discount : 0} format={money} dashZero /> },
-              { key: "netAmount", header: "Net", align: "right", render: l => <Amount value={l.netAmount} format={money} /> }
+              {
+                key: "amount",
+                header: "Gross",
+                align: "right",
+                render: l => <Amount value={l.amount} format={money} />
+              },
+              {
+                key: "discount",
+                header: "Concession",
+                align: "right",
+                render: l => <Amount value={l.discount ? -l.discount : 0} format={money} dashZero />
+              },
+              {
+                key: "netAmount",
+                header: "Net",
+                align: "right",
+                render: l => <Amount value={l.netAmount} format={money} />
+              }
             ]}
             empty={<EmptyState title="No lines on this invoice." />}
           />
@@ -226,16 +274,26 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
               {
                 label: "Carried forward to",
                 value: inv.carriedForwardToInvoiceId ? (
-                  <Link to={OPS_PATHS.invoice(inv.carriedForwardToInvoiceId)}>The later year's previous-dues invoice</Link>
+                  <Link to={OPS_PATHS.invoice(inv.carriedForwardToInvoiceId)}>
+                    The later year's previous-dues invoice
+                  </Link>
                 ) : null,
                 hidden: !inv.carriedForwardToInvoiceId
               },
               { label: "Fee structure", value: inv.structure?.name, hidden: !inv.structure },
-              { label: "Installment", value: inv.installment ? `${inv.installment.name}${inv.plan ? ` (${inv.plan.name})` : ""}` : null },
+              {
+                label: "Installment",
+                value: inv.installment ? `${inv.installment.name}${inv.plan ? ` (${inv.plan.name})` : ""}` : null
+              },
               { label: "Issued on", value: formatDate(inv.issueDate) },
               { label: "Due on", value: formatDate(inv.dueDate) },
               { label: "Admission no.", value: inv.student?.admissionNumber },
-              { label: "Concessions", value: inv.concessions.length ? inv.concessions.map(c => `${c.name} (${money(c.amount)})`).join(", ") : null },
+              {
+                label: "Concessions",
+                value: inv.concessions.length
+                  ? inv.concessions.map(c => `${c.name} (${money(c.amount)})`).join(", ")
+                  : null
+              },
               { label: "Notes", value: inv.notes, wide: true },
               { label: "Cancelled on", value: formatDateTime(inv.cancelledAt), hidden: !inv.cancelledAt },
               { label: "Why cancelled", value: inv.cancelReason, hidden: !inv.cancelledAt, wide: true }
@@ -298,7 +356,14 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
                 render: p =>
                   canReceipt && (p.status === "SUCCEEDED" || p.status === "VOIDED") ? (
                     <span onClick={e => e.stopPropagation()}>
-                      <Button size="sm" variant="ghost" icon={<Download />} aria-label={`Receipt ${p.receiptNumber}`} title="Receipt PDF" onClick={() => void receipt(p)} />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Download />}
+                        aria-label={`Receipt ${p.receiptNumber}`}
+                        title="Receipt PDF"
+                        onClick={() => void receipt(p)}
+                      />
                     </span>
                   ) : null
               }
@@ -313,7 +378,12 @@ function InvoiceBody({ invoice: inv }: { invoice: InvoiceDetail }) {
               rowKey={c => c.id}
               columns={[
                 { key: "createdAt", header: "Date", render: c => formatDate(c.createdAt) },
-                { key: "amount", header: "Amount", align: "right", render: c => <Amount value={Math.abs(c.amount)} format={money} /> }
+                {
+                  key: "amount",
+                  header: "Amount",
+                  align: "right",
+                  render: c => <Amount value={Math.abs(c.amount)} format={money} />
+                }
               ]}
             />
           </Card>
@@ -372,7 +442,8 @@ function LateFeePanel({ invoice: inv }: { invoice: InvoiceDetail }) {
         />
       ) : inv.lateFee > 0 ? (
         <p>
-          <strong className="amount">{money(inv.lateFee)}</strong> <span className="muted">charged so far for paying late.</span>
+          <strong className="amount">{money(inv.lateFee)}</strong>{" "}
+          <span className="muted">charged so far for paying late.</span>
         </p>
       ) : (
         <p className="muted">{inv.isOverdue ? "No late fee charged yet." : "No late fee."}</p>

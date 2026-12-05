@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { useApiGet, useApiList, useListParams, useSchoolCurrency } from "@/common/hooks";
-import { Button, Card, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  DescriptionList,
+  Drawer,
+  EmptyState,
+  ErrorState,
+  Page,
+  PageHeader,
+  SkeletonBlock,
+  useToast
+} from "@/common/ui";
 import { formatMoney, monthLabel } from "@/common/utils/format";
 import { MY_PAYSLIPS_PATH, downloadPayslip, type PayLine, type Payslip } from "../api/hr";
 import "../../shared/portal.css";
@@ -29,11 +41,30 @@ export default function MyPayslipsPage() {
           onRowClick={p => setOpenId(p.id)}
           empty={<EmptyState icon={<FileText />} title="No payslips yet" />}
           columns={[
-            { key: "month", header: "Month", render: p => <strong style={{ fontWeight: 550 }}>{monthLabel(p.month)}</strong> },
+            {
+              key: "month",
+              header: "Month",
+              render: p => <strong style={{ fontWeight: 550 }}>{monthLabel(p.month)}</strong>
+            },
             { key: "payslipNumber", header: "Payslip", render: p => <span className="mono">{p.payslipNumber}</span> },
-            { key: "grossPay", header: "Gross", align: "right", render: p => <span className="po-num">{money(p.grossPay)}</span> },
-            { key: "totalDeductions", header: "Deductions", align: "right", render: p => <span className="po-num">{money(p.totalDeductions)}</span> },
-            { key: "netPay", header: "Net pay", align: "right", render: p => <strong className="po-num">{money(p.netPay)}</strong> }
+            {
+              key: "grossPay",
+              header: "Gross",
+              align: "right",
+              render: p => <span className="po-num">{money(p.grossPay)}</span>
+            },
+            {
+              key: "totalDeductions",
+              header: "Deductions",
+              align: "right",
+              render: p => <span className="po-num">{money(p.totalDeductions)}</span>
+            },
+            {
+              key: "netPay",
+              header: "Net pay",
+              align: "right",
+              render: p => <strong className="po-num">{money(p.netPay)}</strong>
+            }
           ]}
         />
       </Card>
@@ -107,8 +138,14 @@ function PayslipDrawer({ id, preview, onClose }: { id: string | null; preview?: 
               { label: "Name", value: p.employeeName },
               { label: "Employee code", value: p.employeeCode },
               { label: "Designation", value: p.designation },
-              { label: "Days paid", value: `${p.paidDays} of ${p.daysInMonth}${p.lopDays ? ` · ${p.lopDays} without pay` : ""}` },
-              { label: "Bank account", value: p.bankAccountMasked ? <span className="mono">{p.bankAccountMasked}</span> : null },
+              {
+                label: "Days paid",
+                value: `${p.paidDays} of ${p.daysInMonth}${p.lopDays ? ` · ${p.lopDays} without pay` : ""}`
+              },
+              {
+                label: "Bank account",
+                value: p.bankAccountMasked ? <span className="mono">{p.bankAccountMasked}</span> : null
+              },
               { label: "PAN", value: p.panMasked ? <span className="mono">{p.panMasked}</span> : null }
             ]}
           />
@@ -123,7 +160,9 @@ function PayslipDrawer({ id, preview, onClose }: { id: string | null; preview?: 
           <div className="kpi">
             <div className="kpi-label">Net pay</div>
             <div className="kpi-value">{money(p.netPay)}</div>
-            <div className="small muted">Gross {money(p.grossPay)} less deductions {money(p.totalDeductions)}</div>
+            <div className="small muted">
+              Gross {money(p.grossPay)} less deductions {money(p.totalDeductions)}
+            </div>
           </div>
         </div>
       )}

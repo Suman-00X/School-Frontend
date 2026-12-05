@@ -36,8 +36,16 @@ export function FeesTab({ studentId }: { studentId: string }) {
       {s && (
         <>
           <div className="kpis">
-            <Kpi label="Billed" value={money(s.totals.billed)} hint={s.totals.concessions ? `${money(s.totals.concessions)} concessions` : undefined} />
-            <Kpi label="Paid" value={money(s.totals.paid)} hint={s.totals.refunded ? `${money(s.totals.refunded)} refunded` : undefined} />
+            <Kpi
+              label="Billed"
+              value={money(s.totals.billed)}
+              hint={s.totals.concessions ? `${money(s.totals.concessions)} concessions` : undefined}
+            />
+            <Kpi
+              label="Paid"
+              value={money(s.totals.paid)}
+              hint={s.totals.refunded ? `${money(s.totals.refunded)} refunded` : undefined}
+            />
             <Kpi label="Balance" value={money(s.totals.balance)} />
             <Kpi label="Overdue" value={money(s.totals.overdue)} />
             <Kpi label="Credit" value={money(s.credit.balance)} />
@@ -53,12 +61,25 @@ export function FeesTab({ studentId }: { studentId: string }) {
               rows={s.invoices}
               rowKey={i => i.id}
               columns={[
-                { key: "invoiceNumber", header: "Invoice", render: i => <span className="mono">{i.invoiceNumber}</span> },
+                {
+                  key: "invoiceNumber",
+                  header: "Invoice",
+                  render: i => <span className="mono">{i.invoiceNumber}</span>
+                },
                 { key: "dueDate", header: "Due", render: i => formatDate(i.dueDate) },
                 { key: "total", header: "Total", align: "right", render: i => money(i.total) },
                 { key: "amountPaid", header: "Paid", align: "right", render: i => money(i.amountPaid) },
                 { key: "balance", header: "Balance", align: "right", render: i => money(i.balance) },
-                { key: "status", header: "Status", render: i => <StatusBadge status={i.status === "PARTIALLY_PAID" ? "PARTIAL" : i.status} label={enumLabel(i.status)} /> }
+                {
+                  key: "status",
+                  header: "Status",
+                  render: i => (
+                    <StatusBadge
+                      status={i.status === "PARTIALLY_PAID" ? "PARTIAL" : i.status}
+                      label={enumLabel(i.status)}
+                    />
+                  )
+                }
               ]}
               empty={<EmptyState title="No invoices this year." />}
             />
@@ -69,11 +90,24 @@ export function FeesTab({ studentId }: { studentId: string }) {
                 rows={s.payments}
                 rowKey={p => p.id}
                 columns={[
-                  { key: "receiptNumber", header: "Receipt", render: p => (p.receiptNumber ? <span className="mono">{p.receiptNumber}</span> : <span className="muted">—</span>) },
+                  {
+                    key: "receiptNumber",
+                    header: "Receipt",
+                    render: p =>
+                      p.receiptNumber ? (
+                        <span className="mono">{p.receiptNumber}</span>
+                      ) : (
+                        <span className="muted">—</span>
+                      )
+                  },
                   { key: "paidAt", header: "Date", render: p => formatDateTime(p.paidAt ?? p.createdAt) },
                   { key: "method", header: "Method", render: p => enumLabel(p.method) },
                   { key: "amount", header: "Amount", align: "right", render: p => money(p.amount) },
-                  { key: "status", header: "", render: p => (p.status === "SUCCEEDED" ? null : <StatusBadge status={p.status} />) }
+                  {
+                    key: "status",
+                    header: "",
+                    render: p => (p.status === "SUCCEEDED" ? null : <StatusBadge status={p.status} />)
+                  }
                 ]}
                 empty={<EmptyState title="No payments." />}
               />
@@ -83,7 +117,12 @@ export function FeesTab({ studentId }: { studentId: string }) {
                 rows={s.refunds}
                 rowKey={r => r.id}
                 columns={[
-                  { key: "refundNumber", header: "Refund", render: r => (r.refundNumber ? <span className="mono">{r.refundNumber}</span> : <span className="muted">—</span>) },
+                  {
+                    key: "refundNumber",
+                    header: "Refund",
+                    render: r =>
+                      r.refundNumber ? <span className="mono">{r.refundNumber}</span> : <span className="muted">—</span>
+                  },
                   { key: "createdAt", header: "Date", render: r => formatDate(r.createdAt) },
                   { key: "amount", header: "Amount", align: "right", render: r => money(r.amount) },
                   { key: "status", header: "Status", render: r => <StatusBadge status={r.status} /> }

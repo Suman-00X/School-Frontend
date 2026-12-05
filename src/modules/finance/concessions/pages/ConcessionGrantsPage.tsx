@@ -4,11 +4,31 @@ import { Gift, Plus, Undo2 } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, PageHeader, PersonCell, Select, useConfirm, useToast, type Option } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  PersonCell,
+  Select,
+  useConfirm,
+  useToast,
+  type Option
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { UserName } from "../../shared";
-import { CATEGORY_LABELS, GRANTS_PATH, grantStudentName, revokeGrant, useConcessionOptions, valueLabel, type Grant } from "../api/concessions";
+import {
+  CATEGORY_LABELS,
+  GRANTS_PATH,
+  grantStudentName,
+  revokeGrant,
+  useConcessionOptions,
+  valueLabel,
+  type Grant
+} from "../api/concessions";
 import { GrantDialog } from "../components/GrantDialog";
 
 /* The year filter: absent = the header's year, "all" = every year */
@@ -28,7 +48,13 @@ export default function ConcessionGrantsPage() {
   const revoke = useApiMutation(revokeGrant, { invalidate: [GRANTS_PATH, "/finance/invoices", "/finance/students"] });
 
   const yearName = useMemo(() => new Map(years.map(y => [y.id, y])), [years]);
-  const yearOptions = useMemo<Option[]>(() => [{ value: ALL, label: "All years" }, ...years.map(y => ({ value: y.id, label: y.yearName, description: y.isCurrent ? "Current year" : undefined }))], [years]);
+  const yearOptions = useMemo<Option[]>(
+    () => [
+      { value: ALL, label: "All years" },
+      ...years.map(y => ({ value: y.id, label: y.yearName, description: y.isCurrent ? "Current year" : undefined }))
+    ],
+    [years]
+  );
 
   const askRevoke = async (g: Grant) => {
     const name = grantStudentName(g);
@@ -50,10 +76,21 @@ export default function ConcessionGrantsPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Concession grants" subtitle="Students who get a concession, per year. Granting or revoking recalculates their unpaid invoices." actions={grantButton} />
+      <PageHeader
+        title="Concession grants"
+        subtitle="Students who get a concession, per year. Granting or revoking recalculates their unpaid invoices."
+        actions={grantButton}
+      />
       <Card flush>
         <div className="filter-bar">
-          <Select label="Concession" placeholder="All concessions" options={concessions.options} value={params.concessionId} onChange={e => setParam("concessionId", e.target.value)} error={undefined} />
+          <Select
+            label="Concession"
+            placeholder="All concessions"
+            options={concessions.options}
+            value={params.concessionId}
+            onChange={e => setParam("concessionId", e.target.value)}
+            error={undefined}
+          />
           <Select
             label="Year"
             options={yearOptions}
@@ -62,7 +99,13 @@ export default function ConcessionGrantsPage() {
             onChange={e => setParam("academicYearId", e.target.value === selected?.id ? "" : e.target.value)}
             error={undefined}
           />
-          <StudentSelect label="Student" placeholder="Any student" value={params.studentId} onChange={e => setParam("studentId", e.target.value)} error={undefined} />
+          <StudentSelect
+            label="Student"
+            placeholder="Any student"
+            value={params.studentId}
+            onChange={e => setParam("studentId", e.target.value)}
+            error={undefined}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -78,14 +121,22 @@ export default function ConcessionGrantsPage() {
             ) : (
               <EmptyState
                 icon={<Gift />}
-                title={yearFilter ? `No concessions granted for ${yearName.get(yearFilter)?.yearName ?? "this year"}` : "No concessions granted yet"}
+                title={
+                  yearFilter
+                    ? `No concessions granted for ${yearName.get(yearFilter)?.yearName ?? "this year"}`
+                    : "No concessions granted yet"
+                }
                 message="Grant a concession to a student; their unpaid invoices of the year are recalculated at once."
                 actions={grantButton}
               />
             )
           }
           columns={[
-            { key: "student", header: "Student", render: g => <PersonCell name={grantStudentName(g)} sub={g.student.admissionNumber} /> },
+            {
+              key: "student",
+              header: "Student",
+              render: g => <PersonCell name={grantStudentName(g)} sub={g.student.admissionNumber} />
+            },
             {
               key: "concession",
               header: "Concession",
@@ -96,11 +147,29 @@ export default function ConcessionGrantsPage() {
                 </div>
               )
             },
-            { key: "category", header: "Category", render: g => <Badge tone="info">{CATEGORY_LABELS[g.concession.category]}</Badge> },
-            { key: "year", header: "Year", width: 90, render: g => yearName.get(g.academicYearId)?.yearName ?? <span className="muted">—</span> },
+            {
+              key: "category",
+              header: "Category",
+              render: g => <Badge tone="info">{CATEGORY_LABELS[g.concession.category]}</Badge>
+            },
+            {
+              key: "year",
+              header: "Year",
+              width: 90,
+              render: g => yearName.get(g.academicYearId)?.yearName ?? <span className="muted">—</span>
+            },
             { key: "reason", header: "Reason", render: g => <span className="muted">{g.reason || "—"}</span> },
-            { key: "grantedBy", header: "Granted by", render: g => <UserName id={g.grantedBy} name={g.grantedByName} /> },
-            { key: "createdAt", header: "Date", width: 110, render: g => <span className="nowrap">{formatDate(g.createdAt)}</span> },
+            {
+              key: "grantedBy",
+              header: "Granted by",
+              render: g => <UserName id={g.grantedBy} name={g.grantedByName} />
+            },
+            {
+              key: "createdAt",
+              header: "Date",
+              width: 110,
+              render: g => <span className="nowrap">{formatDate(g.createdAt)}</span>
+            },
             {
               key: "actions",
               header: "",
@@ -109,14 +178,25 @@ export default function ConcessionGrantsPage() {
               render: g =>
                 canManage && (
                   <div className="row-actions">
-                    <Button size="sm" variant="ghost" icon={<Undo2 />} onClick={() => void askRevoke(g)} aria-label={`Revoke ${g.concession.name} for ${grantStudentName(g)}`} title="Revoke" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Undo2 />}
+                      onClick={() => void askRevoke(g)}
+                      aria-label={`Revoke ${g.concession.name} for ${grantStudentName(g)}`}
+                      title="Revoke"
+                    />
                   </div>
                 )
             }
           ]}
         />
       </Card>
-      <GrantDialog open={dialog} onClose={() => setDialog(false)} preset={{ concessionId: params.concessionId, studentId: params.studentId }} />
+      <GrantDialog
+        open={dialog}
+        onClose={() => setDialog(false)}
+        preset={{ concessionId: params.concessionId, studentId: params.studentId }}
+      />
     </div>
   );
 }

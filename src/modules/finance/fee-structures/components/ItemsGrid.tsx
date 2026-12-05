@@ -29,7 +29,8 @@ export function ItemsGrid({
 }) {
   const money = useMoney();
   const total = itemsTotal(rows);
-  const set = (key: string, patch: Partial<ItemRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
+  const set = (key: string, patch: Partial<ItemRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
   const labelOf = (id: string) => headOptions.find(o => o.value === id);
 
   if (readOnly)
@@ -40,9 +41,18 @@ export function ItemsGrid({
           <span style={{ textAlign: "right" }}>Annual amount</span>
         </div>
         {rows.map(r => (
-          <div key={r.key} className="grid-editor-row" style={{ gridTemplateColumns: "minmax(0, 1fr) 170px", padding: "7px 0", borderTop: "1px solid var(--border)" }}>
+          <div
+            key={r.key}
+            className="grid-editor-row"
+            style={{
+              gridTemplateColumns: "minmax(0, 1fr) 170px",
+              padding: "7px 0",
+              borderTop: "1px solid var(--border)"
+            }}
+          >
             <span>
-              {labelOf(r.feeHeadId)?.label ?? "Fee head"} <span className="small muted mono">{labelOf(r.feeHeadId)?.description}</span>
+              {labelOf(r.feeHeadId)?.label ?? "Fee head"}{" "}
+              <span className="small muted mono">{labelOf(r.feeHeadId)?.description}</span>
             </span>
             <span className="amount" style={{ textAlign: "right" }}>
               {money(parseAmount(r.amount))}
@@ -50,7 +60,9 @@ export function ItemsGrid({
           </div>
         ))}
         <div className="grid-editor-foot">
-          <span className="small muted">{rows.length} fee head{rows.length === 1 ? "" : "s"}</span>
+          <span className="small muted">
+            {rows.length} fee head{rows.length === 1 ? "" : "s"}
+          </span>
           <span className="grid-editor-total">Total {money(total)}</span>
         </div>
         <div className="grid-editor-message" title={frozenNote ?? undefined}>
@@ -102,12 +114,21 @@ export function ItemsGrid({
         );
       })}
       <div className="grid-editor-foot">
-        <Button size="sm" icon={<Plus />} onClick={() => onChange([...rows, newItem()])} disabled={rows.length >= Math.min(MAX_ITEMS, headOptions.length)}>
+        <Button
+          size="sm"
+          icon={<Plus />}
+          onClick={() => onChange([...rows, newItem()])}
+          disabled={rows.length >= Math.min(MAX_ITEMS, headOptions.length)}
+        >
           Add fee head
         </Button>
         <span className="grid-editor-total">Total {money(total)}</span>
       </div>
-      <div className={`grid-editor-message${message ? " field-error" : ""}`} role={message ? "alert" : undefined} title={message ?? undefined}>
+      <div
+        className={`grid-editor-message${message ? " field-error" : ""}`}
+        role={message ? "alert" : undefined}
+        title={message ?? undefined}
+      >
         {message ?? "Annual amounts. Each installment takes its share of every item."}
       </div>
     </div>

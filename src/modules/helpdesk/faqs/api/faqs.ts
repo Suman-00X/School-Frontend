@@ -36,5 +36,6 @@ export type FaqInput = {
 export const FAQ_INVALIDATE = [FAQS_PATH, "/helpdesk/me/faqs", "/me/helpdesk/faqs"];
 
 export const createFaq = (body: FaqInput) => api.post<ManagedFaq>(FAQS_PATH, body);
-export const updateFaq = ({ id, ...body }: Partial<FaqInput> & { id: string }) => api.patch<ManagedFaq>(`${FAQS_PATH}/${id}`, body);
+export const updateFaq = ({ id, ...body }: Partial<FaqInput> & { id: string }) =>
+  api.patch<ManagedFaq>(`${FAQS_PATH}/${id}`, body);
 export const removeFaq = (id: string) => api.delete<null>(`${FAQS_PATH}/${id}`);

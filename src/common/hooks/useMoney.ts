@@ -8,7 +8,8 @@ import { useSchoolCurrency } from "./useSchoolCurrency";
 export function useMoney({ missingAsZero = false }: { missingAsZero?: boolean } = {}) {
   const currency = useSchoolCurrency();
   return useMemo(() => {
-    const fn = (amount: number | string | null | undefined) => formatMoney(missingAsZero ? (amount ?? 0) : amount, currency);
+    const fn = (amount: number | string | null | undefined) =>
+      formatMoney(missingAsZero ? (amount ?? 0) : amount, currency);
     return Object.assign(fn, { currency, symbol: currencySymbol(currency) });
   }, [currency, missingAsZero]);
 }

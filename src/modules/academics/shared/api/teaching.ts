@@ -32,7 +32,8 @@ export function useMyTeaching() {
     isLoading: scoped && q.isLoading,
     error: q.error,
     /* Not scoped: true (ADMIN, PRINCIPAL; the backend still checks) */
-    leads: (sectionId: string) => !scoped || !!(byId.get(sectionId)?.isClassTeacher || byId.get(sectionId)?.isDeputyClassTeacher),
+    leads: (sectionId: string) =>
+      !scoped || !!(byId.get(sectionId)?.isClassTeacher || byId.get(sectionId)?.isDeputyClassTeacher),
     teaches: (sectionId: string) => !scoped || byId.has(sectionId),
     of: (sectionId: string) => byId.get(sectionId)
   };

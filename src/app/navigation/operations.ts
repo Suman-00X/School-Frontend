@@ -21,7 +21,12 @@ export const OPERATIONS_MODULES: NavModule[] = [
     icon: LibraryBig,
     tabs: [
       { label: "Desk", to: "/library/desk", permissions: ["library.loans.circulate"] },
-      { label: "Loans & fines", to: "/library/loans", permissions: ["library.loans.read"], match: ["/library/borrowers"] },
+      {
+        label: "Loans & fines",
+        to: "/library/loans",
+        permissions: ["library.loans.read"],
+        match: ["/library/borrowers"]
+      },
       { label: "Holds", to: "/library/holds", permissions: ["library.holds.read"] },
       {
         label: "Catalogue",
@@ -39,7 +44,13 @@ export const OPERATIONS_MODULES: NavModule[] = [
         /* Policy, circulation rules, closures and the activity log, in a side list */
         label: "Setup",
         to: "/library/policy",
-        permissions: ["library.policy.manage", "library.circulationRules.manage", "library.closures.manage", "library.books.read", "library.loans.read"],
+        permissions: [
+          "library.policy.manage",
+          "library.circulationRules.manage",
+          "library.closures.manage",
+          "library.books.read",
+          "library.loans.read"
+        ],
         match: ["/library/circulation-rules", "/library/closures", "/library/activity"]
       }
     ]
@@ -65,7 +76,11 @@ export const OPERATIONS_MODULES: NavModule[] = [
       { label: "Hostels", to: "/hostel/hostels", permissions: ["hostel.hostels.read"] },
       { label: "Bed allocations", to: "/hostel/allocations", permissions: ["hostel.allocations.read"] },
       { label: "Resources", to: "/hostel/resources", permissions: ["hostel.resources.read"] },
-      { label: "Resource assignments", to: "/hostel/resource-assignments", permissions: ["hostel.resourceAssignments.read"] },
+      {
+        label: "Resource assignments",
+        to: "/hostel/resource-assignments",
+        permissions: ["hostel.resourceAssignments.read"]
+      },
       { label: "Activity", to: "/hostel/activity", permissions: ["hostel.activity.read"] }
     ]
   },

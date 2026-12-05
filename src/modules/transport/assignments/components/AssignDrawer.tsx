@@ -9,7 +9,14 @@ import { assignSeat, type AssignInput, type SeatAssignment } from "../api/assign
 import { RouteStopFields } from "./RouteStopFields";
 import { seatErrorField } from "../utils/seatErrors";
 
-type Values = { studentId: string; routeId: string; stopId: string; direction: Direction; startDate: string; notes: string };
+type Values = {
+  studentId: string;
+  routeId: string;
+  stopId: string;
+  direction: Direction;
+  startDate: string;
+  notes: string;
+};
 
 /* TR-03 "Assign" drawer: student, route (seats free), stop (times, fee), direction, start date */
 export function AssignDrawer({
@@ -33,11 +40,24 @@ export function AssignDrawer({
   const { values, errors } = form;
 
   /* Today, moved inside the year (what the server uses when no date is sent) */
-  const defaultStart = year ? (today < year.startDate ? year.startDate : today > year.endDate ? year.endDate : today) : today;
+  const defaultStart = year
+    ? today < year.startDate
+      ? year.startDate
+      : today > year.endDate
+        ? year.endDate
+        : today
+    : today;
 
   /* Start afresh when the drawer opens or its route or student changes (not when the year loads) */
   const fill = useEffectEvent(() =>
-    form.reset({ studentId: studentId ?? "", routeId: routeId ?? "", stopId: "", direction: "BOTH", startDate: defaultStart, notes: "" })
+    form.reset({
+      studentId: studentId ?? "",
+      routeId: routeId ?? "",
+      stopId: "",
+      direction: "BOTH",
+      startDate: defaultStart,
+      notes: ""
+    })
   );
   useEffect(() => {
     if (open) fill();
@@ -59,7 +79,13 @@ export function AssignDrawer({
     e.preventDefault();
     form.setFormError(null);
     if (!validate()) return;
-    const body: AssignInput = { studentId: values.studentId, routeId: values.routeId, stopId: values.stopId, direction: values.direction, startDate: values.startDate };
+    const body: AssignInput = {
+      studentId: values.studentId,
+      routeId: values.routeId,
+      stopId: values.stopId,
+      direction: values.direction,
+      startDate: values.startDate
+    };
     if (values.notes.trim()) body.notes = values.notes.trim();
     assign.mutate(body, {
       onSuccess: res => {
@@ -94,7 +120,12 @@ export function AssignDrawer({
       }
     >
       <form id="assign-seat-form" className="stack" onSubmit={submit} noValidate>
-        <StudentSelect required value={values.studentId} onChange={e => form.set("studentId", e.target.value)} error={errors.studentId} />
+        <StudentSelect
+          required
+          value={values.studentId}
+          onChange={e => form.set("studentId", e.target.value)}
+          error={errors.studentId}
+        />
         <RouteStopFields
           routeId={values.routeId}
           stopId={values.stopId}
@@ -105,8 +136,17 @@ export function AssignDrawer({
           onStop={id => form.set("stopId", id)}
           errors={errors}
         />
-        <Field label="Direction" error={errors.direction} hint="Every rider takes a full seat, whichever way they travel">
-          <RadioGroup aria-label="Direction" options={DIRECTION_OPTIONS} value={values.direction} onChange={v => form.set("direction", v)} />
+        <Field
+          label="Direction"
+          error={errors.direction}
+          hint="Every rider takes a full seat, whichever way they travel"
+        >
+          <RadioGroup
+            aria-label="Direction"
+            options={DIRECTION_OPTIONS}
+            value={values.direction}
+            onChange={v => form.set("direction", v)}
+          />
         </Field>
         <TextInput
           label="First day"

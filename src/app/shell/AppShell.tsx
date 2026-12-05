@@ -61,9 +61,10 @@ export function AppShell() {
     return () => document.removeEventListener("keydown", onKey);
   }, [drawerOpen, closeDrawer]);
 
-  const modules = MODULES.map(m => ({ ...m, tabs: m.tabs.filter(t => !t.permissions || canAny(...t.permissions)) })).filter(
-    m => m.tabs.length > 0
-  );
+  const modules = MODULES.map(m => ({
+    ...m,
+    tabs: m.tabs.filter(t => !t.permissions || canAny(...t.permissions))
+  })).filter(m => m.tabs.length > 0);
   const active = activeLocation(location.pathname, modules);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -82,7 +83,13 @@ export function AppShell() {
           Skip to content
         </a>
         {/* Closed on a narrow screen it is off-canvas: inert, so Tab never visits it */}
-        <Rail modules={modules} activeId={active?.module.id} narrow={narrow} railRef={railRef} inert={narrow && !navOpen} />
+        <Rail
+          modules={modules}
+          activeId={active?.module.id}
+          narrow={narrow}
+          railRef={railRef}
+          inert={narrow && !navOpen}
+        />
         <div className="rail-backdrop" onClick={() => closeDrawer(true)} />
         <header className="header" inert={drawerOpen}>
           <Button

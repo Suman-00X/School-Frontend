@@ -3,12 +3,36 @@ import { FileSpreadsheet, MoreHorizontal, Pencil, PenLine, Plus, Trash2 } from "
 import { useQueryClient } from "@tanstack/react-query";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
-import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, ErrorState, Menu, MenuItem, Select, SkeletonBlock, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Menu,
+  MenuItem,
+  Select,
+  SkeletonBlock,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../../shared/utils/sectionTitle";
 import { useTeachingSections } from "../../../marks/api/marks";
-import { componentLabel, deletePaper, marksLabel, papersPath, timeRange, useExamPapers, type Exam, type ExamPaper } from "../../api/exams";
+import {
+  componentLabel,
+  deletePaper,
+  marksLabel,
+  papersPath,
+  timeRange,
+  useExamPapers,
+  type Exam,
+  type ExamPaper
+} from "../../api/exams";
 import { PaperDrawer } from "../PaperDrawer";
 import { GenerateExamTimetableButton } from "../../../scheduling";
 
@@ -95,7 +119,8 @@ export function PapersTab({ exam }: { exam: Exam }) {
     {
       key: "date",
       header: "Date",
-      render: p => (p.examDate ? <span className="nowrap">{formatDate(p.examDate)}</span> : <span className="muted">Not set</span>)
+      render: p =>
+        p.examDate ? <span className="nowrap">{formatDate(p.examDate)}</span> : <span className="muted">Not set</span>
     },
     {
       key: "time",
@@ -191,7 +216,11 @@ export function PapersTab({ exam }: { exam: Exam }) {
           <div style={{ flex: 1 }} />
           <GenerateExamTimetableButton exam={exam} />
           {canManage && (
-            <Button variant="primary" icon={<Plus />} onClick={() => setDrawer({ paper: null, sectionId: sectionId || undefined })}>
+            <Button
+              variant="primary"
+              icon={<Plus />}
+              onClick={() => setDrawer({ paper: null, sectionId: sectionId || undefined })}
+            >
               Add paper
             </Button>
           )}
@@ -238,10 +267,22 @@ export function PapersTab({ exam }: { exam: Exam }) {
             )
           }
         >
-          <DataTable columns={columns.filter(c => withActions || c.key !== "actions")} rows={g.papers} rowKey={p => p.id} />
+          <DataTable
+            columns={columns.filter(c => withActions || c.key !== "actions")}
+            rows={g.papers}
+            rowKey={p => p.id}
+          />
         </Card>
       ))}
-      {drawer && <PaperDrawer open exam={exam} paper={drawer.paper} defaultSectionId={drawer.sectionId} onClose={() => setDrawer(null)} />}
+      {drawer && (
+        <PaperDrawer
+          open
+          exam={exam}
+          paper={drawer.paper}
+          defaultSectionId={drawer.sectionId}
+          onClose={() => setDrawer(null)}
+        />
+      )}
     </div>
   );
 }

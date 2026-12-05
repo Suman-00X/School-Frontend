@@ -6,7 +6,19 @@ import { EMPLOYEE_ROLES } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
 import { useApiMutation } from "@/common/hooks";
-import { Alert, Button, ButtonLink, ErrorState, Page, RoleBadge, SkeletonBlock, StatusBadge, useConfirm, useTabParam, useToast } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  ErrorState,
+  Page,
+  RoleBadge,
+  SkeletonBlock,
+  StatusBadge,
+  useConfirm,
+  useTabParam,
+  useToast
+} from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { InviteButton, SlipsButton } from "@/modules/auth";
@@ -48,7 +60,16 @@ export default function AccountDetailPage() {
   const name = a ? fullName(a) : "";
   const isSelf = session?.user.id === userId;
   /* The drill-in header is there from the first frame; only its title waits for the record */
-  const header = <DrillHeader back="/users" backLabel="Back to accounts" title={<DrillName name={name} />} tabs={tabs} value={tab} onChange={setTab} />;
+  const header = (
+    <DrillHeader
+      back="/users"
+      backLabel="Back to accounts"
+      title={<DrillName name={name} />}
+      tabs={tabs}
+      value={tab}
+      onChange={setTab}
+    />
+  );
 
   if (account.error || (!account.isLoading && !a))
     return (
@@ -70,7 +91,9 @@ export default function AccountDetailPage() {
       toast.success(res.message || `${name} deactivated`);
       navigate("/users");
       qc.removeQueries({ queryKey: [`/users/${userId}`] });
-      void qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("/users") });
+      void qc.invalidateQueries({
+        predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("/users")
+      });
     } catch (e) {
       toast.error(e);
     }
@@ -129,27 +152,33 @@ export default function AccountDetailPage() {
               </Button>
             )
           ) : (
-          <>
-            <InviteButton userIds={[userId]} names={{ [userId]: name }} disabled={!a} />
-            {/* AUD-013: students and parents without email get a printed slip instead */}
-            {a && FAMILY_ROLES.includes(a.role) && <SlipsButton userIds={[userId]} />}
-            {can("users.accounts.update") && (
-              <Button icon={<Pencil />} disabled={!a} onClick={() => setEditing(true)}>
-                Edit
-              </Button>
-            )}
-            {/* Employees only: students and parents keep their role; nobody changes their own */}
-            {can("users.accounts.changeRole") && !isSelf && a && EMPLOYEE_ROLES.includes(a.role) && (
-              <Button icon={<UserCog />} onClick={() => setChangingRole(true)}>
-                Change role
-              </Button>
-            )}
-            {can("users.accounts.deactivate") && !isSelf && (
-              <Button variant="danger" icon={<UserX />} disabled={!a} loading={deactivate.isPending} onClick={() => void onDeactivate()}>
-                Deactivate
-              </Button>
-            )}
-          </>
+            <>
+              <InviteButton userIds={[userId]} names={{ [userId]: name }} disabled={!a} />
+              {/* AUD-013: students and parents without email get a printed slip instead */}
+              {a && FAMILY_ROLES.includes(a.role) && <SlipsButton userIds={[userId]} />}
+              {can("users.accounts.update") && (
+                <Button icon={<Pencil />} disabled={!a} onClick={() => setEditing(true)}>
+                  Edit
+                </Button>
+              )}
+              {/* Employees only: students and parents keep their role; nobody changes their own */}
+              {can("users.accounts.changeRole") && !isSelf && a && EMPLOYEE_ROLES.includes(a.role) && (
+                <Button icon={<UserCog />} onClick={() => setChangingRole(true)}>
+                  Change role
+                </Button>
+              )}
+              {can("users.accounts.deactivate") && !isSelf && (
+                <Button
+                  variant="danger"
+                  icon={<UserX />}
+                  disabled={!a}
+                  loading={deactivate.isPending}
+                  onClick={() => void onDeactivate()}
+                >
+                  Deactivate
+                </Button>
+              )}
+            </>
           )
         }
       />
@@ -168,15 +197,27 @@ export default function AccountDetailPage() {
               userId={a.id}
               actions={
                 /* The administrator already holds everything */
-                can("administration.access.manage") && a.role !== "ADMIN" && (
-                  <ButtonLink size="sm" icon={<ShieldPlus />} to={`/administration/access/assignments?userId=${a.id}&add=operator`}>
+                can("administration.access.manage") &&
+                a.role !== "ADMIN" && (
+                  <ButtonLink
+                    size="sm"
+                    icon={<ShieldPlus />}
+                    to={`/administration/access/assignments?userId=${a.id}&add=operator`}
+                  >
                     Add operator role
                   </ButtonLink>
                 )
               }
             />
           )}
-          {tab === "activity" && <ActivityLog basePath="/administration/audit-logs" fixed={{ userId: a.id }} compact title={`What ${a.firstName} did`} />}
+          {tab === "activity" && (
+            <ActivityLog
+              basePath="/administration/audit-logs"
+              fixed={{ userId: a.id }}
+              compact
+              title={`What ${a.firstName} did`}
+            />
+          )}
           <EditAccountDrawer account={a} open={editing} onClose={() => setEditing(false)} />
           {changingRole && <ChangeRoleDrawer account={a} onClose={() => setChangingRole(false)} />}
         </>

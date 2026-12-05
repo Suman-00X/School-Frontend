@@ -2,9 +2,29 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { compact, useDebounce, useForm } from "@/common/hooks";
-import { Button, ButtonLink, Card, ErrorState, FormActions, Page, PageHeader, Select, SkeletonBlock, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  ErrorState,
+  FormActions,
+  Page,
+  PageHeader,
+  Select,
+  SkeletonBlock,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { countryOptions, currencyOptions, timeZoneOptions } from "@/modules/administration";
-import { checkCode, useModuleCatalogue, useOnboardSchool, type Invitation, type OptionalModuleKey, type SchoolDetail } from "../api/schools";
+import {
+  checkCode,
+  useModuleCatalogue,
+  useOnboardSchool,
+  type Invitation,
+  type OptionalModuleKey,
+  type SchoolDetail
+} from "../api/schools";
 import { InvitationPanel } from "../components/InvitationPanel";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
 
@@ -46,14 +66,35 @@ const INITIAL: Values = {
   phone: ""
 };
 
-const REQUIRED: (keyof Values)[] = ["name", "code", "studentCount", "contactEmail", "contactPhone", "address", "firstName", "lastName", "email"];
+const REQUIRED: (keyof Values)[] = [
+  "name",
+  "code",
+  "studentCount",
+  "contactEmail",
+  "contactPhone",
+  "address",
+  "firstName",
+  "lastName",
+  "email"
+];
 
 const CODE = /^[A-Z0-9-]{2,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* Server errors name the nested field ("school.code", "admin.email"); the form's are flat */
 const FIELD_MAP: Record<string, string> = Object.fromEntries([
-  ...["name", "code", "studentCount", "contactEmail", "contactPhone", "address", "description", "timezone", "currency", "country"].map(k => [`school.${k}`, k]),
+  ...[
+    "name",
+    "code",
+    "studentCount",
+    "contactEmail",
+    "contactPhone",
+    "address",
+    "description",
+    "timezone",
+    "currency",
+    "country"
+  ].map(k => [`school.${k}`, k]),
   ...["firstName", "middleName", "lastName", "email", "phone"].map(k => [`admin.${k}`, k])
 ]);
 
@@ -83,7 +124,18 @@ export default function OnboardSchoolPage() {
   const [done, setDone] = useState<{ school: SchoolDetail; invitation: Invitation; email: string } | null>(null);
   const code = useCodeCheck(values.code);
 
-  if (done) return <Onboarded {...done} onAnother={() => { form.reset(INITIAL); setModules(null); setCodeTouched(false); setDone(null); }} />;
+  if (done)
+    return (
+      <Onboarded
+        {...done}
+        onAnother={() => {
+          form.reset(INITIAL);
+          setModules(null);
+          setCodeTouched(false);
+          setDone(null);
+        }}
+      />
+    );
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -95,7 +147,8 @@ export default function OnboardSchoolPage() {
     if (values.studentCount.trim() && !(Number.isInteger(students) && students >= 1 && students <= 1_000_000)) {
       errors.studentCount = "a whole number from 1 to 1,000,000";
     }
-    for (const key of ["contactEmail", "email"] as const) if (values[key].trim() && !EMAIL.test(values[key].trim())) errors[key] = "is not an email address";
+    for (const key of ["contactEmail", "email"] as const)
+      if (values[key].trim() && !EMAIL.test(values[key].trim())) errors[key] = "is not an email address";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       form.setFormError("Please correct the highlighted fields.");
@@ -117,7 +170,12 @@ export default function OnboardSchoolPage() {
           currency: v.currency,
           country: v.country
         },
-        admin: { ...compact({ middleName: v.middleName, phone: v.phone }), firstName: v.firstName, lastName: v.lastName, email: v.email },
+        admin: {
+          ...compact({ middleName: v.middleName, phone: v.phone }),
+          firstName: v.firstName,
+          lastName: v.lastName,
+          email: v.email
+        },
         modules: (modules ?? []) as OptionalModuleKey[]
       },
       {
@@ -180,10 +238,37 @@ export default function OnboardSchoolPage() {
                 {...field("studentCount")}
               />
               <span aria-hidden />
-              <TextInput label="Contact email" type="email" required maxLength={254} placeholder="office@school.edu" {...field("contactEmail")} />
-              <TextInput label="Contact phone" type="tel" required placeholder="+91 98765 43210" {...field("contactPhone")} />
-              <Textarea label="Address" required rows={2} maxLength={500} fieldClassName="span-2" {...field("address")} />
-              <Textarea label="Description" rows={2} maxLength={1000} fieldClassName="span-2" hint="Optional. A line about the school." {...field("description")} />
+              <TextInput
+                label="Contact email"
+                type="email"
+                required
+                maxLength={254}
+                placeholder="office@school.edu"
+                {...field("contactEmail")}
+              />
+              <TextInput
+                label="Contact phone"
+                type="tel"
+                required
+                placeholder="+91 98765 43210"
+                {...field("contactPhone")}
+              />
+              <Textarea
+                label="Address"
+                required
+                rows={2}
+                maxLength={500}
+                fieldClassName="span-2"
+                {...field("address")}
+              />
+              <Textarea
+                label="Description"
+                rows={2}
+                maxLength={1000}
+                fieldClassName="span-2"
+                hint="Optional. A line about the school."
+                {...field("description")}
+              />
             </div>
           </Card>
           <Card title="Region" subtitle="Dates and money in the school follow these">
@@ -198,11 +283,23 @@ export default function OnboardSchoolPage() {
               <TextInput label="First name" required maxLength={100} autoComplete="off" {...field("firstName")} />
               <TextInput label="Middle name" maxLength={100} autoComplete="off" {...field("middleName")} />
               <TextInput label="Last name" required maxLength={100} autoComplete="off" {...field("lastName")} />
-              <TextInput label="Email" type="email" required maxLength={254} autoComplete="off" hint="They sign in with this email." fieldClassName="span-2" {...field("email")} />
+              <TextInput
+                label="Email"
+                type="email"
+                required
+                maxLength={254}
+                autoComplete="off"
+                hint="They sign in with this email."
+                fieldClassName="span-2"
+                {...field("email")}
+              />
               <TextInput label="Phone" type="tel" placeholder="+91 98765 43210" {...field("phone")} />
             </div>
           </Card>
-          <Card title="Modules" subtitle="The school sees and uses only the modules switched on. You can change this later.">
+          <Card
+            title="Modules"
+            subtitle="The school sees and uses only the modules switched on. You can change this later."
+          >
             {catalogue.error ? (
               <ErrorState error={catalogue.error} onRetry={() => void catalogue.refetch()} />
             ) : !catalogue.data || modules === null ? (
@@ -268,19 +365,34 @@ function CodeHint({ state, code }: { state: CodeState; code: string }) {
 }
 
 /* After onboarding: the invitation, and where to go next */
-function Onboarded({ school, invitation, email, onAnother }: { school: SchoolDetail; invitation: Invitation; email: string; onAnother: () => void }) {
+function Onboarded({
+  school,
+  invitation,
+  email,
+  onAnother
+}: {
+  school: SchoolDetail;
+  invitation: Invitation;
+  email: string;
+  onAnother: () => void;
+}) {
   const navigate = useNavigate();
   const addOns = school.moduleStates.filter(m => !m.core && m.enabled);
   return (
     <Page>
-      <PageHeader title={`${school.name} is ready`} subtitle={<span className="mono">{school.code}</span>} breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: school.name }]} />
+      <PageHeader
+        title={`${school.name} is ready`}
+        subtitle={<span className="mono">{school.code}</span>}
+        breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: school.name }]}
+      />
       <div className="stack" style={{ maxWidth: 760 }}>
         <Card title="Administrator invitation">
           <InvitationPanel invitation={invitation} email={email} />
         </Card>
         <Card title="Plan">
           <p className="muted">
-            {school.studentCount?.toLocaleString()} students · {addOns.length ? addOns.map(m => m.label).join(", ") : "No add-on modules"}, plus the core modules.
+            {school.studentCount?.toLocaleString()} students ·{" "}
+            {addOns.length ? addOns.map(m => m.label).join(", ") : "No add-on modules"}, plus the core modules.
           </p>
         </Card>
         <div className="row">

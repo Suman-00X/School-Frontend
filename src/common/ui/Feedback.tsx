@@ -4,7 +4,17 @@ import { AlertTriangle, CheckCircle2, Info, Inbox, XCircle } from "lucide-react"
 type AlertTone = "info" | "success" | "warning" | "danger";
 const ICONS = { info: Info, success: CheckCircle2, warning: AlertTriangle, danger: XCircle };
 
-export function Alert({ tone = "info", title, children, action }: { tone?: AlertTone; title?: ReactNode; children?: ReactNode; action?: ReactNode }) {
+export function Alert({
+  tone = "info",
+  title,
+  children,
+  action
+}: {
+  tone?: AlertTone;
+  title?: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
   const Icon = ICONS[tone];
   return (
     <div className={`alert alert-${tone}`} role={tone === "danger" ? "alert" : "status"}>

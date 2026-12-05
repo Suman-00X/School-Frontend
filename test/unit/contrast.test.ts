@@ -9,7 +9,9 @@ const block = (selector: string) => {
   const start = css.indexOf(selector);
   assert.ok(start >= 0, `${selector} not found`);
   const body = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
-  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map(m => [m[1], m[2].toLowerCase()]));
+  return Object.fromEntries(
+    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map(m => [m[1], m[2].toLowerCase()])
+  );
 };
 const light = block(":root {");
 const dark = { ...light, ...block(':root[data-theme="dark"]') };

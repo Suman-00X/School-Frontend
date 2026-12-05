@@ -130,7 +130,12 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
 
     if (!role) {
       create.mutate(
-        { module: module as AccessModule, name: form.values.name.trim(), description: form.values.description.trim() || undefined, permissions },
+        {
+          module: module as AccessModule,
+          name: form.values.name.trim(),
+          description: form.values.description.trim() || undefined,
+          permissions
+        },
         {
           onSuccess: res => {
             toast.success(res.message);
@@ -144,7 +149,8 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
 
     const changes: { name?: string; description?: string; permissions?: string[] } = {};
     if (form.values.name.trim() !== role.name) changes.name = form.values.name.trim();
-    if (form.values.description.trim() !== (role.description ?? "")) changes.description = form.values.description.trim();
+    if (form.values.description.trim() !== (role.description ?? ""))
+      changes.description = form.values.description.trim();
     if (JSON.stringify(permissions) !== JSON.stringify([...role.permissions].sort())) changes.permissions = permissions;
     if (!Object.keys(changes).length) return back();
     update.mutate(changes, {
@@ -157,14 +163,29 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
   };
 
   const noModules = !role && !modulesLoading && modules.length === 0;
-  if (noModules) return <EmptyState title="No module to add roles to" message="Operator roles belong to an add-on module you administer." />;
+  if (noModules)
+    return (
+      <EmptyState
+        title="No module to add roles to"
+        message="Operator roles belong to an add-on module you administer."
+      />
+    );
 
   return (
     <form className="stack" onSubmit={submit} noValidate>
-      <Card title="Role" subtitle={role ? `${role.moduleLabel} module` : "Bundle permissions of one module to give to staff"}>
+      <Card
+        title="Role"
+        subtitle={role ? `${role.moduleLabel} module` : "Bundle permissions of one module to give to staff"}
+      >
         <div className="form-grid">
           {role ? (
-            <TextInput label="Module" value={role.moduleLabel} disabled readOnly hint="A role's module never changes." />
+            <TextInput
+              label="Module"
+              value={role.moduleLabel}
+              disabled
+              readOnly
+              hint="A role's module never changes."
+            />
           ) : (
             <Select
               label="Module"
@@ -177,7 +198,14 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
               disabled={saving}
             />
           )}
-          <TextInput label="Name" required maxLength={100} placeholder="e.g. Library desk" {...form.text("name")} disabled={saving} />
+          <TextInput
+            label="Name"
+            required
+            maxLength={100}
+            placeholder="e.g. Library desk"
+            {...form.text("name")}
+            disabled={saving}
+          />
           <Textarea
             label="Description"
             rows={2}
@@ -215,7 +243,12 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
             >
               Select all
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => select(new Set())} disabled={saving || !tree || selected.size === 0}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => select(new Set())}
+              disabled={saving || !tree || selected.size === 0}
+            >
               Clear
             </Button>
           </>

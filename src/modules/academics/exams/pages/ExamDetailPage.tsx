@@ -56,9 +56,21 @@ export default function ExamDetailPage() {
       <ExamHeaderCard
         exam={e}
         onEdit={canEdit ? () => setEditing(true) : undefined}
-        onRemove={canRemove && e ? () => void removeExam(e, { onRemoved: () => navigate(EXAMS_PATH, { replace: true }) }) : undefined}
+        onRemove={
+          canRemove && e
+            ? () => void removeExam(e, { onRemoved: () => navigate(EXAMS_PATH, { replace: true }) })
+            : undefined
+        }
       />
-      {!e ? <SkeletonBlock lines={8} /> : tab === "papers" ? <PapersTab exam={e} /> : tab === "admit-cards" ? <AdmitCardsTab exam={e} /> : <DateSheetTab exam={e} />}
+      {!e ? (
+        <SkeletonBlock lines={8} />
+      ) : tab === "papers" ? (
+        <PapersTab exam={e} />
+      ) : tab === "admit-cards" ? (
+        <AdmitCardsTab exam={e} />
+      ) : (
+        <DateSheetTab exam={e} />
+      )}
       {e && <ExamDrawer open={editing} exam={e} onClose={() => setEditing(false)} />}
     </Page>
   );

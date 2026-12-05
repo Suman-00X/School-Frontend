@@ -7,7 +7,18 @@ import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiList, useApiMutation } from "@/common/hooks";
-import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, Stepper, useConfirm, useToast } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  FormActions,
+  Page,
+  PageHeader,
+  Stepper,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
@@ -62,7 +73,10 @@ export default function PromotionWizardPage() {
   const early = !!year && todayIso() <= year.endDate;
 
   const students = useMemo(
-    () => (roster.data ?? []).filter(e => e.status === "ACTIVE").sort((a, b) => (a.rollNumber ?? "").localeCompare(b.rollNumber ?? "", undefined, { numeric: true })),
+    () =>
+      (roster.data ?? [])
+        .filter(e => e.status === "ACTIVE")
+        .sort((a, b) => (a.rollNumber ?? "").localeCompare(b.rollNumber ?? "", undefined, { numeric: true })),
     [roster.data]
   );
   const source = sourceSections.byId.get(fromSection);
@@ -80,20 +94,29 @@ export default function PromotionWizardPage() {
   if (readOnly)
     return (
       <Page>
-        <PageHeader title="Promote a section" breadcrumbs={[{ label: "Enrollments", to: ENROLLMENTS_PAGE }, { label: "Promote a section" }]} />
+        <PageHeader
+          title="Promote a section"
+          breadcrumbs={[{ label: "Enrollments", to: ENROLLMENTS_PAGE }, { label: "Promote a section" }]}
+        />
         <Card>
-          <EmptyState title={`${year?.yearName ?? "This year"} is archived`} message="Pick a year that isn't archived in the header to promote its sections." />
+          <EmptyState
+            title={`${year?.yearName ?? "This year"} is archived`}
+            message="Pick a year that isn't archived in the header to promote its sections."
+          />
         </Card>
       </Page>
     );
 
-  const set = (studentId: string, patch: Partial<Choice>) => setChoices(c => ({ ...c, [studentId]: { ...(c[studentId] ?? DEFAULT_CHOICE), ...patch } }));
+  const set = (studentId: string, patch: Partial<Choice>) =>
+    setChoices(c => ({ ...c, [studentId]: { ...(c[studentId] ?? DEFAULT_CHOICE), ...patch } }));
 
   const next = () => {
     setMessage(null);
     if (step === 0) {
-      if (!fromSection || !toYear || !toSection) return setMessage("Pick the section, the year and the section they move to.");
-      if (!students.length) return setMessage(`${source ? sectionTitle(source) : "The section"} has no active students to promote.`);
+      if (!fromSection || !toYear || !toSection)
+        return setMessage("Pick the section, the year and the section they move to.");
+      if (!students.length)
+        return setMessage(`${source ? sectionTitle(source) : "The section"} has no active students to promote.`);
     }
     if (step === 1) {
       const missing = students.find(e => choiceOf(e).action === "REPEAT" && !choiceOf(e).toSectionId);
@@ -107,7 +130,11 @@ export default function PromotionWizardPage() {
     const overrides: PromotionOverride[] = students
       .map(e => ({ e, c: choiceOf(e) }))
       .filter(({ c }) => c.action !== "PROMOTE" || (c.toSectionId && c.toSectionId !== toSection))
-      .map(({ e, c }) => ({ studentId: e.studentId, action: c.action, ...(c.action !== "LEAVE" && c.toSectionId ? { toSectionId: c.toSectionId } : {}) }));
+      .map(({ e, c }) => ({
+        studentId: e.studentId,
+        action: c.action,
+        ...(c.action !== "LEAVE" && c.toSectionId ? { toSectionId: c.toSectionId } : {})
+      }));
     const here = source ? sectionTitle(source) : "the section";
     const ok = await confirm({
       title: `Promote ${here} into ${toYearName}?`,
@@ -147,7 +174,8 @@ export default function PromotionWizardPage() {
   const undoBatch = async (batchId: string, what: string) => {
     const ok = await confirm({
       title: `Undo the promotion of ${what}?`,
-      message: "Their new enrollments are removed and their enrollments in this year are open again, as before the promotion. Refused once the new year has their attendance, marks or invoices.",
+      message:
+        "Their new enrollments are removed and their enrollments in this year are open again, as before the promotion. Refused once the new year has their attendance, marks or invoices.",
       confirmLabel: "Undo promotion"
     });
     if (!ok) return false;
@@ -198,7 +226,11 @@ export default function PromotionWizardPage() {
 
   return (
     <Page>
-      <PageHeader title="Promote a section" subtitle={`From ${year?.yearName ?? "this year"} into another year, one section at a time`} breadcrumbs={crumbs} />
+      <PageHeader
+        title="Promote a section"
+        subtitle={`From ${year?.yearName ?? "this year"} into another year, one section at a time`}
+        breadcrumbs={crumbs}
+      />
       <Stepper steps={STEPS} current={step} onStepClick={setStep} />
       {capacity.dialog}
       {step === 0 && (promotions.rows?.length ?? 0) > 0 && (
@@ -217,7 +249,11 @@ export default function PromotionWizardPage() {
           fromSection={fromSection}
           toYear={toYear}
           toSection={toSection}
-          fromHint={roster.data ? `${students.length} active student${students.length === 1 ? "" : "s"}` : "Every active student is listed next"}
+          fromHint={
+            roster.data
+              ? `${students.length} active student${students.length === 1 ? "" : "s"}`
+              : "Every active student is listed next"
+          }
           sectionOptions={targetSections.options}
           sectionsLoading={targetSections.isLoading}
           onFromSection={id => {

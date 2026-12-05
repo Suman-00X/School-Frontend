@@ -6,7 +6,15 @@ import { sourcePaths, type ResultSheet, type SheetStudent, type Source, type Sub
 import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* AC-15 Class sheet: the section's live results under the policy that applies */
-export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Source; sectionId: string; onOpenStudent: (s: SheetStudent) => void }) {
+export function ClassSheet({
+  source,
+  sectionId,
+  onOpenStudent
+}: {
+  source: Source;
+  sectionId: string;
+  onOpenStudent: (s: SheetStudent) => void;
+}) {
   const { path, query } = sourcePaths(source).sheet(sectionId);
   const sheet = useApiGet<ResultSheet>(path, query);
   const data = sheet.data;
@@ -26,7 +34,12 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
   const statOf = new Map((st?.subjects ?? []).map(s => [s.subject.id, s]));
 
   const columns: Column<SheetStudent>[] = [
-    { key: "roll", header: "Roll", width: 80, render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span> },
+    {
+      key: "roll",
+      header: "Roll",
+      width: 80,
+      render: s => <span className="mono small nowrap">{s.rollNumber ?? "—"}</span>
+    },
     {
       key: "name",
       primary: true,
@@ -52,7 +65,12 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
           </span>
         ),
         align: "center",
-        render: s => <LineValue line={(co ? s.coScholastic : s.subjects).find(l => l.subject.id === subject.id)} showMarks={!!d?.marks} />
+        render: s => (
+          <LineValue
+            line={(co ? s.coScholastic : s.subjects).find(l => l.subject.id === subject.id)}
+            showMarks={!!d?.marks}
+          />
+        )
       };
     }),
     ...(d?.marks
@@ -66,9 +84,18 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
         ]
       : []),
     ...(d?.percentage
-      ? [{ key: "pct", header: "%", align: "right" as const, render: (s: SheetStudent) => pct(s.percentage, "") || <span className="muted">—</span> }]
+      ? [
+          {
+            key: "pct",
+            header: "%",
+            align: "right" as const,
+            render: (s: SheetStudent) => pct(s.percentage, "") || <span className="muted">—</span>
+          }
+        ]
       : []),
-    ...(d?.grades ? [{ key: "grade", header: "Grade", render: (s: SheetStudent) => <strong>{s.grade ?? "—"}</strong> }] : []),
+    ...(d?.grades
+      ? [{ key: "grade", header: "Grade", render: (s: SheetStudent) => <strong>{s.grade ?? "—"}</strong> }]
+      : []),
     ...(d?.gradePoints
       ? [
           {
@@ -81,7 +108,14 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
       : []),
     { key: "result", header: "Result", render: s => <ResultBadge result={s.result} /> },
     ...(d?.sectionRank
-      ? [{ key: "rank", header: "Rank", align: "right" as const, render: (s: SheetStudent) => s.rank ?? <span className="muted">—</span> }]
+      ? [
+          {
+            key: "rank",
+            header: "Rank",
+            align: "right" as const,
+            render: (s: SheetStudent) => s.rank ?? <span className="muted">—</span>
+          }
+        ]
       : []),
     ...(d?.classRank
       ? [
@@ -99,7 +133,12 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
   return (
     <div className="stack">
       <StatTiles>
-        <StatTile label="Students" loading={loading} value={st?.students} hint={st ? `${st.appeared} appeared` : undefined} />
+        <StatTile
+          label="Students"
+          loading={loading}
+          value={st?.students}
+          hint={st ? `${st.appeared} appeared` : undefined}
+        />
         <StatTile
           label="Passed"
           loading={loading}
@@ -125,7 +164,11 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
       <Card
         flush
         title={data ? data.section.name : "Class sheet"}
-        subtitle={<span className="rc-subtitle">{data ? <PolicyLine policy={data.policy} scale={data.gradeScale} /> : " "}</span>}
+        subtitle={
+          <span className="rc-subtitle">
+            {data ? <PolicyLine policy={data.policy} scale={data.gradeScale} /> : " "}
+          </span>
+        }
       >
         <DataTable
           columns={columns}

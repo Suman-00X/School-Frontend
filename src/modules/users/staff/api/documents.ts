@@ -35,6 +35,7 @@ export const uploadStaffFile = (staffId: string, input: { file: File; category: 
 };
 
 /* A signed link valid for 5 minutes; needs no token */
-export const fileDownloadUrl = (fileId: string) => api.get<{ url: string; fileName: string }>(`/files/${fileId}/download-url`);
+export const fileDownloadUrl = (fileId: string) =>
+  api.get<{ url: string; fileName: string }>(`/files/${fileId}/download-url`);
 
 export const deleteFile = (fileId: string) => api.delete<null>(`/files/${fileId}`);

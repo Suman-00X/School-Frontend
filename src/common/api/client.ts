@@ -60,7 +60,7 @@ const SESSION_ENDED = "Your session has ended. Please sign in again.";
 
 let inflight: Promise<boolean> | null = null;
 
-const withLock = <T,>(fn: () => Promise<T>): Promise<T> =>
+const withLock = <T>(fn: () => Promise<T>): Promise<T> =>
   typeof navigator !== "undefined" && navigator.locks?.request
     ? (navigator.locks.request("school-session-refresh", fn) as Promise<T>)
     : fn();
@@ -231,13 +231,13 @@ export function saveBlob(blob: Blob, fileName: string) {
 }
 
 export const api = {
-  get: <T,>(path: string, query?: Query, opts?: RequestOptions) => request<T>("GET", path, { ...opts, query }),
-  post: <T,>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("POST", path, { ...opts, body }),
-  patch: <T,>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("PATCH", path, { ...opts, body }),
-  put: <T,>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("PUT", path, { ...opts, body }),
-  delete: <T,>(path: string, opts?: RequestOptions) => request<T>("DELETE", path, opts),
+  get: <T>(path: string, query?: Query, opts?: RequestOptions) => request<T>("GET", path, { ...opts, query }),
+  post: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("POST", path, { ...opts, body }),
+  patch: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("PATCH", path, { ...opts, body }),
+  put: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>("PUT", path, { ...opts, body }),
+  delete: <T>(path: string, opts?: RequestOptions) => request<T>("DELETE", path, opts),
   /* multipart/form-data; the file goes in the "file" field */
-  upload: <T,>(path: string, form: FormData, opts?: RequestOptions & { method?: "POST" | "PUT" }) =>
+  upload: <T>(path: string, form: FormData, opts?: RequestOptions & { method?: "POST" | "PUT" }) =>
     request<T>(opts?.method ?? "POST", path, { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...opts, form }),
 
   /* Generated files (PDFs, exports, templates) need the bearer token, so fetch then save */

@@ -23,7 +23,8 @@ export const restoreAccount = (userId: string) => api.post<Account>(`/users/${us
 /* An employee's new role; signs them out everywhere. The answer says what happened to the profile. */
 export type RoleChange = Schemas["AccountRoleChange"];
 export type NewRole = ApiBody<"/users/{userId}/role", "put">["role"];
-export const changeRole = ({ userId, role }: { userId: string; role: NewRole }) => api.put<RoleChange>(`/users/${userId}/role`, { role });
+export const changeRole = ({ userId, role }: { userId: string; role: NewRole }) =>
+  api.put<RoleChange>(`/users/${userId}/role`, { role });
 
 /* ---- the role profile behind an account ---- */
 
@@ -57,7 +58,8 @@ export function useRoleProfile(account: Account | undefined) {
           ? "student"
           : "parent";
   const path = kind === "teacher" ? "/users/teachers" : "/users/staff";
-  const searchable = (kind === "teacher" && can("users.teachers.read")) || (kind === "staff" && can("users.staff.read"));
+  const searchable =
+    (kind === "teacher" && can("users.teachers.read")) || (kind === "staff" && can("users.staff.read"));
   const q = useQuery({
     queryKey: [path, "byUser", account?.id],
     enabled: !!account && searchable,

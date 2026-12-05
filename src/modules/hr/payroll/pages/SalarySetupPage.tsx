@@ -22,7 +22,11 @@ export default function SalarySetupPage({ view }: { view: keyof typeof SALARY_TA
           ? "Earnings and deductions that salaries are built from: a fixed amount or a percent of basic."
           : "Each employee's monthly basic and components. To change pay, add a revision from a month; old ones stay as history."}
       </PageIntro>
-      <Tabs tabs={tabs} value={view} onChange={id => navigate(SALARY_TABS[id as keyof typeof SALARY_TABS], { replace: true })} />
+      <Tabs
+        tabs={tabs}
+        value={view}
+        onChange={id => navigate(SALARY_TABS[id as keyof typeof SALARY_TABS], { replace: true })}
+      />
       {view === "components" ? <ComponentsPanel /> : <EmployeeSalariesPanel />}
     </Page>
   );

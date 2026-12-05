@@ -6,7 +6,8 @@ import { enumLabel, formatDate, pct } from "@/common/utils/format";
 import { DASHBOARDS_PATH, shortDate, type AttendanceReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 
-const daysBetween = (a: string, b: string) => Math.round((new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) / 86_400_000) + 1;
+const daysBetween = (a: string, b: string) =>
+  Math.round((new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) / 86_400_000) + 1;
 
 /* RP-01 Attendance: the daily trend, sections from lowest to highest, students below a threshold */
 export function AttendanceTab() {
@@ -21,7 +22,9 @@ export function AttendanceTab() {
     },
     400
   );
-  const q = useApiGet<AttendanceReport>(`${DASHBOARDS_PATH}/attendance`, query, { key: [`${DASHBOARDS_PATH}/attendance`, query] });
+  const q = useApiGet<AttendanceReport>(`${DASHBOARDS_PATH}/attendance`, query, {
+    key: [`${DASHBOARDS_PATH}/attendance`, query]
+  });
   const d = q.data;
   const loading = !d && !q.error;
 
@@ -33,8 +36,22 @@ export function AttendanceTab() {
   const filters = (
     <Card flush>
       <div className="filter-bar">
-        <TextInput label="From" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-        <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+        <TextInput
+          label="From"
+          type="date"
+          className="input-sm"
+          value={params.from}
+          max={params.to || undefined}
+          onChange={e => setParam("from", e.target.value)}
+        />
+        <TextInput
+          label="To"
+          type="date"
+          className="input-sm"
+          value={params.to}
+          min={params.from || undefined}
+          onChange={e => setParam("to", e.target.value)}
+        />
         <TextInput
           label="Below (%)"
           type="number"
@@ -90,7 +107,11 @@ export function AttendanceTab() {
                   <span style={{ flex: 1 }}>No attendance mode set</span>
                 ) : (
                   modes.map(m => (
-                    <span key={m.from} style={{ flex: daysBetween(m.from, m.to) / total }} title={`${enumLabel(m.mode)} from ${formatDate(m.from)} to ${formatDate(m.to)}`}>
+                    <span
+                      key={m.from}
+                      style={{ flex: daysBetween(m.from, m.to) / total }}
+                      title={`${enumLabel(m.mode)} from ${formatDate(m.from)} to ${formatDate(m.to)}`}
+                    >
                       {enumLabel(m.mode)} · {shortDate(m.from)} – {shortDate(m.to)}
                     </span>
                   ))
@@ -106,11 +127,21 @@ export function AttendanceTab() {
                 formatTick={v => `${v}%`}
                 formatValue={v => `${v}%`}
                 series={[{ key: "percentage", label: "present" }]}
-                data={(d?.trend ?? []).map(t => ({ x: t.date, label: shortDate(t.date), values: { percentage: t.percentage }, note: `${t.absent} absent` }))}
+                data={(d?.trend ?? []).map(t => ({
+                  x: t.date,
+                  label: shortDate(t.date),
+                  values: { percentage: t.percentage },
+                  note: `${t.absent} absent`
+                }))}
                 empty="No registers taken in this range"
               />
             }
-            table={<MiniTable head={["Day", "Present", "Absent"]} rows={(d?.trend ?? []).map(t => [formatDate(t.date), pct(t.percentage), t.absent])} />}
+            table={
+              <MiniTable
+                head={["Day", "Present", "Absent"]}
+                rows={(d?.trend ?? []).map(t => [formatDate(t.date), pct(t.percentage), t.absent])}
+              />
+            }
           />
         </div>
         <div className="span-2">
@@ -145,7 +176,12 @@ export function AttendanceTab() {
                 label: s.section,
                 value: s.percentage,
                 display: pct(s.percentage),
-                note: [`${s.daysRecorded} days recorded`, s.periodPercentage !== null ? `${s.periodPercentage}% of periods attended` : null].filter(Boolean).join(" · "),
+                note: [
+                  `${s.daysRecorded} days recorded`,
+                  s.periodPercentage !== null ? `${s.periodPercentage}% of periods attended` : null
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
                 color: s.percentage !== null && s.percentage < threshold ? "var(--chart-2)" : undefined
               }))}
               empty="No sections recorded attendance"
@@ -154,7 +190,12 @@ export function AttendanceTab() {
           table={
             <MiniTable
               head={["Section", "Present", "Periods", "Days"]}
-              rows={sections.map(s => [s.section, pct(s.percentage), s.periodPercentage === null ? "—" : `${s.periodPercentage}%`, s.daysRecorded])}
+              rows={sections.map(s => [
+                s.section,
+                pct(s.percentage),
+                s.periodPercentage === null ? "—" : `${s.periodPercentage}%`,
+                s.daysRecorded
+              ])}
             />
           }
         />
@@ -172,7 +213,12 @@ export function AttendanceTab() {
             columns={[
               { key: "name", header: "Student", render: s => `${s.firstName} ${s.lastName}` },
               { key: "section", header: "Section" },
-              { key: "percentage", header: "Present", align: "right", render: s => <strong>{pct(s.percentage)}</strong> }
+              {
+                key: "percentage",
+                header: "Present",
+                align: "right",
+                render: s => <strong>{pct(s.percentage)}</strong>
+              }
             ]}
             empty={<EmptyState icon={<UserCheck />} title="Nobody is below the threshold" />}
           />

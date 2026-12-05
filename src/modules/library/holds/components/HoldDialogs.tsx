@@ -26,7 +26,9 @@ export function PlaceHoldDialog({
   const { values } = form;
 
   /* Start afresh (with the given book and reader) each time the dialog opens */
-  const fill = useEffectEvent(() => form.reset({ bookId: bookId ?? "", borrowerUserId: borrower?.userId ?? "", notNeededAfter: "" }));
+  const fill = useEffectEvent(() =>
+    form.reset({ bookId: bookId ?? "", borrowerUserId: borrower?.userId ?? "", notNeededAfter: "" })
+  );
   useEffect(() => {
     if (open) fill();
   }, [open]);
@@ -40,7 +42,11 @@ export function PlaceHoldDialog({
     if (Object.keys(errs).length) return;
     form.setFormError(null);
     place.mutate(
-      { bookId: values.bookId, borrowerUserId: values.borrowerUserId, ...(values.notNeededAfter ? { notNeededAfter: values.notNeededAfter } : {}) },
+      {
+        bookId: values.bookId,
+        borrowerUserId: values.borrowerUserId,
+        ...(values.notNeededAfter ? { notNeededAfter: values.notNeededAfter } : {})
+      },
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -68,7 +74,13 @@ export function PlaceHoldDialog({
       }
     >
       <form id="hold-form" className="stack" onSubmit={submit} noValidate>
-        <BookSelect value={values.bookId} onChange={e => form.set("bookId", e.target.value)} required error={form.errors.bookId} disabled={!!bookId} />
+        <BookSelect
+          value={values.bookId}
+          onChange={e => form.set("bookId", e.target.value)}
+          required
+          error={form.errors.bookId}
+          disabled={!!bookId}
+        />
         <BorrowerSelect
           label="For"
           value={values.borrowerUserId}
@@ -85,14 +97,24 @@ export function PlaceHoldDialog({
           {...form.text("notNeededAfter")}
           hint="Optional. The hold lapses if no copy comes back by then"
         />
-        <p className="small muted">When a copy is free it is kept at the desk for the reader, who is told to collect it.</p>
+        <p className="small muted">
+          When a copy is free it is kept at the desk for the reader, who is told to collect it.
+        </p>
       </form>
     </Dialog>
   );
 }
 
 /* Cancel a hold, with an optional reason (a ready hold's copy moves on) */
-export function CancelHoldDialog({ hold, onClose, onDone }: { hold: Hold | null; onClose: () => void; onDone?: () => void }) {
+export function CancelHoldDialog({
+  hold,
+  onClose,
+  onDone
+}: {
+  hold: Hold | null;
+  onClose: () => void;
+  onDone?: () => void;
+}) {
   const toast = useToast();
   const cancel = useCancelHold();
   const [reason, setReason] = useState("");
@@ -142,7 +164,15 @@ export function CancelHoldDialog({ hold, onClose, onDone }: { hold: Hold | null;
             ? `Copy ${hold.copy.accessionNumber}, kept until ${formatDate(hold.pickupBy)}, goes to the next reader waiting, or back to the shelf.`
             : "They leave the queue for this book. Others waiting move up."}
         </p>
-        <Textarea label="Reason" rows={2} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="Optional, e.g. No longer needed" autoFocus />
+        <Textarea
+          label="Reason"
+          rows={2}
+          maxLength={500}
+          value={reason}
+          onChange={e => setReason(e.target.value)}
+          placeholder="Optional, e.g. No longer needed"
+          autoFocus
+        />
       </form>
     </Dialog>
   );

@@ -55,12 +55,21 @@ export function InviteButton({
       <Button icon={<Mail />} loading={busy} disabled={!userIds.length} onClick={() => void run()} {...buttonProps}>
         {label ?? (userIds.length > 1 ? `Send ${userIds.length} invitations` : "Send invitation")}
       </Button>
-      <Dialog open={!!skipped} onClose={() => setSkipped(null)} title="Not invited" footer={<Button onClick={() => setSkipped(null)}>Close</Button>}>
+      <Dialog
+        open={!!skipped}
+        onClose={() => setSkipped(null)}
+        title="Not invited"
+        footer={<Button onClick={() => setSkipped(null)}>Close</Button>}
+      >
         <DataTable
           rows={skipped ?? []}
           rowKey={s => s.userId}
           columns={[
-            { key: "who", header: "Person", render: s => names[s.userId] ?? s.email ?? <span className="mono">{s.userId.slice(0, 8)}…</span> },
+            {
+              key: "who",
+              header: "Person",
+              render: s => names[s.userId] ?? s.email ?? <span className="mono">{s.userId.slice(0, 8)}…</span>
+            },
             { key: "reason", header: "Reason" }
           ]}
         />

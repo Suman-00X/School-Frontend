@@ -85,13 +85,27 @@ export type ClassUnplaced = {
 export type ClassReport = {
   issues: Issue[];
   unplaced: ClassUnplaced[];
-  score: { complete: boolean; cost: number; breakdown: Record<string, number>; placedPeriods: number; requiredPeriods: number };
+  score: {
+    complete: boolean;
+    cost: number;
+    breakdown: Record<string, number>;
+    placedPeriods: number;
+    requiredPeriods: number;
+  };
   stats: { seed: number; attempts: number; elapsedMs: number } & Record<string, unknown>;
   changes: { add: number; remove: number; keep: number };
 };
 
 export type ClassResult = {
-  placements: { sectionId: string; subjectId: string; teacherId: string; weekday: number; periodId: string; room: string | null; pinned?: boolean }[];
+  placements: {
+    sectionId: string;
+    subjectId: string;
+    teacherId: string;
+    weekday: number;
+    periodId: string;
+    room: string | null;
+    pinned?: boolean;
+  }[];
   sectionIds: string[];
   removeSlotIds: string[];
   keepSlotIds: string[];
@@ -114,14 +128,28 @@ export type ExamUnplaced = {
 export type ExamReport = {
   issues: Issue[];
   unplaced: ExamUnplaced[];
-  score: { complete: boolean; placedPapers: number; requiredPapers: number; firstDate: string | null; lastDate: string | null; breakdown: Record<string, number> };
+  score: {
+    complete: boolean;
+    placedPapers: number;
+    requiredPapers: number;
+    firstDate: string | null;
+    lastDate: string | null;
+    breakdown: Record<string, number>;
+  };
   stats: { seed: number; attempts: number; elapsedMs: number } & Record<string, unknown>;
   changes: { schedule: number; keep: number };
   window?: { startDate: string; endDate: string; schoolDays: number; closedDays: number };
 };
 
 /* One paper's place; kept: it already had this date and time (keepScheduled) */
-export type ExamRow = { paperId: string; examDate: string; startTime: string; endTime: string; session?: string; kept?: boolean };
+export type ExamRow = {
+  paperId: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  session?: string;
+  kept?: boolean;
+};
 
 /* ---------- runs ---------- */
 
@@ -140,14 +168,29 @@ type RunBase = {
 };
 
 /* The list leaves result out; GET /runs/:runId has it */
-export type ClassRun = RunBase & { kind: "CLASS_TIMETABLE"; request: ClassRequest; report: ClassReport; result?: ClassResult };
-export type ExamRun = RunBase & { kind: "EXAM_TIMETABLE"; request: ExamRequest; report: ExamReport; result?: { rows: ExamRow[] } };
+export type ClassRun = RunBase & {
+  kind: "CLASS_TIMETABLE";
+  request: ClassRequest;
+  report: ClassReport;
+  result?: ClassResult;
+};
+export type ExamRun = RunBase & {
+  kind: "EXAM_TIMETABLE";
+  request: ExamRequest;
+  report: ExamReport;
+  result?: { rows: ExamRow[] };
+};
 export type Run = ClassRun | ExamRun;
 
 /* A lesson of a draft grid: NEW (the draft adds it, id null), KEPT (stays), PINNED, OTHER (a section the draft doesn't plan) */
 export type DraftSlotStatus = "NEW" | "KEPT" | "PINNED" | "OTHER";
 export type DraftSlot = Omit<GridSlot, "id"> & { id: string | null; status: DraftSlotStatus };
-export type DraftGrid = { periods: GridPeriod[]; days: (Omit<GridDay, "slots"> & { slots: DraftSlot[] })[]; runId: string; runStatus: RunStatus };
+export type DraftGrid = {
+  periods: GridPeriod[];
+  days: (Omit<GridDay, "slots"> & { slots: DraftSlot[] })[];
+  runId: string;
+  runStatus: RunStatus;
+};
 export type DraftSectionGrid = DraftGrid & { section: { id: string; name: string } };
 export type DraftTeacherGrid = DraftGrid & { teacherId: string; weeklyLessons: number };
 
@@ -165,22 +208,38 @@ export const draftTeacherPath = (runId: string, teacherId: string) => `${runPath
 export const GENERATE_TIMETABLE_PATH = "/academics/timetable/generate";
 
 /* The year comes from the header (X-Academic-Year-Id) */
-export const generateClassTimetable = (body: ClassRequest) => api.post<ClassRun>(`${SCHEDULING_PATH}/class-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const generateClassTimetable = (body: ClassRequest) =>
+  api.post<ClassRun>(`${SCHEDULING_PATH}/class-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* The exam's own year */
-export const generateExamTimetable = (body: ExamRequest) => api.post<ExamRun>(`${SCHEDULING_PATH}/exam-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const generateExamTimetable = (body: ExamRequest) =>
+  api.post<ExamRun>(`${SCHEDULING_PATH}/exam-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* 409 when the timetable or papers changed since the draft; 422 when incomplete without allowIncomplete */
-export const applyRun = ({ runId, allowIncomplete }: ApiBody<"/academics/scheduling/runs/{runId}/apply", "post"> & { runId: string }) =>
-  api.post<ClassApplied | ExamApplied>(`${runPath(runId)}/apply`, allowIncomplete ? { allowIncomplete } : {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const applyRun = ({
+  runId,
+  allowIncomplete
+}: ApiBody<"/academics/scheduling/runs/{runId}/apply", "post"> & { runId: string }) =>
+  api.post<ClassApplied | ExamApplied>(`${runPath(runId)}/apply`, allowIncomplete ? { allowIncomplete } : {}, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS
+  });
 export const discardRun = (runId: string) => api.post<null>(`${runPath(runId)}/discard`);
 
 /* Runs of the header's year, newest first (no result) */
-export function useRuns(query: ApiQuery<"/academics/scheduling/runs"> & { kind: RunKind }, opts: { enabled?: boolean; academicYearId?: string } = {}) {
+export function useRuns(
+  query: ApiQuery<"/academics/scheduling/runs"> & { kind: RunKind },
+  opts: { enabled?: boolean; academicYearId?: string } = {}
+) {
   const { can } = useAuth();
   return useQuery({
     queryKey: [RUNS_PATH, { ...query, academicYearId: opts.academicYearId ?? "" }],
     enabled: (opts.enabled ?? true) && can("academics.scheduling.read"),
     queryFn: async () =>
-      (await api.get<Run[]>(RUNS_PATH, { page: 1, limit: 10, ...query }, opts.academicYearId ? { academicYearId: opts.academicYearId } : undefined)).data
+      (
+        await api.get<Run[]>(
+          RUNS_PATH,
+          { page: 1, limit: 10, ...query },
+          opts.academicYearId ? { academicYearId: opts.academicYearId } : undefined
+        )
+      ).data
   });
 }
 
@@ -194,4 +253,8 @@ export const withoutSeed = <T extends { seed?: number }>(request: T): T => {
 /* "Monday" for an ISO weekday */
 export const WEEKDAY_NAMES = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export const RUN_STATUS_LABELS: Record<RunStatus, string> = { DRAFT: "Draft", APPLIED: "Applied", DISCARDED: "Discarded" };
+export const RUN_STATUS_LABELS: Record<RunStatus, string> = {
+  DRAFT: "Draft",
+  APPLIED: "Applied",
+  DISCARDED: "Discarded"
+};

@@ -4,7 +4,18 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Bookmark, BookmarkPlus, ScanBarcode, X } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, ButtonLink, Card, DataTable, EmptyState, Page, RoleBadge, Select, Tabs, type Column } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  RoleBadge,
+  Select,
+  Tabs,
+  type Column
+} from "@/common/ui";
 import { formatDate, formatDateTime, ordinal, todayIso } from "@/common/utils/format";
 import type { Hold } from "../../shared/api/types";
 import { BookSelect, BorrowerSelect, HoldStatusBadge, LibraryIntro } from "../../shared/components/LibraryBits";
@@ -25,20 +36,39 @@ export default function HoldsPage() {
   const navigate = useNavigate();
   const { search } = useLocation();
   const { holdId } = useParams();
-  const { params, setParams, setParam, setPage } = useListParams({ view: "ready", status: "", bookId: "", borrowerUserId: "" });
+  const { params, setParams, setParam, setPage } = useListParams({
+    view: "ready",
+    status: "",
+    bookId: "",
+    borrowerUserId: ""
+  });
   const view = VIEWS.some(v => v.id === params.view) ? params.view : "ready";
   const status = view === "ready" ? "READY" : view === "waiting" ? "WAITING" : params.status;
-  const list = useApiList<Hold>(HOLDS_PATH, { status, bookId: params.bookId, borrowerUserId: params.borrowerUserId, page: params.page, limit: params.limit });
+  const list = useApiList<Hold>(HOLDS_PATH, {
+    status,
+    bookId: params.bookId,
+    borrowerUserId: params.borrowerUserId,
+    page: params.page,
+    limit: params.limit
+  });
   const [placing, setPlacing] = useState(false);
   const [cancelling, setCancelling] = useState<Hold | null>(null);
   const today = todayIso();
   const canManage = can("library.holds.manage");
   const canIssue = can("library.loans.circulate");
-  const known = (list.rows ?? []).map(h => ({ userId: h.borrowerUserId, name: h.borrower.name, role: h.borrower.role }));
+  const known = (list.rows ?? []).map(h => ({
+    userId: h.borrowerUserId,
+    name: h.borrower.name,
+    role: h.borrower.role
+  }));
 
   /* Ready holds: the soonest pickup first (on this page) */
-  const rows = view === "ready" && list.rows ? [...list.rows].sort((a, b) => (a.pickupBy ?? "").localeCompare(b.pickupBy ?? "")) : list.rows;
-  const openHold = (id: string | null) => navigate({ pathname: id ? `/library/holds/${id}` : "/library/holds", search }, { replace: !!holdId });
+  const rows =
+    view === "ready" && list.rows
+      ? [...list.rows].sort((a, b) => (a.pickupBy ?? "").localeCompare(b.pickupBy ?? ""))
+      : list.rows;
+  const openHold = (id: string | null) =>
+    navigate({ pathname: id ? `/library/holds/${id}` : "/library/holds", search }, { replace: !!holdId });
 
   const actions = (h: Hold) => {
     const isOpen = h.status === "WAITING" || h.status === "READY";
@@ -50,7 +80,16 @@ export default function HoldsPage() {
             Issue
           </ButtonLink>
         )}
-        {canManage && <Button size="sm" variant="ghost" icon={<X />} onClick={() => setCancelling(h)} aria-label={`Cancel ${h.borrower.name}'s hold`} title="Cancel hold" />}
+        {canManage && (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<X />}
+            onClick={() => setCancelling(h)}
+            aria-label={`Cancel ${h.borrower.name}'s hold`}
+            title="Cancel hold"
+          />
+        )}
       </div>
     );
   };
@@ -81,10 +120,19 @@ export default function HoldsPage() {
     view !== "ready" && {
       key: "queue",
       header: "In line",
-      render: h => (h.status === "WAITING" && h.queuePosition ? ordinal(h.queuePosition) : <span className="muted">—</span>)
+      render: h =>
+        h.status === "WAITING" && h.queuePosition ? ordinal(h.queuePosition) : <span className="muted">—</span>
     },
-    view !== "ready" && { key: "requestedAt", header: "Requested", render: h => <span className="nowrap">{formatDateTime(h.requestedAt)}</span> },
-    view !== "ready" && { key: "notNeededAfter", header: "Not needed after", render: h => (h.notNeededAfter ? formatDate(h.notNeededAfter) : <span className="muted">—</span>) },
+    view !== "ready" && {
+      key: "requestedAt",
+      header: "Requested",
+      render: h => <span className="nowrap">{formatDateTime(h.requestedAt)}</span>
+    },
+    view !== "ready" && {
+      key: "notNeededAfter",
+      header: "Not needed after",
+      render: h => (h.notNeededAfter ? formatDate(h.notNeededAfter) : <span className="muted">—</span>)
+    },
     view !== "waiting" && {
       key: "shelf",
       header: "At the desk",
@@ -110,13 +158,21 @@ export default function HoldsPage() {
 
   return (
     <Page>
-      <LibraryIntro actions={placeButton}>Uncollected holds expire each night and the copy moves on. Renewals are refused while others wait.</LibraryIntro>
+      <LibraryIntro actions={placeButton}>
+        Uncollected holds expire each night and the copy moves on. Renewals are refused while others wait.
+      </LibraryIntro>
       <Card flush>
         <div style={{ padding: "0 14px" }}>
           <Tabs tabs={VIEWS} value={view} onChange={id => setParams({ view: id, status: "" })} />
         </div>
         <div className="filter-bar">
-          <BookSelect label="Book" className="select-sm" value={params.bookId} onChange={e => setParam("bookId", e.target.value)} placeholder="Any book" />
+          <BookSelect
+            label="Book"
+            className="select-sm"
+            value={params.bookId}
+            onChange={e => setParam("bookId", e.target.value)}
+            placeholder="Any book"
+          />
           <BorrowerSelect
             label="For"
             className="select-sm"
@@ -149,7 +205,11 @@ export default function HoldsPage() {
             filtered ? (
               <EmptyState icon={<Bookmark />} title="No hold matches these filters" />
             ) : view === "ready" ? (
-              <EmptyState icon={<Bookmark />} title="Nothing waiting at the desk" message="When a held book comes back, its copy shows here until the reader collects it." />
+              <EmptyState
+                icon={<Bookmark />}
+                title="Nothing waiting at the desk"
+                message="When a held book comes back, its copy shows here until the reader collects it."
+              />
             ) : view === "waiting" ? (
               <EmptyState icon={<Bookmark />} title="Nobody is waiting for a book" actions={placeButton} />
             ) : (

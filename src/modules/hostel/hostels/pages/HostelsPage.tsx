@@ -2,7 +2,18 @@ import { useState } from "react";
 import { Building2, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Page, PageIntro, PersonCell, Select, Skeleton, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageIntro,
+  PersonCell,
+  Select,
+  Skeleton,
+  type Column
+} from "@/common/ui";
 import { GenderBadge } from "../../shared/components/Badges";
 import { BedsUsed } from "../../shared/components/Facts";
 import { GENDER_LABELS, RESIDENT_GENDERS } from "../../shared/utils/format";
@@ -14,7 +25,11 @@ function BedsCell({ hostelId }: { hostelId: string }) {
   const occ = useOccupancy(hostelId);
   if (occ.isLoading) return <Skeleton width={90} />;
   if (!occ.data) return <span className="muted">—</span>;
-  return occ.data.totals.capacity ? <BedsUsed occupied={occ.data.totals.occupied} capacity={occ.data.totals.capacity} /> : <span className="muted">No rooms</span>;
+  return occ.data.totals.capacity ? (
+    <BedsUsed occupied={occ.data.totals.occupied} capacity={occ.data.totals.capacity} />
+  ) : (
+    <span className="muted">No rooms</span>
+  );
 }
 
 /* HO-01 · Hostels: the list (then a page per hostel with its rooms) */
@@ -38,15 +53,27 @@ export default function HostelsPage() {
     {
       key: "warden",
       header: "Warden",
-      render: h => (h.warden ? <PersonCell name={wardenName(h.warden)} sub={h.warden.phone ?? undefined} /> : <span className="muted">No warden</span>)
+      render: h =>
+        h.warden ? (
+          <PersonCell name={wardenName(h.warden)} sub={h.warden.phone ?? undefined} />
+        ) : (
+          <span className="muted">No warden</span>
+        )
     },
-    { key: "contactPhone", header: "Hostel phone", render: h => (h.contactPhone ? <span className="nowrap">{h.contactPhone}</span> : <span className="muted">—</span>) },
+    {
+      key: "contactPhone",
+      header: "Hostel phone",
+      render: h =>
+        h.contactPhone ? <span className="nowrap">{h.contactPhone}</span> : <span className="muted">—</span>
+    },
     { key: "beds", header: "Beds used today", render: h => <BedsCell hostelId={h.id} /> }
   ];
 
   return (
     <Page>
-      <PageIntro as="div" actions={newButton}>Boarding houses, their wardens, rooms and beds.</PageIntro>
+      <PageIntro as="div" actions={newButton}>
+        Boarding houses, their wardens, rooms and beds.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
           <Select
@@ -70,9 +97,17 @@ export default function HostelsPage() {
           rowHref={h => `/hostel/hostels/${h.id}`}
           empty={
             params.residentGender ? (
-              <EmptyState icon={<Building2 />} title={`No ${GENDER_LABELS[params.residentGender as keyof typeof GENDER_LABELS]?.toLowerCase() ?? ""} hostels`} />
+              <EmptyState
+                icon={<Building2 />}
+                title={`No ${GENDER_LABELS[params.residentGender as keyof typeof GENDER_LABELS]?.toLowerCase() ?? ""} hostels`}
+              />
             ) : (
-              <EmptyState icon={<Building2 />} title="No hostels yet" message="Add a hostel, then its rooms; beds are numbered from the room's capacity." actions={newButton} />
+              <EmptyState
+                icon={<Building2 />}
+                title="No hostels yet"
+                message="Add a hostel, then its rooms; beds are numbered from the room's capacity."
+                actions={newButton}
+              />
             )
           }
         />

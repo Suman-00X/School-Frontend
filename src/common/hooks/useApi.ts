@@ -10,7 +10,8 @@ const keyOf = (path: string | null, query: Query, opts: ReadOptions): QueryKey =
    as it is: its key ends in "list" so the two shapes never share one cache entry (a screen reading
    an array found { rows, meta } and crashed). Prefix invalidation by path still reaches it. */
 const LIST_KEY = "list";
-export const listKeyOf = (path: string, query: Query = {}, opts: ReadOptions = {}): QueryKey => opts.key ?? [...keyOf(path, query, opts), LIST_KEY];
+export const listKeyOf = (path: string, query: Query = {}, opts: ReadOptions = {}): QueryKey =>
+  opts.key ?? [...keyOf(path, query, opts), LIST_KEY];
 
 /* Not answered yet: fetching, or waiting for the network ("paused" while offline). TanStack's own
    isLoading is false while paused, which made screens show "nothing here" when offline; with
@@ -37,7 +38,8 @@ export function useApiGet<T>(path: string | null, query?: Query, opts: ReadOptio
   const q = useQuery({
     queryKey: keyOf(path, query ?? {}, opts),
     enabled: !!path && (opts.enabled ?? true),
-    queryFn: async ({ signal }) => (await api.get<T>(path!, query, { signal, academicYearId: opts.academicYearId })).data
+    queryFn: async ({ signal }) =>
+      (await api.get<T>(path!, query, { signal, academicYearId: opts.academicYearId })).data
   });
   return { ...q, isLoading: loadingOf(q) };
 }

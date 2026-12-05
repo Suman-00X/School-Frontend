@@ -30,20 +30,36 @@ export function DeskLoans({
   const money = useMoney();
   const canLoans = can("library.loans.read");
   const canHolds = can("library.holds.read");
-  const loans = useApiList<Loan>(LOANS_PATH, { borrowerUserId: borrowerId, status: "ISSUED", limit: 50 }, { enabled: !!borrowerId && canLoans });
-  const ready = useApiList<Hold>(HOLDS_PATH, { borrowerUserId: borrowerId, status: "READY", limit: 50 }, { enabled: !!borrowerId && canHolds });
+  const loans = useApiList<Loan>(
+    LOANS_PATH,
+    { borrowerUserId: borrowerId, status: "ISSUED", limit: 50 },
+    { enabled: !!borrowerId && canLoans }
+  );
+  const ready = useApiList<Hold>(
+    HOLDS_PATH,
+    { borrowerUserId: borrowerId, status: "READY", limit: 50 },
+    { enabled: !!borrowerId && canHolds }
+  );
   const [tab, setTab] = useState("loans");
   const [loanId, setLoanId] = useState<string | null>(null);
   const { actionsFor, dialogs } = useLoanActions({
     onDone: (_loan, kind, message) =>
-      onLog({ kind: kind === "pay" || kind === "waive" ? "fine" : kind === "renew" ? "issue" : "return", text: message, tone: kind === "waive" ? "warning" : "success" })
+      onLog({
+        kind: kind === "pay" || kind === "waive" ? "fine" : kind === "renew" ? "issue" : "return",
+        text: message,
+        tone: kind === "waive" ? "warning" : "success"
+      })
   });
 
   if (!canLoans) return null;
   if (!borrowerId)
     return (
       <Card>
-        <EmptyState icon={<UserRound />} title="No borrower picked" message="Their books on loan, holds waiting at the desk and fines show here." />
+        <EmptyState
+          icon={<UserRound />}
+          title="No borrower picked"
+          message="Their books on loan, holds waiting at the desk and fines show here."
+        />
       </Card>
     );
 
@@ -80,7 +96,11 @@ export function DeskLoans({
                 </div>
               )
             },
-            { key: "issuedOn", header: "Issued", render: l => <span className="nowrap">{formatDate(l.issuedOn)}</span> },
+            {
+              key: "issuedOn",
+              header: "Issued",
+              render: l => <span className="nowrap">{formatDate(l.issuedOn)}</span>
+            },
             {
               key: "dueDate",
               header: "Due",
@@ -92,8 +112,19 @@ export function DeskLoans({
               )
             },
             { key: "renewals", header: "Renewed", render: l => `${l.renewalCount} of ${l.maxRenewals}` },
-            { key: "fine", header: "Fine", align: "right", render: l => <FineAmount loan={l} value={l.fineOutstanding} /> },
-            { key: "actions", header: "", align: "right", width: 150, render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} /> }
+            {
+              key: "fine",
+              header: "Fine",
+              align: "right",
+              render: l => <FineAmount loan={l} value={l.fineOutstanding} />
+            },
+            {
+              key: "actions",
+              header: "",
+              align: "right",
+              width: 150,
+              render: l => <LoanRowMenu actions={actionsFor(l)} label={l.book.title} />
+            }
           ]}
         />
       )}
@@ -107,8 +138,16 @@ export function DeskLoans({
           empty={<EmptyState title="No holds waiting at the desk" />}
           columns={[
             { key: "title", header: "Title", render: h => h.book.title },
-            { key: "copy", header: "Copy", render: h => <span className="mono">{h.copy?.accessionNumber ?? "—"}</span> },
-            { key: "pickupBy", header: "Collect by", render: h => <span className="nowrap">{formatDate(h.pickupBy)}</span> },
+            {
+              key: "copy",
+              header: "Copy",
+              render: h => <span className="mono">{h.copy?.accessionNumber ?? "—"}</span>
+            },
+            {
+              key: "pickupBy",
+              header: "Collect by",
+              render: h => <span className="nowrap">{formatDate(h.pickupBy)}</span>
+            },
             {
               key: "actions",
               header: "",
@@ -117,7 +156,12 @@ export function DeskLoans({
               render: h =>
                 h.copy &&
                 can("library.loans.circulate") && (
-                  <Button size="sm" variant="ghost" icon={<ScanBarcode />} onClick={() => onIssueHold(h.copy!.accessionNumber)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<ScanBarcode />}
+                    onClick={() => onIssueHold(h.copy!.accessionNumber)}
+                  >
                     Issue
                   </Button>
                 )
@@ -136,7 +180,12 @@ export function DeskLoans({
             { key: "title", header: "Title", render: l => l.title },
             { key: "accessionNumber", header: "Copy", render: l => <span className="mono">{l.accessionNumber}</span> },
             { key: "dueDate", header: "Due", render: l => <span className="nowrap">{formatDate(l.dueDate)}</span> },
-            { key: "fineOutstanding", header: "Outstanding", align: "right", render: l => <strong className="num text-danger">{money(l.fineOutstanding)}</strong> }
+            {
+              key: "fineOutstanding",
+              header: "Outstanding",
+              align: "right",
+              render: l => <strong className="num text-danger">{money(l.fineOutstanding)}</strong>
+            }
           ]}
         />
       )}

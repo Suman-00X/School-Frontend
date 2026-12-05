@@ -57,7 +57,9 @@ export default function ExamsPage() {
       render: e => (
         <div className="row" style={{ gap: 8 }}>
           <strong>{e.examName}</strong>
-          {e.examType && <Badge tone={e.examType === "FINAL" ? "primary" : "neutral"}>{EXAM_TYPE_LABELS[e.examType]}</Badge>}
+          {e.examType && (
+            <Badge tone={e.examType === "FINAL" ? "primary" : "neutral"}>{EXAM_TYPE_LABELS[e.examType]}</Badge>
+          )}
         </div>
       )
     },
@@ -70,7 +72,11 @@ export default function ExamsPage() {
       key: "gradeScale",
       header: "Grade scale",
       render: e =>
-        e.gradeScaleId ? (scales.byId.get(e.gradeScaleId)?.name ?? <span className="muted">—</span>) : <span className="muted">Policy's scale</span>
+        e.gradeScaleId ? (
+          (scales.byId.get(e.gradeScaleId)?.name ?? <span className="muted">—</span>)
+        ) : (
+          <span className="muted">Policy's scale</span>
+        )
     },
     {
       key: "results",
@@ -93,7 +99,14 @@ export default function ExamsPage() {
               <div className="row-actions" onClick={ev => ev.stopPropagation()}>
                 <Menu
                   trigger={toggle => (
-                    <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${e.examName}`} title="More" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<MoreHorizontal />}
+                      onClick={toggle}
+                      aria-label={`More actions for ${e.examName}`}
+                      title="More"
+                    />
                   )}
                 >
                   {close => (
@@ -144,7 +157,11 @@ export default function ExamsPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Exams" subtitle={`Exams of ${yearName}, their papers and date sheets. Open an exam to add papers.`} actions={actions} />
+      <PageHeader
+        title="Exams"
+        subtitle={`Exams of ${yearName}, their papers and date sheets. Open an exam to add papers.`}
+        actions={actions}
+      />
       <Card flush>
         <DataTable
           columns={columns}
@@ -168,7 +185,14 @@ export default function ExamsPage() {
       </Card>
       <ExamDrawer open={creating || wantsNew} exam={null} onClose={closeCreate} />
       {editing && <ExamDrawer open exam={editing} onClose={() => setEditing(null)} />}
-      {planning && <BulkExamsDialog open onClose={() => setPlanning(false)} yearName={yearName} existing={all.exams.map(e => e.examName)} />}
+      {planning && (
+        <BulkExamsDialog
+          open
+          onClose={() => setPlanning(false)}
+          yearName={yearName}
+          existing={all.exams.map(e => e.examName)}
+        />
+      )}
     </div>
   );
 }

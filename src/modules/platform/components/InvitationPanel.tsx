@@ -9,11 +9,26 @@ import type { Invitation } from "../api/schools";
 export function InvitationPanel({ invitation, email }: { invitation: Invitation; email: string }) {
   const sms = invitation.sentTo.sms ? " An SMS tells them to check their email." : "";
   return invitation.sent ? (
-    <Alert tone="success" title={<span className="inline-icon"><MailCheck size={15} /> Invitation sent</span>}>
-      {email} has been emailed a link to set a password. It works once and expires on {formatDateTime(invitation.expiresAt)}.{sms}
+    <Alert
+      tone="success"
+      title={
+        <span className="inline-icon">
+          <MailCheck size={15} /> Invitation sent
+        </span>
+      }
+    >
+      {email} has been emailed a link to set a password. It works once and expires on{" "}
+      {formatDateTime(invitation.expiresAt)}.{sms}
     </Alert>
   ) : (
-    <Alert tone="warning" title={<span className="inline-icon"><MailWarning size={15} /> The invitation could not be sent</span>}>
+    <Alert
+      tone="warning"
+      title={
+        <span className="inline-icon">
+          <MailWarning size={15} /> The invitation could not be sent
+        </span>
+      }
+    >
       Check the administrator's email address, then send a new link.
     </Alert>
   );

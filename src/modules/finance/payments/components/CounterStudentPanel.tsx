@@ -74,13 +74,22 @@ export function CounterStudentPanel({
         )}
       </div>
       {!studentId && (
-        <EmptyState icon={<UserRoundSearch />} title="Find the student" message="Search by name or admission number. Their open invoices appear here." />
+        <EmptyState
+          icon={<UserRoundSearch />}
+          title="Find the student"
+          message="Search by name or admission number. Their open invoices appear here."
+        />
       )}
       <ApplyCreditDialog
         open={applying}
         onClose={() => setApplying(false)}
         credit={credit}
-        invoices={openInvoices.map(i => ({ id: i.id, invoiceNumber: i.invoiceNumber, balance: i.balance, dueDate: i.dueDate }))}
+        invoices={openInvoices.map(i => ({
+          id: i.id,
+          invoiceNumber: i.invoiceNumber,
+          balance: i.balance,
+          dueDate: i.dueDate
+        }))}
       />
     </Card>
   );

@@ -12,7 +12,9 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: box-shadow 0.12s, transform 0.12s;
+  transition:
+    box-shadow 0.12s,
+    transform 0.12s;
 }
 .cover-highlight:hover {
   box-shadow: var(--shadow-md);

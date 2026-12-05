@@ -41,7 +41,11 @@ export function FeeSlabDialog({ open, slab, onClose }: { open: boolean; slab: Fe
     else if (Math.round(amount * 100) !== amount * 100) found.monthlyFee = "At most 2 decimals";
     setErrors(found);
     if (Object.keys(found).length) return;
-    const body = { name: name.trim(), monthlyFee: amount, ...(description.trim() && { description: description.trim() }) };
+    const body = {
+      name: name.trim(),
+      monthlyFee: amount,
+      ...(description.trim() && { description: description.trim() })
+    };
     const handlers = {
       onSuccess: (res: { message: string }) => {
         toast.success(res.message);
@@ -74,7 +78,16 @@ export function FeeSlabDialog({ open, slab, onClose }: { open: boolean; slab: Fe
       }
     >
       <div className="stack">
-        <TextInput label="Name" required autoFocus maxLength={100} placeholder="e.g. Up to 5 km" value={name} onChange={e => setName(e.target.value)} error={errors.name} />
+        <TextInput
+          label="Name"
+          required
+          autoFocus
+          maxLength={100}
+          placeholder="e.g. Up to 5 km"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          error={errors.name}
+        />
         <TextInput
           label={`Monthly fee (${currency})`}
           required
@@ -85,9 +98,19 @@ export function FeeSlabDialog({ open, slab, onClose }: { open: boolean; slab: Fe
           value={fee}
           onChange={e => setFee(e.target.value)}
           error={errors.monthlyFee}
-          hint={slab?.stops ? `${slab.stops} stop(s) charge this fee` : "Stops on this slab charge this fee instead of their own"}
+          hint={
+            slab?.stops
+              ? `${slab.stops} stop(s) charge this fee`
+              : "Stops on this slab charge this fee instead of their own"
+          }
         />
-        <Textarea label="Description" rows={2} maxLength={500} value={description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={500}
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </div>
     </Dialog>
   );

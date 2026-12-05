@@ -14,7 +14,15 @@ const localInput = (d: Date) => {
 const nowInput = (offsetMs = 0) => localInput(new Date(Date.now() + offsetMs));
 
 /* Publish now, or schedule (a scheduled one can be rescheduled the same way) */
-export function PublishDialog({ announcement, onClose, onDone }: { announcement: Announcement | null; onClose: () => void; onDone?: () => void }) {
+export function PublishDialog({
+  announcement,
+  onClose,
+  onDone
+}: {
+  announcement: Announcement | null;
+  onClose: () => void;
+  onDone?: () => void;
+}) {
   const toast = useToast();
   const [mode, setMode] = useState<"now" | "later">("now");
   const [when, setWhen] = useState("");
@@ -53,7 +61,9 @@ export function PublishDialog({ announcement, onClose, onDone }: { announcement:
       {
         onSuccess: res => {
           /* The API's scheduled message carries a raw UTC timestamp: say it in local time */
-          toast.success(publishAt ? `“${announcement.title}” is scheduled for ${formatDateTime(publishAt)}` : res.message);
+          toast.success(
+            publishAt ? `“${announcement.title}” is scheduled for ${formatDateTime(publishAt)}` : res.message
+          );
           onDone?.();
           onClose();
         },
@@ -87,7 +97,11 @@ export function PublishDialog({ announcement, onClose, onDone }: { announcement:
           onChange={setMode}
           options={[
             { value: "now", label: "Publish now", description: "Everyone in the audience gets it within a minute." },
-            { value: "later", label: "Schedule", description: "It goes out at the time you pick. You can still edit it until then." }
+            {
+              value: "later",
+              label: "Schedule",
+              description: "It goes out at the time you pick. You can still edit it until then."
+            }
           ]}
         />
         {/* Always shown, so choosing a mode doesn't move the dialog */}

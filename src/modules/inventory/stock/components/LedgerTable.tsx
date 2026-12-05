@@ -54,12 +54,49 @@ export function LedgerTable({
           }
         ]
       : []),
-    { key: "change", header: "Change", align: "right", render: m => <Change value={m.quantityChange} unit={m.item?.unit} /> },
-    { key: "balance", header: "Balance after", align: "right", render: m => <span className="in-num">{qty(m.balanceAfter, m.item?.unit)}</span> },
-    { key: "cost", header: "Unit cost", align: "right", render: m => <span className="in-num">{money(m.unitCost)}</span> },
-    { key: "value", header: "Value", align: "right", render: m => <span className="in-num">{money(m.totalValue)}</span> },
-    ...(!withItem ? [{ key: "avg", header: "Avg cost after", align: "right" as const, render: (m: Movement) => <span className="in-num">{money(m.averageCostAfter)}</span> }] : []),
-    { key: "who", header: "Vendor / issued to", render: m => <span className="in-cut" title={counterparty(m) ?? undefined}>{counterparty(m) || <span className="muted">—</span>}</span> },
+    {
+      key: "change",
+      header: "Change",
+      align: "right",
+      render: m => <Change value={m.quantityChange} unit={m.item?.unit} />
+    },
+    {
+      key: "balance",
+      header: "Balance after",
+      align: "right",
+      render: m => <span className="in-num">{qty(m.balanceAfter, m.item?.unit)}</span>
+    },
+    {
+      key: "cost",
+      header: "Unit cost",
+      align: "right",
+      render: m => <span className="in-num">{money(m.unitCost)}</span>
+    },
+    {
+      key: "value",
+      header: "Value",
+      align: "right",
+      render: m => <span className="in-num">{money(m.totalValue)}</span>
+    },
+    ...(!withItem
+      ? [
+          {
+            key: "avg",
+            header: "Avg cost after",
+            align: "right" as const,
+            render: (m: Movement) => <span className="in-num">{money(m.averageCostAfter)}</span>
+          }
+        ]
+      : []),
+    {
+      key: "who",
+      header: "Vendor / issued to",
+      render: m => (
+        <span className="in-cut" title={counterparty(m) ?? undefined}>
+          {counterparty(m) || <span className="muted">—</span>}
+        </span>
+      )
+    },
     {
       key: "reason",
       header: "Reason / reference",

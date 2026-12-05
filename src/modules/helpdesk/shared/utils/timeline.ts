@@ -1,4 +1,11 @@
-import { STATUS_LABELS, personName, priorityLabel, typeLabel, type TicketStatus, type TimelineEvent } from "../api/helpdesk";
+import {
+  STATUS_LABELS,
+  personName,
+  priorityLabel,
+  typeLabel,
+  type TicketStatus,
+  type TimelineEvent
+} from "../api/helpdesk";
 
 const status = (s: string | undefined) => (s ? (STATUS_LABELS[s as TicketStatus] ?? s) : "");
 

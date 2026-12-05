@@ -5,7 +5,19 @@ import { ClipboardCheck, Plus } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useForm, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, Dialog, EmptyState, Page, TextInput, Textarea, useToast, type Column } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  Page,
+  TextInput,
+  Textarea,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import type { StockCheck } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
@@ -37,19 +49,41 @@ export default function StockChecksPage() {
         </div>
       )
     },
-    { key: "status", header: "Status", render: c => (c.status === "OPEN" ? <Badge tone="info" dot>Open</Badge> : <Badge dot>Closed</Badge>) },
+    {
+      key: "status",
+      header: "Status",
+      render: c =>
+        c.status === "OPEN" ? (
+          <Badge tone="info" dot>
+            Open
+          </Badge>
+        ) : (
+          <Badge dot>Closed</Badge>
+        )
+    },
     { key: "startedOn", header: "Started", render: c => <span className="nowrap">{formatDate(c.startedOn)}</span> },
-    { key: "closedOn", header: "Closed", render: c => (c.closedOn ? <span className="nowrap">{formatDate(c.closedOn)}</span> : <span className="muted">—</span>) },
+    {
+      key: "closedOn",
+      header: "Closed",
+      render: c =>
+        c.closedOn ? <span className="nowrap">{formatDate(c.closedOn)}</span> : <span className="muted">—</span>
+    },
     { key: "expectedCount", header: "Expected", align: "right", render: c => count(c.expectedCount) },
     { key: "foundCount", header: "Found", align: "right", render: c => count(c.foundCount) },
-    { key: "missingCount", header: "Missing", align: "right", render: c => (c.missingCount ? <span className="num text-danger">{c.missingCount}</span> : count(c.missingCount)) },
+    {
+      key: "missingCount",
+      header: "Missing",
+      align: "right",
+      render: c => (c.missingCount ? <span className="num text-danger">{c.missingCount}</span> : count(c.missingCount))
+    },
     { key: "unexpectedCount", header: "Unexpected", align: "right", render: c => count(c.unexpectedCount) }
   ];
 
   return (
     <Page>
       <LibraryIntro actions={startButton}>
-        Scan every copy on the shelves; copies not scanned are marked missing when the check closes. One check is open at a time.
+        Scan every copy on the shelves; copies not scanned are marked missing when the check closes. One check is open
+        at a time.
       </LibraryIntro>
       <Card flush>
         <DataTable
@@ -62,7 +96,14 @@ export default function StockChecksPage() {
           meta={list.meta}
           onPageChange={setPage}
           rowHref={c => `/library/stock-checks/${c.id}`}
-          empty={<EmptyState icon={<ClipboardCheck />} title="No stock checks yet" message="Start one to count what is on the shelves." actions={startButton} />}
+          empty={
+            <EmptyState
+              icon={<ClipboardCheck />}
+              title="No stock checks yet"
+              message="Start one to count what is on the shelves."
+              actions={startButton}
+            />
+          }
         />
       </Card>
       <StartDialog open={starting} onClose={() => setStarting(false)} openCheck={open} />
@@ -137,8 +178,16 @@ function StartDialog({ open, onClose, openCheck }: { open: boolean; onClose: () 
     >
       <form id="start-check" className="stack" onSubmit={submit} noValidate>
         <TextInput label="Name" required autoFocus maxLength={200} {...form.text("title")} />
-        <Textarea label="Notes" rows={2} maxLength={1000} {...form.text("notes")} placeholder="e.g. Fiction shelves first, then reference" />
-        <p className="small muted">Copies on the shelf, held at the desk or damaged are expected. Books on loan, lost or withdrawn are not.</p>
+        <Textarea
+          label="Notes"
+          rows={2}
+          maxLength={1000}
+          {...form.text("notes")}
+          placeholder="e.g. Fiction shelves first, then reference"
+        />
+        <p className="small muted">
+          Copies on the shelf, held at the desk or damaged are expected. Books on loan, lost or withdrawn are not.
+        </p>
       </form>
     </Dialog>
   );

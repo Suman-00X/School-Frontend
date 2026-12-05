@@ -4,7 +4,18 @@ import { CreditCard, Download } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, Card, DataTable, DescriptionList, EmptyState, ErrorState, Page, SkeletonBlock, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  DescriptionList,
+  EmptyState,
+  ErrorState,
+  Page,
+  SkeletonBlock,
+  useToast
+} from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
 import { studentFullName, useMyStudents } from "../../shared/api/students";
 import { NotLinked, PortalError } from "../../shared/components/PortalError";
@@ -45,7 +56,11 @@ export default function InvoicePage() {
     <DrillHeader
       back={feesPath(studentId)}
       backLabel="Back to fees"
-      title={<span style={{ display: "inline-block", width: "min(240px, 40vw)", verticalAlign: "bottom" }}>{i ? `Invoice ${i.invoiceNumber}` : "Invoice"}</span>}
+      title={
+        <span style={{ display: "inline-block", width: "min(240px, 40vw)", verticalAlign: "bottom" }}>
+          {i ? `Invoice ${i.invoiceNumber}` : "Invoice"}
+        </span>
+      }
     />
   );
 
@@ -53,7 +68,13 @@ export default function InvoicePage() {
     return (
       <Page>
         {header}
-        {students.error ? <ErrorState error={students.error} onRetry={() => void students.refetch()} /> : !student ? <NotLinked /> : <PortalError error={inv.error} />}
+        {students.error ? (
+          <ErrorState error={students.error} onRetry={() => void students.refetch()} />
+        ) : !student ? (
+          <NotLinked />
+        ) : (
+          <PortalError error={inv.error} />
+        )}
       </Page>
     );
 
@@ -111,7 +132,10 @@ export default function InvoicePage() {
               columns={3}
               items={[
                 { label: "Issued", value: formatDate(i.issueDate) },
-                { label: "Due", value: <span className={i.isOverdue ? "po-danger" : undefined}>{formatDate(i.dueDate)}</span> },
+                {
+                  label: "Due",
+                  value: <span className={i.isOverdue ? "po-danger" : undefined}>{formatDate(i.dueDate)}</span>
+                },
                 { label: "Balance", value: <strong>{money(i.balance)}</strong> },
                 { label: "Fees", value: money(i.subtotal) },
                 { label: "Concessions", value: i.discount ? `− ${money(i.discount)}` : money(0) },
@@ -119,7 +143,10 @@ export default function InvoicePage() {
                   label: "Late fee",
                   value: i.lateFeeWaiver ? (
                     <span>
-                      {money(i.lateFee)} <span className="small muted">({money(i.lateFeeWaiver.amount)} waived: {i.lateFeeWaiver.reason})</span>
+                      {money(i.lateFee)}{" "}
+                      <span className="small muted">
+                        ({money(i.lateFeeWaiver.amount)} waived: {i.lateFeeWaiver.reason})
+                      </span>
                     </span>
                   ) : (
                     money(i.lateFee)
@@ -138,13 +165,30 @@ export default function InvoicePage() {
               rowKey={l => l.id}
               columns={[
                 { key: "description", header: "Fee", render: l => l.description },
-                { key: "amount", header: "Amount", align: "right", render: l => <span className="po-num">{money(l.amount)}</span> },
-                { key: "discount", header: "Concession", align: "right", render: l => <span className="po-num">{l.discount ? `− ${money(l.discount)}` : "—"}</span> },
-                { key: "netAmount", header: "Net", align: "right", render: l => <strong className="po-num">{money(l.netAmount)}</strong> }
+                {
+                  key: "amount",
+                  header: "Amount",
+                  align: "right",
+                  render: l => <span className="po-num">{money(l.amount)}</span>
+                },
+                {
+                  key: "discount",
+                  header: "Concession",
+                  align: "right",
+                  render: l => <span className="po-num">{l.discount ? `− ${money(l.discount)}` : "—"}</span>
+                },
+                {
+                  key: "netAmount",
+                  header: "Net",
+                  align: "right",
+                  render: l => <strong className="po-num">{money(l.netAmount)}</strong>
+                }
               ]}
             />
             {!!i.concessions?.length && (
-              <div className="card-body small muted">Concessions applied: {i.concessions.map(c => `${c.name} (${money(c.amount)})`).join(", ")}</div>
+              <div className="card-body small muted">
+                Concessions applied: {i.concessions.map(c => `${c.name} (${money(c.amount)})`).join(", ")}
+              </div>
             )}
           </Card>
 
@@ -155,9 +199,18 @@ export default function InvoicePage() {
               empty={<EmptyState title="No payments yet" />}
               columns={[
                 { key: "paidAt", header: "Date", render: p => <span className="nowrap">{formatDate(p.paidAt)}</span> },
-                { key: "receiptNumber", header: "Receipt", render: p => <span className="mono">{p.receiptNumber ?? "—"}</span> },
+                {
+                  key: "receiptNumber",
+                  header: "Receipt",
+                  render: p => <span className="mono">{p.receiptNumber ?? "—"}</span>
+                },
                 { key: "method", header: "Method", render: p => METHOD_LABELS[p.method] ?? p.method },
-                { key: "amount", header: "Amount", align: "right", render: p => <span className="po-num">{money(p.amount)}</span> },
+                {
+                  key: "amount",
+                  header: "Amount",
+                  align: "right",
+                  render: p => <span className="po-num">{money(p.amount)}</span>
+                },
                 {
                   key: "receipt",
                   header: "",
@@ -172,12 +225,21 @@ export default function InvoicePage() {
               ]}
             />
             {i.creditApplications.length > 0 && (
-              <div className="card-body small muted">Paid from credit: {i.creditApplications.map(c => `${money(Math.abs(c.amount))} on ${formatDate(c.createdAt)}`).join(", ")}</div>
+              <div className="card-body small muted">
+                Paid from credit:{" "}
+                {i.creditApplications.map(c => `${money(Math.abs(c.amount))} on ${formatDate(c.createdAt)}`).join(", ")}
+              </div>
             )}
           </Card>
         </>
       )}
-      <PayDialog open={paying} onClose={() => setPaying(false)} studentId={studentId} invoice={paying ? (i ?? null) : null} currency={currency} />
+      <PayDialog
+        open={paying}
+        onClose={() => setPaying(false)}
+        studentId={studentId}
+        invoice={paying ? (i ?? null) : null}
+        currency={currency}
+      />
     </Page>
   );
 }

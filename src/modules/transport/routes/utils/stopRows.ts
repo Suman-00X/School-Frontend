@@ -18,7 +18,16 @@ export type StopRow = {
 let seq = 0;
 const newKey = () => `new-${++seq}`;
 
-export const blankStop = (): StopRow => ({ key: newKey(), name: "", pickupTime: "", dropTime: "", landmark: "", monthlyFee: "", feeSlabId: "", assignedCount: 0 });
+export const blankStop = (): StopRow => ({
+  key: newKey(),
+  name: "",
+  pickupTime: "",
+  dropTime: "",
+  landmark: "",
+  monthlyFee: "",
+  feeSlabId: "",
+  assignedCount: 0
+});
 
 export const stopRowsFrom = (stops: (RouteStop & { assignedCount?: number })[]): StopRow[] =>
   [...stops]

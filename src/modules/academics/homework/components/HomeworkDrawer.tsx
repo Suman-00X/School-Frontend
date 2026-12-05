@@ -9,11 +9,36 @@ import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { useSectionSubjects } from "../../timetable/api/timetable";
 import { useBuckets } from "../../assessments";
-import { createHomework, HOMEWORK_PATH, homeworkPath, updateHomework, type Homework, type HomeworkInput } from "../api/homework";
+import {
+  createHomework,
+  HOMEWORK_PATH,
+  homeworkPath,
+  updateHomework,
+  type Homework,
+  type HomeworkInput
+} from "../api/homework";
 
-type Values = { sectionId: string; subjectId: string; title: string; description: string; dueDate: string; maxMarks: string; allowLateSubmission: boolean; bucketId: string };
+type Values = {
+  sectionId: string;
+  subjectId: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  maxMarks: string;
+  allowLateSubmission: boolean;
+  bucketId: string;
+};
 
-const EMPTY: Values = { sectionId: "", subjectId: "", title: "", description: "", dueDate: "", maxMarks: "", allowLateSubmission: false, bucketId: "" };
+const EMPTY: Values = {
+  sectionId: "",
+  subjectId: "",
+  title: "",
+  description: "",
+  dueDate: "",
+  maxMarks: "",
+  allowLateSubmission: false,
+  bucketId: ""
+};
 
 const toValues = (h: Homework): Values => ({
   sectionId: h.sectionId,
@@ -29,7 +54,17 @@ const toValues = (h: Homework): Values => ({
 /* AC-16: set homework (homework = null) or edit one. Section and subject are fixed once set.
    A teacher picks among their sections and the subjects they teach there (a class teacher:
    every subject of their section). */
-export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: boolean; homework: Homework | null; onClose: () => void; defaults?: { sectionId?: string; subjectId?: string } }) {
+export function HomeworkDrawer({
+  open,
+  homework,
+  onClose,
+  defaults
+}: {
+  open: boolean;
+  homework: Homework | null;
+  onClose: () => void;
+  defaults?: { sectionId?: string; subjectId?: string };
+}) {
   const toast = useToast();
   const navigate = useNavigate();
   const teaching = useMyTeaching();
@@ -43,7 +78,11 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
 
   /* Filled when the drawer opens or shows other homework */
   const fill = useEffectEvent(() => {
-    form.reset(homework ? toValues(homework) : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "" });
+    form.reset(
+      homework
+        ? toValues(homework)
+        : { ...EMPTY, sectionId: defaults?.sectionId ?? "", subjectId: defaults?.subjectId ?? "" }
+    );
   });
   useEffect(() => {
     if (open) fill();
@@ -65,13 +104,16 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     if (!homework && !values.subjectId) e.subjectId = "Pick the subject";
     if (!values.title.trim()) e.title = "Give it a title";
     if (!values.dueDate) e.dueDate = "Pick the due date";
-    else if (values.dueDate < minDue) e.dueDate = homework ? `Can't be before ${formatDate(minDue)}, the day it was set` : "Can't be in the past";
-    else if (maxDue && values.dueDate > maxDue) e.dueDate = `Can't be after ${formatDate(maxDue)}, when ${year?.yearName} ends`;
+    else if (values.dueDate < minDue)
+      e.dueDate = homework ? `Can't be before ${formatDate(minDue)}, the day it was set` : "Can't be in the past";
+    else if (maxDue && values.dueDate > maxDue)
+      e.dueDate = `Can't be after ${formatDate(maxDue)}, when ${year?.yearName} ends`;
     if (values.maxMarks) {
       const n = Number(values.maxMarks);
       if (!(n > 0 && n <= 1000)) e.maxMarks = "More than 0, at most 1000";
     }
-    if (values.bucketId && !values.maxMarks) e.bucketId = "Only homework marked out of marks can count; set the marks first";
+    if (values.bucketId && !values.maxMarks)
+      e.bucketId = "Only homework marked out of marks can count; set the marks first";
     form.setErrors(e);
     return !Object.keys(e).length;
   };
@@ -83,7 +125,13 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     const title = values.title.trim();
     const description = values.description.trim();
     if (!homework) {
-      const body: HomeworkInput = { sectionId: values.sectionId, subjectId: values.subjectId, title, dueDate: values.dueDate, allowLateSubmission: values.allowLateSubmission };
+      const body: HomeworkInput = {
+        sectionId: values.sectionId,
+        subjectId: values.subjectId,
+        title,
+        dueDate: values.dueDate,
+        allowLateSubmission: values.allowLateSubmission
+      };
       if (description) body.description = description;
       if (values.maxMarks) body.maxMarks = Number(values.maxMarks);
       if (values.bucketId) body.bucketId = values.bucketId;
@@ -103,7 +151,8 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
     /* Emptied: feedback only from now on (refused once a submission has marks) */
     const maxMarks = values.maxMarks ? Number(values.maxMarks) : null;
     if (maxMarks !== homework.maxMarks) patch.maxMarks = maxMarks;
-    if (values.allowLateSubmission !== homework.allowLateSubmission) patch.allowLateSubmission = values.allowLateSubmission;
+    if (values.allowLateSubmission !== homework.allowLateSubmission)
+      patch.allowLateSubmission = values.allowLateSubmission;
     if (values.bucketId !== (homework.assessment?.bucketId ?? "")) patch.bucketId = values.bucketId || null;
     if (Object.keys(patch).length === 1) return onClose();
     update.mutate(patch, {
@@ -161,13 +210,31 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
               {...form.text("subjectId")}
               options={subjectOptions}
               disabled={!values.sectionId}
-              placeholder={!values.sectionId ? "Pick the section first" : subjects.isLoading ? "Loading subjects…" : "Pick a subject"}
+              placeholder={
+                !values.sectionId
+                  ? "Pick the section first"
+                  : subjects.isLoading
+                    ? "Loading subjects…"
+                    : "Pick a subject"
+              }
               hint={teaching.scoped ? "The subjects you teach in the section" : undefined}
             />
           </div>
         )}
-        <TextInput label="Title" required maxLength={200} {...form.text("title")} placeholder="Fractions – exercise 4.2" />
-        <Textarea label="Instructions" rows={5} maxLength={5000} {...form.text("description")} placeholder="Optional: what to do, pages, how to hand it in" />
+        <TextInput
+          label="Title"
+          required
+          maxLength={200}
+          {...form.text("title")}
+          placeholder="Fractions – exercise 4.2"
+        />
+        <Textarea
+          label="Instructions"
+          rows={5}
+          maxLength={5000}
+          {...form.text("description")}
+          placeholder="Optional: what to do, pages, how to hand it in"
+        />
         <div className="form-grid">
           <TextInput label="Due date" required type="date" min={minDue} max={maxDue} {...form.text("dueDate")} />
           <TextInput
@@ -178,10 +245,18 @@ export function HomeworkDrawer({ open, homework, onClose, defaults }: { open: bo
             step="any"
             {...form.text("maxMarks")}
             error={errors.maxMarks}
-            hint={homework?.maxMarks ? "Empty it for feedback only (not once a submission has marks)" : "Leave empty for feedback only"}
+            hint={
+              homework?.maxMarks
+                ? "Empty it for feedback only (not once a submission has marks)"
+                : "Leave empty for feedback only"
+            }
           />
         </div>
-        <Switch label="Accept late submissions" checked={values.allowLateSubmission} onChange={v => form.set("allowLateSubmission", v)} />
+        <Switch
+          label="Accept late submissions"
+          checked={values.allowLateSubmission}
+          onChange={v => form.set("allowLateSubmission", v)}
+        />
         {(buckets.options.length > 0 || values.bucketId) && (
           <Select
             label="Counts toward"

@@ -20,7 +20,6 @@ import { dayName, longDate } from "../utils/dates";
 import { CoverEditor } from "./CoverEditor";
 import "./substitutions.css";
 
-
 const STATUS: Record<CoverStatus, { label: string; tone: Tone }> = {
   NEEDED: { label: "Needs cover", tone: "warning" },
   SUBSTITUTE: { label: "Substitute", tone: "success" },
@@ -47,16 +46,31 @@ const absenceLabel = (a: AbsentTeacher) => {
 /* What happens in the period, in words */
 const coverText = (item: CoverItem) => {
   const plan = item.plan;
-  if (!plan) return item.ended ? "The period ended without cover: it was a leisure period" : "Not planned yet: a leisure period unless someone covers it";
-  if (plan.kind === "SUBSTITUTE") return `${plan.substitute?.name}${plan.subject ? ` · teaches ${plan.subject.subjectName}` : ""}`;
-  if (plan.kind === "ACTIVITY") return `${plan.activity} · ${plan.substitute ? `in charge: ${plan.substitute.name}` : "no teacher in charge"}`;
+  if (!plan)
+    return item.ended
+      ? "The period ended without cover: it was a leisure period"
+      : "Not planned yet: a leisure period unless someone covers it";
+  if (plan.kind === "SUBSTITUTE")
+    return `${plan.substitute?.name}${plan.subject ? ` · teaches ${plan.subject.subjectName}` : ""}`;
+  if (plan.kind === "ACTIVITY")
+    return `${plan.activity} · ${plan.substitute ? `in charge: ${plan.substitute.name}` : "no teacher in charge"}`;
   if (plan.kind === "LEISURE") return "Left as a leisure period";
   return `${item.absentTeacher.name} takes it`;
 };
 
 const message = (e: unknown) => (isApiError(e) ? e.message : "Something went wrong. Please try again.");
 
-function CoverRow({ item, date, halfDay, canEdit }: { item: CoverItem; date: string; halfDay: boolean; canEdit: boolean }) {
+function CoverRow({
+  item,
+  date,
+  halfDay,
+  canEdit
+}: {
+  item: CoverItem;
+  date: string;
+  halfDay: boolean;
+  canEdit: boolean;
+}) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const cancel = useApiMutation(cancelCover, { invalidate: SUBSTITUTIONS_INVALIDATE });
@@ -125,7 +139,9 @@ function StalePlans({ plans, canEdit }: { plans: Duty[]; canEdit: boolean }) {
       <header className="cover-teacher-head">
         <div>
           <strong>Plans no longer needed</strong>
-          <div className="small muted">The teacher is no longer marked away (leave cancelled or attendance changed), or the timetable changed.</div>
+          <div className="small muted">
+            The teacher is no longer marked away (leave cancelled or attendance changed), or the timetable changed.
+          </div>
         </div>
       </header>
       {plans.map(plan => (
@@ -141,14 +157,21 @@ function StalePlans({ plans, canEdit }: { plans: Duty[]; canEdit: boolean }) {
             <span className="small muted">for {plan.absentTeacher.name}</span>
           </div>
           <div className="cover-plan">
-            <span className="cover-plan-text">{plan.kind === "ACTIVITY" ? plan.activity : (plan.substitute?.name ?? STATUS[plan.kind].label)}</span>
+            <span className="cover-plan-text">
+              {plan.kind === "ACTIVITY" ? plan.activity : (plan.substitute?.name ?? STATUS[plan.kind].label)}
+            </span>
           </div>
           <div className="cover-actions">
             {canEdit && (
               <Button
                 size="sm"
                 loading={cancel.isPending}
-                onClick={() => cancel.mutate(plan.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(message(e)) })}
+                onClick={() =>
+                  cancel.mutate(plan.id, {
+                    onSuccess: res => toast.success(res.message),
+                    onError: e => toast.error(message(e))
+                  })
+                }
               >
                 Remove
               </Button>
@@ -163,11 +186,21 @@ function StalePlans({ plans, canEdit }: { plans: Duty[]; canEdit: boolean }) {
 /* AC-12: the day's substitution plan, over the page. Every lesson of an absent teacher, with how
    it is covered; one not planned is a leisure period. ADMIN plans, PRINCIPAL sees it.
    Mount it when it opens: it starts on `initialDate` (default: the school's today). */
-export function SubstitutionOverlay({ open, onClose, initialDate }: { open: boolean; onClose: () => void; initialDate?: string }) {
+export function SubstitutionOverlay({
+  open,
+  onClose,
+  initialDate
+}: {
+  open: boolean;
+  onClose: () => void;
+  initialDate?: string;
+}) {
   const { can } = useAuth();
   const canPlan = can("academics.substitutions.plan");
   const [date, setDate] = useState<string | undefined>(initialDate);
-  const { data, error, isLoading, refetch } = useApiGet<DayPlan>(SUBSTITUTIONS_PATH, date ? { date } : undefined, { enabled: open });
+  const { data, error, isLoading, refetch } = useApiGet<DayPlan>(SUBSTITUTIONS_PATH, date ? { date } : undefined, {
+    enabled: open
+  });
 
   const shown = data?.date ?? date;
   const today = data?.today;
@@ -183,9 +216,25 @@ export function SubstitutionOverlay({ open, onClose, initialDate }: { open: bool
         <span className="cover-title">
           <span>Substitutions</span>
           <span className="cover-day-nav">
-            <Button size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Previous day" onClick={() => step(-1)} disabled={!shown} />
-            <span className="cover-day-label">{shown && today ? `${dayName(shown, today)} · ${longDate(shown)}` : "…"}</span>
-            <Button size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Next day" onClick={() => step(1)} disabled={!shown} />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ChevronLeft />}
+              aria-label="Previous day"
+              onClick={() => step(-1)}
+              disabled={!shown}
+            />
+            <span className="cover-day-label">
+              {shown && today ? `${dayName(shown, today)} · ${longDate(shown)}` : "…"}
+            </span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ChevronRight />}
+              aria-label="Next day"
+              onClick={() => step(1)}
+              disabled={!shown}
+            />
             {today && shown !== today && (
               <Button size="sm" onClick={() => setDate(today)}>
                 Today
@@ -200,7 +249,11 @@ export function SubstitutionOverlay({ open, onClose, initialDate }: { open: bool
       ) : isLoading || !data ? (
         <SkeletonBlock lines={6} />
       ) : !data.workingDay ? (
-        <EmptyState icon={<CalendarCheck />} title="No classes this day" message={`${longDate(data.date)} is ${CLOSURES[data.closure ?? ""] ?? "a closed day"}.`} />
+        <EmptyState
+          icon={<CalendarCheck />}
+          title="No classes this day"
+          message={`${longDate(data.date)} is ${CLOSURES[data.closure ?? ""] ?? "a closed day"}.`}
+        />
       ) : (
         <div className="stack">
           <div className="cover-counts">
@@ -220,10 +273,13 @@ export function SubstitutionOverlay({ open, onClose, initialDate }: { open: bool
             {c!.leisure > 0 && <Badge>{c!.leisure} leisure</Badge>}
             {c!.notNeeded > 0 && <Badge>{c!.notNeeded} taken by the teacher</Badge>}
             <span className="small muted">
-              {data.absentTeachers.length} teacher{data.absentTeachers.length === 1 ? "" : "s"} away · {c!.periods} period{c!.periods === 1 ? "" : "s"}
+              {data.absentTeachers.length} teacher{data.absentTeachers.length === 1 ? "" : "s"} away · {c!.periods}{" "}
+              period{c!.periods === 1 ? "" : "s"}
             </span>
           </div>
-          {!data.editable && data.date < data.today && <Alert tone="info">A past day: its plan is kept as it was and can't change.</Alert>}
+          {!data.editable && data.date < data.today && (
+            <Alert tone="info">A past day: its plan is kept as it was and can't change.</Alert>
+          )}
           {data.absentTeachers.length === 0 ? (
             <EmptyState
               icon={<CalendarCheck />}
@@ -241,12 +297,20 @@ export function SubstitutionOverlay({ open, onClose, initialDate }: { open: bool
                   <Badge tone={a.status === "HALF_DAY" ? "info" : "danger"}>{absenceLabel(a)}</Badge>
                 </header>
                 {a.periods.map(item => (
-                  <CoverRow key={item.timetableSlotId} item={item} date={data.date} halfDay={a.status === "HALF_DAY"} canEdit={canPlan && data.editable} />
+                  <CoverRow
+                    key={item.timetableSlotId}
+                    item={item}
+                    date={data.date}
+                    halfDay={a.status === "HALF_DAY"}
+                    canEdit={canPlan && data.editable}
+                  />
                 ))}
               </section>
             ))
           )}
-          {data.noLongerNeeded.length > 0 && <StalePlans plans={data.noLongerNeeded} canEdit={canPlan && data.editable} />}
+          {data.noLongerNeeded.length > 0 && (
+            <StalePlans plans={data.noLongerNeeded} canEdit={canPlan && data.editable} />
+          )}
         </div>
       )}
     </Dialog>

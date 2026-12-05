@@ -12,14 +12,28 @@ import { AssignPlanDialog } from "../../installment-plans";
 import { GrantDialog } from "../../concessions";
 
 /* Student account · Summary: concessions, the installment plan and the year's totals */
-export function AccountSummaryTab({ statement: s, studentId, name, yearId, yearName }: { statement: Statement; studentId: string; name: string; yearId: string; yearName: string }) {
+export function AccountSummaryTab({
+  statement: s,
+  studentId,
+  name,
+  yearId,
+  yearName
+}: {
+  statement: Statement;
+  studentId: string;
+  name: string;
+  yearId: string;
+  yearName: string;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
   const money = useMoney();
   const [changingPlan, setChangingPlan] = useState(false);
   const [granting, setGranting] = useState(false);
-  const revoke = useApiMutation((grantId: string) => api.delete(`/finance/concession-grants/${grantId}`), { invalidate: ["/finance/"] });
+  const revoke = useApiMutation((grantId: string) => api.delete(`/finance/concession-grants/${grantId}`), {
+    invalidate: ["/finance/"]
+  });
   const { selected: headerYear, readOnly } = useAcademicYear();
   /* Plan changes act on the header's year (FI-02's dialog), so they are offered for that year only */
   const canAssign = can("finance.installmentPlans.assign") && headerYear?.id === yearId && !readOnly;
@@ -59,13 +73,19 @@ export function AccountSummaryTab({ statement: s, studentId, name, yearId, yearN
                 <div>
                   <div>{c.name}</div>
                   <div className="small muted">
-                    {enumLabel(c.category)} · {c.concessionType === "PERCENT" ? `${c.value}%` : `${money(c.value)} a year`}
+                    {enumLabel(c.category)} ·{" "}
+                    {c.concessionType === "PERCENT" ? `${c.value}%` : `${money(c.value)} a year`}
                     {c.reason ? ` · ${c.reason}` : ""}
                   </div>
                 </div>
               )
             },
-            { key: "amount", header: "Taken off", align: "right", render: c => <Amount value={c.amount} format={money} /> },
+            {
+              key: "amount",
+              header: "Taken off",
+              align: "right",
+              render: c => <Amount value={c.amount} format={money} />
+            },
             {
               key: "actions",
               header: "",
@@ -73,11 +93,23 @@ export function AccountSummaryTab({ statement: s, studentId, name, yearId, yearN
               width: 48,
               render: c =>
                 canConcede ? (
-                  <Button size="sm" variant="ghost" icon={<Trash2 />} title="Revoke" aria-label={`Revoke ${c.name}`} onClick={() => void askRevoke(c)} />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Trash2 />}
+                    title="Revoke"
+                    aria-label={`Revoke ${c.name}`}
+                    onClick={() => void askRevoke(c)}
+                  />
                 ) : null
             }
           ]}
-          empty={<EmptyState title="No concessions" message={`${name || "This student"} pays the full fees in ${yearName}.`} />}
+          empty={
+            <EmptyState
+              title="No concessions"
+              message={`${name || "This student"} pays the full fees in ${yearName}.`}
+            />
+          }
         />
       </Card>
       <div className="stack">
@@ -91,7 +123,11 @@ export function AccountSummaryTab({ statement: s, studentId, name, yearId, yearN
             )
           }
         >
-          <p>{s.installmentPlan ? `${s.installmentPlan.name} (${s.installmentPlan.installmentCount} installments)` : "The fee structure's default plan"}</p>
+          <p>
+            {s.installmentPlan
+              ? `${s.installmentPlan.name} (${s.installmentPlan.installmentCount} installments)`
+              : "The fee structure's default plan"}
+          </p>
         </Card>
         <Card title="Year totals">
           <div className="totals">
@@ -109,7 +145,11 @@ export function AccountSummaryTab({ statement: s, studentId, name, yearId, yearN
         </Card>
       </div>
       {/* The setup pages' dialogs (FI-02, FI-05), prefilled with this student */}
-      <AssignPlanDialog open={changingPlan} onClose={() => setChangingPlan(false)} preset={{ studentId, planId: s.installmentPlan?.id ?? null }} />
+      <AssignPlanDialog
+        open={changingPlan}
+        onClose={() => setChangingPlan(false)}
+        preset={{ studentId, planId: s.installmentPlan?.id ?? null }}
+      />
       <GrantDialog open={granting} onClose={() => setGranting(false)} preset={{ studentId }} />
     </div>
   );

@@ -2,7 +2,19 @@ import { useState } from "react";
 import { Plus, UserCog } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, PersonCell, RoleBadge, Select, roleLabel, type Column } from "@/common/ui";
+import {
+  ButtonLink,
+  Card,
+  DataTable,
+  EmptyState,
+  Page,
+  PageHeader,
+  PersonCell,
+  RoleBadge,
+  Select,
+  roleLabel,
+  type Column
+} from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { InviteButton } from "@/modules/auth";
 import { STAFF_ROLES, type StaffMember } from "../api/staff";
@@ -24,11 +36,33 @@ export default function StaffListPage() {
   };
 
   const columns: Column<StaffMember>[] = [
-    { key: "employeeCode", sortKey: "employeeCode", header: "Code", width: 130, render: s => <span className="mono">{s.employeeCode}</span> },
-    { key: "name", primary: true, sortKey: "name", header: "Name", render: s => <PersonCell name={fullName(s.user)} /> },
+    {
+      key: "employeeCode",
+      sortKey: "employeeCode",
+      header: "Code",
+      width: 130,
+      render: s => <span className="mono">{s.employeeCode}</span>
+    },
+    {
+      key: "name",
+      primary: true,
+      sortKey: "name",
+      header: "Name",
+      render: s => <PersonCell name={fullName(s.user)} />
+    },
     { key: "role", header: "Role", render: s => <RoleBadge role={s.user.role} /> },
-    { key: "designation", sortKey: "designation", header: "Designation", render: s => s.designation || <span className="muted">—</span> },
-    { key: "department", sortKey: "department", header: "Department", render: s => s.department || <span className="muted">—</span> },
+    {
+      key: "designation",
+      sortKey: "designation",
+      header: "Designation",
+      render: s => s.designation || <span className="muted">—</span>
+    },
+    {
+      key: "department",
+      sortKey: "department",
+      header: "Department",
+      render: s => s.department || <span className="muted">—</span>
+    },
     { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> },
     { key: "email", header: "Email", render: s => s.user.email }
   ];
@@ -41,7 +75,11 @@ export default function StaffListPage() {
 
   return (
     <Page>
-      <PageHeader title="Staff" subtitle="Administrators, office, accounts and the module owners." actions={newButton} />
+      <PageHeader
+        title="Staff"
+        subtitle="Administrators, office, accounts and the module owners."
+        actions={newButton}
+      />
       <Card flush>
         <div className="filter-bar">
           <Select
@@ -66,7 +104,15 @@ export default function StaffListPage() {
           onSortChange={s => setParam("sort", s)}
           rowHref={s => `/users/staff/${s.id}`}
           selection={canInvite ? { selected, onChange: select } : undefined}
-          bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
+          bulkActions={
+            <InviteButton
+              size="sm"
+              variant="primary"
+              userIds={[...selected]}
+              names={names}
+              onDone={() => setSelected(new Set())}
+            />
+          }
           empty={
             params.role ? (
               <EmptyState icon={<UserCog />} title={`No ${roleLabel(params.role).toLowerCase()} accounts`} />

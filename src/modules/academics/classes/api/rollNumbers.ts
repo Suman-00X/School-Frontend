@@ -8,7 +8,11 @@ export type RollNumberOrder = RollNumberPolicy["rollNumberOrder"];
 
 export const ROLL_NUMBER_ORDERS: { value: RollNumberOrder; label: string; hint: string }[] = [
   { value: "ALPHABETICAL", label: "Alphabetical", hint: "By first, middle and last name" },
-  { value: "RESULT_RANK", label: "By last year's result", hint: "Best final result of last year first, then the rest A–Z" }
+  {
+    value: "RESULT_RANK",
+    label: "By last year's result",
+    hint: "Best final result of last year first, then the rest A–Z"
+  }
 ];
 
 export const orderLabel = (o: RollNumberOrder | undefined) => ROLL_NUMBER_ORDERS.find(r => r.value === o)?.label ?? "";
@@ -42,4 +46,7 @@ export type RollOrderRow = NonNullable<RollSectionReport["order"]>[number];
 
 /* The year comes from the header switcher (X-Academic-Year-Id). dryRun: nothing is saved. */
 export const assignRollNumbers = ({ target, dryRun }: { target: RollTarget; dryRun?: boolean }) =>
-  api.post<RollAssignment>(`${ENROLLMENTS_PATH}/roll-number-assignments`, { ...target, ...(dryRun ? { dryRun: true } : {}) });
+  api.post<RollAssignment>(`${ENROLLMENTS_PATH}/roll-number-assignments`, {
+    ...target,
+    ...(dryRun ? { dryRun: true } : {})
+  });

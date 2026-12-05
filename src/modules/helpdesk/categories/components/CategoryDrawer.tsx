@@ -1,7 +1,18 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
-import { Button, Checkbox, Drawer, Field, MultiSelect, Switch, TextInput, Textarea, roleLabel, useToast } from "@/common/ui";
+import {
+  Button,
+  Checkbox,
+  Drawer,
+  Field,
+  MultiSelect,
+  Switch,
+  TextInput,
+  Textarea,
+  roleLabel,
+  useToast
+} from "@/common/ui";
 import { RAISER_GROUPS, personName, type Person, type RaiserGroup } from "../../shared/api/helpdesk";
 import {
   CATEGORIES_PATH,
@@ -43,12 +54,24 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(x
 
 /* HD-06 drawer: create (category = null; admins only) or edit a category: who may raise in it,
    its handlers, anonymous tickets, and whether it takes new tickets (SLA disabled, D-89: no hours) */
-export function CategoryDrawer({ open, category, onClose }: { open: boolean; category: HelpdeskCategory | null; onClose: () => void }) {
+export function CategoryDrawer({
+  open,
+  category,
+  onClose
+}: {
+  open: boolean;
+  category: HelpdeskCategory | null;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>(EMPTY);
   const people = useApiGet<Person[]>(open ? HANDLER_OPTIONS_PATH : null);
-  const create = useApiMutation(createCategory, { invalidate: [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories"] });
-  const update = useApiMutation(updateCategory, { invalidate: [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories", "/helpdesk/tickets"] });
+  const create = useApiMutation(createCategory, {
+    invalidate: [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories"]
+  });
+  const update = useApiMutation(updateCategory, {
+    invalidate: [CATEGORIES_PATH, "/helpdesk/me/categories", "/me/helpdesk/categories", "/helpdesk/tickets"]
+  });
   const v = form.values;
 
   /* Fill the form when the drawer opens or shows another category, not when the same one refetches */
@@ -60,7 +83,9 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
   /* Handlers who left keep showing until removed */
   const options = [
     ...(people.data ?? []).map(p => ({ value: p.id, label: personName(p), description: roleLabel(p.role) })),
-    ...(category?.handlers ?? []).filter(h => !people.data?.some(p => p.id === h.id)).map(h => ({ value: h.id, label: personName(h), description: "Inactive" }))
+    ...(category?.handlers ?? [])
+      .filter(h => !people.data?.some(p => p.id === h.id))
+      .map(h => ({ value: h.id, label: personName(h), description: "Inactive" }))
   ];
 
   const validate = () => {
@@ -88,7 +113,13 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
     /* "" clears the description (the API refuses null) */
     if (now.description !== (category.description ?? "")) out.description = now.description;
     if (!sameSet(now.raiserGroups, category.raiserGroups)) out.raiserGroups = now.raiserGroups;
-    if (!sameSet(now.handlerIds, category.handlers.map(h => h.id))) out.handlerIds = now.handlerIds;
+    if (
+      !sameSet(
+        now.handlerIds,
+        category.handlers.map(h => h.id)
+      )
+    )
+      out.handlerIds = now.handlerIds;
     if (now.allowAnonymous !== category.allowAnonymous) out.allowAnonymous = now.allowAnonymous;
     if (now.isEnabled !== category.isEnabled) out.isEnabled = now.isEnabled;
     return out;
@@ -121,7 +152,12 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
   };
 
   const toggleGroup = (g: RaiserGroup, on: boolean) =>
-    form.set("raiserGroups", on ? RAISER_GROUPS.map(o => o.value).filter(x => x === g || v.raiserGroups.includes(x)) : v.raiserGroups.filter(x => x !== g));
+    form.set(
+      "raiserGroups",
+      on
+        ? RAISER_GROUPS.map(o => o.value).filter(x => x === g || v.raiserGroups.includes(x))
+        : v.raiserGroups.filter(x => x !== g)
+    );
 
   return (
     <Drawer
@@ -141,11 +177,22 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
     >
       <form noValidate className="stack" onSubmit={submit}>
         <TextInput label="Name" required maxLength={80} placeholder="For example: Transport" {...form.text("name")} />
-        <Textarea label="Description" rows={2} maxLength={300} hint="Shown to raisers when they pick a category" {...form.text("description")} />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={300}
+          hint="Shown to raisers when they pick a category"
+          {...form.text("description")}
+        />
         <Field label="Who may raise tickets" required error={form.errors.raiserGroups}>
           <div className="grid-2">
             {RAISER_GROUPS.map(g => (
-              <Checkbox key={g.value} label={g.label} checked={v.raiserGroups.includes(g.value)} onChange={e => toggleGroup(g.value, e.target.checked)} />
+              <Checkbox
+                key={g.value}
+                label={g.label}
+                checked={v.raiserGroups.includes(g.value)}
+                onChange={e => toggleGroup(g.value, e.target.checked)}
+              />
             ))}
           </div>
         </Field>
@@ -156,15 +203,30 @@ export function CategoryDrawer({ open, category, onClose }: { open: boolean; cat
           value={v.handlerIds}
           onChange={ids => form.set("handlerIds", ids)}
           noun="handlers"
-          hint={v.handlerIds.length ? "They see and work this category's tickets and are told of new ones" : "Without handlers, helpdesk managers and admins are told of new tickets"}
+          hint={
+            v.handlerIds.length
+              ? "They see and work this category's tickets and are told of new ones"
+              : "Without handlers, helpdesk managers and admins are told of new tickets"
+          }
           max={50}
         />
         {/* SLA disabled (D-89): first-reply and resolve-within hours */}
-        <Field label="Anonymous tickets" hint="For grievances: handlers and admins never see who raised an anonymous ticket">
-          <Switch label={v.allowAnonymous ? "Raisers may stay anonymous" : "Raisers are always named"} checked={v.allowAnonymous} onChange={on => form.set("allowAnonymous", on)} />
+        <Field
+          label="Anonymous tickets"
+          hint="For grievances: handlers and admins never see who raised an anonymous ticket"
+        >
+          <Switch
+            label={v.allowAnonymous ? "Raisers may stay anonymous" : "Raisers are always named"}
+            checked={v.allowAnonymous}
+            onChange={on => form.set("allowAnonymous", on)}
+          />
         </Field>
         <Field label="Status" hint="A disabled category takes no new tickets; its tickets stay">
-          <Switch label={v.isEnabled ? "Takes new tickets" : "Disabled"} checked={v.isEnabled} onChange={on => form.set("isEnabled", on)} />
+          <Switch
+            label={v.isEnabled ? "Takes new tickets" : "Disabled"}
+            checked={v.isEnabled}
+            onChange={on => form.set("isEnabled", on)}
+          />
         </Field>
       </form>
     </Drawer>

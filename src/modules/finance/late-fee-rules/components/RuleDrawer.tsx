@@ -4,7 +4,15 @@ import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, useToast } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { hasTooManyDecimals, MoneyInput, parseAmount } from "../../shared";
-import { createRule, RULES_PATH, slabsSummary, updateRule, type LateFeeRule, type RuleChanges, type RuleInput } from "../api/lateFeeRules";
+import {
+  createRule,
+  RULES_PATH,
+  slabsSummary,
+  updateRule,
+  type LateFeeRule,
+  type RuleChanges,
+  type RuleInput
+} from "../api/lateFeeRules";
 import { SlabGrid } from "./SlabGrid";
 import { newSlab, slabErrors, slabsFrom, slabsInput, type SlabRow } from "../utils/slabRows";
 
@@ -12,7 +20,11 @@ type Values = { name: string; description: string; graceDays: string; maxAmount:
 
 const EMPTY: Values = { name: "", description: "", graceDays: "0", maxAmount: "", isDefault: false };
 
-const starterSlabs = () => [newSlab({ toDay: "7", amount: "50" }), newSlab({ toDay: "30", amount: "200" }), newSlab({ amount: "500" })];
+const starterSlabs = () => [
+  newSlab({ toDay: "7", amount: "50" }),
+  newSlab({ toDay: "30", amount: "200" }),
+  newSlab({ amount: "500" })
+];
 
 const toValues = (r: LateFeeRule): Values => ({
   name: r.name,
@@ -22,10 +34,21 @@ const toValues = (r: LateFeeRule): Values => ({
   isDefault: r.isDefault
 });
 
-const HELP = "Delay counts from the end of the grace period. Fixed: the amount is the fee. Per day: the amount is added for each day of the slab.";
+const HELP =
+  "Delay counts from the end of the grace period. Fixed: the amount is the fee. Per day: the amount is added for each day of the slab.";
 
 /* FI-04 drawer: create (rule = null), edit or view a late-fee rule with its slabs */
-export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; rule: LateFeeRule | null; canEdit: boolean; onClose: () => void }) {
+export function RuleDrawer({
+  open,
+  rule,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  rule: LateFeeRule | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const money = useMoney();
   const form = useForm<Values>(EMPTY);
@@ -49,7 +72,12 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
 
   if (rule && !canEdit)
     return (
-      <Drawer open={open} onClose={onClose} title={rule.name} subtitle={rule.isDefault ? <Badge tone="primary">School default</Badge> : undefined}>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title={rule.name}
+        subtitle={rule.isDefault ? <Badge tone="primary">School default</Badge> : undefined}
+      >
         <DescriptionList
           columns={1}
           items={[
@@ -125,12 +153,24 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
       onClose={onClose}
       wide
       title={rule ? rule.name : "New late-fee rule"}
-      subtitle={rule?.isDefault ? <Badge tone="primary">School default</Badge> : "Charged on overdue invoices of the structures that use it"}
+      subtitle={
+        rule?.isDefault ? (
+          <Badge tone="primary">School default</Badge>
+        ) : (
+          "Charged on overdue invoices of the structures that use it"
+        )
+      }
       footerStatus={form.formError}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="rule-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!rule && !dirty}>
+          <Button
+            type="submit"
+            form="rule-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!rule && !dirty}
+          >
             {rule ? "Save changes" : "Create rule"}
           </Button>
         </>
@@ -138,7 +178,14 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
     >
       <form id="rule-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!rule} maxLength={100} placeholder="Standard late fee" {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!rule}
+            maxLength={100}
+            placeholder="Standard late fee"
+            {...form.text("name")}
+          />
           <TextInput label="Description" maxLength={1000} {...form.text("description")} />
           <TextInput
             label="Grace period (days)"
@@ -147,7 +194,13 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
             {...form.text("graceDays")}
             onChange={e => form.set("graceDays", e.target.value.replace(/\D/g, ""))}
           />
-          <MoneyInput label="Most charged per invoice" placeholder="No cap" hint="Leave empty for no cap" {...form.text("maxAmount")} onChange={e => form.set("maxAmount", e.target.value.replace(/[^\d.,]/g, ""))} />
+          <MoneyInput
+            label="Most charged per invoice"
+            placeholder="No cap"
+            hint="Leave empty for no cap"
+            {...form.text("maxAmount")}
+            onChange={e => form.set("maxAmount", e.target.value.replace(/[^\d.,]/g, ""))}
+          />
         </div>
         <Field label="Slabs" required hint={undefined}>
           <p className="small muted" style={{ marginBottom: 10 }}>

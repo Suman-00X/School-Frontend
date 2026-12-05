@@ -4,5 +4,12 @@ import { FaqsPage } from "./pages/lazy";
 
 /* helpdesk/faqs: the FAQs every employee reads, and Manage for helpdesk managers (HD-08) */
 export const routes: RouteObject[] = [
-  { path: "/helpdesk/faqs", element: <RequirePermission permission="helpdesk.tickets.raise"><FaqsPage /></RequirePermission> }
+  {
+    path: "/helpdesk/faqs",
+    element: (
+      <RequirePermission permission="helpdesk.tickets.raise">
+        <FaqsPage />
+      </RequirePermission>
+    )
+  }
 ];

@@ -19,7 +19,10 @@ export default function LateFeeRulesPage() {
   const invalidate = [RULES_PATH, "/finance/fee-structures"];
   const remove = useApiMutation(removeRule, { invalidate });
   const makeDefault = useApiMutation(updateRule, { invalidate });
-  const handlers = { onSuccess: (res: { message: string }) => toast.success(res.message), onError: (e: unknown) => toast.error(e) };
+  const handlers = {
+    onSuccess: (res: { message: string }) => toast.success(res.message),
+    onError: (e: unknown) => toast.error(e)
+  };
   const current = list.rows?.find(r => r.isDefault);
 
   const askRemove = async (r: LateFeeRule) => {
@@ -89,8 +92,26 @@ export default function LateFeeRulesPage() {
               )
             },
             { key: "graceDays", header: "Grace", width: 90, render: r => `${r.graceDays} d` },
-            { key: "slabs", header: "Slabs", render: r => <span className="small amount" style={{ whiteSpace: "normal" }}>{slabsSummary(r.slabs)}</span> },
-            { key: "maxAmount", header: "Cap", align: "right", render: r => (r.maxAmount === null ? <span className="muted">No cap</span> : <span className="amount">{money(r.maxAmount)}</span>) },
+            {
+              key: "slabs",
+              header: "Slabs",
+              render: r => (
+                <span className="small amount" style={{ whiteSpace: "normal" }}>
+                  {slabsSummary(r.slabs)}
+                </span>
+              )
+            },
+            {
+              key: "maxAmount",
+              header: "Cap",
+              align: "right",
+              render: r =>
+                r.maxAmount === null ? (
+                  <span className="muted">No cap</span>
+                ) : (
+                  <span className="amount">{money(r.maxAmount)}</span>
+                )
+            },
             {
               key: "actions",
               header: "",
@@ -99,9 +120,32 @@ export default function LateFeeRulesPage() {
               render: r =>
                 canManage && (
                   <div className="row-actions" onClick={e => e.stopPropagation()}>
-                    {!r.isDefault && <Button size="sm" variant="ghost" icon={<Star />} onClick={() => void askDefault(r)} aria-label={`Make ${r.name} the school default`} title="Make school default" />}
-                    <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ rule: r })} aria-label={`Edit ${r.name}`} title="Edit" />
-                    <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(r)} aria-label={`Remove ${r.name}`} title="Remove" />
+                    {!r.isDefault && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Star />}
+                        onClick={() => void askDefault(r)}
+                        aria-label={`Make ${r.name} the school default`}
+                        title="Make school default"
+                      />
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Pencil />}
+                      onClick={() => setDrawer({ rule: r })}
+                      aria-label={`Edit ${r.name}`}
+                      title="Edit"
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Trash2 />}
+                      onClick={() => void askRemove(r)}
+                      aria-label={`Remove ${r.name}`}
+                      title="Remove"
+                    />
                   </div>
                 )
             }

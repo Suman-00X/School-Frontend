@@ -30,7 +30,11 @@ export const useSections = (classId: string | null, academicYearId?: string, ena
     enabled,
     staleTime: 60_000,
     queryFn: async () => {
-      const res = await api.get<Section[]>("/academics/sections", { classId, limit: 100 }, academicYearId ? { academicYearId } : {});
+      const res = await api.get<Section[]>(
+        "/academics/sections",
+        { classId, limit: 100 },
+        academicYearId ? { academicYearId } : {}
+      );
       return { rows: res.data, total: res.meta?.total ?? res.data.length };
     }
   });

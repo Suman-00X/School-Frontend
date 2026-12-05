@@ -4,7 +4,18 @@ import { Link } from "react-router-dom";
 import { DownloadCloud, Landmark } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useListParams, useMoney } from "@/common/hooks";
-import { Button, ButtonLink, Card, DataTable, Dialog, EmptyState, PageHeader, TextInput, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  PageHeader,
+  TextInput,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate, formatDateTime, todayIso } from "@/common/utils/format";
 import { isApiError } from "@/common/api";
 import { SETUP_PATHS } from "../../shared";
@@ -24,11 +35,33 @@ export default function SettlementsPage() {
   const filtered = !!(params.from || params.to);
 
   const columns: Column<Settlement>[] = [
-    { key: "settledAt", header: "Settled on", render: s => <span className="nowrap" title={formatDateTime(s.settledAt)}>{formatDate(s.settledAt)}</span> },
+    {
+      key: "settledAt",
+      header: "Settled on",
+      render: s => (
+        <span className="nowrap" title={formatDateTime(s.settledAt)}>
+          {formatDate(s.settledAt)}
+        </span>
+      )
+    },
     { key: "settlementId", header: "Settlement id", render: s => <span className="mono">{s.settlementId}</span> },
-    { key: "utr", header: "UTR", render: s => (s.utr ? <span className="mono">{s.utr}</span> : <span className="muted">—</span>) },
-    { key: "amount", header: "Amount received", align: "right", render: s => <Amount value={s.amount} format={money} /> },
-    { key: "fees", header: "Gateway fees", align: "right", render: s => <Amount value={s.fees} format={money} dashZero /> },
+    {
+      key: "utr",
+      header: "UTR",
+      render: s => (s.utr ? <span className="mono">{s.utr}</span> : <span className="muted">—</span>)
+    },
+    {
+      key: "amount",
+      header: "Amount received",
+      align: "right",
+      render: s => <Amount value={s.amount} format={money} />
+    },
+    {
+      key: "fees",
+      header: "Gateway fees",
+      align: "right",
+      render: s => <Amount value={s.fees} format={money} dashZero />
+    },
     { key: "tax", header: "Tax", align: "right", render: s => <Amount value={s.tax} format={money} dashZero /> },
     {
       key: "journalEntry",
@@ -63,8 +96,22 @@ export default function SettlementsPage() {
       />
       <Card flush>
         <div className="filter-bar">
-          <TextInput label="Settled from" type="date" className="input-sm" value={params.from} max={params.to || undefined} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="Settled from"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            max={params.to || undefined}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <DataTable
           columns={columns}
@@ -77,7 +124,11 @@ export default function SettlementsPage() {
           onPageChange={setPage}
           empty={
             filtered ? (
-              <EmptyState icon={<Landmark />} title="No settlements in these dates." actions={<Button onClick={() => setParams({ from: "", to: "" })}>Clear dates</Button>} />
+              <EmptyState
+                icon={<Landmark />}
+                title="No settlements in these dates."
+                actions={<Button onClick={() => setParams({ from: "", to: "" })}>Clear dates</Button>}
+              />
             ) : (
               <EmptyState
                 icon={<Landmark />}
@@ -143,10 +194,30 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
       }
     >
       <div className="stack">
-        <p className="muted">Reads the payouts Razorpay made in these dates and posts the new ones to the ledger. Payouts already imported are skipped.</p>
+        <p className="muted">
+          Reads the payouts Razorpay made in these dates and posts the new ones to the ledger. Payouts already imported
+          are skipped.
+        </p>
         <div className="form-grid">
-          <TextInput type="date" label="From" value={from} max={to || todayIso()} onChange={e => setFrom(e.target.value)} hint="Empty: 7 days ago" error={fieldErrors.from} />
-          <TextInput type="date" label="To" value={to} min={from || undefined} max={todayIso()} onChange={e => setTo(e.target.value)} hint="Empty: today" error={fieldErrors.to} />
+          <TextInput
+            type="date"
+            label="From"
+            value={from}
+            max={to || todayIso()}
+            onChange={e => setFrom(e.target.value)}
+            hint="Empty: 7 days ago"
+            error={fieldErrors.from}
+          />
+          <TextInput
+            type="date"
+            label="To"
+            value={to}
+            min={from || undefined}
+            max={todayIso()}
+            onChange={e => setTo(e.target.value)}
+            hint="Empty: today"
+            error={fieldErrors.to}
+          />
         </div>
       </div>
     </Dialog>

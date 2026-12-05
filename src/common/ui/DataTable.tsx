@@ -129,12 +129,22 @@ export function DataTable<T>({
         </div>
       )}
       <div className="table-wrap">
-        <table className={["table", layout === "cards" && "table-cards", selection && "has-check", sortable && "has-sort"].filter(Boolean).join(" ")}>
+        <table
+          className={["table", layout === "cards" && "table-cards", selection && "has-check", sortable && "has-sort"]
+            .filter(Boolean)
+            .join(" ")}
+        >
           <thead>
             <tr>
               {selection && (
                 <th className="cell-check">
-                  <input type="checkbox" checked={allChecked} onChange={toggleAll} aria-label="Select all rows" disabled={!selectable.length} />
+                  <input
+                    type="checkbox"
+                    checked={allChecked}
+                    onChange={toggleAll}
+                    aria-label="Select all rows"
+                    disabled={!selectable.length}
+                  />
                 </th>
               )}
               {columns.map(c => {
@@ -150,11 +160,17 @@ export function DataTable<T>({
                 return (
                   <th
                     key={c.key}
-                    className={[c.align && `align-${c.align}`, "th-sortable", state !== "none" && "is-sorted"].filter(Boolean).join(" ")}
+                    className={[c.align && `align-${c.align}`, "th-sortable", state !== "none" && "is-sorted"]
+                      .filter(Boolean)
+                      .join(" ")}
                     style={{ width: c.width }}
                     aria-sort={state}
                   >
-                    <button type="button" className="th-sort" onClick={() => onSortChange(nextSort(sort, sortKey, c.sortFirst))}>
+                    <button
+                      type="button"
+                      className="th-sort"
+                      onClick={() => onSortChange(nextSort(sort, sortKey, c.sortFirst))}
+                    >
                       {c.header}
                       <Icon aria-hidden />
                     </button>
@@ -200,7 +216,11 @@ export function DataTable<T>({
                         </td>
                       )}
                       {columns.map(c => {
-                        const content = c.render ? c.render(row) : ((row as Record<string, unknown>)[c.key] as ReactNode) ?? <span className="muted">—</span>;
+                        const content = c.render
+                          ? c.render(row)
+                          : (((row as Record<string, unknown>)[c.key] as ReactNode) ?? (
+                              <span className="muted">—</span>
+                            ));
                         return (
                           <td key={c.key} className={roles.className(c)} data-label={roles.label(c)}>
                             <div className="cell">
@@ -230,7 +250,9 @@ export function DataTable<T>({
           <OfflineState what="This list" />
         </div>
       )}
-      {!loading && !waiting && list.length === 0 && <div className="table-empty">{empty ?? <EmptyState title="Nothing here yet" />}</div>}
+      {!loading && !waiting && list.length === 0 && (
+        <div className="table-empty">{empty ?? <EmptyState title="Nothing here yet" />}</div>
+      )}
       {meta && onPageChange && meta.total > 0 && <Pagination meta={meta} onPageChange={onPageChange} />}
     </div>
   );
@@ -241,7 +263,9 @@ export function DataTable<T>({
 function rowClicked(e: MouseEvent<HTMLTableRowElement>) {
   const target = e.target as Element;
   if (!e.currentTarget.contains(target)) return false;
-  const control = target.closest("a[href], button, input, select, textarea, label, [role='button'], [role='checkbox'], [role='switch'], [role='menuitem']");
+  const control = target.closest(
+    "a[href], button, input, select, textarea, label, [role='button'], [role='checkbox'], [role='switch'], [role='menuitem']"
+  );
   if (control && e.currentTarget.contains(control)) return false;
   return !window.getSelection()?.toString();
 }
@@ -255,11 +279,23 @@ export function Pagination({ meta, onPageChange }: { meta: ListMeta; onPageChang
         {from}–{to} of {meta.total}
       </span>
       <div className="row">
-        <Button size="sm" icon={<ChevronLeft />} disabled={meta.page <= 1} onClick={() => onPageChange(meta.page - 1)} aria-label="Previous page" />
+        <Button
+          size="sm"
+          icon={<ChevronLeft />}
+          disabled={meta.page <= 1}
+          onClick={() => onPageChange(meta.page - 1)}
+          aria-label="Previous page"
+        />
         <span>
           Page {meta.page} of {Math.max(meta.totalPages, 1)}
         </span>
-        <Button size="sm" icon={<ChevronRight />} disabled={meta.page >= meta.totalPages} onClick={() => onPageChange(meta.page + 1)} aria-label="Next page" />
+        <Button
+          size="sm"
+          icon={<ChevronRight />}
+          disabled={meta.page >= meta.totalPages}
+          onClick={() => onPageChange(meta.page + 1)}
+          aria-label="Next page"
+        />
       </div>
     </div>
   );

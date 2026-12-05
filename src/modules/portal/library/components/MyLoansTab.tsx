@@ -6,7 +6,21 @@ import { LOAN_STATUS_LABELS, MY_FINES_PATH, MY_LOANS_PATH, renewLoan, type Loan 
 import { useOwnList } from "../hooks/useOwnList";
 
 /* PO-07 · Library · Loans: on loan, overdue or the history, with renewing */
-export function MyLoansTab({ view, who, forFamily, page, onPage, canRenew }: { view: string; who: string; forFamily: boolean; page: number; onPage: (p: number) => void; canRenew: boolean }) {
+export function MyLoansTab({
+  view,
+  who,
+  forFamily,
+  page,
+  onPage,
+  canRenew
+}: {
+  view: string;
+  who: string;
+  forFamily: boolean;
+  page: number;
+  onPage: (p: number) => void;
+  canRenew: boolean;
+}) {
   const currency = useSchoolCurrency();
   const toast = useToast();
   const query = view === "out" ? { status: "ISSUED" } : view === "overdue" ? { overdue: true } : {};
@@ -37,7 +51,11 @@ export function MyLoansTab({ view, who, forFamily, page, onPage, canRenew }: { v
         l.status === "ISSUED" ? (
           <div className="nowrap">
             <span className={l.isOverdue ? "po-danger" : undefined}>{formatDate(l.dueDate)}</span>
-            {l.isOverdue && <div className="small po-danger">{l.daysOverdue === 1 ? "1 day overdue" : `${l.daysOverdue} days overdue`}</div>}
+            {l.isOverdue && (
+              <div className="small po-danger">
+                {l.daysOverdue === 1 ? "1 day overdue" : `${l.daysOverdue} days overdue`}
+              </div>
+            )}
           </div>
         ) : (
           <span className="muted nowrap">{formatDate(l.dueDate)}</span>
@@ -46,7 +64,14 @@ export function MyLoansTab({ view, who, forFamily, page, onPage, canRenew }: { v
     {
       key: "returnedOn",
       header: "Returned",
-      render: l => (l.returnedOn ? <span className="nowrap">{formatDate(l.returnedOn)}</span> : l.status === "LOST" ? <Badge tone="danger">{LOAN_STATUS_LABELS.LOST}</Badge> : <span className="muted">—</span>)
+      render: l =>
+        l.returnedOn ? (
+          <span className="nowrap">{formatDate(l.returnedOn)}</span>
+        ) : l.status === "LOST" ? (
+          <Badge tone="danger">{LOAN_STATUS_LABELS.LOST}</Badge>
+        ) : (
+          <span className="muted">—</span>
+        )
     },
     {
       key: "fine",
@@ -77,7 +102,9 @@ export function MyLoansTab({ view, who, forFamily, page, onPage, canRenew }: { v
                   icon={<RefreshCw />}
                   title={`Renewed ${l.renewalCount} of ${l.maxRenewals} times`}
                   loading={renew.isPending && renew.variables === l.id}
-                  onClick={() => renew.mutate(l.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })}
+                  onClick={() =>
+                    renew.mutate(l.id, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })
+                  }
                 >
                   Renew
                 </Button>

@@ -31,7 +31,13 @@ export function StudentProfileFields({
   return (
     <div className="form-grid">
       {admissionNumber !== undefined && (
-        <TextInput label="Admission number" value={admissionNumber} readOnly className="mono" hint="Generated on admission; it can't be changed" />
+        <TextInput
+          label="Admission number"
+          value={admissionNumber}
+          readOnly
+          className="mono"
+          hint="Generated on admission; it can't be changed"
+        />
       )}
       <TextInput label="Admission date" type="date" {...f("admissionDate")} />
       {sensitive && (
@@ -40,14 +46,38 @@ export function StudentProfileFields({
           <TextInput label="Category" maxLength={50} placeholder="e.g. General" {...f("category")} />
           <TextInput label="Religion" maxLength={50} {...f("religion")} />
           <TextInput label="Mother tongue" maxLength={50} {...f("motherTongue")} />
-          <TextInput label="PEN (UDISE+)" inputMode="numeric" maxLength={11} className="mono" hint="11-digit Permanent Education Number" {...f("pen")} />
-          <TextInput label="APAAR id" inputMode="numeric" maxLength={12} className="mono" hint="12 digits, from the APAAR portal" {...f("apaarId")} />
-          <TextInput label="APAAR consent given on" type="date" hint="When the parents consented to the APAAR id" {...f("apaarConsentOn")} />
+          <TextInput
+            label="PEN (UDISE+)"
+            inputMode="numeric"
+            maxLength={11}
+            className="mono"
+            hint="11-digit Permanent Education Number"
+            {...f("pen")}
+          />
+          <TextInput
+            label="APAAR id"
+            inputMode="numeric"
+            maxLength={12}
+            className="mono"
+            hint="12 digits, from the APAAR portal"
+            {...f("apaarId")}
+          />
+          <TextInput
+            label="APAAR consent given on"
+            type="date"
+            hint="When the parents consented to the APAAR id"
+            {...f("apaarConsentOn")}
+          />
           <Textarea label="Notes" rows={2} maxLength={1000} fieldClassName="span-2" {...f("description")} />
         </>
       )}
       {/* AUD-013: young children often have no sign-in of their own; the parents' consent can still turn it off */}
-      <Field label="Own sign-in" className="span-2" error={form.errors.studentLogin} hint="A parent's refused consent turns it off whatever is chosen here">
+      <Field
+        label="Own sign-in"
+        className="span-2"
+        error={form.errors.studentLogin}
+        hint="A parent's refused consent turns it off whatever is chosen here"
+      >
         <RadioGroup<StudentLoginMode>
           aria-label="Own sign-in"
           options={STUDENT_LOGIN_OPTIONS}

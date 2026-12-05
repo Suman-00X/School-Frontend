@@ -1,7 +1,14 @@
 import { Info, Lock } from "lucide-react";
 import { Badge } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { STATUS_LABELS, personName, type TicketFile, type TicketMessage, type TicketStatus, type TimelineEvent } from "../api/helpdesk";
+import {
+  STATUS_LABELS,
+  personName,
+  type TicketFile,
+  type TicketMessage,
+  type TicketStatus,
+  type TimelineEvent
+} from "../api/helpdesk";
 import { FileLinks } from "./TicketFiles";
 import { actorName } from "../utils/timeline";
 import "./helpdesk.css";
@@ -11,7 +18,10 @@ type Item = { at: string; message?: TicketMessage; event?: TimelineEvent };
 /* Events worth a line in the conversation: a handler's note with a status change (on hold,
    resolved, closed), a move to another category, a withdrawal with a reason, the auto-close */
 const inThread = (e: TimelineEvent) =>
-  (e.kind === "STATUS_CHANGED" && !!e.details?.note) || e.kind === "TRANSFERRED" || (e.kind === "WITHDRAWN" && !!e.details?.note) || e.kind === "AUTO_CLOSED";
+  (e.kind === "STATUS_CHANGED" && !!e.details?.note) ||
+  e.kind === "TRANSFERRED" ||
+  (e.kind === "WITHDRAWN" && !!e.details?.note) ||
+  e.kind === "AUTO_CLOSED";
 
 const noteTitle = (e: TimelineEvent) => {
   const d = e.details ?? {};
@@ -64,7 +74,9 @@ export function TicketThread({
             className={`hd-post${item.message.byRaiser ? " is-raiser" : ""}${item.message.isInternal ? " is-internal" : ""}`}
           >
             <div className="hd-post-head">
-              <span className="hd-post-author">{item.message.byRaiser ? raiserName : personName(item.message.author) || "Staff"}</span>
+              <span className="hd-post-author">
+                {item.message.byRaiser ? raiserName : personName(item.message.author) || "Staff"}
+              </span>
               {item.message.isInternal && (
                 <Badge tone="warning">
                   <Lock size={11} /> Internal note
@@ -80,7 +92,8 @@ export function TicketThread({
             <Info size={15} />
             <div>
               <div>
-                <strong>{noteTitle(item.event!)}</strong> · {actorName(item.event!, raiserName)} · <span className="muted">{formatDateTime(item.event!.createdAt)}</span>
+                <strong>{noteTitle(item.event!)}</strong> · {actorName(item.event!, raiserName)} ·{" "}
+                <span className="muted">{formatDateTime(item.event!.createdAt)}</span>
               </div>
               {item.event!.details?.note && <div className="hd-note-body">{item.event!.details.note}</div>}
             </div>

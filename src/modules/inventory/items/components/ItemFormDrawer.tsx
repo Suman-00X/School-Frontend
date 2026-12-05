@@ -6,7 +6,16 @@ import { useAllCategories } from "../../categories/api/categories";
 import { COUNTABLE_UNITS, UNIT_LABELS, UNITS, type Unit } from "../../shared/utils/format";
 import { createItem, ITEMS_PATH, updateItem, type Item, type ItemInput } from "../api/items";
 
-type Values = { sku: string; name: string; categoryId: string; unit: Unit | ""; reorderLevel: string; location: string; description: string; discontinued: boolean };
+type Values = {
+  sku: string;
+  name: string;
+  categoryId: string;
+  unit: Unit | "";
+  reorderLevel: string;
+  location: string;
+  description: string;
+  discontinued: boolean;
+};
 
 const toValues = (i: Item | null, categoryId = ""): Values => ({
   sku: i?.sku ?? "",
@@ -23,7 +32,19 @@ const SKU = /^[A-Z0-9][A-Z0-9._/-]{0,39}$/;
 
 /* IN-03 item form: add (item = null) or edit. Stock and average cost are never fields:
    only stock movements change them. */
-export function ItemFormDrawer({ open, item, defaultCategoryId, onClose, onSaved }: { open: boolean; item: Item | null; defaultCategoryId?: string; onClose: () => void; onSaved?: (i: Item) => void }) {
+export function ItemFormDrawer({
+  open,
+  item,
+  defaultCategoryId,
+  onClose,
+  onSaved
+}: {
+  open: boolean;
+  item: Item | null;
+  defaultCategoryId?: string;
+  onClose: () => void;
+  onSaved?: (i: Item) => void;
+}) {
   const toast = useToast();
   const categories = useAllCategories(open);
   const form = useForm<Values>(toValues(null));
@@ -113,7 +134,14 @@ export function ItemFormDrawer({ open, item, defaultCategoryId, onClose, onSaved
       }
     >
       <form id="item-form" className="stack" onSubmit={submit} noValidate>
-        <TextInput label="Name" required autoFocus={!item} maxLength={150} placeholder="Whiteboard marker (blue)" {...form.text("name")} />
+        <TextInput
+          label="Name"
+          required
+          autoFocus={!item}
+          maxLength={150}
+          placeholder="Whiteboard marker (blue)"
+          {...form.text("name")}
+        />
         <div className="form-grid">
           <TextInput
             label="SKU"
@@ -138,9 +166,19 @@ export function ItemFormDrawer({ open, item, defaultCategoryId, onClose, onSaved
             required
             value={values.unit}
             error={form.errors.unit}
-            hint={item ? "Can't change once the item has stock movements" : whole ? "Whole numbers only" : "Up to 3 decimals"}
+            hint={
+              item
+                ? "Can't change once the item has stock movements"
+                : whole
+                  ? "Whole numbers only"
+                  : "Up to 3 decimals"
+            }
             placeholder="Pick a unit"
-            options={UNITS.map(u => ({ value: u, label: `${UNIT_LABELS[u]} (${u})`, description: COUNTABLE_UNITS.includes(u) ? "Whole numbers" : "Decimals allowed" }))}
+            options={UNITS.map(u => ({
+              value: u,
+              label: `${UNIT_LABELS[u]} (${u})`,
+              description: COUNTABLE_UNITS.includes(u) ? "Whole numbers" : "Decimals allowed"
+            }))}
             onChange={e => form.set("unit", e.target.value as Unit)}
           />
           <TextInput

@@ -5,9 +5,23 @@ import { Badge, Button, DescriptionList, Drawer, Field, Switch, TextInput, Texta
 import { dayCount } from "../../shared/utils/format";
 import { createLeaveType, LEAVE_TYPES_PATH, updateLeaveType, type LeaveType, type LeaveTypeInput } from "../api/leaves";
 
-type Values = { name: string; code: string; annualQuotaDays: string; isPaid: boolean; requiresApproval: boolean; description: string };
+type Values = {
+  name: string;
+  code: string;
+  annualQuotaDays: string;
+  isPaid: boolean;
+  requiresApproval: boolean;
+  description: string;
+};
 
-const EMPTY: Values = { name: "", code: "", annualQuotaDays: "", isPaid: true, requiresApproval: true, description: "" };
+const EMPTY: Values = {
+  name: "",
+  code: "",
+  annualQuotaDays: "",
+  isPaid: true,
+  requiresApproval: true,
+  description: ""
+};
 
 const toValues = (t: LeaveType): Values => ({
   name: t.name,
@@ -21,11 +35,23 @@ const toValues = (t: LeaveType): Values => ({
 const CODE = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
 
 /* HR-01 drawer: create (type = null) or view / edit one leave type */
-export function LeaveTypeDrawer({ open, type, canEdit, onClose }: { open: boolean; type: LeaveType | null; canEdit: boolean; onClose: () => void }) {
+export function LeaveTypeDrawer({
+  open,
+  type,
+  canEdit,
+  onClose
+}: {
+  open: boolean;
+  type: LeaveType | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const form = useForm<Values>(EMPTY);
   const create = useApiMutation(createLeaveType, { invalidate: [LEAVE_TYPES_PATH, "/hr/leave-balances"] });
-  const update = useApiMutation(updateLeaveType, { invalidate: [LEAVE_TYPES_PATH, "/hr/leave-balances", "/hr/leave-requests"] });
+  const update = useApiMutation(updateLeaveType, {
+    invalidate: [LEAVE_TYPES_PATH, "/hr/leave-balances", "/hr/leave-requests"]
+  });
   const { values, errors } = form;
 
   /* Fill the form when the drawer opens or shows another leave type, not when the same one refetches */
@@ -106,7 +132,10 @@ export function LeaveTypeDrawer({ open, type, canEdit, onClose }: { open: boolea
           columns={1}
           items={[
             { label: "Quota", value: `${dayCount(type.annualQuotaDays)} a year` },
-            { label: "Paid", value: type.isPaid ? <Badge tone="success">Paid</Badge> : <Badge tone="warning">Unpaid</Badge> },
+            {
+              label: "Paid",
+              value: type.isPaid ? <Badge tone="success">Paid</Badge> : <Badge tone="warning">Unpaid</Badge>
+            },
             { label: "Needs approval", value: type.requiresApproval ? "Yes" : "No, approved as soon as applied" },
             { label: "Description", value: type.description }
           ]}
@@ -132,7 +161,14 @@ export function LeaveTypeDrawer({ open, type, canEdit, onClose }: { open: boolea
     >
       <form id="leave-type-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!type} maxLength={100} placeholder="Casual leave" {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!type}
+            maxLength={100}
+            placeholder="Casual leave"
+            {...form.text("name")}
+          />
           <TextInput
             label="Code"
             required
@@ -157,10 +193,23 @@ export function LeaveTypeDrawer({ open, type, canEdit, onClose }: { open: boolea
         <Field hint="Unpaid days count as loss of pay in payroll" error={errors.isPaid}>
           <Switch label="Paid leave" checked={values.isPaid} onChange={v => form.set("isPaid", v)} />
         </Field>
-        <Field hint="When off, requests are approved as soon as they are made and marked in attendance at once" error={errors.requiresApproval}>
-          <Switch label="Needs approval" checked={values.requiresApproval} onChange={v => form.set("requiresApproval", v)} />
+        <Field
+          hint="When off, requests are approved as soon as they are made and marked in attendance at once"
+          error={errors.requiresApproval}
+        >
+          <Switch
+            label="Needs approval"
+            checked={values.requiresApproval}
+            onChange={v => form.set("requiresApproval", v)}
+          />
         </Field>
-        <Textarea label="Description" rows={2} maxLength={1000} hint="Shown to staff when they apply" {...form.text("description")} />
+        <Textarea
+          label="Description"
+          rows={2}
+          maxLength={1000}
+          hint="Shown to staff when they apply"
+          {...form.text("description")}
+        />
       </form>
     </Drawer>
   );

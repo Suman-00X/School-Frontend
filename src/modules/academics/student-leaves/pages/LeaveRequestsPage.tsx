@@ -1,7 +1,18 @@
 import { useState } from "react";
 import { CalendarCheck2 } from "lucide-react";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Card, DataTable, EmptyState, PageIntro, PersonCell, Select, StatusBadge, TextInput, type Column } from "@/common/ui";
+import {
+  Badge,
+  Card,
+  DataTable,
+  EmptyState,
+  PageIntro,
+  PersonCell,
+  Select,
+  StatusBadge,
+  TextInput,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import {
@@ -35,7 +46,8 @@ export default function LeaveRequestsPage() {
   const [decision, setDecision] = useState<{ request: StudentLeave; decision: "APPROVED" | "REJECTED" } | null>(null);
   /* The drawer shows the row as it is in the latest list (refreshed after a decision) */
   const [lastSeen, setLastSeen] = useState<StudentLeave | null>(null);
-  const open = (openId && (list.rows?.find(r => r.id === openId) ?? (lastSeen?.id === openId ? lastSeen : null))) || null;
+  const open =
+    (openId && (list.rows?.find(r => r.id === openId) ?? (lastSeen?.id === openId ? lastSeen : null))) || null;
 
   const filtered = params.status !== "PENDING" || !!params.sectionId || !!params.from || !!params.to;
 
@@ -58,7 +70,11 @@ export default function LeaveRequestsPage() {
       render: r => (
         <span style={{ display: "flex", flexDirection: "column", gap: 2, maxWidth: 280 }}>
           <span>{reasonLabel(r.reasonCategory)}</span>
-          <span className="small muted" title={r.reason} style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <span
+            className="small muted"
+            title={r.reason}
+            style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+          >
             {r.reason}
           </span>
         </span>
@@ -73,14 +89,40 @@ export default function LeaveRequestsPage() {
   return (
     <div className="stack">
       <PageIntro>
-        {pending ? `${pending} waiting for your decision. ` : ""}Approving a leave turns absences already marked on its days into excused.
+        {pending ? `${pending} waiting for your decision. ` : ""}Approving a leave turns absences already marked on its
+        days into excused.
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
-          <Select label="Status" className="select-sm" value={params.status} onChange={e => setParam("status", e.target.value)} options={LEAVE_STATUS_OPTIONS} required />
-          <SectionSelect className="select-sm" value={params.sectionId} placeholder="All sections" onChange={e => setParam("sectionId", e.target.value)} />
-          <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <Select
+            label="Status"
+            className="select-sm"
+            value={params.status}
+            onChange={e => setParam("status", e.target.value)}
+            options={LEAVE_STATUS_OPTIONS}
+            required
+          />
+          <SectionSelect
+            className="select-sm"
+            value={params.sectionId}
+            placeholder="All sections"
+            onChange={e => setParam("sectionId", e.target.value)}
+          />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <DataTable
           rows={list.rows}
@@ -97,14 +139,25 @@ export default function LeaveRequestsPage() {
           columns={columns}
           empty={
             filtered ? (
-              <EmptyState icon={<CalendarCheck2 />} title={`No ${statusLabel === "all requests" ? "" : `${statusLabel} `}requests match these filters`} />
+              <EmptyState
+                icon={<CalendarCheck2 />}
+                title={`No ${statusLabel === "all requests" ? "" : `${statusLabel} `}requests match these filters`}
+              />
             ) : (
-              <EmptyState icon={<CalendarCheck2 />} title="Nothing waiting" message="When a parent applies for their child's leave, it shows here for the class teacher to approve." />
+              <EmptyState
+                icon={<CalendarCheck2 />}
+                title="Nothing waiting"
+                message="When a parent applies for their child's leave, it shows here for the class teacher to approve."
+              />
             )
           }
         />
       </Card>
-      <LeaveRequestDrawer request={open} onClose={() => setOpenId(null)} onDecide={(request, d) => setDecision({ request, decision: d })} />
+      <LeaveRequestDrawer
+        request={open}
+        onClose={() => setOpenId(null)}
+        onDecide={(request, d) => setDecision({ request, decision: d })}
+      />
       <LeaveDecisionDialog
         key={decision ? decision.request.id + decision.decision : "none"}
         request={decision?.request ?? null}

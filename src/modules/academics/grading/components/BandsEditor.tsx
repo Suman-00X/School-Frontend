@@ -6,7 +6,10 @@ import { bandRow, type BandRow } from "../utils/bandRows";
 const drawable = (rows: BandRow[]) =>
   rows
     .map(r => ({ ...r, min: Number(r.minPercent), max: Number(r.maxPercent) }))
-    .filter(r => r.minPercent !== "" && r.maxPercent !== "" && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min);
+    .filter(
+      r =>
+        r.minPercent !== "" && r.maxPercent !== "" && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min
+    );
 
 /* The 0–100 bar: each band where it falls, gaps and overlaps marked */
 export function CoverageBar({ rows }: { rows: BandRow[] }) {
@@ -34,7 +37,12 @@ export function CoverageBar({ rows }: { rows: BandRow[] }) {
           </div>
         ))}
         {marks.map((m, i) => (
-          <div key={i} className={`band-mark is-${m.kind}`} style={{ left: `${clamp(m.from)}%`, width: `${Math.max(clamp(m.to) - clamp(m.from), 0.8)}%` }} title={`${m.kind === "gap" ? "Gap" : "Overlap"}: ${m.from}–${m.to}%`} />
+          <div
+            key={i}
+            className={`band-mark is-${m.kind}`}
+            style={{ left: `${clamp(m.from)}%`, width: `${Math.max(clamp(m.to) - clamp(m.from), 0.8)}%` }}
+            title={`${m.kind === "gap" ? "Gap" : "Overlap"}: ${m.from}–${m.to}%`}
+          />
         ))}
       </div>
       <div className="band-scale" aria-hidden>
@@ -47,8 +55,17 @@ export function CoverageBar({ rows }: { rows: BandRow[] }) {
 }
 
 /* Band rows: grade, from %, to %, grade point, remark, passing. "To" is excluded except at 100%. */
-export function BandsEditor({ rows, onChange, disabled }: { rows: BandRow[]; onChange: (rows: BandRow[]) => void; disabled?: boolean }) {
-  const set = (key: number, patch: Partial<BandRow>) => onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
+export function BandsEditor({
+  rows,
+  onChange,
+  disabled
+}: {
+  rows: BandRow[];
+  onChange: (rows: BandRow[]) => void;
+  disabled?: boolean;
+}) {
+  const set = (key: number, patch: Partial<BandRow>) =>
+    onChange(rows.map(r => (r.key === key ? { ...r, ...patch } : r)));
   /* A new band below the last one, starting at 0 */
   const add = () => {
     const lowest = drawable(rows).sort((a, b) => a.min - b.min)[0];
@@ -67,13 +84,69 @@ export function BandsEditor({ rows, onChange, disabled }: { rows: BandRow[]; onC
       </div>
       {rows.map((r, i) => (
         <div key={r.key} className="bands-row">
-          <input className="input" aria-label={`Band ${i + 1} grade`} maxLength={5} value={r.grade} disabled={disabled} onChange={e => set(r.key, { grade: e.target.value })} />
-          <input className="input" aria-label={`Band ${i + 1} from %`} type="number" min={0} max={100} step="any" value={r.minPercent} disabled={disabled} onChange={e => set(r.key, { minPercent: e.target.value })} />
-          <input className="input" aria-label={`Band ${i + 1} to %`} type="number" min={0} max={100} step="any" value={r.maxPercent} disabled={disabled} onChange={e => set(r.key, { maxPercent: e.target.value })} />
-          <input className="input" aria-label={`Band ${i + 1} grade point`} type="number" min={0} max={10} step="any" value={r.gradePoint} disabled={disabled} onChange={e => set(r.key, { gradePoint: e.target.value })} />
-          <input className="input" aria-label={`Band ${i + 1} remark`} maxLength={100} value={r.remark} disabled={disabled} onChange={e => set(r.key, { remark: e.target.value })} />
-          <Checkbox aria-label={`Band ${i + 1} passing`} checked={r.isPassing} disabled={disabled} onChange={e => set(r.key, { isPassing: e.target.checked })} />
-          <Button size="sm" variant="ghost" icon={<X />} aria-label={`Remove band ${i + 1}`} disabled={disabled || rows.length <= 2} onClick={() => onChange(rows.filter(x => x.key !== r.key))} />
+          <input
+            className="input"
+            aria-label={`Band ${i + 1} grade`}
+            maxLength={5}
+            value={r.grade}
+            disabled={disabled}
+            onChange={e => set(r.key, { grade: e.target.value })}
+          />
+          <input
+            className="input"
+            aria-label={`Band ${i + 1} from %`}
+            type="number"
+            min={0}
+            max={100}
+            step="any"
+            value={r.minPercent}
+            disabled={disabled}
+            onChange={e => set(r.key, { minPercent: e.target.value })}
+          />
+          <input
+            className="input"
+            aria-label={`Band ${i + 1} to %`}
+            type="number"
+            min={0}
+            max={100}
+            step="any"
+            value={r.maxPercent}
+            disabled={disabled}
+            onChange={e => set(r.key, { maxPercent: e.target.value })}
+          />
+          <input
+            className="input"
+            aria-label={`Band ${i + 1} grade point`}
+            type="number"
+            min={0}
+            max={10}
+            step="any"
+            value={r.gradePoint}
+            disabled={disabled}
+            onChange={e => set(r.key, { gradePoint: e.target.value })}
+          />
+          <input
+            className="input"
+            aria-label={`Band ${i + 1} remark`}
+            maxLength={100}
+            value={r.remark}
+            disabled={disabled}
+            onChange={e => set(r.key, { remark: e.target.value })}
+          />
+          <Checkbox
+            aria-label={`Band ${i + 1} passing`}
+            checked={r.isPassing}
+            disabled={disabled}
+            onChange={e => set(r.key, { isPassing: e.target.checked })}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<X />}
+            aria-label={`Remove band ${i + 1}`}
+            disabled={disabled || rows.length <= 2}
+            onClick={() => onChange(rows.filter(x => x.key !== r.key))}
+          />
         </div>
       ))}
       {!disabled && (

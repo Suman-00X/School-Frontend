@@ -19,7 +19,8 @@ export function AttendanceWarning() {
     queryKey: [ATTENDANCE_ALERTS_PATH],
     enabled,
     staleTime: 5 * 60_000,
-    queryFn: async ({ signal }) => (await api.get<AttendanceAlerts>(ATTENDANCE_ALERTS_PATH, undefined, { signal, academicYearId: null })).data
+    queryFn: async ({ signal }) =>
+      (await api.get<AttendanceAlerts>(ATTENDANCE_ALERTS_PATH, undefined, { signal, academicYearId: null })).data
   });
   if (!enabled || !data?.students.length) return null;
 
@@ -36,8 +37,17 @@ export function AttendanceWarning() {
           const recover = recoverText(s.toRecover);
           return (
             <li key={s.studentId}>
-              {self ? "You have" : <><strong>{s.firstName}</strong> ({s.section}) has</>} attended <strong>{s.percentage}%</strong> this year; the school expects at least{" "}
-              {data.threshold}%.{recover ? ` Attending the next ${recover} without a break brings it back to ${data.threshold}%.` : ""}{" "}
+              {self ? (
+                "You have"
+              ) : (
+                <>
+                  <strong>{s.firstName}</strong> ({s.section}) has
+                </>
+              )}{" "}
+              attended <strong>{s.percentage}%</strong> this year; the school expects at least {data.threshold}%.
+              {recover
+                ? ` Attending the next ${recover} without a break brings it back to ${data.threshold}%.`
+                : ""}{" "}
               <ButtonLink size="sm" variant="link" to={`${studentPath(s.studentId)}/attendance`}>
                 See attendance <ChevronRight />
               </ButtonLink>

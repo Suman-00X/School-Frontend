@@ -5,7 +5,15 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { createExam, EXAMS_PATH, updateExam, type Exam, type ExamInput, type ExamPatch, type ExamType } from "../api/exams";
+import {
+  createExam,
+  EXAMS_PATH,
+  updateExam,
+  type Exam,
+  type ExamInput,
+  type ExamPatch,
+  type ExamType
+} from "../api/exams";
 import { useGradeScales } from "../api/grading";
 
 type Values = {
@@ -48,7 +56,10 @@ const TYPE_OPTIONS = [
   }
 ];
 /* Editing: the type can also be taken away */
-const EDIT_TYPE_OPTIONS = [...TYPE_OPTIONS, { value: "" as const, label: "No type", description: "Neither internal nor final" }];
+const EDIT_TYPE_OPTIONS = [
+  ...TYPE_OPTIONS,
+  { value: "" as const, label: "No type", description: "Neither internal nor final" }
+];
 
 /* AC-13: create an exam in the header's year, or edit one. Emptying the type, a date or the
    grade scale clears it. */
@@ -87,7 +98,8 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
   const validate = () => {
     const e: Record<string, string> = {};
     if (!values.examName.trim()) e.examName = "Give the exam a name";
-    if (values.startDate && values.endDate && values.endDate < values.startDate) e.endDate = "Must be on or after the start date";
+    if (values.startDate && values.endDate && values.endDate < values.startDate)
+      e.endDate = "Must be on or after the start date";
     /* Inside the academic year (the API refuses the same, AUD-059) */
     if (inYear) {
       const outside = (d: string) => !!d && (d < inYear.startDate || d > inYear.endDate);
@@ -151,20 +163,54 @@ export function ExamDrawer({ open, exam, onClose }: { open: boolean; exam: Exam 
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="exam-form" variant="primary" loading={busy} disabled={!!exam && !Object.keys(changes).length}>
+          <Button
+            type="submit"
+            form="exam-form"
+            variant="primary"
+            loading={busy}
+            disabled={!!exam && !Object.keys(changes).length}
+          >
             {exam ? "Save changes" : "Create exam"}
           </Button>
         </>
       }
     >
       <form id="exam-form" className="stack" onSubmit={submit} noValidate>
-        <TextInput label="Name" required autoFocus maxLength={100} placeholder="Half-Yearly Examination" {...form.text("examName")} />
-        <Field label="Type" error={errors.examType} hint="Final exams count as the year's result when there is no annual assessment scheme">
-          <RadioGroup aria-label="Exam type" options={exam ? EDIT_TYPE_OPTIONS : TYPE_OPTIONS} value={values.examType} onChange={v => form.set("examType", v)} />
+        <TextInput
+          label="Name"
+          required
+          autoFocus
+          maxLength={100}
+          placeholder="Half-Yearly Examination"
+          {...form.text("examName")}
+        />
+        <Field
+          label="Type"
+          error={errors.examType}
+          hint="Final exams count as the year's result when there is no annual assessment scheme"
+        >
+          <RadioGroup
+            aria-label="Exam type"
+            options={exam ? EDIT_TYPE_OPTIONS : TYPE_OPTIONS}
+            value={values.examType}
+            onChange={v => form.set("examType", v)}
+          />
         </Field>
         <div className="form-grid">
-          <TextInput label="Starts" type="date" min={inYear?.startDate} max={inYear?.endDate} {...form.text("startDate")} />
-          <TextInput label="Ends" type="date" min={values.startDate || inYear?.startDate} max={inYear?.endDate} {...form.text("endDate")} />
+          <TextInput
+            label="Starts"
+            type="date"
+            min={inYear?.startDate}
+            max={inYear?.endDate}
+            {...form.text("startDate")}
+          />
+          <TextInput
+            label="Ends"
+            type="date"
+            min={values.startDate || inYear?.startDate}
+            max={inYear?.endDate}
+            {...form.text("endDate")}
+          />
         </div>
         <Select
           label="Grade scale"

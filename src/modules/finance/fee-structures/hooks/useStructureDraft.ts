@@ -14,7 +14,11 @@ export function useStructureDraft(structure: FeeStructure | null) {
 
   const initial = useMemo(
     () => ({
-      values: { name: structure?.name ?? "", classId: structure?.classId ?? EVERY_CLASS, description: structure?.description ?? "" },
+      values: {
+        name: structure?.name ?? "",
+        classId: structure?.classId ?? EVERY_CLASS,
+        description: structure?.description ?? ""
+      },
       items: structure ? itemsFrom(structure.items) : [newItem()],
       offered: structure?.installmentPlans.map(p => p.id) ?? [],
       defaultId: structure?.defaultInstallmentPlanId ?? "",

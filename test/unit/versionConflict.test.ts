@@ -4,10 +4,17 @@ import assert from "node:assert/strict";
 import { ApiError, errorMessage, isVersionConflict, MESSAGES } from "@/common/api/errors";
 
 const stale = (message: string) =>
-  new ApiError({ status: 409, code: "VERSION_CONFLICT", message, details: [{ field: "version", message: "is not the record's current version", current: { id: "x" } }] });
+  new ApiError({
+    status: 409,
+    code: "VERSION_CONFLICT",
+    message,
+    details: [{ field: "version", message: "is not the record's current version", current: { id: "x" } }]
+  });
 
 test("a form's conflict says the edits are kept and how to go on", () => {
-  const err = stale("Someone else changed this record after you opened it, so your changes were not saved. Reload it to see the current version, then make your changes again.");
+  const err = stale(
+    "Someone else changed this record after you opened it, so your changes were not saved. Reload it to see the current version, then make your changes again."
+  );
   assert.equal(isVersionConflict(err), true);
   assert.equal(errorMessage(err), MESSAGES.versionConflict);
   assert.match(errorMessage(err), /Your edits are still here/);

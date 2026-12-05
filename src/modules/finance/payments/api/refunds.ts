@@ -11,13 +11,18 @@ export type Refund = Schemas["PaymentRefund"];
 
 export type RefundFilters = ApiQuery<"/finance/refunds">;
 
-export const useRefunds = (filters: RefundFilters, opts: { enabled?: boolean } = {}) => useApiList<Refund>(REFUNDS_PATH, filters as Query, opts);
+export const useRefunds = (filters: RefundFilters, opts: { enabled?: boolean } = {}) =>
+  useApiList<Refund>(REFUNDS_PATH, filters as Query, opts);
 
-export const useRefund = (refundId: string | null) => useApiGet<Refund>(refundId ? `${REFUNDS_PATH}/${refundId}` : null);
+export const useRefund = (refundId: string | null) =>
+  useApiGet<Refund>(refundId ? `${REFUNDS_PATH}/${refundId}` : null);
 
 export const approveRefund = (refundId: string) => api.post<Refund>(`${REFUNDS_PATH}/${refundId}/approval`);
 
-export const rejectRefund = ({ refundId, ...body }: { refundId: string } & ApiBody<"/finance/refunds/{refundId}/rejection", "post">) =>
+export const rejectRefund = ({
+  refundId,
+  ...body
+}: { refundId: string } & ApiBody<"/finance/refunds/{refundId}/rejection", "post">) =>
   api.post<Refund>(`${REFUNDS_PATH}/${refundId}/rejection`, body);
 
 /* Processed refunds, and pending ones (printed as pending) */

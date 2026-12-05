@@ -20,7 +20,9 @@ const root = path.resolve(import.meta.dirname, "..");
 const src = path.join(root, "src");
 const listAll = process.argv.includes("--all");
 
-const graph = new Map([...graphOf(src, { dynamic: true })].map(([file, imports]) => [file, new Set(imports.map(i => i.target))]));
+const graph = new Map(
+  [...graphOf(src, { dynamic: true })].map(([file, imports]) => [file, new Set(imports.map(i => i.target))])
+);
 const files = [...graph.keys()];
 
 /* Tarjan's strongly connected components */
@@ -81,7 +83,11 @@ const moduleOf = file => {
 const crossing = sccs.filter(c => new Set(c.map(moduleOf)).size > 1);
 const inside = sccs.filter(c => new Set(c.map(moduleOf)).size === 1);
 
-const show = component => component.map(f => `    ${rel(f)}`).sort().join("\n");
+const show = component =>
+  component
+    .map(f => `    ${rel(f)}`)
+    .sort()
+    .join("\n");
 if (listAll) for (const c of inside) console.log(`Inside ${moduleOf(c[0])} (${c.length} files):\n${show(c)}`);
 console.log(
   `Import cycles (strongly connected groups): ${crossing.length} across modules, ${inside.length} inside one module` +

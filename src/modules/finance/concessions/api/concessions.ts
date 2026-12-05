@@ -77,9 +77,11 @@ export const grantConcession = (body: GrantInput) => api.post<GrantResult>(GRANT
 export const revokeGrant = (id: string) => api.delete<GrantResult>(`${GRANTS_PATH}/${id}`);
 
 /* "10%" or "5,000.00 / year" */
-export const valueLabel = (c: Pick<Concession, "concessionType" | "value">) => (c.concessionType === "PERCENT" ? `${c.value}%` : `${formatAmount(c.value)} / year`);
+export const valueLabel = (c: Pick<Concession, "concessionType" | "value">) =>
+  c.concessionType === "PERCENT" ? `${c.value}%` : `${formatAmount(c.value)} / year`;
 
-export const grantStudentName = (g: Pick<Grant, "student">) => `${g.student.user.firstName} ${g.student.user.lastName}`.trim();
+export const grantStudentName = (g: Pick<Grant, "student">) =>
+  `${g.student.user.firstName} ${g.student.user.lastName}`.trim();
 
 /* Every template, for pickers and filters */
 export function useConcessionOptions(enabled = true) {
@@ -92,7 +94,12 @@ export function useConcessionOptions(enabled = true) {
     queryFn: () => fetchAll<Concession>(CONCESSIONS_PATH, {}, { maxPages: 5 })
   });
   const options = useMemo<Option[]>(
-    () => (q.data ?? []).map(c => ({ value: c.id, label: c.name, description: `${CATEGORY_LABELS[c.category]} · ${valueLabel(c)}` })),
+    () =>
+      (q.data ?? []).map(c => ({
+        value: c.id,
+        label: c.name,
+        description: `${CATEGORY_LABELS[c.category]} · ${valueLabel(c)}`
+      })),
     [q.data]
   );
   const byId = useMemo(() => new Map((q.data ?? []).map(c => [c.id, c])), [q.data]);

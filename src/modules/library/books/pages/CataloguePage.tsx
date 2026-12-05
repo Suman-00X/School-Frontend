@@ -3,7 +3,19 @@ import { Link } from "react-router-dom";
 import { LibraryBig } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Badge, Card, EmptyState, ErrorState, Field, Page, Pagination, SearchInput, Select, Skeleton, Switch } from "@/common/ui";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  ErrorState,
+  Field,
+  Page,
+  Pagination,
+  SearchInput,
+  Select,
+  Skeleton,
+  Switch
+} from "@/common/ui";
 import type { CatalogueEntry } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
 import { useBookOptions, useSubjectOptions } from "../../shared/hooks/useLibraryLookups";
@@ -14,7 +26,10 @@ import { availabilityLine } from "../utils/availability";
 
 export default function CataloguePage() {
   const { can } = useAuth();
-  const { params, setParam, setParams, setPage } = useListParams({ q: "", category: "", subjectId: "", itemType: "", available: "" }, { limit: 24 });
+  const { params, setParam, setParams, setPage } = useListParams(
+    { q: "", category: "", subjectId: "", itemType: "", available: "" },
+    { limit: 24 }
+  );
   const [search, setSearch] = useSearchBox(params.q, q => setParam("q", q));
   const list = useApiList<CatalogueEntry>(CATALOGUE_PATH, params);
   const { categories } = useBookOptions();
@@ -23,11 +38,18 @@ export default function CataloguePage() {
 
   return (
     <Page>
-      <LibraryIntro>Search the school library. Ask at the desk to borrow a book, or reserve one from your library page.</LibraryIntro>
+      <LibraryIntro>
+        Search the school library. Ask at the desk to borrow a book, or reserve one from your library page.
+      </LibraryIntro>
       <Card flush>
         <div className="filter-bar">
           <Field label="Search" className="filter-wide">
-            <SearchInput placeholder="Title, author or ISBN" value={search} onChange={e => setSearch(e.target.value)} autoFocus />
+            <SearchInput
+              placeholder="Title, author or ISBN"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              autoFocus
+            />
           </Field>
           <Select
             label="Category"
@@ -38,7 +60,14 @@ export default function CataloguePage() {
             options={categories.map(c => ({ value: c, label: c }))}
           />
           {can("academics.subjects.read") && (
-            <Select label="Subject" className="select-sm" value={params.subjectId} onChange={e => setParam("subjectId", e.target.value)} placeholder="All subjects" options={subjects} />
+            <Select
+              label="Subject"
+              className="select-sm"
+              value={params.subjectId}
+              onChange={e => setParam("subjectId", e.target.value)}
+              placeholder="All subjects"
+              options={subjects}
+            />
           )}
           <Select
             label="Type"
@@ -50,7 +79,11 @@ export default function CataloguePage() {
           />
           <Field label="Availability">
             <div style={{ height: 36, display: "flex", alignItems: "center" }}>
-              <Switch label="Available now" checked={params.available === "true"} onChange={v => setParams({ available: v ? "true" : "" })} />
+              <Switch
+                label="Available now"
+                checked={params.available === "true"}
+                onChange={v => setParams({ available: v ? "true" : "" })}
+              />
             </div>
           </Field>
         </div>
@@ -71,7 +104,9 @@ export default function CataloguePage() {
             <EmptyState
               icon={<LibraryBig />}
               title={filtered ? "No book matches" : "The catalogue is empty"}
-              message={filtered ? "Try fewer words or another filter." : "Books appear here once the library adds them."}
+              message={
+                filtered ? "Try fewer words or another filter." : "Books appear here once the library adds them."
+              }
             />
           ) : (
             <div className="catalogue-grid">
@@ -83,9 +118,13 @@ export default function CataloguePage() {
                   <span className="catalogue-card-meta" title={b.authors.join(", ")}>
                     {b.authors.join(", ") || "Author not recorded"}
                   </span>
-                  <span className="catalogue-card-meta">{[b.category, b.shelfLocation && `Shelf ${b.shelfLocation}`].filter(Boolean).join(" · ") || " "}</span>
+                  <span className="catalogue-card-meta">
+                    {[b.category, b.shelfLocation && `Shelf ${b.shelfLocation}`].filter(Boolean).join(" · ") || " "}
+                  </span>
                   <span className="catalogue-card-foot">
-                    <span className={b.availability.available ? "text-success" : "muted"}>{availabilityLine(b.availability)}</span>
+                    <span className={b.availability.available ? "text-success" : "muted"}>
+                      {availabilityLine(b.availability)}
+                    </span>
                     {!b.canBeBorrowed && <Badge tone="warning">Not for loan</Badge>}
                   </span>
                 </Link>

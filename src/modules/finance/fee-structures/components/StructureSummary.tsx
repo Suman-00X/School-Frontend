@@ -38,7 +38,8 @@ export function StructureSummary({
             <span className="muted">Class</span> <strong>{structure.class?.className ?? "Every class"}</strong>
           </span>
           <span>
-            <span className="muted">Year</span> <strong>{year?.id === structure.academicYearId ? year.yearName : "Another year"}</strong>
+            <span className="muted">Year</span>{" "}
+            <strong>{year?.id === structure.academicYearId ? year.yearName : "Another year"}</strong>
           </span>
           {usage ? (
             <span>
@@ -68,7 +69,9 @@ export function StructureSummary({
                 onClick={onRemove}
                 loading={removing}
                 disabled={structure.inUse}
-                title={structure.inUse ? "Invoices have been issued from it: cancel them before removing it" : undefined}
+                title={
+                  structure.inUse ? "Invoices have been issued from it: cancel them before removing it" : undefined
+                }
               >
                 Remove
               </Button>
@@ -76,7 +79,10 @@ export function StructureSummary({
           </span>
         </>
       ) : (
-        <span className="muted">For {year?.yearName ?? "the selected year"}. Students of the class are billed from it, one invoice per installment of their plan.</span>
+        <span className="muted">
+          For {year?.yearName ?? "the selected year"}. Students of the class are billed from it, one invoice per
+          installment of their plan.
+        </span>
       )}
     </div>
   );

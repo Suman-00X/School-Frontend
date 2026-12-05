@@ -10,15 +10,49 @@ export const routes: RouteObject[] = [
   {
     path: "/academics/attendance",
     element: (
-      <RequirePermission permission={["academics.attendance.read", "academics.attendance.readMissingRegisters", "academics.studentLeaves.read"]}>
+      <RequirePermission
+        permission={[
+          "academics.attendance.read",
+          "academics.attendance.readMissingRegisters",
+          "academics.studentLeaves.read"
+        ]}
+      >
         <AttendanceLayout />
       </RequirePermission>
     ),
     children: [
-      { index: true, element: <RequirePermission permission="academics.attendance.read"><RegisterPage /></RequirePermission> },
-      { path: "cover", element: <RequirePermission permission={["academics.attendance.record", "academics.attendance.read"]}><CoverPage /></RequirePermission> },
-      { path: "missing-registers", element: <RequirePermission permission="academics.attendance.readMissingRegisters"><MissingRegistersPage /></RequirePermission> },
-      { path: "leave-requests", element: <RequirePermission permission="academics.studentLeaves.read"><LeaveRequestsPage /></RequirePermission> }
+      {
+        index: true,
+        element: (
+          <RequirePermission permission="academics.attendance.read">
+            <RegisterPage />
+          </RequirePermission>
+        )
+      },
+      {
+        path: "cover",
+        element: (
+          <RequirePermission permission={["academics.attendance.record", "academics.attendance.read"]}>
+            <CoverPage />
+          </RequirePermission>
+        )
+      },
+      {
+        path: "missing-registers",
+        element: (
+          <RequirePermission permission="academics.attendance.readMissingRegisters">
+            <MissingRegistersPage />
+          </RequirePermission>
+        )
+      },
+      {
+        path: "leave-requests",
+        element: (
+          <RequirePermission permission="academics.studentLeaves.read">
+            <LeaveRequestsPage />
+          </RequirePermission>
+        )
+      }
     ]
   }
 ];

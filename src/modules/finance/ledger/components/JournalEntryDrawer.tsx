@@ -9,7 +9,14 @@ import { Amount } from "../../shared/components/FinanceStatus";
 import { ReasonDialog } from "../../shared/components/ReasonDialog";
 import { actorName, studentLabel } from "../../shared/api/records";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
-import { reverseEntry, sourceLabel, useJournal, useJournalEntry, useLedgerMutation, type JournalEntry } from "../api/ledger";
+import {
+  reverseEntry,
+  sourceLabel,
+  useJournal,
+  useJournalEntry,
+  useLedgerMutation,
+  type JournalEntry
+} from "../api/ledger";
 
 /* Where an entry came from, as a link when the record has a page */
 function sourceLink(e: Pick<JournalEntry, "sourceType" | "sourceId">) {
@@ -36,7 +43,10 @@ export function JournalEntryDrawer({ entryId, onClose }: { entryId: string | nul
   const e = entry.data;
   const reversal = e?.reversedBy ?? null;
   /* A reversal names its original by id only; the two share the source id, so its number comes from there */
-  const siblings = useJournal({ sourceType: "MANUAL", sourceId: e?.sourceId, limit: 10 }, { enabled: !!e?.reversalOfId && e.sourceType === "MANUAL" });
+  const siblings = useJournal(
+    { sourceType: "MANUAL", sourceId: e?.sourceId, limit: 10 },
+    { enabled: !!e?.reversalOfId && e.sourceType === "MANUAL" }
+  );
   const original = e?.reversalOfId ? siblings.rows?.find(s => s.id === e.reversalOfId) : null;
   const [reversing, setReversing] = useState(false);
   const reverse = useLedgerMutation(reverseEntry);
@@ -71,12 +81,23 @@ export function JournalEntryDrawer({ entryId, onClose }: { entryId: string | nul
               { label: "Narration", value: e.narration, wide: true },
               { label: "Date", value: formatDate(e.entryDate) },
               { label: "Total", value: money(e.total) },
-              { label: "Source", value: link ? <Link to={link}>{sourceLabel(e.sourceType)}</Link> : sourceLabel(e.sourceType) },
+              {
+                label: "Source",
+                value: link ? <Link to={link}>{sourceLabel(e.sourceType)}</Link> : sourceLabel(e.sourceType)
+              },
               { label: "Posted by", value: actorName(e.poster) || "Automatically" },
               { label: "Posted at", value: formatDateTime(e.createdAt) },
               {
                 label: "Reversal of",
-                value: e.reversalOfId && (original ? <Link to={OPS_PATHS.journalEntry(original.id)} className="mono">{original.entryNumber}</Link> : "an earlier entry"),
+                value:
+                  e.reversalOfId &&
+                  (original ? (
+                    <Link to={OPS_PATHS.journalEntry(original.id)} className="mono">
+                      {original.entryNumber}
+                    </Link>
+                  ) : (
+                    "an earlier entry"
+                  )),
                 hidden: !e.reversalOfId
               },
               {
@@ -104,16 +125,36 @@ export function JournalEntryDrawer({ entryId, onClose }: { entryId: string | nul
                     </Link>
                   )
                 },
-                { key: "debit", header: "Debit", align: "right", render: l => <Amount value={l.debit} format={money} dashZero /> },
-                { key: "credit", header: "Credit", align: "right", render: l => <Amount value={l.credit} format={money} dashZero /> },
-                { key: "student", header: "Student", render: l => (l.student ? <Link to={OPS_PATHS.student(l.student.id)}>{studentLabel(l.student)}</Link> : <span className="muted">—</span>) },
+                {
+                  key: "debit",
+                  header: "Debit",
+                  align: "right",
+                  render: l => <Amount value={l.debit} format={money} dashZero />
+                },
+                {
+                  key: "credit",
+                  header: "Credit",
+                  align: "right",
+                  render: l => <Amount value={l.credit} format={money} dashZero />
+                },
+                {
+                  key: "student",
+                  header: "Student",
+                  render: l =>
+                    l.student ? (
+                      <Link to={OPS_PATHS.student(l.student.id)}>{studentLabel(l.student)}</Link>
+                    ) : (
+                      <span className="muted">—</span>
+                    )
+                },
                 { key: "memo", header: "Memo", render: l => l.memo ?? <span className="muted">—</span> }
               ]}
             />
           </div>
           {e.sourceType !== "MANUAL" && (
             <p className="small muted">
-              Posted automatically. To correct it, change the {sourceLabel(e.sourceType).toLowerCase()} itself (cancel the invoice, refund the payment).
+              Posted automatically. To correct it, change the {sourceLabel(e.sourceType).toLowerCase()} itself (cancel
+              the invoice, refund the payment).
             </p>
           )}
         </div>

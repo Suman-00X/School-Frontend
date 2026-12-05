@@ -15,9 +15,14 @@ export function GrievanceContact({ contact }: { contact: Contact | null | undefi
           ]}
         />
       ) : (
-        <p className="muted">The school has not named its grievance officer yet. Contact the school office, or send a privacy request below.</p>
+        <p className="muted">
+          The school has not named its grievance officer yet. Contact the school office, or send a privacy request
+          below.
+        </p>
       )}
-      <p className="muted small">If you are not satisfied with the school's answer, you may complain to the Data Protection Board of India.</p>
+      <p className="muted small">
+        If you are not satisfied with the school's answer, you may complain to the Data Protection Board of India.
+      </p>
     </Card>
   );
 }

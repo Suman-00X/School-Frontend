@@ -34,9 +34,11 @@ export function useRefundOutcome() {
   const approves = can("finance.payments.approveRefund");
   return (amount: number | null, format: (n: number) => string) => {
     if (approves) return "You approve it as you save it: the money is paid back now and a refund number is given.";
-    if (limit === undefined) return "Above the school's approval limit, the refund waits for an administrator's approval.";
+    if (limit === undefined)
+      return "Above the school's approval limit, the refund waits for an administrator's approval.";
     if (limit <= 0) return "An administrator must approve it before any money is paid back.";
-    if (amount !== null && amount > limit) return `Above the approval limit of ${format(limit)}, so it waits for an administrator's approval.`;
+    if (amount !== null && amount > limit)
+      return `Above the approval limit of ${format(limit)}, so it waits for an administrator's approval.`;
     return `Up to ${format(limit)} (counting earlier refunds of the same payment) is paid back at once; above that, an administrator approves it.`;
   };
 }

@@ -7,7 +7,15 @@ import type { Loan } from "../../shared/api/types";
 import { useRecordFound } from "../api/loans";
 
 /* A lost copy was found: it goes back into circulation */
-export function RecordFoundDialog({ loan, onClose, onDone }: { loan: Loan | null; onClose: () => void; onDone: (l: Loan, message: string) => void }) {
+export function RecordFoundDialog({
+  loan,
+  onClose,
+  onDone
+}: {
+  loan: Loan | null;
+  onClose: () => void;
+  onDone: (l: Loan, message: string) => void;
+}) {
   const toast = useToast();
   const found = useRecordFound();
   const form = useForm({ notes: "" });
@@ -52,8 +60,9 @@ export function RecordFoundDialog({ loan, onClose, onDone }: { loan: Loan | null
     >
       <form id="found-form" className="stack" onSubmit={submit} noValidate>
         <p className="muted">
-          Copy {loan.copy.accessionNumber}, lost by {loan.borrower.name} on {formatDate(loan.lostOn)}, goes back into circulation. If it is back within the
-          library's refund period, the replacement charge is reversed; anything already paid beyond what is still owed becomes library credit.
+          Copy {loan.copy.accessionNumber}, lost by {loan.borrower.name} on {formatDate(loan.lostOn)}, goes back into
+          circulation. If it is back within the library's refund period, the replacement charge is reversed; anything
+          already paid beyond what is still owed becomes library credit.
         </p>
         <Textarea label="Notes" rows={2} maxLength={500} autoFocus {...form.text("notes")} />
       </form>

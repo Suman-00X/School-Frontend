@@ -33,19 +33,33 @@ export const invoicePath = (studentId: string, invoiceId: string) => `${studentP
 export const invoicePagePath = (studentId: string, invoiceId: string) => `${feesPath(studentId)}/invoices/${invoiceId}`;
 
 /* idempotencyKey: one per Pay (a repeat of the same request gets the same order and receipt back) */
-const keyed = (idempotencyKey?: string) => (idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
+const keyed = (idempotencyKey?: string) =>
+  idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined;
 
 /* amount left out: the whole balance */
-export type StartPaymentInput = ApiBody<"/me/students/{studentId}/invoices/{invoiceId}/payment-orders", "post"> & { studentId: string; invoiceId: string; idempotencyKey?: string };
+export type StartPaymentInput = ApiBody<"/me/students/{studentId}/invoices/{invoiceId}/payment-orders", "post"> & {
+  studentId: string;
+  invoiceId: string;
+  idempotencyKey?: string;
+};
 
 export const startPayment = ({ studentId, invoiceId, amount, idempotencyKey }: StartPaymentInput) =>
-  api.post<PaymentOrder>(`${invoicePath(studentId, invoiceId)}/payment-orders`, amount === undefined ? {} : { amount }, keyed(idempotencyKey));
+  api.post<PaymentOrder>(
+    `${invoicePath(studentId, invoiceId)}/payment-orders`,
+    amount === undefined ? {} : { amount },
+    keyed(idempotencyKey)
+  );
 
-export const confirmPayment = ({ idempotencyKey, ...body }: ApiBody<"/me/payments/confirmations", "post"> & { idempotencyKey?: string }) =>
+export const confirmPayment = ({
+  idempotencyKey,
+  ...body
+}: ApiBody<"/me/payments/confirmations", "post"> & { idempotencyKey?: string }) =>
   api.post<ApiData<"/me/payments/confirmations", "post">>("/me/payments/confirmations", body, keyed(idempotencyKey));
 
-export const downloadReceipt = (paymentId: string) => api.download(`/me/payments/${paymentId}/receipt`, undefined, "receipt.pdf");
-export const downloadRefundReceipt = (refundId: string) => api.download(`/me/refunds/${refundId}/receipt`, undefined, "refund-receipt.pdf");
+export const downloadReceipt = (paymentId: string) =>
+  api.download(`/me/payments/${paymentId}/receipt`, undefined, "receipt.pdf");
+export const downloadRefundReceipt = (refundId: string) =>
+  api.download(`/me/refunds/${refundId}/receipt`, undefined, "refund-receipt.pdf");
 
 /* The smallest online payment, unless the balance is smaller (finance MIN_ONLINE_PAYMENT) */
 export const MIN_ONLINE_PAYMENT = 100;
@@ -81,7 +95,11 @@ export const METHOD_LABELS: Record<string, string> = {
   BANK_TRANSFER: "Bank transfer",
   ONLINE: "Online"
 };
-export const REFUND_STATUS_LABELS: Record<string, string> = { PENDING: "Being processed", PROCESSED: "Refunded", FAILED: "Failed" };
+export const REFUND_STATUS_LABELS: Record<string, string> = {
+  PENDING: "Being processed",
+  PROCESSED: "Refunded",
+  FAILED: "Failed"
+};
 export const REFUND_STATUS_TONES = { PENDING: "warning", PROCESSED: "success", FAILED: "danger" } as const;
 export const CREDIT_LABELS: Record<string, string> = {
   OVERPAYMENT: "Paid more than due",

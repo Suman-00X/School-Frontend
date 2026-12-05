@@ -4,5 +4,12 @@ import { AcademicYearsPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [
-  { path: "/academics/academic-years", element: <RequirePermission permission="academics.academicYears.read"><AcademicYearsPage /></RequirePermission> }
+  {
+    path: "/academics/academic-years",
+    element: (
+      <RequirePermission permission="academics.academicYears.read">
+        <AcademicYearsPage />
+      </RequirePermission>
+    )
+  }
 ];

@@ -2,7 +2,18 @@ import { useMemo, useState } from "react";
 import { DoorOpen, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams, useSchoolCurrency } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Select, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Select,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatMoney } from "@/common/utils/format";
 import { RoomStatusBadge } from "../../shared/components/Badges";
 import { floorLabel, ROOM_STATUS_LABELS, ROOM_STATUSES } from "../../shared/utils/format";
@@ -23,8 +34,14 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
   const remove = useApiMutation(removeRoom, { invalidate: ["/hostel"] });
   const canManage = can("hostel.rooms.manage");
 
-  const floors = useMemo(() => [...new Set((all.rows ?? []).map(r => r.floor).filter((f): f is number => f !== null))].sort((a, b) => a - b), [all.rows]);
-  const roomTypes = useMemo(() => [...new Set((all.rows ?? []).map(r => r.roomType).filter((t): t is string => !!t))].sort(), [all.rows]);
+  const floors = useMemo(
+    () => [...new Set((all.rows ?? []).map(r => r.floor).filter((f): f is number => f !== null))].sort((a, b) => a - b),
+    [all.rows]
+  );
+  const roomTypes = useMemo(
+    () => [...new Set((all.rows ?? []).map(r => r.roomType).filter((t): t is string => !!t))].sort(),
+    [all.rows]
+  );
 
   const askRemove = async (r: Room) => {
     const ok = await confirm({
@@ -32,7 +49,11 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
       message: `Room ${r.roomNumber} and its lockers, cupboards and study tables are removed from ${hostelName}. A room with current or upcoming residents can't be removed.`,
       confirmLabel: "Remove room"
     });
-    if (ok) remove.mutate(r.id, { onSuccess: res => toast.success(res.message || `Room ${r.roomNumber} removed`), onError: e => toast.error(e) });
+    if (ok)
+      remove.mutate(r.id, {
+        onSuccess: res => toast.success(res.message || `Room ${r.roomNumber} removed`),
+        onError: e => toast.error(e)
+      });
   };
 
   const addButton = canManage && (
@@ -46,8 +67,17 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
     { key: "floor", header: "Floor", render: r => floorLabel(r.floor) },
     { key: "roomType", header: "Type", render: r => r.roomType || <span className="muted">—</span> },
     { key: "beds", header: "Beds", align: "right", render: r => `${r.occupied} / ${r.capacity}` },
-    { key: "freeBeds", header: "Free beds", render: r => (r.freeBeds.length ? r.freeBeds.join(", ") : <span className="muted">None</span>) },
-    { key: "fee", header: "Fee", align: "right", render: r => (r.monthlyFee ? formatMoney(r.monthlyFee, currency) : <span className="muted">—</span>) },
+    {
+      key: "freeBeds",
+      header: "Free beds",
+      render: r => (r.freeBeds.length ? r.freeBeds.join(", ") : <span className="muted">None</span>)
+    },
+    {
+      key: "fee",
+      header: "Fee",
+      align: "right",
+      render: r => (r.monthlyFee ? formatMoney(r.monthlyFee, currency) : <span className="muted">—</span>)
+    },
     { key: "status", header: "Status", render: r => <RoomStatusBadge status={r.status} /> },
     {
       key: "actions",
@@ -57,8 +87,26 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
       render: r =>
         canManage && (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ room: r })} aria-label={`Edit room ${r.roomNumber}`} title="Edit" />
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for room ${r.roomNumber}`} title="More" />}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Pencil />}
+              onClick={() => setDrawer({ room: r })}
+              aria-label={`Edit room ${r.roomNumber}`}
+              title="Edit"
+            />
+            <Menu
+              trigger={toggle => (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<MoreHorizontal />}
+                  onClick={toggle}
+                  aria-label={`More actions for room ${r.roomNumber}`}
+                  title="More"
+                />
+              )}
+            >
               {close => (
                 <MenuItem
                   icon={<Trash2 />}
@@ -78,7 +126,12 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
   ];
 
   return (
-    <Card flush title="Rooms" subtitle="Beds and free bed numbers are for today. Maintenance keeps residents but takes no new ones." actions={addButton}>
+    <Card
+      flush
+      title="Rooms"
+      subtitle="Beds and free bed numbers are for today. Maintenance keeps residents but takes no new ones."
+      actions={addButton}
+    >
       <div className="filter-bar">
         <Select
           label="Status"
@@ -111,11 +164,23 @@ export function RoomsPanel({ hostelId, hostelName }: { hostelId: string; hostelN
           params.status || params.floor ? (
             <EmptyState icon={<DoorOpen />} title="No rooms match these filters" />
           ) : (
-            <EmptyState icon={<DoorOpen />} title="No rooms yet" message="Add the hostel's rooms with their number of beds." actions={addButton} />
+            <EmptyState
+              icon={<DoorOpen />}
+              title="No rooms yet"
+              message="Add the hostel's rooms with their number of beds."
+              actions={addButton}
+            />
           )
         }
       />
-      <RoomDrawer open={!!drawer} hostelId={hostelId} room={drawer?.room ?? null} roomTypes={roomTypes} canEdit={canManage} onClose={() => setDrawer(null)} />
+      <RoomDrawer
+        open={!!drawer}
+        hostelId={hostelId}
+        room={drawer?.room ?? null}
+        roomTypes={roomTypes}
+        canEdit={canManage}
+        onClose={() => setDrawer(null)}
+      />
     </Card>
   );
 }

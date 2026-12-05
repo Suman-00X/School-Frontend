@@ -17,7 +17,13 @@ export default function ItemsPage() {
   const navigate = useNavigate();
   const money = useMoney({ missingAsZero: true });
   /* discontinued: "" hides discontinued items, "all" shows them too */
-  const { params, setParam, setPage } = useListParams({ search: "", categoryId: "", lowStock: "", discontinued: "", sort: "" });
+  const { params, setParam, setPage } = useListParams({
+    search: "",
+    categoryId: "",
+    lowStock: "",
+    discontinued: "",
+    sort: ""
+  });
   const [text, setText] = useState(params.search);
   const q = useDebounce(text, 300);
   /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
@@ -47,12 +53,19 @@ export default function ItemsPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>Store items and what is on the shelf. Stock and average cost change only through stock movements.</PageIntro>
+      <PageIntro actions={newButton}>
+        Store items and what is on the shelf. Stock and average cost change only through stock movements.
+      </PageIntro>
       <Card flush>
         <div className="filter-bar">
           <div className="field">
             <label className="field-label">Search</label>
-            <SearchInput placeholder="SKU or name" value={text} onChange={e => setText(e.target.value)} aria-label="Search items" />
+            <SearchInput
+              placeholder="SKU or name"
+              value={text}
+              onChange={e => setText(e.target.value)}
+              aria-label="Search items"
+            />
           </div>
           {can("inventory.categories.read") && (
             <Select
@@ -65,8 +78,16 @@ export default function ItemsPage() {
             />
           )}
           <div className="row" style={{ gap: 16, alignSelf: "flex-end", minHeight: 30 }}>
-            <Switch label="Low stock only" checked={params.lowStock === "true"} onChange={v => setParam("lowStock", v ? "true" : "")} />
-            <Switch label="Show discontinued" checked={params.discontinued === "all"} onChange={v => setParam("discontinued", v ? "all" : "")} />
+            <Switch
+              label="Low stock only"
+              checked={params.lowStock === "true"}
+              onChange={v => setParam("lowStock", v ? "true" : "")}
+            />
+            <Switch
+              label="Show discontinued"
+              checked={params.discontinued === "all"}
+              onChange={v => setParam("discontinued", v ? "all" : "")}
+            />
           </div>
         </div>
         <DataTable
@@ -77,8 +98,8 @@ export default function ItemsPage() {
           onRetry={() => void list.refetch()}
           meta={list.meta}
           onPageChange={setPage}
-            sort={params.sort}
-            onSortChange={s => setParam("sort", s)}
+          sort={params.sort}
+          onSortChange={s => setParam("sort", s)}
           rowHref={i => `${ITEMS_PATH}/${i.id}`}
           empty={
             params.lowStock === "true" && !params.search && !params.categoryId ? (
@@ -86,19 +107,67 @@ export default function ItemsPage() {
             ) : filtered ? (
               <EmptyState icon={<Boxes />} title="No item matches these filters" />
             ) : (
-              <EmptyState icon={<Boxes />} title="No items yet" message="Add the items the store keeps, then receive stock against them." actions={newButton} />
+              <EmptyState
+                icon={<Boxes />}
+                title="No items yet"
+                message="Add the items the store keeps, then receive stock against them."
+                actions={newButton}
+              />
             )
           }
           columns={[
-            { key: "sku", sortKey: "sku", header: "SKU", render: i => <span className="mono small nowrap">{i.sku}</span> },
+            {
+              key: "sku",
+              sortKey: "sku",
+              header: "SKU",
+              render: i => <span className="mono small nowrap">{i.sku}</span>
+            },
             { key: "name", primary: true, sortKey: "name", header: "Name", render: i => <strong>{i.name}</strong> },
             { key: "category", header: "Category", render: i => i.category?.name ?? <span className="muted">—</span> },
             { key: "unit", header: "Unit", render: i => <span className="mono small">{i.unit}</span> },
-            { key: "stock", sortKey: "stockOnHand", sortFirst: "desc", header: "In stock", align: "right", render: i => <strong className="in-num" style={{ color: i.isLowStock && !i.discontinued ? "var(--danger-text)" : undefined }}>{qty(i.stockOnHand)}</strong> },
-            { key: "reorder", sortKey: "reorderLevel", sortFirst: "desc", header: "Reorder at", align: "right", render: i => <span className="in-num">{qty(i.reorderLevel)}</span> },
-            { key: "avg", sortKey: "averageUnitCost", sortFirst: "desc", header: "Avg cost", align: "right", render: i => <span className="in-num">{money(i.averageUnitCost)}</span> },
-            { key: "value", header: "Stock value", align: "right", render: i => <span className="in-num">{money(i.stockValue)}</span> },
-            { key: "location", header: "Location", render: i => (i.location ? <span className="in-cut small">{i.location}</span> : <span className="muted">—</span>) },
+            {
+              key: "stock",
+              sortKey: "stockOnHand",
+              sortFirst: "desc",
+              header: "In stock",
+              align: "right",
+              render: i => (
+                <strong
+                  className="in-num"
+                  style={{ color: i.isLowStock && !i.discontinued ? "var(--danger-text)" : undefined }}
+                >
+                  {qty(i.stockOnHand)}
+                </strong>
+              )
+            },
+            {
+              key: "reorder",
+              sortKey: "reorderLevel",
+              sortFirst: "desc",
+              header: "Reorder at",
+              align: "right",
+              render: i => <span className="in-num">{qty(i.reorderLevel)}</span>
+            },
+            {
+              key: "avg",
+              sortKey: "averageUnitCost",
+              sortFirst: "desc",
+              header: "Avg cost",
+              align: "right",
+              render: i => <span className="in-num">{money(i.averageUnitCost)}</span>
+            },
+            {
+              key: "value",
+              header: "Stock value",
+              align: "right",
+              render: i => <span className="in-num">{money(i.stockValue)}</span>
+            },
+            {
+              key: "location",
+              header: "Location",
+              render: i =>
+                i.location ? <span className="in-cut small">{i.location}</span> : <span className="muted">—</span>
+            },
             { key: "status", header: "Status", render: i => <ItemStatus item={i} /> }
           ]}
         />

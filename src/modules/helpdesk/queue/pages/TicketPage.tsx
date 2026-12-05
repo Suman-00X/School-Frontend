@@ -6,7 +6,20 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, Card, DescriptionList, ErrorState, Field, NotFound, Page, Select, SkeletonBlock, roleLabel, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DescriptionList,
+  ErrorState,
+  Field,
+  NotFound,
+  Page,
+  Select,
+  SkeletonBlock,
+  roleLabel,
+  useToast
+} from "@/common/ui";
 import { formatDateTime, relativeTime } from "@/common/utils/format";
 import {
   STATUS_LABELS,
@@ -70,7 +83,16 @@ export default function TicketPage() {
       back="/helpdesk/queue"
       backLabel="Back to the queue"
       title={
-        <span style={{ display: "inline-block", maxWidth: "min(520px, 55vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
+        <span
+          style={{
+            display: "inline-block",
+            maxWidth: "min(520px, 55vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+        >
           {t ? `${t.ticketNumber} · ${t.subject}` : "Ticket"}
         </span>
       }
@@ -103,7 +125,8 @@ export default function TicketPage() {
   const assignable = t.assignable ?? t.handlers.map(h => ({ ...h, handler: true }));
   /* "Assign to me" for a handler, and for a helpdesk manager or admin (any employee may be chosen) */
   const iCanTake = !!myId && assignable.some(h => h.id === myId);
-  const refresh = () => qc.invalidateQueries({ predicate: x => typeof x.queryKey[0] === "string" && x.queryKey[0].startsWith(QUEUE_PATH) });
+  const refresh = () =>
+    qc.invalidateQueries({ predicate: x => typeof x.queryKey[0] === "string" && x.queryKey[0].startsWith(QUEUE_PATH) });
   const done = (res: { message: string }) => toast.success(res.message);
 
   const handlerOptions = assignable.map(h => ({
@@ -112,7 +135,8 @@ export default function TicketPage() {
     description: h.handler ? roleLabel(h.role) : `${roleLabel(h.role)} · not a handler of this category`
   }));
   /* An assignee who no longer handles the category (and can't be chosen now) still shows as chosen */
-  if (t.assignee && !assignable.some(h => h.id === t.assigneeId)) handlerOptions.unshift({ value: t.assignee.id, label: personName(t.assignee), description: "No longer a handler" });
+  if (t.assignee && !assignable.some(h => h.id === t.assigneeId))
+    handlerOptions.unshift({ value: t.assignee.id, label: personName(t.assignee), description: "No longer a handler" });
   const outsiders = assignable.some(h => !h.handler);
 
   return (
@@ -178,8 +202,16 @@ export default function TicketPage() {
                         const b = MOVE_BUTTONS[s];
                         const Icon = b?.icon ?? PlayCircle;
                         return (
-                          <Button key={s} size="sm" variant={s === "RESOLVED" ? "primary" : "default"} icon={<Icon />} onClick={() => setMove(s)}>
-                            {t.status === "RESOLVED" && s === "IN_PROGRESS" ? "Take back up" : (b?.label ?? STATUS_LABELS[s])}
+                          <Button
+                            key={s}
+                            size="sm"
+                            variant={s === "RESOLVED" ? "primary" : "default"}
+                            icon={<Icon />}
+                            onClick={() => setMove(s)}
+                          >
+                            {t.status === "RESOLVED" && s === "IN_PROGRESS"
+                              ? "Take back up"
+                              : (b?.label ?? STATUS_LABELS[s])}
                           </Button>
                         );
                       })}
@@ -205,10 +237,25 @@ export default function TicketPage() {
                         ? "A handler of this category"
                         : "This category has no handlers yet"
                 }
-                onChange={e => assign.mutate({ id: t.id, assigneeId: e.target.value || null }, { onSuccess: done, onError: err => toast.error(err) })}
+                onChange={e =>
+                  assign.mutate(
+                    { id: t.id, assigneeId: e.target.value || null },
+                    { onSuccess: done, onError: err => toast.error(err) }
+                  )
+                }
               />
               {active && iCanTake && t.assigneeId !== myId && (
-                <Button size="sm" icon={<UserCheck />} loading={assign.isPending} onClick={() => assign.mutate({ id: t.id, assigneeId: myId! }, { onSuccess: done, onError: err => toast.error(err) })}>
+                <Button
+                  size="sm"
+                  icon={<UserCheck />}
+                  loading={assign.isPending}
+                  onClick={() =>
+                    assign.mutate(
+                      { id: t.id, assigneeId: myId! },
+                      { onSuccess: done, onError: err => toast.error(err) }
+                    )
+                  }
+                >
                   Assign to me
                 </Button>
               )}
@@ -218,7 +265,12 @@ export default function TicketPage() {
                 options={TICKET_PRIORITIES.map(p => ({ value: p.value, label: p.label }))}
                 value={t.priority}
                 disabled={!active || update.isPending}
-                onChange={e => update.mutate({ id: t.id, priority: e.target.value as TicketPriority }, { onSuccess: done, onError: err => toast.error(err) })}
+                onChange={e =>
+                  update.mutate(
+                    { id: t.id, priority: e.target.value as TicketPriority },
+                    { onSuccess: done, onError: err => toast.error(err) }
+                  )
+                }
               />
               <Select
                 label="Type"
@@ -226,11 +278,18 @@ export default function TicketPage() {
                 options={TICKET_TYPES.map(o => ({ value: o.value, label: o.label }))}
                 value={t.type}
                 disabled={!active || update.isPending}
-                onChange={e => update.mutate({ id: t.id, type: e.target.value as TicketType }, { onSuccess: done, onError: err => toast.error(err) })}
+                onChange={e =>
+                  update.mutate(
+                    { id: t.id, type: e.target.value as TicketType },
+                    { onSuccess: done, onError: err => toast.error(err) }
+                  )
+                }
               />
               <Field label="Category" hint={!active ? undefined : "Transfer if another team should handle it"}>
                 <div className="row-between" style={{ flexWrap: "nowrap", gap: 8 }}>
-                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.category?.name}</span>
+                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {t.category?.name}
+                  </span>
                   {active && (
                     <Button size="sm" variant="ghost" icon={<ArrowRightLeft />} onClick={() => setTransferring(true)}>
                       Transfer
@@ -243,7 +302,10 @@ export default function TicketPage() {
 
           <Card title="Raised by">
             {t.isAnonymous ? (
-              <p className="small muted">Anonymous. The raiser chose not to be named; nobody handling the ticket can see who it is. Replies still reach them.</p>
+              <p className="small muted">
+                Anonymous. The raiser chose not to be named; nobody handling the ticket can see who it is. Replies still
+                reach them.
+              </p>
             ) : (
               <DescriptionList
                 columns={1}
@@ -265,7 +327,18 @@ export default function TicketPage() {
                 { label: "Raised", value: formatDateTime(t.createdAt) },
                 { label: "Resolved", value: formatDateTime(t.resolvedAt), hidden: !t.resolvedAt },
                 { label: "Closed", value: formatDateTime(t.closedAt), hidden: !t.closedAt },
-                { label: "Raiser's rating", value: t.rating ? <span className="stack-sm"><Stars value={t.rating} />{t.ratingComment && <span className="small">{t.ratingComment}</span>}</span> : "", hidden: !t.rating }
+                {
+                  label: "Raiser's rating",
+                  value: t.rating ? (
+                    <span className="stack-sm">
+                      <Stars value={t.rating} />
+                      {t.ratingComment && <span className="small">{t.ratingComment}</span>}
+                    </span>
+                  ) : (
+                    ""
+                  ),
+                  hidden: !t.rating
+                }
               ]}
             />
           </Card>
@@ -284,7 +357,8 @@ export default function TicketPage() {
         onClose={() => setTransferring(false)}
         onMoved={moved => {
           /* Moved out of the categories one handles: back to the queue */
-          if (!can("helpdesk.tickets.manage") && !moved.handlers.some(h => h.id === myId) && moved.assigneeId !== myId) navigate("/helpdesk/queue");
+          if (!can("helpdesk.tickets.manage") && !moved.handlers.some(h => h.id === myId) && moved.assigneeId !== myId)
+            navigate("/helpdesk/queue");
         }}
       />
     </Page>

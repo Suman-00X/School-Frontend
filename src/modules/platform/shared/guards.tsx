@@ -13,6 +13,7 @@ export function RequireSystemAdmin() {
         <ErrorState error={me.error} onRetry={() => void me.refetch()} />
       </div>
     );
-  if (!me.data) return <Navigate to="/adminConsole/sign-in" replace state={{ from: location.pathname + location.search }} />;
+  if (!me.data)
+    return <Navigate to="/adminConsole/sign-in" replace state={{ from: location.pathname + location.search }} />;
   return <Outlet />;
 }

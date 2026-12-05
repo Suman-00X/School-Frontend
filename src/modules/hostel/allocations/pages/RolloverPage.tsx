@@ -3,7 +3,21 @@ import { CalendarSync } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { ButtonLink, Button, Card, DataTable, EmptyState, Field, FormActions, Page, Select, Stepper, Switch, useToast, type Column } from "@/common/ui";
+import {
+  ButtonLink,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Field,
+  FormActions,
+  Page,
+  Select,
+  Stepper,
+  Switch,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { isApiError } from "@/common/api";
 import { runRollover, type RolloverEntry, type RolloverResult } from "../api/allocations";
@@ -11,14 +25,22 @@ import { runRollover, type RolloverEntry, type RolloverResult } from "../api/all
 const STEPS = ["Target year", "Preview", "Done"];
 
 type Skipped = RolloverEntry & { reason: string };
-type ResourceRow = { assignmentId: string; resource: { name: string } | null; student: RolloverEntry["student"]; reason?: string };
+type ResourceRow = {
+  assignmentId: string;
+  resource: { name: string } | null;
+  student: RolloverEntry["student"];
+  reason?: string;
+};
 
 const continuedColumns: Column<RolloverEntry>[] = [
   { key: "student", header: "Student", render: r => <strong>{r.student.name}</strong> },
   { key: "code", header: "Code", render: r => <span className="mono small">{r.student.studentCode}</span> },
   { key: "bed", header: "Bed", render: r => r.bed ?? <span className="muted">—</span> }
 ];
-const skippedColumns: Column<Skipped>[] = [...(continuedColumns as Column<Skipped>[]), { key: "reason", header: "Why not", render: r => r.reason }];
+const skippedColumns: Column<Skipped>[] = [
+  ...(continuedColumns as Column<Skipped>[]),
+  { key: "reason", header: "Why not", render: r => r.reason }
+];
 const resourceColumns = (withReason: boolean): Column<ResourceRow>[] => [
   { key: "student", header: "Student", render: r => r.student.name },
   { key: "resource", header: "Resource", render: r => r.resource?.name ?? <span className="muted">Removed</span> },
@@ -38,8 +60,12 @@ export default function RolloverPage() {
   const [error, setError] = useState<string | null>(null);
   const run = useApiMutation(runRollover, { invalidate: ["/hostel"] });
 
-  const targets = years.filter(y => source && y.startDate > source.endDate && !y.archivedAt).sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const header = <DrillHeader back="/hostel/allocations" backLabel="Back to bed allocations" title="Year-end roll-over" />;
+  const targets = years
+    .filter(y => source && y.startDate > source.endDate && !y.archivedAt)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const header = (
+    <DrillHeader back="/hostel/allocations" backLabel="Back to bed allocations" title="Year-end roll-over" />
+  );
 
   const go = (dryRun: boolean) => {
     setError(null);
@@ -69,7 +95,10 @@ export default function RolloverPage() {
       <Stepper steps={STEPS} current={step} onStepClick={i => step < 2 && setStep(i)} />
 
       {step === 0 && (
-        <Card title={`From ${source?.yearName ?? "the selected year"}`} subtitle="Residents come from the year chosen in the header. Pick the year they continue into.">
+        <Card
+          title={`From ${source?.yearName ?? "the selected year"}`}
+          subtitle="Residents come from the year chosen in the header. Pick the year they continue into."
+        >
           {!targets.length ? (
             <EmptyState
               icon={<CalendarSync />}
@@ -83,12 +112,20 @@ export default function RolloverPage() {
                 required
                 value={targetId}
                 onChange={e => setTargetId(e.target.value)}
-                options={targets.map(y => ({ value: y.id, label: y.yearName, description: `${formatDate(y.startDate)} – ${formatDate(y.endDate)}` }))}
+                options={targets.map(y => ({
+                  value: y.id,
+                  label: y.yearName,
+                  description: `${formatDate(y.startDate)} – ${formatDate(y.endDate)}`
+                }))}
                 placeholder="Pick the next year"
                 hint="Must start after the current year ends"
               />
               <Field hint="Lockers, cupboards and plans that run to the year's last day continue with the bed">
-                <Switch label="Also continue their lockers and plans" checked={includeResources} onChange={setIncludeResources} />
+                <Switch
+                  label="Also continue their lockers and plans"
+                  checked={includeResources}
+                  onChange={setIncludeResources}
+                />
               </Field>
             </div>
           )}
@@ -102,22 +139,51 @@ export default function RolloverPage() {
             subtitle={`${shown.fromAcademicYear.yearName} → ${shown.toAcademicYear.yearName} (${formatDate(shown.toAcademicYear.startDate)} – ${formatDate(shown.toAcademicYear.endDate)})${step === 1 ? ". Nothing has changed yet." : ""}`}
           >
             <p>
-              {shown.continued.length} resident{shown.continued.length === 1 ? "" : "s"} {step === 2 ? "kept" : "will keep"} their bed; {shown.skipped.length} {step === 2 ? "were" : "will be"} skipped.
+              {shown.continued.length} resident{shown.continued.length === 1 ? "" : "s"}{" "}
+              {step === 2 ? "kept" : "will keep"} their bed; {shown.skipped.length} {step === 2 ? "were" : "will be"}{" "}
+              skipped.
             </p>
           </Card>
           <Card flush title={`${step === 2 ? "Continued" : "Will continue"} (${shown.continued.length})`}>
-            <DataTable columns={continuedColumns} rows={shown.continued} rowKey={r => r.allocationId} empty={<EmptyState title="Nobody continues" />} />
+            <DataTable
+              columns={continuedColumns}
+              rows={shown.continued}
+              rowKey={r => r.allocationId}
+              empty={<EmptyState title="Nobody continues" />}
+            />
           </Card>
-          <Card flush title={`Skipped (${shown.skipped.length})`} subtitle="Left the school, open-ended stays, beds booked by someone else, or the gender rule">
-            <DataTable columns={skippedColumns} rows={shown.skipped} rowKey={r => r.allocationId} empty={<EmptyState title="Nobody is skipped" />} />
+          <Card
+            flush
+            title={`Skipped (${shown.skipped.length})`}
+            subtitle="Left the school, open-ended stays, beds booked by someone else, or the gender rule"
+          >
+            <DataTable
+              columns={skippedColumns}
+              rows={shown.skipped}
+              rowKey={r => r.allocationId}
+              empty={<EmptyState title="Nobody is skipped" />}
+            />
           </Card>
           {shown.resources && (
             <div className="grid-2">
-              <Card flush title={`Resources ${step === 2 ? "continued" : "to continue"} (${shown.resources.continued.length})`}>
-                <DataTable columns={resourceColumns(false)} rows={shown.resources.continued} rowKey={r => r.assignmentId} empty={<EmptyState title="None" />} />
+              <Card
+                flush
+                title={`Resources ${step === 2 ? "continued" : "to continue"} (${shown.resources.continued.length})`}
+              >
+                <DataTable
+                  columns={resourceColumns(false)}
+                  rows={shown.resources.continued}
+                  rowKey={r => r.assignmentId}
+                  empty={<EmptyState title="None" />}
+                />
               </Card>
               <Card flush title={`Resources skipped (${shown.resources.skipped.length})`}>
-                <DataTable columns={resourceColumns(true)} rows={shown.resources.skipped} rowKey={r => r.assignmentId} empty={<EmptyState title="None" />} />
+                <DataTable
+                  columns={resourceColumns(true)}
+                  rows={shown.resources.skipped}
+                  rowKey={r => r.assignmentId}
+                  empty={<EmptyState title="None" />}
+                />
               </Card>
             </div>
           )}
@@ -133,7 +199,12 @@ export default function RolloverPage() {
         {step === 1 && (
           <>
             <Button onClick={() => setStep(0)}>Back</Button>
-            <Button variant="primary" loading={run.isPending} disabled={!preview?.continued.length} onClick={() => go(false)}>
+            <Button
+              variant="primary"
+              loading={run.isPending}
+              disabled={!preview?.continued.length}
+              onClick={() => go(false)}
+            >
               Roll over {preview?.continued.length ?? 0} resident{preview?.continued.length === 1 ? "" : "s"}
             </Button>
           </>

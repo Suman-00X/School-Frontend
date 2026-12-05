@@ -6,7 +6,13 @@ import { ATTACH_ACCEPT, ATTACH_HINT, ATTACH_MAX_BYTES, type TicketFile } from ".
 import "./helpdesk.css";
 
 /* Files on a ticket or reply: each opens through a short-lived signed link */
-export function FileLinks({ files, link }: { files: TicketFile[]; link: (fileId: string) => Promise<{ data: { url: string } }> }) {
+export function FileLinks({
+  files,
+  link
+}: {
+  files: TicketFile[];
+  link: (fileId: string) => Promise<{ data: { url: string } }>;
+}) {
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   if (!files.length) return null;
@@ -29,7 +35,14 @@ export function FileLinks({ files, link }: { files: TicketFile[]; link: (fileId:
   return (
     <div className="hd-files">
       {files.map(f => (
-        <button key={f.id} type="button" className="hd-file" onClick={() => void open(f)} disabled={busy === f.id} title={`${f.fileName} (${formatBytes(f.size)})`}>
+        <button
+          key={f.id}
+          type="button"
+          className="hd-file"
+          onClick={() => void open(f)}
+          disabled={busy === f.id}
+          title={`${f.fileName} (${formatBytes(f.size)})`}
+        >
           <Paperclip size={13} />
           <span>{f.fileName}</span>
           <span className="muted">{formatBytes(f.size)}</span>
@@ -40,7 +53,17 @@ export function FileLinks({ files, link }: { files: TicketFile[]; link: (fileId:
 }
 
 /* Files picked before sending (uploaded one by one once the ticket or reply exists) */
-export function FilePicker({ files, onChange, max = 5, onReject }: { files: File[]; onChange: (files: File[]) => void; max?: number; onReject: (message: string) => void }) {
+export function FilePicker({
+  files,
+  onChange,
+  max = 5,
+  onReject
+}: {
+  files: File[];
+  onChange: (files: File[]) => void;
+  max?: number;
+  onReject: (message: string) => void;
+}) {
   return (
     <div className="stack-sm">
       <FileDrop
@@ -62,7 +85,12 @@ export function FilePicker({ files, onChange, max = 5, onReject }: { files: File
             <Paperclip size={13} />
             <span>{f.name}</span>
             <span className="muted">{formatBytes(f.size)}</span>
-            <button type="button" className="hd-file-remove" aria-label={`Remove ${f.name}`} onClick={() => onChange(files.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              className="hd-file-remove"
+              aria-label={`Remove ${f.name}`}
+              onClick={() => onChange(files.filter((_, j) => j !== i))}
+            >
               <X size={13} />
             </button>
           </span>

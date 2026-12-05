@@ -6,7 +6,14 @@ import { useAuth } from "@/common/auth";
 import { useApiMutation, useMoney } from "@/common/hooks";
 import { Button, FormActions, useConfirm, useToast } from "@/common/ui";
 import { feeStructurePath, hasTooManyDecimals, parseAmount, SETUP_PATHS } from "../../shared";
-import { createStructure, removeStructure, STRUCTURES_PATH, updateStructure, type FeeStructure, type StructureInput } from "../api/feeStructures";
+import {
+  createStructure,
+  removeStructure,
+  STRUCTURES_PATH,
+  updateStructure,
+  type FeeStructure,
+  type StructureInput
+} from "../api/feeStructures";
 import { useStructureDraft } from "../hooks/useStructureDraft";
 import type { PanelErrors } from "../utils/structureForm";
 import { itemsInput } from "../utils/itemRows";
@@ -24,7 +31,20 @@ export function StructureEditor({ structure }: { structure: FeeStructure | null 
   const { readOnly: archived } = useAcademicYear();
   const canEdit = can("finance.feeStructures.manage") && !archived;
   const draft = useStructureDraft(structure);
-  const { form, items, offered, defaultId, chargesLateFee, ruleId, kind, feeHeadId, usage, setFrozenByServer, patch, dirty } = draft;
+  const {
+    form,
+    items,
+    offered,
+    defaultId,
+    chargesLateFee,
+    ruleId,
+    kind,
+    feeHeadId,
+    usage,
+    setFrozenByServer,
+    patch,
+    dirty
+  } = draft;
   const [panelErrors, setPanelErrors] = useState<PanelErrors>({});
 
   const invalidate = [STRUCTURES_PATH, "/finance/invoices"];
@@ -150,10 +170,22 @@ export function StructureEditor({ structure }: { structure: FeeStructure | null 
 
       <div className="structure-layout">
         <div>
-          <StructureMainPanels structure={structure} draft={draft} canEdit={canEdit} panelErrors={panelErrors} setPanelErrors={setPanelErrors} />
+          <StructureMainPanels
+            structure={structure}
+            draft={draft}
+            canEdit={canEdit}
+            panelErrors={panelErrors}
+            setPanelErrors={setPanelErrors}
+          />
         </div>
         <div>
-          <StructureSidePanels structure={structure} draft={draft} canEdit={canEdit} panelErrors={panelErrors} setPanelErrors={setPanelErrors} />
+          <StructureSidePanels
+            structure={structure}
+            draft={draft}
+            canEdit={canEdit}
+            panelErrors={panelErrors}
+            setPanelErrors={setPanelErrors}
+          />
         </div>
       </div>
       {canEdit && (

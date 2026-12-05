@@ -29,7 +29,12 @@ export const TICKET_PRIORITIES: { value: TicketPriority; label: string; descript
   { value: "URGENT", label: "Urgent", description: "Needs attention today" }
 ];
 export const priorityLabel = (p: TicketPriority | string) => TICKET_PRIORITIES.find(o => o.value === p)?.label ?? p;
-export const PRIORITY_TONES: Record<TicketPriority, Tone> = { LOW: "neutral", MEDIUM: "info", HIGH: "warning", URGENT: "danger" };
+export const PRIORITY_TONES: Record<TicketPriority, Tone> = {
+  LOW: "neutral",
+  MEDIUM: "info",
+  HIGH: "warning",
+  URGENT: "danger"
+};
 
 export const STATUS_LABELS: Record<TicketStatus, string> = {
   OPEN: "Open",
@@ -49,7 +54,10 @@ export const STATUS_TONES: Record<TicketStatus, Tone> = {
   REOPENED: "danger",
   CANCELLED: "neutral"
 };
-export const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map(s => ({ value: s, label: STATUS_LABELS[s] }));
+export const STATUS_OPTIONS = (Object.keys(STATUS_LABELS) as TicketStatus[]).map(s => ({
+  value: s,
+  label: STATUS_LABELS[s]
+}));
 
 export const RAISER_GROUPS: { value: RaiserGroup; label: string; description: string }[] = [
   { value: "PARENT", label: "Parents", description: "In the portal" },
@@ -105,16 +113,22 @@ export const raiserApi = (base: string) => {
     ticketsPath: `${base}/tickets`,
     ticketPath,
     raise: (body: RaiseInput) => api.post<RaiserTicketDetail>(`${base}/tickets`, body),
-    reply: ({ id, body }: { id: string; body: string }) => api.post<RaiserTicketDetail>(`${ticketPath(id)}/replies`, { body }),
-    reopen: ({ id, reason }: { id: string; reason: string }) => api.post<RaiserTicketDetail>(`${ticketPath(id)}/reopening`, { reason }),
+    reply: ({ id, body }: { id: string; body: string }) =>
+      api.post<RaiserTicketDetail>(`${ticketPath(id)}/replies`, { body }),
+    reopen: ({ id, reason }: { id: string; reason: string }) =>
+      api.post<RaiserTicketDetail>(`${ticketPath(id)}/reopening`, { reason }),
     rate: ({ id, rating, comment }: { id: string; rating: number; comment?: string }) =>
       api.post<RaiserTicketDetail>(`${ticketPath(id)}/rating`, comment ? { rating, comment } : { rating }),
-    withdraw: ({ id, reason }: { id: string; reason?: string }) => api.post<RaiserTicketDetail>(`${ticketPath(id)}/withdrawal`, reason ? { reason } : {}),
-    upload: ({ id, file, messageId }: { id: string; file: File; messageId?: string }) => uploadTo(`${ticketPath(id)}/attachments`, file, messageId),
-    fileLink: (id: string, fileId: string) => api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`),
+    withdraw: ({ id, reason }: { id: string; reason?: string }) =>
+      api.post<RaiserTicketDetail>(`${ticketPath(id)}/withdrawal`, reason ? { reason } : {}),
+    upload: ({ id, file, messageId }: { id: string; file: File; messageId?: string }) =>
+      uploadTo(`${ticketPath(id)}/attachments`, file, messageId),
+    fileLink: (id: string, fileId: string) =>
+      api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`),
     /* The published FAQs for the person's group (HD-08, PO-16, the raise drawer's suggestions) */
     faqsPath: `${base}/faqs`,
-    vote: ({ id, helpful }: { id: string; helpful: boolean }) => api.put<ReaderFaq>(`${base}/faqs/${id}/vote`, { helpful }),
+    vote: ({ id, helpful }: { id: string; helpful: boolean }) =>
+      api.put<ReaderFaq>(`${base}/faqs/${id}/vote`, { helpful }),
     /* Employees only: the students a ticket may be about */
     studentsPath: `${base}/students`
   };
@@ -133,7 +147,8 @@ export const uploadTo = (path: string, file: File, messageId?: string) => {
 };
 
 export const personName = (p: Name | null | undefined) => fullName(p);
-export const studentLabel = (s: TicketStudent) => (s?.user ? `${personName(s.user)}${s.admissionNumber ? ` (${s.admissionNumber})` : ""}` : "");
+export const studentLabel = (s: TicketStudent) =>
+  s?.user ? `${personName(s.user)}${s.admissionNumber ? ` (${s.admissionNumber})` : ""}` : "";
 
 /* SLA disabled (D-89): hoursLabel() and the raise form's "first reply within…" hint are gone */
 

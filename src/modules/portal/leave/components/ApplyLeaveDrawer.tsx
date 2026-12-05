@@ -16,9 +16,26 @@ const HALVES: { value: Exclude<StudentLeaveSession, "FULL_DAY">; label: string }
 
 /* PO-14 · Apply for leave: the days (or half of one day), why, and a note for the class
    teacher, who approves it. Past days can be applied for while their attendance is open. */
-export function ApplyLeaveDrawer({ studentId, childName, open, onClose }: { studentId: string; childName: string; open: boolean; onClose: () => void }) {
+export function ApplyLeaveDrawer({
+  studentId,
+  childName,
+  open,
+  onClose
+}: {
+  studentId: string;
+  childName: string;
+  open: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
-  const form = useForm({ length: "DAYS" as "DAYS" | "HALF", fromDate: todayIso(), toDate: todayIso(), half: "FORENOON" as Exclude<StudentLeaveSession, "FULL_DAY">, reasonCategory: "", reason: "" });
+  const form = useForm({
+    length: "DAYS" as "DAYS" | "HALF",
+    fromDate: todayIso(),
+    toDate: todayIso(),
+    half: "FORENOON" as Exclude<StudentLeaveSession, "FULL_DAY">,
+    reasonCategory: "",
+    reason: ""
+  });
   const v = form.values;
   const apply = useApiMutation(applyLeave, { invalidate: [leavePath(studentId), STUDENT_LEAVES_PATH, ON_LEAVE_PATH] });
   const half = v.length === "HALF";
@@ -74,13 +91,23 @@ export function ApplyLeaveDrawer({ studentId, childName, open, onClose }: { stud
     >
       <div className="stack">
         <Field label="How long">
-          <RadioGroup aria-label="How long" options={LENGTHS} value={v.length} onChange={value => form.set("length", value)} />
+          <RadioGroup
+            aria-label="How long"
+            options={LENGTHS}
+            value={v.length}
+            onChange={value => form.set("length", value)}
+          />
         </Field>
         {half ? (
           <div className="grid-2">
             <TextInput label="Day" type="date" required {...form.text("fromDate")} />
             <Field label="Which half" error={form.errors.session}>
-              <RadioGroup aria-label="Which half" options={HALVES} value={v.half} onChange={value => form.set("half", value)} />
+              <RadioGroup
+                aria-label="Which half"
+                options={HALVES}
+                value={v.half}
+                onChange={value => form.set("half", value)}
+              />
             </Field>
           </div>
         ) : (
@@ -95,10 +122,23 @@ export function ApplyLeaveDrawer({ studentId, childName, open, onClose }: { stud
                 if (!v.toDate || v.toDate < e.target.value) form.set("toDate", e.target.value);
               }}
             />
-            <TextInput label="To" type="date" required min={v.fromDate || undefined} hint="Holidays and weekly offs are not counted" {...form.text("toDate")} />
+            <TextInput
+              label="To"
+              type="date"
+              required
+              min={v.fromDate || undefined}
+              hint="Holidays and weekly offs are not counted"
+              {...form.text("toDate")}
+            />
           </div>
         )}
-        <Select label="Reason" required placeholder="Choose a reason" options={LEAVE_REASONS} {...form.text("reasonCategory")} />
+        <Select
+          label="Reason"
+          required
+          placeholder="Choose a reason"
+          options={LEAVE_REASONS}
+          {...form.text("reasonCategory")}
+        />
         <Textarea
           label="Note for the class teacher"
           required

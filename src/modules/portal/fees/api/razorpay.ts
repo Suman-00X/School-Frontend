@@ -18,7 +18,10 @@ type RazorpayOptions = {
   modal?: { ondismiss?: () => void; escape?: boolean };
 };
 
-type RazorpayInstance = { open: () => void; on: (event: "payment.failed", fn: (res: { error?: { description?: string } }) => void) => void };
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: "payment.failed", fn: (res: { error?: { description?: string } }) => void) => void;
+};
 type RazorpayCtor = new (options: RazorpayOptions) => RazorpayInstance;
 
 declare global {
@@ -51,7 +54,9 @@ export function loadRazorpay(): Promise<RazorpayCtor> {
 
 /* Opens the checkout and settles when it closes: the gateway's signed result, or null when
    the person closed it. A failed attempt inside the checkout lets them retry there. */
-export async function openCheckout(options: Omit<RazorpayOptions, "handler" | "modal">): Promise<RazorpaySuccess | null> {
+export async function openCheckout(
+  options: Omit<RazorpayOptions, "handler" | "modal">
+): Promise<RazorpaySuccess | null> {
   const Razorpay = await loadRazorpay();
   return new Promise(resolve => {
     const rzp = new Razorpay({

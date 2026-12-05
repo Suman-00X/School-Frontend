@@ -21,7 +21,11 @@ export function InvoicesTab({ statement: s, yearName }: { statement: Statement; 
         rowKey={i => i.id}
         rowHref={i => OPS_PATHS.invoice(i.id)}
         columns={[
-          { key: "invoiceNumber", header: "Invoice", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
+          {
+            key: "invoiceNumber",
+            header: "Invoice",
+            render: i => <span className="mono nowrap">{i.invoiceNumber}</span>
+          },
           {
             key: "installment",
             header: "Installment",
@@ -29,8 +33,18 @@ export function InvoicesTab({ statement: s, yearName }: { statement: Statement; 
           },
           { key: "dueDate", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
           { key: "total", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
-          { key: "amountPaid", header: "Paid", align: "right", render: i => <Amount value={i.amountPaid} format={money} dashZero /> },
-          { key: "balance", header: "Balance", align: "right", render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero /> },
+          {
+            key: "amountPaid",
+            header: "Paid",
+            align: "right",
+            render: i => <Amount value={i.amountPaid} format={money} dashZero />
+          },
+          {
+            key: "balance",
+            header: "Balance",
+            align: "right",
+            render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero />
+          },
           { key: "status", header: "Status", render: i => <InvoiceStatus status={i.status} overdue={i.isOverdue} /> }
         ]}
         empty={<EmptyState title={`No invoices in ${yearName}.`} />}
@@ -49,11 +63,24 @@ export function PaymentsTab({ statement: s }: { statement: Statement }) {
         rowKey={p => p.id}
         onRowClick={p => setOpen(p.id)}
         columns={[
-          { key: "receiptNumber", header: "Receipt", render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span> },
-          { key: "paidAt", header: "Date", render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span> },
+          {
+            key: "receiptNumber",
+            header: "Receipt",
+            render: p => <span className="mono nowrap">{p.receiptNumber ?? "—"}</span>
+          },
+          {
+            key: "paidAt",
+            header: "Date",
+            render: p => <span className="nowrap">{formatDate(p.paidAt ?? p.createdAt)}</span>
+          },
           { key: "method", header: "Method", render: p => methodLabel(p.method) },
           { key: "amount", header: "Amount", align: "right", render: p => <Amount value={p.amount} format={money} /> },
-          { key: "excessAmount", header: "Kept as credit", align: "right", render: p => <Amount value={p.excessAmount} format={money} dashZero /> },
+          {
+            key: "excessAmount",
+            header: "Kept as credit",
+            align: "right",
+            render: p => <Amount value={p.excessAmount} format={money} dashZero />
+          },
           { key: "status", header: "Status", render: p => <PaymentStatus status={p.status} /> }
         ]}
         empty={<EmptyState title="No payments this year." />}
@@ -80,7 +107,8 @@ export function PastPaymentsTab({ statement: s }: { statement: Statement }) {
           {
             key: "receiptNumber",
             header: "Old receipt",
-            render: p => (p.receiptNumber ? <span className="mono">{p.receiptNumber}</span> : <span className="muted">—</span>)
+            render: p =>
+              p.receiptNumber ? <span className="mono">{p.receiptNumber}</span> : <span className="muted">—</span>
           },
           { key: "method", header: "Method", render: p => p.method ?? <span className="muted">—</span> },
           { key: "description", header: "For", render: p => p.description ?? <span className="muted">—</span> },
@@ -102,8 +130,21 @@ export function RefundsTab({ statement: s }: { statement: Statement }) {
         rowKey={r => r.id}
         onRowClick={r => setOpen(r.id)}
         columns={[
-          { key: "refundNumber", header: "Refund", render: r => (r.refundNumber ? <span className="mono nowrap">{r.refundNumber}</span> : <span className="muted">Request</span>) },
-          { key: "createdAt", header: "Requested on", render: r => <span className="nowrap">{formatDate(r.createdAt)}</span> },
+          {
+            key: "refundNumber",
+            header: "Refund",
+            render: r =>
+              r.refundNumber ? (
+                <span className="mono nowrap">{r.refundNumber}</span>
+              ) : (
+                <span className="muted">Request</span>
+              )
+          },
+          {
+            key: "createdAt",
+            header: "Requested on",
+            render: r => <span className="nowrap">{formatDate(r.createdAt)}</span>
+          },
           { key: "from", header: "From", render: r => (r.paymentId ? "A payment" : "Credit") },
           { key: "method", header: "Method", render: r => methodLabel(r.method) },
           { key: "amount", header: "Amount", align: "right", render: r => <Amount value={r.amount} format={money} /> },

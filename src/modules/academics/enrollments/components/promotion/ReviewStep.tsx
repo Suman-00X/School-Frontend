@@ -24,7 +24,11 @@ export function ReviewStep({
   return (
     <div className="stack">
       <div className="kpis">
-        <Kpi label="Promoted" value={counts.PROMOTE} hint={targetName ? `Into ${targetName} unless another section was picked` : undefined} />
+        <Kpi
+          label="Promoted"
+          value={counts.PROMOTE}
+          hint={targetName ? `Into ${targetName} unless another section was picked` : undefined}
+        />
         <Kpi label="Repeating" value={counts.REPEAT} />
         <Kpi label="Leaving" value={counts.LEAVE} hint="Their transport seat and hostel bed end" />
       </div>
@@ -33,7 +37,10 @@ export function ReviewStep({
           <li>
             Each student gets a place in {toYearName}; their {yearName} enrollment in {sourceName} closes.
           </li>
-          <li>The new section is numbered by the school's roll-number rule; a section that already has students keeps their numbers.</li>
+          <li>
+            The new section is numbered by the school's roll-number rule; a section that already has students keeps
+            their numbers.
+          </li>
           <li>Students already enrolled in {toYearName} are skipped and listed afterwards.</li>
         </ul>
         {counts.REPEAT + counts.LEAVE > 0 && (

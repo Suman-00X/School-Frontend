@@ -26,19 +26,38 @@ export type AdmitCard = {
   withdrawnAt: string | null;
   withdrawnReason: string | null;
   /* What the card prints, as of the last generation */
-  student: { firstName: string | null; lastName: string | null; admissionNumber: string | null; rollNumber: string | null; section: string };
+  student: {
+    firstName: string | null;
+    lastName: string | null;
+    admissionNumber: string | null;
+    rollNumber: string | null;
+    section: string;
+  };
   exam: { examName: string; startDate: string | null; endDate: string | null };
   papers: AdmitCardPaper[];
 };
 
-export type GenerateResult = { exam: { id: string; examName: string }; issued: number; refreshed: number; withdrawn: number; notEligible: number };
+export type GenerateResult = {
+  exam: { id: string; examName: string };
+  issued: number;
+  refreshed: number;
+  withdrawn: number;
+  notEligible: number;
+};
 
 export const admitCardsPath = (examId: string) => `/academics/exams/${examId}/admit-cards`;
 
-export const generateAdmitCards = ({ examId, sectionId }: ApiBody<"/academics/exams/{examId}/admit-cards", "post"> & { examId: string }) =>
-  api.post<GenerateResult>(admitCardsPath(examId), sectionId ? { sectionId } : {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+export const generateAdmitCards = ({
+  examId,
+  sectionId
+}: ApiBody<"/academics/exams/{examId}/admit-cards", "post"> & { examId: string }) =>
+  api.post<GenerateResult>(admitCardsPath(examId), sectionId ? { sectionId } : {}, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS
+  });
 
-export const downloadAdmitCard = (card: AdmitCard) => api.download(`${admitCardsPath(card.examId)}/${card.id}/pdf`, undefined, "admit-card.pdf");
+export const downloadAdmitCard = (card: AdmitCard) =>
+  api.download(`${admitCardsPath(card.examId)}/${card.id}/pdf`, undefined, "admit-card.pdf");
 
 /* Every issued card of a section, one per page */
-export const downloadSectionAdmitCards = (examId: string, sectionId: string) => api.download(`${admitCardsPath(examId)}/pdf`, { sectionId }, "admit-cards.pdf");
+export const downloadSectionAdmitCards = (examId: string, sectionId: string) =>
+  api.download(`${admitCardsPath(examId)}/pdf`, { sectionId }, "admit-cards.pdf");

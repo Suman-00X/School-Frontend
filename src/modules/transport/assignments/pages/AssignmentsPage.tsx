@@ -4,7 +4,20 @@ import { ArrowRightLeft, Armchair, CircleStop, MoreHorizontal, Plus } from "luci
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, PersonCell, Select, StatusBadge, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageIntro,
+  PersonCell,
+  Select,
+  StatusBadge,
+  type Column
+} from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { directionLabel, timesLabel } from "../../shared/utils/format";
@@ -29,7 +42,12 @@ export default function AssignmentsPage() {
   const location = useLocation();
   const { assignmentId } = useParams();
   const [search, setSearch] = useSearchParams();
-  const { params, setParam, setParams, setPage } = useListParams({ routeId: "", stopId: "", studentId: "", status: "ACTIVE" });
+  const { params, setParam, setParams, setPage } = useListParams({
+    routeId: "",
+    stopId: "",
+    studentId: "",
+    status: "ACTIVE"
+  });
   const list = useApiList<SeatAssignment>(ASSIGNMENTS_PATH, {
     page: params.page,
     limit: params.limit,
@@ -72,7 +90,11 @@ export default function AssignmentsPage() {
   const filtered = !!(params.routeId || params.studentId);
 
   const columns: Column<SeatAssignment>[] = [
-    { key: "student", header: "Student", render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} /> },
+    {
+      key: "student",
+      header: "Student",
+      render: a => <PersonCell name={riderName(a)} sub={a.student.admissionNumber} />
+    },
     { key: "code", header: "Code", render: a => <span className="mono small">{a.student.studentCode}</span> },
     {
       key: "route",
@@ -84,10 +106,23 @@ export default function AssignmentsPage() {
       )
     },
     { key: "stop", header: "Stop", render: a => a.stop.name },
-    { key: "times", header: "Pickup / drop", render: a => <span className="nowrap">{timesLabel(a.stop.pickupTime, a.stop.dropTime)}</span> },
-    { key: "direction", header: "Direction", render: a => <span className="nowrap">{directionLabel(a.direction)}</span> },
+    {
+      key: "times",
+      header: "Pickup / drop",
+      render: a => <span className="nowrap">{timesLabel(a.stop.pickupTime, a.stop.dropTime)}</span>
+    },
+    {
+      key: "direction",
+      header: "Direction",
+      render: a => <span className="nowrap">{directionLabel(a.direction)}</span>
+    },
     { key: "from", header: "From", render: a => <span className="nowrap">{formatDate(a.startDate)}</span> },
-    { key: "to", header: "To", render: a => (a.endDate ? <span className="nowrap">{formatDate(a.endDate)}</span> : <span className="muted">—</span>) },
+    {
+      key: "to",
+      header: "To",
+      render: a =>
+        a.endDate ? <span className="nowrap">{formatDate(a.endDate)}</span> : <span className="muted">—</span>
+    },
     { key: "status", header: "Status", render: a => <StatusBadge status={a.status} /> },
     {
       key: "actions",
@@ -98,7 +133,18 @@ export default function AssignmentsPage() {
         canManage &&
         a.status === "ACTIVE" && (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`Actions for ${riderName(a)}`} title="More" />}>
+            <Menu
+              trigger={toggle => (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<MoreHorizontal />}
+                  onClick={toggle}
+                  aria-label={`Actions for ${riderName(a)}`}
+                  title="More"
+                />
+              )}
+            >
               {close => (
                 <>
                   <MenuItem
@@ -154,7 +200,9 @@ export default function AssignmentsPage() {
                 onChange={e => setParam("stopId", e.target.value)}
                 placeholder={route ? "All stops" : "Pick a route first"}
                 disabled={!route}
-                options={[...(route?.stops ?? [])].sort((a, b) => a.sequence - b.sequence).map(s => ({ value: s.id, label: `${s.sequence}. ${s.name}` }))}
+                options={[...(route?.stops ?? [])]
+                  .sort((a, b) => a.sequence - b.sequence)
+                  .map(s => ({ value: s.id, label: `${s.sequence}. ${s.name}` }))}
               />
             </>
           )}
@@ -165,7 +213,14 @@ export default function AssignmentsPage() {
             onChange={e => setParam("studentId", e.target.value)}
             placeholder="All students"
           />
-          <Select label="Status" className="select-sm" required value={params.status} onChange={e => setParam("status", e.target.value)} options={STATUS_OPTIONS} />
+          <Select
+            label="Status"
+            className="select-sm"
+            required
+            value={params.status}
+            onChange={e => setParam("status", e.target.value)}
+            options={STATUS_OPTIONS}
+          />
         </div>
         <DataTable
           columns={columns}
@@ -182,7 +237,9 @@ export default function AssignmentsPage() {
               <EmptyState
                 icon={<Armchair />}
                 title={params.status === "ENDED" ? "No ended seats match" : "No seats match these filters"}
-                actions={<Button onClick={() => setParams({ routeId: "", stopId: "", studentId: "" })}>Clear filters</Button>}
+                actions={
+                  <Button onClick={() => setParams({ routeId: "", stopId: "", studentId: "" })}>Clear filters</Button>
+                }
               />
             ) : params.status === "ENDED" ? (
               <EmptyState icon={<Armchair />} title={`No seats have ended in ${year?.yearName ?? "this year"}`} />
@@ -197,7 +254,13 @@ export default function AssignmentsPage() {
           }
         />
       </Card>
-      <AssignDrawer open={assigning} routeId={params.routeId || undefined} studentId={params.studentId || undefined} onClose={() => setAssigning(false)} onDone={a => openSeat(a.id)} />
+      <AssignDrawer
+        open={assigning}
+        routeId={params.routeId || undefined}
+        studentId={params.studentId || undefined}
+        onClose={() => setAssigning(false)}
+        onDone={a => openSeat(a.id)}
+      />
       <AssignmentDrawer id={assignmentId ?? null} onClose={() => openSeat(null)} onOpen={openSeat} />
       <ChangeSeatDialog assignment={changing} onClose={() => setChanging(null)} />
       <EndSeatDialog assignment={ending} onClose={() => setEnding(null)} />

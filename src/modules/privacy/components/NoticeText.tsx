@@ -4,7 +4,10 @@ import "../privacy.css";
 /* A notice as the school wrote it: plain text, blank lines between paragraphs; a line on its
    own before a paragraph reads as its heading */
 export function NoticeText({ body }: { body: string }) {
-  const blocks = body.split(/\n\s*\n/).map(block => block.trim()).filter(Boolean);
+  const blocks = body
+    .split(/\n\s*\n/)
+    .map(block => block.trim())
+    .filter(Boolean);
   return (
     <div className="privacy-notice-text">
       {blocks.map((block, i) => {

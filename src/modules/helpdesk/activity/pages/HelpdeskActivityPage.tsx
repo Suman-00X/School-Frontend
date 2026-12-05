@@ -6,7 +6,9 @@ import { Page, PageIntro } from "@/common/ui";
 export default function HelpdeskActivityPage() {
   return (
     <Page>
-      <PageIntro>Who changed what in the helpdesk, newest first. Anonymous raisers' own actions are not logged.</PageIntro>
+      <PageIntro>
+        Who changed what in the helpdesk, newest first. Anonymous raisers' own actions are not logged.
+      </PageIntro>
       <ActivityLog basePath="/helpdesk/activity" module="helpdesk" />
     </Page>
   );

@@ -27,4 +27,5 @@ export const saveCodeSlots = (slots: SlotInput[]) => api.put<CodeSlot[]>(SUBJECT
 /* 1–9 each */
 export const SLOT_DIGITS = Array.from({ length: 9 }, (_, i) => i + 1);
 
-export const placeLabel = (stage: number | null, position: number | null) => (stage && position ? `${stage}-${position}` : "—");
+export const placeLabel = (stage: number | null, position: number | null) =>
+  stage && position ? `${stage}-${position}` : "—";

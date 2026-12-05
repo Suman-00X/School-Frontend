@@ -3,10 +3,32 @@ import { Check, Copy, KeyRound, PlugZap, Trash2 } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Alert, Badge, Button, Card, DescriptionList, Dialog, ErrorState, FormActions, PasswordInput, SkeletonBlock, TextInput, useConfirm, useToast } from "@/common/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  DescriptionList,
+  Dialog,
+  ErrorState,
+  FormActions,
+  PasswordInput,
+  SkeletonBlock,
+  TextInput,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { UserName } from "../../shared";
-import { KEY_ID, PAYMENT_SETTINGS_PATH, removeKeys, saveKeys, testConnection, usePaymentSettings, type KeysInput } from "../api/paymentSettings";
+import {
+  KEY_ID,
+  PAYMENT_SETTINGS_PATH,
+  removeKeys,
+  saveKeys,
+  testConnection,
+  usePaymentSettings,
+  type KeysInput
+} from "../api/paymentSettings";
 import "./paymentSettings.css";
 
 const EMPTY: KeysInput = { keyId: "", keySecret: "", webhookSecret: "" };
@@ -14,7 +36,8 @@ const EMPTY: KeysInput = { keyId: "", keySecret: "", webhookSecret: "" };
 const secretProblem = (v: string) => (v.length < 8 ? "At least 8 characters" : /\s/.test(v) ? "No spaces" : null);
 
 /* "****f9Qa" → "Set · ends in f9Qa" (the API never returns a secret) */
-const secretState = (masked: string | null | undefined) => (masked ? `Set · ends in ${masked.replace(/^\*+/, "")}` : "Not set");
+const secretState = (masked: string | null | undefined) =>
+  masked ? `Set · ends in ${masked.replace(/^\*+/, "")}` : "Not set";
 
 /* FI-06 "Online payments": the school's Razorpay keys (administrators only) */
 export function PaymentSettingsCard() {
@@ -38,13 +61,18 @@ export function PaymentSettingsCard() {
   };
 
   /* The 422 message is meant for people ("Razorpay rejected these keys (HTTP 401)…") */
-  const runTest = () => test.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+  const runTest = () =>
+    test.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
 
   return (
     <Card
       title="Online payments"
       subtitle="Families pay online through the school's own Razorpay account"
-      actions={s?.configured && <Badge tone={s.mode === "live" ? "success" : "warning"}>{s.mode === "live" ? "Live" : "Test"}</Badge>}
+      actions={
+        s?.configured && (
+          <Badge tone={s.mode === "live" ? "success" : "warning"}>{s.mode === "live" ? "Live" : "Test"}</Badge>
+        )
+      }
     >
       {settings.error ? (
         <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
@@ -52,7 +80,9 @@ export function PaymentSettingsCard() {
         <SkeletonBlock lines={6} />
       ) : (
         <div className="stack">
-          {s.simulated && <Alert tone="info">Payments are simulated (mock gateway). No real money moves on this server.</Alert>}
+          {s.simulated && (
+            <Alert tone="info">Payments are simulated (mock gateway). No real money moves on this server.</Alert>
+          )}
           {s.configured ? (
             <>
               <DescriptionList
@@ -62,7 +92,8 @@ export function PaymentSettingsCard() {
                     label: "Connection",
                     value: s.verifiedAt ? (
                       <span className="row" style={{ gap: 6 }}>
-                        <Check size={14} style={{ color: "var(--success-text)" }} /> Verified on {formatDateTime(s.verifiedAt)}
+                        <Check size={14} style={{ color: "var(--success-text)" }} /> Verified on{" "}
+                        {formatDateTime(s.verifiedAt)}
                       </span>
                     ) : (
                       <span className="muted">Not verified yet</span>
@@ -92,7 +123,8 @@ export function PaymentSettingsCard() {
           ) : (
             <>
               <p className="muted">
-                Online payments are off. Add the key id, key secret and webhook secret from the school's Razorpay dashboard (Settings › API keys and Webhooks). Counter payments work either way.
+                Online payments are off. Add the key id, key secret and webhook secret from the school's Razorpay
+                dashboard (Settings › API keys and Webhooks). Counter payments work either way.
               </p>
               <WebhookUrl url={s.webhookUrl} />
               {canManage && <KeysForm onSaved={() => undefined} />}
@@ -139,17 +171,35 @@ function KeysForm({ onSaved, inDialog, onCancel }: { onSaved: () => void; inDial
           form.reset(EMPTY);
           onSaved();
         },
-        onError: err => (isApiError(err) && err.isValidation ? form.setServerErrors(err) : form.setFormError(isApiError(err) ? err.message : "Something went wrong. Please try again."))
+        onError: err =>
+          isApiError(err) && err.isValidation
+            ? form.setServerErrors(err)
+            : form.setFormError(isApiError(err) ? err.message : "Something went wrong. Please try again.")
       }
     );
   };
 
   return (
     <form className="stack" onSubmit={submit} noValidate autoComplete="off">
-      <TextInput label="Key id" required placeholder="rzp_test_…" className="mono" hint="rzp_test_… for test mode, rzp_live_… for real payments" autoComplete="off" spellCheck={false} {...form.text("keyId")} />
+      <TextInput
+        label="Key id"
+        required
+        placeholder="rzp_test_…"
+        className="mono"
+        hint="rzp_test_… for test mode, rzp_live_… for real payments"
+        autoComplete="off"
+        spellCheck={false}
+        {...form.text("keyId")}
+      />
       <div className="form-grid">
         <PasswordInput label="Key secret" required autoComplete="new-password" {...form.text("keySecret")} />
-        <PasswordInput label="Webhook secret" required autoComplete="new-password" hint="The secret you set on the webhook" {...form.text("webhookSecret")} />
+        <PasswordInput
+          label="Webhook secret"
+          required
+          autoComplete="new-password"
+          hint="The secret you set on the webhook"
+          {...form.text("webhookSecret")}
+        />
       </div>
       <FormActions error={form.formError}>
         {inDialog && <Button onClick={onCancel}>Cancel</Button>}
@@ -178,11 +228,18 @@ function WebhookUrl({ url }: { url: string }) {
       <span className="field-label">Webhook URL</span>
       <div className="webhook-url">
         <code title={url}>{url}</code>
-        <Button size="sm" icon={copied ? <Check /> : <Copy />} onClick={() => void copy()} aria-label="Copy the webhook URL">
+        <Button
+          size="sm"
+          icon={copied ? <Check /> : <Copy />}
+          onClick={() => void copy()}
+          aria-label="Copy the webhook URL"
+        >
           {copied ? "Copied" : "Copy"}
         </Button>
       </div>
-      <div className="field-message field-hint">Paste it into Razorpay › Webhooks, with the events payment.captured and refund.*</div>
+      <div className="field-message field-hint">
+        Paste it into Razorpay › Webhooks, with the events payment.captured and refund.*
+      </div>
     </div>
   );
 }

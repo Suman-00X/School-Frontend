@@ -3,7 +3,26 @@ import { CalendarX2, ChevronLeft, ChevronRight, UserCheck } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, FormActions, GridEditor, SearchInput, SkeletonBlock, StatTile, StatTiles, Switch, TextInput, useConfirm, useToast, type GridChoice, type GridRow, useUnsavedGuard } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  GridEditor,
+  SearchInput,
+  SkeletonBlock,
+  StatTile,
+  StatTiles,
+  Switch,
+  TextInput,
+  useConfirm,
+  useToast,
+  type GridChoice,
+  type GridRow,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatDate, hhmm, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { matchesSearch } from "@/modules/users/shared";
@@ -15,10 +34,22 @@ import {
   TIMED_STATUSES,
   type AttendanceStatus
 } from "../../shared/utils/format";
-import { recordAttendance, STAFF_ATTENDANCE_PATH, type MarkInput, type Register, type RegisterRow } from "../api/staffAttendance";
+import {
+  recordAttendance,
+  STAFF_ATTENDANCE_PATH,
+  type MarkInput,
+  type Register,
+  type RegisterRow
+} from "../api/staffAttendance";
 import "../../shared/hr.css";
 
-const TONES: Record<AttendanceStatus, GridChoice["tone"]> = { PRESENT: "success", ABSENT: "danger", HALF_DAY: "warning", LEAVE: "info", ON_DUTY: "primary" };
+const TONES: Record<AttendanceStatus, GridChoice["tone"]> = {
+  PRESENT: "success",
+  ABSENT: "danger",
+  HALF_DAY: "warning",
+  LEAVE: "info",
+  ON_DUTY: "primary"
+};
 
 const CHOICES: GridChoice[] = ATTENDANCE_STATUSES.map(s => ({
   value: s,
@@ -30,16 +61,36 @@ const CHOICES: GridChoice[] = ATTENDANCE_STATUSES.map(s => ({
 
 type Mark = { status: AttendanceStatus | null; checkIn: string; checkOut: string; remarks: string };
 
-const markOf = (r: RegisterRow): Mark => ({ status: r.status, checkIn: hhmm(r.checkIn), checkOut: hhmm(r.checkOut), remarks: r.remarks ?? "" });
+const markOf = (r: RegisterRow): Mark => ({
+  status: r.status,
+  checkIn: hhmm(r.checkIn),
+  checkOut: hhmm(r.checkOut),
+  remarks: r.remarks ?? ""
+});
 
-const same = (a: Mark, b: Mark) => a.status === b.status && a.checkIn === b.checkIn && a.checkOut === b.checkOut && a.remarks.trim() === b.remarks.trim();
+const same = (a: Mark, b: Mark) =>
+  a.status === b.status &&
+  a.checkIn === b.checkIn &&
+  a.checkOut === b.checkOut &&
+  a.remarks.trim() === b.remarks.trim();
 
 const COL = "STATUS";
 
-type Session = { key: string; edits: Record<string, Mark>; rowErrors: Record<string, string>; formError: string | null; overridden: string[] };
+type Session = {
+  key: string;
+  edits: Record<string, Mark>;
+  rowErrors: Record<string, string>;
+  formError: string | null;
+  overridden: string[];
+};
 const freshSession = (key: string): Session => ({ key, edits: {}, rowErrors: {}, formError: null, overridden: [] });
 
-const FIELD_NAMES: Record<string, string> = { status: "Status", checkIn: "Check-in", checkOut: "Check-out", remarks: "Remarks" };
+const FIELD_NAMES: Record<string, string> = {
+  status: "Status",
+  checkIn: "Check-in",
+  checkOut: "Check-out",
+  remarks: "Remarks"
+};
 
 /* HR-03 Daily register: every active employee for one day; mark, then save the changed rows */
 export function RegisterPanel() {
@@ -83,7 +134,14 @@ export function RegisterPanel() {
 
   const changeDate = async (next: string) => {
     if (!next || next === date) return;
-    if (dirty && !(await confirm({ title: "Discard unsaved marks?", message: `${changed.length} change${changed.length === 1 ? "" : "s"} on ${formatDate(date)} will be lost.`, confirmLabel: "Discard" })))
+    if (
+      dirty &&
+      !(await confirm({
+        title: "Discard unsaved marks?",
+        message: `${changed.length} change${changed.length === 1 ? "" : "s"} on ${formatDate(date)} will be lost.`,
+        confirmLabel: "Discard"
+      }))
+    )
       return;
     setParam("date", next > today ? today : next);
   };
@@ -180,7 +238,11 @@ export function RegisterPanel() {
   }, [rows, draft]);
   const marked = Object.values(counts).reduce((a, b) => a + b, 0);
 
-  const visible = rows.filter(r => (!unmarkedOnly || !r.status) && (!search.trim() || matchesSearch(search, r.name, r.employeeCode, r.designation, r.department)));
+  const visible = rows.filter(
+    r =>
+      (!unmarkedOnly || !r.status) &&
+      (!search.trim() || matchesSearch(search, r.name, r.employeeCode, r.designation, r.department))
+  );
 
   const gridRows: GridRow[] = visible.map(r => ({
     id: r.userId,
@@ -223,24 +285,76 @@ export function RegisterPanel() {
     <div className="stack">
       <StatTiles>
         <StatTile label="Employees" value={rows.length} hint="Active staff and teachers" loading={register.isLoading} />
-        <StatTile label="Marked" value={marked} hint={`${rows.length - marked} unmarked`} meter={rows.length ? (marked / rows.length) * 100 : 0} loading={register.isLoading} />
-        <StatTile label="Present" value={counts.PRESENT + counts.ON_DUTY} hint={`${counts.ON_DUTY} on duty`} loading={register.isLoading} />
-        <StatTile label="Absent" value={counts.ABSENT} hint={`${counts.HALF_DAY} half day`} hintTone={counts.ABSENT ? "bad" : undefined} loading={register.isLoading} />
-        <StatTile label="On leave" value={counts.LEAVE} hint="Approved leave or marked by hand" loading={register.isLoading} />
+        <StatTile
+          label="Marked"
+          value={marked}
+          hint={`${rows.length - marked} unmarked`}
+          meter={rows.length ? (marked / rows.length) * 100 : 0}
+          loading={register.isLoading}
+        />
+        <StatTile
+          label="Present"
+          value={counts.PRESENT + counts.ON_DUTY}
+          hint={`${counts.ON_DUTY} on duty`}
+          loading={register.isLoading}
+        />
+        <StatTile
+          label="Absent"
+          value={counts.ABSENT}
+          hint={`${counts.HALF_DAY} half day`}
+          hintTone={counts.ABSENT ? "bad" : undefined}
+          loading={register.isLoading}
+        />
+        <StatTile
+          label="On leave"
+          value={counts.LEAVE}
+          hint="Approved leave or marked by hand"
+          loading={register.isLoading}
+        />
       </StatTiles>
 
       <Card flush>
         <div className="hr-toolbar">
           <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-            <Button size="sm" variant="ghost" icon={<ChevronLeft />} aria-label="Previous day" onClick={() => void changeDate(addDays(date, -1))} />
-            <TextInput type="date" className="input-sm" aria-label="Date" value={date} max={today} onChange={e => void changeDate(e.target.value)} />
-            <Button size="sm" variant="ghost" icon={<ChevronRight />} aria-label="Next day" disabled={date >= today} onClick={() => void changeDate(addDays(date, 1))} />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ChevronLeft />}
+              aria-label="Previous day"
+              onClick={() => void changeDate(addDays(date, -1))}
+            />
+            <TextInput
+              type="date"
+              className="input-sm"
+              aria-label="Date"
+              value={date}
+              max={today}
+              onChange={e => void changeDate(e.target.value)}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ChevronRight />}
+              aria-label="Next day"
+              disabled={date >= today}
+              onClick={() => void changeDate(addDays(date, 1))}
+            />
           </div>
-          <SearchInput placeholder="Search name or code" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search employees" />
+          <SearchInput
+            placeholder="Search name or code"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            aria-label="Search employees"
+          />
           <Switch label="Unmarked only" checked={unmarkedOnly} onChange={setUnmarkedOnly} />
           <div style={{ marginLeft: "auto" }}>
             {can("hr.staffAttendance.record") && (
-              <Button size="sm" icon={<UserCheck />} disabled={!editable || marked === rows.length} onClick={markAllPresent}>
+              <Button
+                size="sm"
+                icon={<UserCheck />}
+                disabled={!editable || marked === rows.length}
+                onClick={markAllPresent}
+              >
                 Mark all unmarked as present
               </Button>
             )}
@@ -257,11 +371,18 @@ export function RegisterPanel() {
           </div>
         ) : !rows.length ? (
           <div className="table-empty">
-            <EmptyState icon={<CalendarX2 />} title="No active employees" message="Staff and teachers with active accounts appear here." />
+            <EmptyState
+              icon={<CalendarX2 />}
+              title="No active employees"
+              message="Staff and teachers with active accounts appear here."
+            />
           </div>
         ) : !visible.length ? (
           <div className="table-empty">
-            <EmptyState icon={<CalendarX2 />} title={unmarkedOnly && !search.trim() ? "Everyone was marked" : "Nobody matches"} />
+            <EmptyState
+              icon={<CalendarX2 />}
+              title={unmarkedOnly && !search.trim() ? "Everyone was marked" : "Nobody matches"}
+            />
           </div>
         ) : (
           <div className="hr-register">
@@ -299,7 +420,9 @@ export function RegisterPanel() {
         {editable && (
           <div style={{ padding: "0 14px" }}>
             <FormActions error={formError}>
-              <span className="small muted">{dirty ? `${changed.length} unsaved change${changed.length === 1 ? "" : "s"}` : "No changes"}</span>
+              <span className="small muted">
+                {dirty ? `${changed.length} unsaved change${changed.length === 1 ? "" : "s"}` : "No changes"}
+              </span>
               <Button disabled={!dirty || save.isPending} onClick={discard}>
                 Discard
               </Button>

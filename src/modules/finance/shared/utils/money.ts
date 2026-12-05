@@ -1,4 +1,3 @@
-
 /* Money across finance: JSON numbers with at most 2 decimals, in the school's currency (D-16) */
 
 /* "5,000.00" (no currency sign), for compact cells and summaries */
@@ -22,4 +21,3 @@ export const hasTooManyDecimals = (text: string) => /\.\d{3,}$/.test(text.replac
 /* Sum without floating-point drift (in paise) */
 export const sumAmounts = (values: (number | null | undefined)[]) =>
   values.reduce<number>((total, v) => total + Math.round((v ?? 0) * 100), 0) / 100;
-

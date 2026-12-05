@@ -11,7 +11,12 @@ import { useTeacherOptions } from "../../classes/api/sections";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
 import { fetchAll } from "../../shared/api/fetchAll";
-import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment, type TeacherTimetableSummary } from "../api/teacherAssignments";
+import {
+  TEACHER_ASSIGNMENTS_PATH,
+  teacherName,
+  type TeacherAssignment,
+  type TeacherTimetableSummary
+} from "../api/teacherAssignments";
 import type { AssignTeacherDialog } from "./AssignTeacherDialog";
 import { useRemoveAssignment } from "../hooks/useRemoveAssignment";
 import "../../shared/components/setup.css";
@@ -19,11 +24,34 @@ import "../../shared/components/setup.css";
 /* What the assign dialog is opened with */
 export type AssignDialogState = Omit<Parameters<typeof AssignTeacherDialog>[0], "onClose">;
 
-export function AssignmentMenu({ a, canAssign, canRemove, onChange, onRemove }: { a: TeacherAssignment; canAssign: boolean; canRemove: boolean; onChange: () => void; onRemove: () => void }) {
+export function AssignmentMenu({
+  a,
+  canAssign,
+  canRemove,
+  onChange,
+  onRemove
+}: {
+  a: TeacherAssignment;
+  canAssign: boolean;
+  canRemove: boolean;
+  onChange: () => void;
+  onRemove: () => void;
+}) {
   if (!canAssign && !canRemove) return null;
   return (
     <div className="row-actions" onClick={e => e.stopPropagation()}>
-      <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`Actions for ${a.subject.subjectName}`} title="More" />}>
+      <Menu
+        trigger={toggle => (
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<MoreHorizontal />}
+            onClick={toggle}
+            aria-label={`Actions for ${a.subject.subjectName}`}
+            title="More"
+          />
+        )}
+      >
         {close => (
           <>
             {canAssign && canRemove && (
@@ -87,11 +115,16 @@ export function ByTeacher({
   const options = useMemo(() => {
     if (teachers.enabled) return teachers.options;
     const seen = new Map<string, { value: string; label: string; description: string }>();
-    for (const a of all.data ?? []) seen.set(a.teacherId, { value: a.teacherId, label: teacherName(a.teacher), description: a.teacher.employeeCode });
+    for (const a of all.data ?? [])
+      seen.set(a.teacherId, { value: a.teacherId, label: teacherName(a.teacher), description: a.teacher.employeeCode });
     return [...seen.values()].sort((a, b) => a.label.localeCompare(b.label));
   }, [teachers.enabled, teachers.options, all.data]);
 
-  const list = useApiList<TeacherAssignment>(TEACHER_ASSIGNMENTS_PATH, { teacherId, limit: 100 }, { enabled: !!teacherId });
+  const list = useApiList<TeacherAssignment>(
+    TEACHER_ASSIGNMENTS_PATH,
+    { teacherId, limit: 100 },
+    { enabled: !!teacherId }
+  );
   const lessons = useQuery({
     queryKey: ["/academics/timetable/teachers", teacherId],
     enabled: !!teacherId && can("academics.timetable.read"),
@@ -100,7 +133,11 @@ export function ByTeacher({
   });
   const askRemove = useRemoveAssignment();
   const rows = list.rows
-    ? [...list.rows].sort((a, b) => (byId.get(a.sectionId)?.class?.classOrder ?? 0) - (byId.get(b.sectionId)?.class?.classOrder ?? 0) || a.section.sectionName.localeCompare(b.section.sectionName))
+    ? [...list.rows].sort(
+        (a, b) =>
+          (byId.get(a.sectionId)?.class?.classOrder ?? 0) - (byId.get(b.sectionId)?.class?.classOrder ?? 0) ||
+          a.section.sectionName.localeCompare(b.section.sectionName)
+      )
     : undefined;
   const sectionCount = new Set((rows ?? []).map(r => r.sectionId)).size;
 
@@ -119,7 +156,11 @@ export function ByTeacher({
           />
         </div>
         {!teacherId ? (
-          <EmptyState icon={<UserRound />} title="Pick a teacher" message="Their subjects and sections this year, and how many lessons a week they teach." />
+          <EmptyState
+            icon={<UserRound />}
+            title="Pick a teacher"
+            message="Their subjects and sections this year, and how many lessons a week they teach."
+          />
         ) : (
           <DataTable
             rows={rows}
@@ -151,13 +192,25 @@ export function ByTeacher({
               },
               { key: "subject", header: "Subject", render: a => `${a.subject.subjectName}` },
               { key: "code", header: "Code", render: a => <span className="mono muted">{a.subject.subjectCode}</span> },
-              { key: "description", header: "Note", render: a => <span className="muted">{a.description || "—"}</span> },
+              {
+                key: "description",
+                header: "Note",
+                render: a => <span className="muted">{a.description || "—"}</span>
+              },
               {
                 key: "actions",
                 header: "",
                 align: "right",
                 width: 56,
-                render: a => <AssignmentMenu a={a} canAssign={canAssign} canRemove={canRemove} onChange={() => onDialog({ change: a })} onRemove={() => void askRemove(a)} />
+                render: a => (
+                  <AssignmentMenu
+                    a={a}
+                    canAssign={canAssign}
+                    canRemove={canRemove}
+                    onChange={() => onDialog({ change: a })}
+                    onRemove={() => void askRemove(a)}
+                  />
+                )
               }
             ]}
           />
@@ -169,7 +222,9 @@ export function ByTeacher({
           <Kpi label="Sections" value={rows ? sectionCount : <Skeleton width={40} height={24} />} />
           <Kpi
             label="Lessons a week"
-            value={lessons.data ? lessons.data.weeklyLessons : lessons.isLoading ? <Skeleton width={40} height={24} /> : "—"}
+            value={
+              lessons.data ? lessons.data.weeklyLessons : lessons.isLoading ? <Skeleton width={40} height={24} /> : "—"
+            }
             hint={!can("academics.timetable.read") || lessons.error ? "Timetable not available" : "From the timetable"}
           />
         </div>

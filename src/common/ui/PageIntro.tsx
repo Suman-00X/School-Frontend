@@ -24,7 +24,11 @@ export function PageIntro({
       >
         {children}
       </Tag>
-      {actions && <div className="row" style={{ flexShrink: 0 }}>{actions}</div>}
+      {actions && (
+        <div className="row" style={{ flexShrink: 0 }}>
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

@@ -60,7 +60,12 @@ function AccountsTable() {
   };
 
   const columns: Column<Account>[] = [
-    { key: "name", sortKey: "name", header: "Name", render: a => <PersonCell name={fullName(a)} sub={a.phone ?? undefined} /> },
+    {
+      key: "name",
+      sortKey: "name",
+      header: "Name",
+      render: a => <PersonCell name={fullName(a)} sub={a.phone ?? undefined} />
+    },
     { key: "email", sortKey: "email", header: "Email" },
     { key: "role", sortKey: "role", header: "Role", render: a => <RoleBadge role={a.role} /> },
     { key: "status", sortKey: "status", header: "Status", render: a => <StatusBadge status={a.status} /> },
@@ -80,7 +85,12 @@ function AccountsTable() {
       ? {
           key: "updatedAt",
           header: "Deactivated",
-          render: a => (a.updatedAt ? <span className="nowrap">{formatDateTime(a.updatedAt)}</span> : <span className="muted">—</span>)
+          render: a =>
+            a.updatedAt ? (
+              <span className="nowrap">{formatDateTime(a.updatedAt)}</span>
+            ) : (
+              <span className="muted">—</span>
+            )
         }
       : {
           key: "passwordChangedAt",
@@ -150,10 +160,22 @@ function AccountsTable() {
         onSortChange={s => setParam("sort", s)}
         rowHref={a => `/users/${a.id}`}
         selection={canInvite ? { selected, onChange: select } : undefined}
-        bulkActions={<InviteButton size="sm" variant="primary" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
+        bulkActions={
+          <InviteButton
+            size="sm"
+            variant="primary"
+            userIds={[...selected]}
+            names={names}
+            onDone={() => setSelected(new Set())}
+          />
+        }
         empty={
           deactivated ? (
-            <EmptyState icon={<Users />} title="No deactivated accounts" message="Accounts deactivated from their page are listed here, to restore one." />
+            <EmptyState
+              icon={<Users />}
+              title="No deactivated accounts"
+              message="Accounts deactivated from their page are listed here, to restore one."
+            />
           ) : (
             <EmptyState icon={<Users />} title="No accounts match these filters." />
           )

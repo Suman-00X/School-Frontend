@@ -34,7 +34,14 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
     if (error.status === 403) return <NoAccess message={error.message} />;
     if (error.status === 404) return <NotFound />;
     if (error.status < 500)
-      return <EmptyState icon={<ServerCrash />} title="Couldn't load this" message={error.message} actions={onRetry && <Button onClick={onRetry}>Try again</Button>} />;
+      return (
+        <EmptyState
+          icon={<ServerCrash />}
+          title="Couldn't load this"
+          message={error.message}
+          actions={onRetry && <Button onClick={onRetry}>Try again</Button>}
+        />
+      );
     return (
       <EmptyState
         icon={<ServerCrash />}

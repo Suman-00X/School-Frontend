@@ -3,7 +3,14 @@ import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { studentName } from "../../shared/utils/format";
-import { bedLabel, cancelAllocation, transferBed, updateAllocation, vacateBed, type Allocation } from "../api/allocations";
+import {
+  bedLabel,
+  cancelAllocation,
+  transferBed,
+  updateAllocation,
+  vacateBed,
+  type Allocation
+} from "../api/allocations";
 import { bedErrorField } from "../utils/bedErrors";
 import { BedFields } from "./BedFields";
 
@@ -41,7 +48,8 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
     if (!a || unchanged) return;
     form.setFormError(null);
     if (upcoming && !values.fromDate) return form.setErrors({ fromDate: "Pick the first night" });
-    if (values.toDate && values.toDate < values.fromDate) return form.setErrors({ toDate: "On or after the first night" });
+    if (values.toDate && values.toDate < values.fromDate)
+      return form.setErrors({ toDate: "On or after the first night" });
     save.mutate(
       { id: a.id, ...body },
       {
@@ -61,12 +69,24 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
     <Dialog
       open={!!a}
       onClose={onClose}
-      title={a ? (upcoming ? `Change ${studentName(a.student)}'s booking` : `Extend or shorten ${studentName(a.student)}'s stay`) : ""}
+      title={
+        a
+          ? upcoming
+            ? `Change ${studentName(a.student)}'s booking`
+            : `Extend or shorten ${studentName(a.student)}'s stay`
+          : ""
+      }
       footerStatus={form.formError}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="allocation-dates-form" variant="primary" loading={save.isPending} disabled={unchanged}>
+          <Button
+            type="submit"
+            form="allocation-dates-form"
+            variant="primary"
+            loading={save.isPending}
+            disabled={unchanged}
+          >
             Save
           </Button>
         </>
@@ -74,7 +94,9 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
     >
       {a && (
         <form id="allocation-dates-form" className="stack" onSubmit={submit} noValidate>
-          <p className="muted small">{bedLabel(a)}. Lockers, cupboards and tables tied to the bed follow the new dates.</p>
+          <p className="muted small">
+            {bedLabel(a)}. Lockers, cupboards and tables tied to the bed follow the new dates.
+          </p>
           <div className="form-grid">
             <TextInput
               label="First night"
@@ -84,7 +106,13 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
               hint={upcoming ? undefined : `Started ${formatDate(a.fromDate)}; can't move`}
               {...form.text("fromDate")}
             />
-            <TextInput label="Last night" type="date" min={values.fromDate || undefined} hint="Blank: no end date" {...form.text("toDate")} />
+            <TextInput
+              label="Last night"
+              type="date"
+              min={values.fromDate || undefined}
+              hint="Blank: no end date"
+              {...form.text("toDate")}
+            />
           </div>
           <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
         </form>
@@ -94,7 +122,15 @@ export function EditDatesDialog({ allocation, onClose }: { allocation: Allocatio
 }
 
 /* Another bed from a date (the first night in the new bed); the old one ends the night before */
-export function TransferDialog({ allocation, onClose, onDone }: { allocation: Allocation | null; onClose: () => void; onDone?: (a: Allocation) => void }) {
+export function TransferDialog({
+  allocation,
+  onClose,
+  onDone
+}: {
+  allocation: Allocation | null;
+  onClose: () => void;
+  onDone?: (a: Allocation) => void;
+}) {
   const toast = useToast();
   const form = useForm({ roomId: "", bedNumber: "", fromDate: "", notes: "" });
   const transfer = useApiMutation(transferBed, { invalidate: ["/hostel"] });
@@ -117,7 +153,8 @@ export function TransferDialog({ allocation, onClose, onDone }: { allocation: Al
     const errs: Record<string, string> = {};
     if (!values.fromDate) errs.fromDate = "Pick the first night in the new bed";
     else if (values.fromDate < a.fromDate) errs.fromDate = `On or after ${formatDate(a.fromDate)}`;
-    else if (a.toDate && values.fromDate > a.toDate) errs.fromDate = `On or before ${formatDate(a.toDate)}, the last night`;
+    else if (a.toDate && values.fromDate > a.toDate)
+      errs.fromDate = `On or before ${formatDate(a.toDate)}, the last night`;
     if (!values.roomId) errs.roomId = "Pick a room";
     if (values.roomId === a.roomId && !values.bedNumber) errs.bedNumber = "In the same room, pick the new bed";
     form.setErrors(errs);
@@ -165,7 +202,8 @@ export function TransferDialog({ allocation, onClose, onDone }: { allocation: Al
       {a && (
         <form id="transfer-form" className="stack" onSubmit={submit} noValidate>
           <p className="muted small">
-            Now in {bedLabel(a)}. Locker and cupboard follow the bed only within the room; mess and laundry plans continue.
+            Now in {bedLabel(a)}. Locker and cupboard follow the bed only within the room; mess and laundry plans
+            continue.
           </p>
           <TextInput
             label="First night in the new bed"
@@ -173,7 +211,11 @@ export function TransferDialog({ allocation, onClose, onDone }: { allocation: Al
             required
             min={a.fromDate}
             max={a.toDate ?? undefined}
-            hint={a.toDate ? `The new bed runs to ${formatDate(a.toDate)}, like the old one` : "The new bed has no end date, like the old one"}
+            hint={
+              a.toDate
+                ? `The new bed runs to ${formatDate(a.toDate)}, like the old one`
+                : "The new bed has no end date, like the old one"
+            }
             {...form.text("fromDate")}
           />
           <BedFields
@@ -219,7 +261,8 @@ export function VacateDialog({ allocation, onClose }: { allocation: Allocation |
     const v = form.values.vacatedOn;
     if (!v) return form.setErrors({ vacatedOn: "Pick the move-out day" });
     if (v < a.fromDate) return form.setErrors({ vacatedOn: `On or after ${formatDate(a.fromDate)}` });
-    if (a.toDate && v > a.toDate) return form.setErrors({ vacatedOn: `On or before ${formatDate(a.toDate)}; extend the stay first` });
+    if (a.toDate && v > a.toDate)
+      return form.setErrors({ vacatedOn: `On or before ${formatDate(a.toDate)}; extend the stay first` });
     vacate.mutate(
       { id: a.id, vacatedOn: v, ...(form.values.notes.trim() && { notes: form.values.notes.trim() }) },
       {
@@ -254,7 +297,15 @@ export function VacateDialog({ allocation, onClose }: { allocation: Allocation |
           <p>
             {studentName(a.student)} moves out of {bedLabel(a)}. Lockers and plans tied to the bed end with it.
           </p>
-          <TextInput label="Last night" type="date" required min={a.fromDate} max={a.toDate ?? undefined} hint="A later day plans the move-out" {...form.text("vacatedOn")} />
+          <TextInput
+            label="Last night"
+            type="date"
+            required
+            min={a.fromDate}
+            max={a.toDate ?? undefined}
+            hint="A later day plans the move-out"
+            {...form.text("vacatedOn")}
+          />
           <Textarea label="Notes" rows={2} maxLength={500} {...form.text("notes")} />
         </form>
       )}
@@ -263,8 +314,16 @@ export function VacateDialog({ allocation, onClose }: { allocation: Allocation |
 }
 
 const RESTORE_OPTIONS = [
-  { value: "restore", label: "Give back the old bed", description: "The bed they moved from runs on to this booking's end, with its locker and plans" },
-  { value: "none", label: "Leave without a bed", description: "The old bed stays ended; the student has no bed from this booking's first night" }
+  {
+    value: "restore",
+    label: "Give back the old bed",
+    description: "The bed they moved from runs on to this booking's end, with its locker and plans"
+  },
+  {
+    value: "none",
+    label: "Leave without a bed",
+    description: "The old bed stays ended; the student has no bed from this booking's first night"
+  }
 ] as const;
 
 /* A booking that has not started is withdrawn. One made by a transfer gives back the old bed,
@@ -286,7 +345,11 @@ export function CancelBookingDialog({ allocation, onClose }: { allocation: Alloc
     if (!a) return;
     form.setFormError(null);
     cancel.mutate(
-      { id: a.id, reason: form.values.reason.trim() || undefined, ...(transfer && form.values.restore === "none" && { restorePrevious: false }) },
+      {
+        id: a.id,
+        reason: form.values.reason.trim() || undefined,
+        ...(transfer && form.values.restore === "none" && { restorePrevious: false })
+      },
       { onSuccess: done(toast, onClose), onError: err => form.setServerErrors(err) }
     );
   };
@@ -309,11 +372,17 @@ export function CancelBookingDialog({ allocation, onClose }: { allocation: Alloc
       {a && (
         <form id="cancel-booking-form" className="stack" onSubmit={submit} noValidate>
           <p>
-            The booking of {bedLabel(a)} from {formatDate(a.fromDate)} is withdrawn, with anything tied to it. It stays in the list as cancelled.
+            The booking of {bedLabel(a)} from {formatDate(a.fromDate)} is withdrawn, with anything tied to it. It stays
+            in the list as cancelled.
           </p>
           {transfer && (
             <Field label="The bed they moved from" hint="Giving it back is refused if someone else has booked it since">
-              <RadioGroup aria-label="The bed they moved from" options={[...RESTORE_OPTIONS]} value={form.values.restore} onChange={v => form.set("restore", v)} />
+              <RadioGroup
+                aria-label="The bed they moved from"
+                options={[...RESTORE_OPTIONS]}
+                value={form.values.restore}
+                onChange={v => form.set("restore", v)}
+              />
             </Field>
           )}
           <Textarea label="Reason" rows={2} maxLength={500} {...form.text("reason")} />

@@ -5,7 +5,14 @@ import { errorMessage, isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
 import { Button, PageLoader, PasswordInput, TextInput } from "@/common/ui";
 import { AuthLayout } from "@/modules/auth";
-import { confirmEnrolment, platformKeys, systemAdminLogin, verifySecondFactor, type PasswordResult, type SignedIn } from "../api/schools";
+import {
+  confirmEnrolment,
+  platformKeys,
+  systemAdminLogin,
+  verifySecondFactor,
+  type PasswordResult,
+  type SignedIn
+} from "../api/schools";
 import { consoleSession } from "../api/session";
 import { RecoveryCodes } from "../components/RecoveryCodes";
 import { useSystemAdmin } from "../shared/useSystemAdmin";
@@ -30,7 +37,10 @@ export default function SystemAdminSignInPage() {
 
   if (enrolled?.recoveryCodes)
     return (
-      <AuthLayout title="Save your recovery codes" subtitle="Each one signs you in once if you lose your authenticator app. They are shown only now.">
+      <AuthLayout
+        title="Save your recovery codes"
+        subtitle="Each one signs you in once if you lose your authenticator app. They are shown only now."
+      >
         <div className="stack">
           <RecoveryCodes codes={enrolled.recoveryCodes} />
           <Button
@@ -95,9 +105,21 @@ export default function SystemAdminSignInPage() {
       {!step ? (
         <form className="stack" onSubmit={e => void submitPassword(e)} noValidate>
           <TextInput label="Email" type="email" required autoComplete="username" autoFocus {...form.text("email")} />
-          <PasswordInput label="Password" required maxLength={128} autoComplete="current-password" {...form.text("password")} />
+          <PasswordInput
+            label="Password"
+            required
+            maxLength={128}
+            autoComplete="current-password"
+            {...form.text("password")}
+          />
           <Problem text={problem} />
-          <Button type="submit" variant="primary" block loading={busy} disabled={!form.values.email.trim() || !form.values.password}>
+          <Button
+            type="submit"
+            variant="primary"
+            block
+            loading={busy}
+            disabled={!form.values.email.trim() || !form.values.password}
+          >
             Continue
           </Button>
         </form>
@@ -126,7 +148,14 @@ export default function SystemAdminSignInPage() {
             setBusy(true);
             setProblem(null);
             try {
-              signedIn((await verifySecondFactor({ challenge: step.challenge, ...(recovery ? { recoveryCode: value } : { code: value }) })).data);
+              signedIn(
+                (
+                  await verifySecondFactor({
+                    challenge: step.challenge,
+                    ...(recovery ? { recoveryCode: value } : { code: value })
+                  })
+                ).data
+              );
             } catch (err) {
               fail(err);
             }

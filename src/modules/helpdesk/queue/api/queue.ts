@@ -23,13 +23,17 @@ export type TicketChanges = ApiBody<Path, "patch">;
 export type TicketTransfer = ApiBody<`${Path}/transfer`, "post">;
 export type TicketStatusChange = ApiBody<`${Path}/status`, "put">;
 export type TicketReply = ApiBody<`${Path}/replies`, "post">;
-export const updateTicket = ({ id, ...body }: { id: string } & TicketChanges) => api.patch<StaffTicketDetail>(ticketPath(id), body);
-export const assignTicket = ({ id, assigneeId }: { id: string } & ApiBody<`${Path}/assignment`, "put">) => api.put<StaffTicketDetail>(`${ticketPath(id)}/assignment`, { assigneeId });
+export const updateTicket = ({ id, ...body }: { id: string } & TicketChanges) =>
+  api.patch<StaffTicketDetail>(ticketPath(id), body);
+export const assignTicket = ({ id, assigneeId }: { id: string } & ApiBody<`${Path}/assignment`, "put">) =>
+  api.put<StaffTicketDetail>(`${ticketPath(id)}/assignment`, { assigneeId });
 export const transferTicket = ({ id, categoryId, note }: { id: string } & TicketTransfer) =>
   api.post<StaffTicketDetail>(`${ticketPath(id)}/transfer`, note ? { categoryId, note } : { categoryId });
 export const setTicketStatus = ({ id, status, note }: { id: string } & TicketStatusChange) =>
   api.put<StaffTicketDetail>(`${ticketPath(id)}/status`, note ? { status, note } : { status });
 export const replyToTicket = ({ id, body, internal }: { id: string } & TicketReply) =>
   api.post<StaffTicketDetail>(`${ticketPath(id)}/replies`, { body, internal });
-export const uploadToReply = ({ id, file, messageId }: { id: string; file: File; messageId: string }) => uploadTo(`${ticketPath(id)}/attachments`, file, messageId);
-export const ticketFileLink = (id: string, fileId: string) => api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`);
+export const uploadToReply = ({ id, file, messageId }: { id: string; file: File; messageId: string }) =>
+  uploadTo(`${ticketPath(id)}/attachments`, file, messageId);
+export const ticketFileLink = (id: string, fileId: string) =>
+  api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`);

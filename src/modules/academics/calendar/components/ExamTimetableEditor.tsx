@@ -36,7 +36,11 @@ export function ExamTimetableEditor({
     const next = { ...current, ...change };
     if (change.examDate && !current.startTime && !current.endTime) {
       const i = groups.indexOf(g);
-      const above = groups.slice(0, i).reverse().map(x => slots[x.key]).find(s => s?.startTime && s.endTime);
+      const above = groups
+        .slice(0, i)
+        .reverse()
+        .map(x => slots[x.key])
+        .find(s => s?.startTime && s.endTime);
       if (above) Object.assign(next, { startTime: above.startTime, endTime: above.endTime });
     }
     onChange({ ...slots, [g.key]: next });
@@ -60,7 +64,9 @@ export function ExamTimetableEditor({
                 <span className="exam-tt-subject">
                   <strong>{g.title}</strong>
                   <span className="small muted">
-                    {g.sectionNames.length === 1 ? `Section ${g.sectionNames[0]}` : `Sections ${g.sectionNames.join(", ")}`}
+                    {g.sectionNames.length === 1
+                      ? `Section ${g.sectionNames[0]}`
+                      : `Sections ${g.sectionNames.join(", ")}`}
                     {g.differs && " · now at different times, saving sets one"}
                   </span>
                 </span>
@@ -112,7 +118,9 @@ export function ExamTimetableView({ groups }: { groups: TimetableGroup[] }) {
               <span className="small muted">Sections {g.sectionNames.join(", ")}</span>
             </span>
             <span>{g.initial.examDate ? formatDate(g.initial.examDate) : <span className="muted">No day</span>}</span>
-            <span className="nowrap">{g.initial.startTime ? `${g.initial.startTime}–${g.initial.endTime}` : <span className="muted">—</span>}</span>
+            <span className="nowrap">
+              {g.initial.startTime ? `${g.initial.startTime}–${g.initial.endTime}` : <span className="muted">—</span>}
+            </span>
           </div>
         </Fragment>
       ))}

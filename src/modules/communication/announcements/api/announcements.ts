@@ -24,12 +24,16 @@ export const ANNOUNCEMENTS_PATH = "/communication/announcements";
 
 export const createAnnouncement = (body: AnnouncementInput) => api.post<Announcement>(ANNOUNCEMENTS_PATH, body);
 
-export const updateAnnouncement = ({ id, ...body }: AnnouncementChanges & { id: string }) => api.patch<Announcement>(`${ANNOUNCEMENTS_PATH}/${id}`, body);
+export const updateAnnouncement = ({ id, ...body }: AnnouncementChanges & { id: string }) =>
+  api.patch<Announcement>(`${ANNOUNCEMENTS_PATH}/${id}`, body);
 
 export const deleteAnnouncement = (id: string) => api.delete<null>(`${ANNOUNCEMENTS_PATH}/${id}`);
 
 /* No publishAt publishes now; a future time schedules (or reschedules) it */
-export const publishAnnouncement = ({ id, publishAt }: { id: string } & ApiBody<"/communication/announcements/{announcementId}/publication", "post">) =>
+export const publishAnnouncement = ({
+  id,
+  publishAt
+}: { id: string } & ApiBody<"/communication/announcements/{announcementId}/publication", "post">) =>
   api.post<Announcement>(`${ANNOUNCEMENTS_PATH}/${id}/publication`, publishAt ? { publishAt } : {});
 
 export const isEditable = (a: Pick<Announcement, "status">) => a.status !== "PUBLISHED";

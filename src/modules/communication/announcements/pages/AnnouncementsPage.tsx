@@ -3,7 +3,20 @@ import { useSearchParams } from "react-router-dom";
 import { Megaphone, MoreHorizontal, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageIntro, Tabs, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  Menu,
+  MenuItem,
+  Page,
+  PageIntro,
+  Tabs,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDateTime, relativeTime } from "@/common/utils/format";
 import { ChannelIcons } from "../../shared/components/ChannelPicker";
 import { ANNOUNCEMENTS_PATH, deleteAnnouncement, isEditable, type Announcement } from "../api/announcements";
@@ -35,7 +48,11 @@ export default function AnnouncementsPage() {
   const confirm = useConfirm();
   const canManage = can("communication.announcements.manage");
   const { params, setParam, setPage } = useListParams({ status: "" });
-  const list = useApiList<Announcement>(ANNOUNCEMENTS_PATH, { status: params.status || undefined, page: params.page, limit: params.limit });
+  const list = useApiList<Announcement>(ANNOUNCEMENTS_PATH, {
+    status: params.status || undefined,
+    page: params.page,
+    limit: params.limit
+  });
   const names = useAudienceOptions();
   const [search, setSearch] = useSearchParams();
   /* ?new=1 (the quick-add shortcut) opens the empty editor */
@@ -85,8 +102,26 @@ export default function AnnouncementsPage() {
     if (!canManage || !isEditable(a)) return null;
     return (
       <div className="row-actions" onClick={e => e.stopPropagation()}>
-        <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setOpenId(a.id)} aria-label={`Edit ${a.title}`} title="Edit" />
-        <Menu trigger={toggle => <Button size="sm" variant="ghost" icon={<MoreHorizontal />} onClick={toggle} aria-label={`More actions for ${a.title}`} title="More" />}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<Pencil />}
+          onClick={() => setOpenId(a.id)}
+          aria-label={`Edit ${a.title}`}
+          title="Edit"
+        />
+        <Menu
+          trigger={toggle => (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<MoreHorizontal />}
+              onClick={toggle}
+              aria-label={`More actions for ${a.title}`}
+              title="More"
+            />
+          )}
+        >
           {close => (
             <>
               <MenuItem
@@ -159,7 +194,12 @@ export default function AnnouncementsPage() {
         );
       }
     },
-    { key: "recipientCount", header: "Recipients", align: "right", render: a => (a.status === "PUBLISHED" ? a.recipientCount : <span className="muted">—</span>) },
+    {
+      key: "recipientCount",
+      header: "Recipients",
+      align: "right",
+      render: a => (a.status === "PUBLISHED" ? a.recipientCount : <span className="muted">—</span>)
+    },
     { key: "actions", header: "", align: "right", width: 84, render: rowActions }
   ];
 
@@ -171,7 +211,9 @@ export default function AnnouncementsPage() {
 
   return (
     <Page>
-      <PageIntro actions={newButton}>School news for staff, students and parents. Published announcements land in everyone's inbox.</PageIntro>
+      <PageIntro actions={newButton}>
+        School news for staff, students and parents. Published announcements land in everyone's inbox.
+      </PageIntro>
       <Card flush>
         <div className="list-tabs">
           <Tabs tabs={STATUS_TABS} value={params.status} onChange={id => setParam("status", id)} />
@@ -190,12 +232,23 @@ export default function AnnouncementsPage() {
             params.status ? (
               <EmptyState icon={<Megaphone />} title={EMPTY_TITLES[params.status] ?? "Nothing here"} />
             ) : (
-              <EmptyState icon={<Megaphone />} title="No announcements yet" message="Create one to notify staff, students or parents." actions={newButton} />
+              <EmptyState
+                icon={<Megaphone />}
+                title="No announcements yet"
+                message="Create one to notify staff, students or parents."
+                actions={newButton}
+              />
             )
           }
         />
       </Card>
-      <AnnouncementDrawer id={openId} creating={creating} onClose={closeDrawer} onPublish={setPublishing} onDelete={a => void askDelete(a)} />
+      <AnnouncementDrawer
+        id={openId}
+        creating={creating}
+        onClose={closeDrawer}
+        onPublish={setPublishing}
+        onDelete={a => void askDelete(a)}
+      />
       <PublishDialog announcement={publishing} onClose={() => setPublishing(null)} />
     </Page>
   );

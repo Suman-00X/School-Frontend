@@ -2,10 +2,25 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm, useMoney } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Field, RadioGroup, TextInput, Textarea, useToast } from "@/common/ui";
-import { COMPONENTS_PATH, createComponent, updateComponent, type Calculation, type ComponentInput, type ComponentKind, type SalaryComponent } from "../api/payroll";
+import {
+  COMPONENTS_PATH,
+  createComponent,
+  updateComponent,
+  type Calculation,
+  type ComponentInput,
+  type ComponentKind,
+  type SalaryComponent
+} from "../api/payroll";
 import { CalculationText, KindBadge } from "./SalaryBits";
 
-type Values = { code: string; name: string; kind: ComponentKind; calculation: Calculation; defaultValue: string; description: string };
+type Values = {
+  code: string;
+  name: string;
+  kind: ComponentKind;
+  calculation: Calculation;
+  defaultValue: string;
+  description: string;
+};
 
 const EMPTY: Values = { code: "", name: "", kind: "EARNING", calculation: "FIXED", defaultValue: "", description: "" };
 
@@ -68,7 +83,12 @@ export function ComponentDrawer({
   });
 
   const onError = (err: unknown) => {
-    if (isApiError(err) && err.status === 409 && /code|named|name/i.test(err.message) && !/used in/i.test(err.message)) {
+    if (
+      isApiError(err) &&
+      err.status === 409 &&
+      /code|named|name/i.test(err.message) &&
+      !/used in/i.test(err.message)
+    ) {
       form.setErrors({ [/code/i.test(err.message) ? "code" : "name"]: err.message });
       form.setFormError(null);
     } else form.setServerErrors(err);
@@ -109,7 +129,10 @@ export function ComponentDrawer({
           columns={1}
           items={[
             { label: "Kind", value: <KindBadge kind={component.kind} /> },
-            { label: "Default value", value: <CalculationText calculation={component.calculation} value={component.defaultValue} /> },
+            {
+              label: "Default value",
+              value: <CalculationText calculation={component.calculation} value={component.defaultValue} />
+            },
             { label: "Description", value: component.description }
           ]}
         />
@@ -134,7 +157,14 @@ export function ComponentDrawer({
     >
       <form id="component-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!component} maxLength={100} placeholder="House rent allowance" {...form.text("name")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!component}
+            maxLength={100}
+            placeholder="House rent allowance"
+            {...form.text("name")}
+          />
           <TextInput
             label="Code"
             required
@@ -145,7 +175,11 @@ export function ComponentDrawer({
             onChange={e => form.set("code", e.target.value.toUpperCase())}
           />
         </div>
-        <Field label="Kind" hint="Kind and calculation can't change once a salary uses the component" error={form.errors.kind}>
+        <Field
+          label="Kind"
+          hint="Kind and calculation can't change once a salary uses the component"
+          error={form.errors.kind}
+        >
           <RadioGroup
             value={values.kind}
             onChange={v => form.set("kind", v)}
@@ -175,7 +209,11 @@ export function ComponentDrawer({
           max={percent ? 100 : undefined}
           step={0.01}
           placeholder={percent ? "40" : "1600"}
-          hint={percent ? "0–100%. Prefilled when the component is added to a salary" : `Monthly amount, e.g. ${money(1600)}. Prefilled when added to a salary`}
+          hint={
+            percent
+              ? "0–100%. Prefilled when the component is added to a salary"
+              : `Monthly amount, e.g. ${money(1600)}. Prefilled when added to a salary`
+          }
           {...form.text("defaultValue")}
         />
         <Textarea label="Description" rows={2} maxLength={1000} {...form.text("description")} />

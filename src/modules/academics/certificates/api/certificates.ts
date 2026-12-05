@@ -23,7 +23,10 @@ export type CertificateInput = {
 };
 
 /* insert: what the editor puts in (a list's field is {{field}} inside {{#each list}}) */
-export type PlaceholderGroup = { group: string; fields: { key: string; label: string; sample: string; insert?: string }[] };
+export type PlaceholderGroup = {
+  group: string;
+  fields: { key: string; label: string; sample: string; insert?: string }[];
+};
 
 /* GET /academics/certificates/types */
 export type CertificateTypeInfo = {
@@ -90,7 +93,11 @@ export const certificatePath = (id: string) => `${CERTIFICATES_PATH}/${id}`;
 const formatPath = (type: FormatType) => `${FORMATS_PATH}/${type}`;
 
 export const TYPE_ORDER: CertificateType[] = ["BONAFIDE", "CHARACTER", "TRANSFER"];
-export const TYPE_SHORT: Record<CertificateType, string> = { BONAFIDE: "Bonafide", CHARACTER: "Character", TRANSFER: "Transfer (TC)" };
+export const TYPE_SHORT: Record<CertificateType, string> = {
+  BONAFIDE: "Bonafide",
+  CHARACTER: "Character",
+  TRANSFER: "Transfer (TC)"
+};
 export const FORMAT_ORDER: FormatType[] = [...TYPE_ORDER, "REPORT_CARD"];
 export const FORMAT_SHORT: Record<FormatType, string> = { ...TYPE_SHORT, REPORT_CARD: "Report card" };
 
@@ -113,21 +120,28 @@ export type IssueInput = ApiBody<"/academics/certificates", "post">;
 export const previewCertificate = (body: CertificatePreviewInput, signal?: AbortSignal) =>
   api.post<{ html: string }>(`${CERTIFICATES_PATH}/preview`, body, { signal });
 
-export const issueCertificate = (body: IssueInput) =>
-  api.post<Certificate>(CERTIFICATES_PATH, body);
+export const issueCertificate = (body: IssueInput) => api.post<Certificate>(CERTIFICATES_PATH, body);
 
-export const cancelCertificate = ({ id, reason }: ApiBody<"/academics/certificates/{certificateId}/cancel", "post"> & { id: string }) => api.post<Certificate>(`${certificatePath(id)}/cancel`, { reason });
+export const cancelCertificate = ({
+  id,
+  reason
+}: ApiBody<"/academics/certificates/{certificateId}/cancel", "post"> & { id: string }) =>
+  api.post<Certificate>(`${certificatePath(id)}/cancel`, { reason });
 
 export const certificateDocument = (id: string) => api.get<{ html: string }>(`${certificatePath(id)}/document`);
 
-export const downloadCertificate = (c: Certificate) => api.download(`${certificatePath(c.id)}/pdf`, undefined, "certificate.pdf");
+export const downloadCertificate = (c: Certificate) =>
+  api.download(`${certificatePath(c.id)}/pdf`, undefined, "certificate.pdf");
 
 export const certificatePdf = (id: string) => api.blob("GET", `${certificatePath(id)}/pdf`);
 
 /* Formats */
 
 export const useFormat = (type: FormatType) =>
-  useQuery({ queryKey: [formatPath(type)], queryFn: async () => (await api.get<FormatVersion>(formatPath(type))).data });
+  useQuery({
+    queryKey: [formatPath(type)],
+    queryFn: async () => (await api.get<FormatVersion>(formatPath(type))).data
+  });
 
 export const useFormatVersions = (type: FormatType, enabled: boolean) =>
   useQuery({
@@ -136,7 +150,8 @@ export const useFormatVersions = (type: FormatType, enabled: boolean) =>
     queryFn: async () => (await api.get<FormatVersion[]>(`${formatPath(type)}/versions`)).data
   });
 
-export const getFormatVersion = (type: FormatType, version: number) => api.get<FormatVersion>(`${formatPath(type)}/versions/${version}`);
+export const getFormatVersion = (type: FormatType, version: number) =>
+  api.get<FormatVersion>(`${formatPath(type)}/versions/${version}`);
 
 type SaveFormatInput = ApiBody<"/academics/certificate-formats/{type}/versions", "post">;
 type FormatPreviewInput = ApiBody<"/academics/certificate-formats/{type}/preview", "post">;
@@ -154,8 +169,10 @@ export const restoreFormat = ({ type, version }: { type: FormatType; version: nu
 export const previewFormat = (type: FormatType, body: FormatPreviewInput, signal?: AbortSignal) =>
   api.post<{ html: string }>(`${formatPath(type)}/preview`, body, { signal });
 
-export const previewFormatPdf = (type: FormatType, body: ApiBody<"/academics/certificate-formats/{type}/preview/pdf", "post">) =>
-  api.blob("POST", `${formatPath(type)}/preview/pdf`, { body });
+export const previewFormatPdf = (
+  type: FormatType,
+  body: ApiBody<"/academics/certificate-formats/{type}/preview/pdf", "post">
+) => api.blob("POST", `${formatPath(type)}/preview/pdf`, { body });
 
 /* Open a PDF in a new tab. The tab opens at once (a popup opened after a fetch is blocked)
    and shows the file when it arrives; it closes again when the fetch fails. */

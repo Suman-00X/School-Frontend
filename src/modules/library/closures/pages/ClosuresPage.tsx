@@ -4,7 +4,18 @@ import { CalendarOff, Plus, Trash2 } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm, useListParams } from "@/common/hooks";
-import { Button, Card, DataTable, Dialog, EmptyState, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  EmptyState,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { formatDate, plural } from "@/common/utils/format";
 import type { Closure } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
@@ -25,13 +36,18 @@ export default function ClosuresPage() {
   const remove = useApiMutation((id: string) => api.delete<Closure>(`${PATH}/${id}`), { invalidate: [PATH] });
 
   const askRemove = async (c: Closure) => {
-    const when = c.fromDate === c.toDate ? formatDate(c.fromDate) : `${formatDate(c.fromDate)} – ${formatDate(c.toDate)}`;
+    const when =
+      c.fromDate === c.toDate ? formatDate(c.fromDate) : `${formatDate(c.fromDate)} – ${formatDate(c.toDate)}`;
     const ok = await confirm({
       title: `Remove the closure on ${when}?`,
       message: `“${c.reason}”. Fines and due dates count these days again from now on.`,
       confirmLabel: "Remove closure"
     });
-    if (ok) remove.mutate(c.id, { onSuccess: res => toast.success(res.message || "Closure removed"), onError: err => toast.error(err) });
+    if (ok)
+      remove.mutate(c.id, {
+        onSuccess: res => toast.success(res.message || "Closure removed"),
+        onError: err => toast.error(err)
+      });
   };
 
   const addButton = canEdit && (
@@ -43,7 +59,12 @@ export default function ClosuresPage() {
   const columns: Column<Closure>[] = [
     { key: "fromDate", header: "From", render: c => <span className="nowrap">{formatDate(c.fromDate)}</span> },
     { key: "toDate", header: "To", render: c => <span className="nowrap">{formatDate(c.toDate)}</span> },
-    { key: "days", header: "Days", align: "right", render: c => <span className="num">{daysInclusive(c.fromDate, c.toDate)}</span> },
+    {
+      key: "days",
+      header: "Days",
+      align: "right",
+      render: c => <span className="num">{daysInclusive(c.fromDate, c.toDate)}</span>
+    },
     { key: "reason", header: "Reason" },
     {
       key: "actions",
@@ -53,7 +74,14 @@ export default function ClosuresPage() {
       render: c =>
         canEdit && (
           <div className="row-actions" onClick={e => e.stopPropagation()}>
-            <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove the closure “${c.reason}”`} title="Remove" />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Trash2 />}
+              onClick={() => void askRemove(c)}
+              aria-label={`Remove the closure “${c.reason}”`}
+              title="Remove"
+            />
           </div>
         )
     }
@@ -64,8 +92,21 @@ export default function ClosuresPage() {
       <LibraryIntro actions={addButton}>{HELP}</LibraryIntro>
       <Card flush>
         <div className="filter-bar">
-          <TextInput label="From" type="date" className="input-sm" value={params.from} onChange={e => setParam("from", e.target.value)} />
-          <TextInput label="To" type="date" className="input-sm" value={params.to} min={params.from || undefined} onChange={e => setParam("to", e.target.value)} />
+          <TextInput
+            label="From"
+            type="date"
+            className="input-sm"
+            value={params.from}
+            onChange={e => setParam("from", e.target.value)}
+          />
+          <TextInput
+            label="To"
+            type="date"
+            className="input-sm"
+            value={params.to}
+            min={params.from || undefined}
+            onChange={e => setParam("to", e.target.value)}
+          />
         </div>
         <DataTable
           columns={canEdit ? columns : columns.filter(c => c.key !== "actions")}
@@ -98,7 +139,10 @@ export default function ClosuresPage() {
 function AddClosureDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const toast = useToast();
   const form = useForm({ fromDate: "", toDate: "", reason: "" });
-  const create = useApiMutation((body: { fromDate: string; toDate: string; reason: string }) => api.post<Closure>(PATH, body), { invalidate: [PATH] });
+  const create = useApiMutation(
+    (body: { fromDate: string; toDate: string; reason: string }) => api.post<Closure>(PATH, body),
+    { invalidate: [PATH] }
+  );
   const { values, reset } = form;
 
   useEffect(() => {
@@ -127,7 +171,10 @@ function AddClosureDialog({ open, onClose }: { open: boolean; onClose: () => voi
     );
   };
 
-  const days = values.fromDate && values.toDate && values.toDate >= values.fromDate ? daysInclusive(values.fromDate, values.toDate) : null;
+  const days =
+    values.fromDate && values.toDate && values.toDate >= values.fromDate
+      ? daysInclusive(values.fromDate, values.toDate)
+      : null;
 
   return (
     <Dialog
@@ -167,7 +214,14 @@ function AddClosureDialog({ open, onClose }: { open: boolean; onClose: () => voi
             hint={days ? plural(days, "day") : "Within a year of the first day"}
           />
         </div>
-        <Textarea label="Reason" required rows={2} maxLength={200} placeholder="e.g. Renovation week" {...form.text("reason")} />
+        <Textarea
+          label="Reason"
+          required
+          rows={2}
+          maxLength={200}
+          placeholder="e.g. Renovation week"
+          {...form.text("reason")}
+        />
       </form>
     </Dialog>
   );

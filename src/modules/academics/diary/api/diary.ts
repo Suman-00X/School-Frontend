@@ -31,7 +31,12 @@ export type DiaryEntry = {
 };
 
 /* Online homework set that day (academics/homework) */
-export type DiaryHomework = { id: string; title: string; dueDate: string; subject: { id: string; subjectName: string } | null };
+export type DiaryHomework = {
+  id: string;
+  title: string;
+  dueDate: string;
+  subject: { id: string; subjectName: string } | null;
+};
 
 export type DiarySignature = {
   id: string;
@@ -74,7 +79,10 @@ export const DIARY_KINDS: { value: DiaryKind; label: string; tone: Tone; descrip
   { value: "REMINDER", label: "Reminder", tone: "warning", description: "Something to bring or remember" },
   { value: "NOTE", label: "Note", tone: "neutral", description: "A message to the families, or to one family" }
 ];
-export const DIARY_KIND_OF = Object.fromEntries(DIARY_KINDS.map(k => [k.value, k])) as Record<DiaryKind, (typeof DIARY_KINDS)[number]>;
+export const DIARY_KIND_OF = Object.fromEntries(DIARY_KINDS.map(k => [k.value, k])) as Record<
+  DiaryKind,
+  (typeof DIARY_KINDS)[number]
+>;
 export const SUBJECT_KINDS: DiaryKind[] = ["CLASSWORK", "HOMEWORK"];
 
 export const useSectionDiaryDay = (sectionId: string, date: string) =>
@@ -90,5 +98,7 @@ export const deleteEntry = (id: string) => api.delete<null>(`${DIARY_PATH}/entri
 
 /* Monday of the date's week */
 export const weekStart = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
-export const dayLabel = (date: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" });
+export const dayLabel = (
+  date: string,
+  options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }
+) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" });

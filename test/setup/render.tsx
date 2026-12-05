@@ -12,7 +12,14 @@ import { AcademicYearProvider } from "@/common/academic-year/AcademicYearProvide
 import { ConfirmProvider, ToastProvider, UnsavedChangesBlocker } from "@/common/ui";
 import { http, list, ok, server, url } from "./server";
 
-export const YEAR: AcademicYear = { id: "year-2026", yearName: "2026-27", startDate: "2026-04-01", endDate: "2027-03-31", isCurrent: true, archivedAt: null };
+export const YEAR: AcademicYear = {
+  id: "year-2026",
+  yearName: "2026-27",
+  startDate: "2026-04-01",
+  endDate: "2027-03-31",
+  isCurrent: true,
+  archivedAt: null
+};
 export const SCHOOL = { id: "school-1", name: "Test School", code: "TST" };
 
 export type Person = { id: string; firstName: string; lastName: string; email: string; role: string };
@@ -31,7 +38,11 @@ export const accessView = (keys: string[], owners: string[] = []): AccessView =>
   for (const key of keys) {
     const [module, resource] = key.split(".");
     const m = modules.get(module) ?? { module, label: module, owner: owners.includes(module), resources: [] };
-    m.resources.push({ resource, label: resource, permissions: [{ key, action: key.split(".").at(-1)!, label: key, sources: [{ type: "ROLE" }] }] });
+    m.resources.push({
+      resource,
+      label: resource,
+      permissions: [{ key, action: key.split(".").at(-1)!, label: key, sources: [{ type: "ROLE" }] }]
+    });
     modules.set(module, m);
   }
   return { asOf: "2026-12-05", modules: [...modules.values()], assignments: [] };
@@ -49,12 +60,26 @@ export function signInAs(user: Person) {
 }
 
 /* /me, the access view and the academic years for this person */
-export function answerProfile(user: Person, permissions: string[], { years = [YEAR], profile = null }: { years?: AcademicYear[]; profile?: unknown } = {}) {
+export function answerProfile(
+  user: Person,
+  permissions: string[],
+  { years = [YEAR], profile = null }: { years?: AcademicYear[]; profile?: unknown } = {}
+) {
   server.use(
     http.get(url("/me"), () =>
       ok({
         role: user.role,
-        account: { ...user, middleName: null, phone: null, gender: null, dob: null, address: null, status: "ACTIVE", passwordChangedAt: null, lastLoginAt: null },
+        account: {
+          ...user,
+          middleName: null,
+          phone: null,
+          gender: null,
+          dob: null,
+          address: null,
+          status: "ACTIVE",
+          passwordChangedAt: null,
+          lastLoginAt: null
+        },
         profile
       })
     ),
@@ -65,7 +90,10 @@ export function answerProfile(user: Person, permissions: string[], { years = [YE
 
 export const testQueryClient = () =>
   new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 30_000, refetchOnWindowFocus: false }, mutations: { retry: false, networkMode: "always" } }
+    defaultOptions: {
+      queries: { retry: false, staleTime: 30_000, refetchOnWindowFocus: false },
+      mutations: { retry: false, networkMode: "always" }
+    }
   });
 
 export function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
@@ -106,7 +134,18 @@ type Options = {
   signInPage?: ReactElement;
 };
 
-export function renderScreen(ui: ReactElement, { route = "/", path = "/", routes = [], as = person("ADMIN"), permissions = [], client = testQueryClient(), signInPage = <h1>Sign in</h1> }: Options = {}) {
+export function renderScreen(
+  ui: ReactElement,
+  {
+    route = "/",
+    path = "/",
+    routes = [],
+    as = person("ADMIN"),
+    permissions = [],
+    client = testQueryClient(),
+    signInPage = <h1>Sign in</h1>
+  }: Options = {}
+) {
   if (as) {
     signInAs(as);
     answerProfile(as, permissions);

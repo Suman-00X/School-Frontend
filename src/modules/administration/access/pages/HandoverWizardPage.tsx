@@ -21,7 +21,15 @@ import {
 } from "@/common/ui";
 import { errorMessage } from "@/common/api";
 import { formatDate } from "@/common/utils/format";
-import { accessName, useAssignments, useHandover, useManagedModules, type AccessModule, type Assignment, type HandoverResult } from "../api/access";
+import {
+  accessName,
+  useAssignments,
+  useHandover,
+  useManagedModules,
+  type AccessModule,
+  type Assignment,
+  type HandoverResult
+} from "../api/access";
 import { usePeopleFrom, type Person } from "../api/people";
 import { PersonPicker } from "../components/PersonPicker";
 import { usePersonById } from "../hooks/usePersonById";
@@ -68,7 +76,9 @@ export default function HandoverWizardPage() {
   }
 
   const moduleLabel = modules.find(m => m.value === module)?.label ?? module;
-  const fromRows = (current.rows ?? []).filter(a => a.userId === from?.id && (a.kind === "OPERATOR" || includeOwnership));
+  const fromRows = (current.rows ?? []).filter(
+    a => a.userId === from?.id && (a.kind === "OPERATOR" || includeOwnership)
+  );
   const defaultNote = from ? `Handed over from ${from.name}` : "";
 
   const go = (next: number) => {
@@ -80,7 +90,13 @@ export default function HandoverWizardPage() {
     if (!from || !to) return;
     setError(null);
     handover.mutate(
-      { module: module as AccessModule, fromUserId: from.id, toUserId: to.id, note: note.trim() || undefined, includeOwnership: includeOwnership || undefined },
+      {
+        module: module as AccessModule,
+        fromUserId: from.id,
+        toUserId: to.id,
+        note: note.trim() || undefined,
+        includeOwnership: includeOwnership || undefined
+      },
       { onSuccess: res => setResult(res.data), onError: e => setError(errorMessage(e)) }
     );
   };
@@ -148,7 +164,11 @@ export default function HandoverWizardPage() {
                     {known.map(p => (
                       <label key={p.id} className="picker-radio">
                         <input type="radio" name="from" checked={from?.id === p.id} onChange={() => setFrom(p)} />
-                        <PersonCell name={p.name} sub={rolesOf(current.rows, p.id)} extra={<RoleBadge role={p.role} />} />
+                        <PersonCell
+                          name={p.name}
+                          sub={rolesOf(current.rows, p.id)}
+                          extra={<RoleBadge role={p.role} />}
+                        />
                       </label>
                     ))}
                   </div>
@@ -166,7 +186,14 @@ export default function HandoverWizardPage() {
 
             {step === 2 && (
               <div className="stack">
-                <PersonPicker label="Who takes over" required value={to} onChange={setTo} exclude={from ? [from.id] : []} hint="An active employee." />
+                <PersonPicker
+                  label="Who takes over"
+                  required
+                  value={to}
+                  onChange={setTo}
+                  exclude={from ? [from.id] : []}
+                  hint="An active employee."
+                />
                 {can("administration.access.manageOwners") && (
                   <Checkbox
                     label={`Also hand over ${from?.name ?? "their"}'s ownership of the ${moduleLabel} module`}
@@ -180,8 +207,8 @@ export default function HandoverWizardPage() {
             {step === 3 && from && to && (
               <div className="stack">
                 <Alert tone="info" title="Check before you confirm">
-                  All of {from.name}'s operator access{includeOwnership ? " and ownership" : ""} in {moduleLabel} moves to {to.name} from today,
-                  with the records in {from.name}'s charge. History is not changed.
+                  All of {from.name}'s operator access{includeOwnership ? " and ownership" : ""} in {moduleLabel} moves
+                  to {to.name} from today, with the records in {from.name}'s charge. History is not changed.
                 </Alert>
                 {fromRows.length > 0 && (
                   <div>
@@ -197,7 +224,15 @@ export default function HandoverWizardPage() {
                     </ul>
                   </div>
                 )}
-                <Textarea label="Note" rows={2} maxLength={500} placeholder={defaultNote} value={note} onChange={e => setNote(e.target.value)} hint="Saved on the new assignments." />
+                <Textarea
+                  label="Note"
+                  rows={2}
+                  maxLength={500}
+                  placeholder={defaultNote}
+                  value={note}
+                  onChange={e => setNote(e.target.value)}
+                  hint="Saved on the new assignments."
+                />
               </div>
             )}
           </Card>
@@ -293,7 +328,8 @@ function HandoverDone({ result, message, onAgain }: { result: HandoverResult; me
         </Card>
       </div>
       <Alert tone="warning">
-        If {result.from.name}'s own role still gives access to the {result.moduleLabel} module, change their role or deactivate them
+        If {result.from.name}'s own role still gives access to the {result.moduleLabel} module, change their role or
+        deactivate them
         {can("users.accounts.read") ? (
           <>
             {" "}
@@ -312,4 +348,3 @@ function HandoverDone({ result, message, onAgain }: { result: HandoverResult; me
     </div>
   );
 }
-

@@ -41,7 +41,17 @@ const TYPE_TEXT: Record<MovementType, { label: string; description: string; verb
 /* IN-04 "Record movement": receive, issue, take back or adjust one item. Opened from the
    ledger (item picked here) or from an item (item fixed). Movements are permanent, so the
    form repeats the movement in a confirm step before saving. */
-export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolean; preset?: MovementPreset; onClose: () => void; onDone?: (m: Movement) => void }) {
+export function MovementDrawer({
+  open,
+  preset,
+  onClose,
+  onDone
+}: {
+  open: boolean;
+  preset?: MovementPreset;
+  onClose: () => void;
+  onDone?: (m: Movement) => void;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -71,7 +81,9 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
   const form = useForm<Values>(blank());
   const { values, errors } = form;
   const chosenStudent = useStudentRecord(open && values.who === "student" ? values.studentId : null);
-  const save = useApiMutation(recordMovement, { invalidate: ["/inventory/items", MOVEMENTS_PATH, "/inventory/reports"] });
+  const save = useApiMutation(recordMovement, {
+    invalidate: ["/inventory/items", MOVEMENTS_PATH, "/inventory/reports"]
+  });
 
   /* Start afresh when the drawer opens or its item or preset changes */
   const fill = useEffectEvent(() => form.reset(blank()));
@@ -96,7 +108,10 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
     if (!item || !values.quantity || !Number.isFinite(n) || n === 0) return null;
     const change = type === "ISSUE" ? -Math.abs(n) : type === "ADJUSTMENT" ? n : Math.abs(n);
     const after = Math.round((item.stockOnHand + change) * 1000) / 1000;
-    const avgAfter = type === "RECEIPT" && Number.isFinite(cost) && values.unitCost !== "" ? weightedAverage(item.stockOnHand, item.averageUnitCost, Math.abs(n), cost) : item.averageUnitCost;
+    const avgAfter =
+      type === "RECEIPT" && Number.isFinite(cost) && values.unitCost !== ""
+        ? weightedAverage(item.stockOnHand, item.averageUnitCost, Math.abs(n), cost)
+        : item.averageUnitCost;
     const unitValue = type === "RECEIPT" ? cost : item.averageUnitCost;
     return { change, after, avgAfter, value: Number.isFinite(unitValue) ? round2(Math.abs(change) * unitValue) : null };
   }, [item, values.quantity, values.unitCost, n, cost, type]);
@@ -122,7 +137,8 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
       const p = staff.people.find(x => x.id === values.staffUserId);
       return { issuedToUserId: values.staffUserId, name: p?.name ?? "the staff member" };
     }
-    if (values.who === "text" && values.issuedTo.trim()) return { issuedTo: values.issuedTo.trim(), name: values.issuedTo.trim() };
+    if (values.who === "text" && values.issuedTo.trim())
+      return { issuedTo: values.issuedTo.trim(), name: values.issuedTo.trim() };
     return null;
   };
 
@@ -130,13 +146,16 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
     const e: Record<string, string> = {};
     if (!item) e.itemId = "Pick the item";
     const qp = quantityProblem(n, unit, { allowNegative: type === "ADJUSTMENT" });
-    if (values.quantity.trim() === "") e.quantity = type === "ADJUSTMENT" ? "Enter the change, e.g. −2" : "Enter the quantity";
+    if (values.quantity.trim() === "")
+      e.quantity = type === "ADJUSTMENT" ? "Enter the change, e.g. −2" : "Enter the quantity";
     else if (qp) e.quantity = qp;
     if (type === "RECEIPT") {
-      if (values.unitCost.trim() === "" || !Number.isFinite(cost) || cost < 0) e.unitCost = "Enter the cost of one unit";
+      if (values.unitCost.trim() === "" || !Number.isFinite(cost) || cost < 0)
+        e.unitCost = "Enter the cost of one unit";
       else if (Math.round(cost * 100) !== cost * 100) e.unitCost = "At most 2 decimals";
     }
-    if (type === "ISSUE" && !recipient()) e.issuedTo = values.who === "text" ? "Say who or where it goes" : "Pick who gets it";
+    if (type === "ISSUE" && !recipient())
+      e.issuedTo = values.who === "text" ? "Say who or where it goes" : "Pick who gets it";
     if (type === "ADJUSTMENT" && !values.reason.trim()) e.reason = "Say why (count, damage, loss…)";
     if (!values.movementDate) e.movementDate = "Pick the date";
     else if (values.movementDate > today) e.movementDate = "Can't be in the future";
@@ -176,7 +195,8 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
           <p>{sentence}</p>
           {preview && (
             <p className="muted">
-              Stock goes from {qty(item.stockOnHand, unit)} to {qty(preview.after, unit)}. Movements are permanent; a mistake is corrected with an adjustment.
+              Stock goes from {qty(item.stockOnHand, unit)} to {qty(preview.after, unit)}. Movements are permanent; a
+              mistake is corrected with an adjustment.
             </p>
           )}
         </div>
@@ -194,8 +214,10 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
           onClose();
         },
         onError: err => {
-          if (isApiError(err) && err.isValidation) form.setServerErrors(err, { quantityChange: "quantity", issuedToUserId: "issuedTo" });
-          else if (isApiError(err) && err.status === 422 && /movementDate/.test(err.message)) form.setErrors({ movementDate: err.message });
+          if (isApiError(err) && err.isValidation)
+            form.setServerErrors(err, { quantityChange: "quantity", issuedToUserId: "issuedTo" });
+          else if (isApiError(err) && err.status === 422 && /movementDate/.test(err.message))
+            form.setErrors({ movementDate: err.message });
           else form.setFormError(isApiError(err) ? err.message : "Something went wrong. Please try again.");
         }
       }
@@ -264,7 +286,16 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
             {...form.text("quantity")}
           />
           {type === "RECEIPT" ? (
-            <TextInput label="Unit cost" required type="number" inputMode="decimal" min={0} step={0.01} hint="Price of one unit" {...form.text("unitCost")} />
+            <TextInput
+              label="Unit cost"
+              required
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step={0.01}
+              hint="Price of one unit"
+              {...form.text("unitCost")}
+            />
           ) : (
             <TextInput label="Date" required type="date" max={today} {...form.text("movementDate")} />
           )}
@@ -276,12 +307,25 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
               <Select
                 label="Vendor"
                 value={values.vendorId}
-                placeholder={can("inventory.vendors.read") ? "No vendor (donation, opening stock)" : "Vendors are not visible to you"}
+                placeholder={
+                  can("inventory.vendors.read")
+                    ? "No vendor (donation, opening stock)"
+                    : "Vendors are not visible to you"
+                }
                 disabled={!can("inventory.vendors.read")}
-                options={(vendors.data ?? []).map(v => ({ value: v.id, label: v.name, description: v.contactPerson ?? undefined }))}
+                options={(vendors.data ?? []).map(v => ({
+                  value: v.id,
+                  label: v.name,
+                  description: v.contactPerson ?? undefined
+                }))}
                 onChange={e => form.set("vendorId", e.target.value)}
               />
-              <TextInput label="Invoice or reference" maxLength={100} placeholder="INV-2291" {...form.text("reference")} />
+              <TextInput
+                label="Invoice or reference"
+                maxLength={100}
+                placeholder="INV-2291"
+                {...form.text("reference")}
+              />
             </div>
             <TextInput label="Date" required type="date" max={today} {...form.text("movementDate")} />
           </>
@@ -289,11 +333,20 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
 
         {(type === "ISSUE" || type === "RETURN") && (
           <>
-            <Field label={type === "ISSUE" ? "Issued to" : "Returned by"} required={type === "ISSUE"} hint={type === "RETURN" ? "Optional" : undefined}>
+            <Field
+              label={type === "ISSUE" ? "Issued to" : "Returned by"}
+              required={type === "ISSUE"}
+              hint={type === "RETURN" ? "Optional" : undefined}
+            >
               <RadioGroup value={values.who} onChange={w => form.set("who", w)} aria-label="Who" options={whoOptions} />
             </Field>
             {values.who === "student" && (
-              <StudentSelect value={values.studentId} error={errors.issuedTo} onChange={e => form.set("studentId", e.target.value)} hint="Staff aren't listed here: pick “someone else” and type the name" />
+              <StudentSelect
+                value={values.studentId}
+                error={errors.issuedTo}
+                onChange={e => form.set("studentId", e.target.value)}
+                hint="Staff aren't listed here: pick “someone else” and type the name"
+              />
             )}
             {values.who === "staff" && (
               <Select
@@ -307,15 +360,31 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
               />
             )}
             {values.who === "text" && (
-              <TextInput label="Name or place" maxLength={200} placeholder="Science lab, or Ramesh Chauhan" {...form.text("issuedTo")} />
+              <TextInput
+                label="Name or place"
+                maxLength={200}
+                placeholder="Science lab, or Ramesh Chauhan"
+                {...form.text("issuedTo")}
+              />
             )}
-            <TextInput label="Reason" maxLength={500} placeholder={type === "ISSUE" ? "Class 7B practicals" : "Not used"} {...form.text("reason")} />
+            <TextInput
+              label="Reason"
+              maxLength={500}
+              placeholder={type === "ISSUE" ? "Class 7B practicals" : "Not used"}
+              {...form.text("reason")}
+            />
           </>
         )}
 
         {type === "ADJUSTMENT" && (
           <div className="form-grid">
-            <TextInput label="Reason" required maxLength={500} placeholder="Stock count, 2 damaged" {...form.text("reason")} />
+            <TextInput
+              label="Reason"
+              required
+              maxLength={500}
+              placeholder="Stock count, 2 damaged"
+              {...form.text("reason")}
+            />
             <TextInput label="Reference" maxLength={100} placeholder="Count sheet no." {...form.text("reference")} />
           </div>
         )}
@@ -332,7 +401,9 @@ export function MovementDrawer({ open, preset, onClose, onDone }: { open: boolea
                 {preview && (
                   <>
                     <ArrowRight size={14} />
-                    <strong style={{ color: preview.after < 0 ? "var(--danger-text)" : undefined }}>{qty(preview.after, unit)}</strong>
+                    <strong style={{ color: preview.after < 0 ? "var(--danger-text)" : undefined }}>
+                      {qty(preview.after, unit)}
+                    </strong>
                   </>
                 )}
               </span>

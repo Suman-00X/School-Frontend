@@ -2,7 +2,19 @@ import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Badge, Button, Checkbox, DescriptionList, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  DescriptionList,
+  Drawer,
+  Field,
+  RadioGroup,
+  Select,
+  TextInput,
+  Textarea,
+  useToast
+} from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { useFeeHeadOptions } from "../../fee-heads";
 import { hasTooManyDecimals, MoneyInput, parseAmount, SETUP_PATHS } from "../../shared";
@@ -20,9 +32,23 @@ import {
   type ConcessionType
 } from "../api/concessions";
 
-type Values = { name: string; category: Category; concessionType: ConcessionType; value: string; feeHeadIds: string[]; description: string };
+type Values = {
+  name: string;
+  category: Category;
+  concessionType: ConcessionType;
+  value: string;
+  feeHeadIds: string[];
+  description: string;
+};
 
-const EMPTY: Values = { name: "", category: "OTHER", concessionType: "PERCENT", value: "", feeHeadIds: [], description: "" };
+const EMPTY: Values = {
+  name: "",
+  category: "OTHER",
+  concessionType: "PERCENT",
+  value: "",
+  feeHeadIds: [],
+  description: ""
+};
 
 const toValues = (c: Concession): Values => ({
   name: c.name,
@@ -79,7 +105,12 @@ export function ConcessionDrawer({
 
   if (concession && !canEdit)
     return (
-      <Drawer open={open} onClose={onClose} title={concession.name} subtitle={<Badge>{CATEGORY_LABELS[concession.category]}</Badge>}>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        title={concession.name}
+        subtitle={<Badge>{CATEGORY_LABELS[concession.category]}</Badge>}
+      >
         <DescriptionList
           columns={1}
           items={[
@@ -99,7 +130,13 @@ export function ConcessionDrawer({
 
   const body: Partial<ConcessionInput> = {};
   if (!concession) {
-    Object.assign(body, { name: values.name.trim(), category: values.category, concessionType: values.concessionType, value: amount ?? 0, feeHeadIds: values.feeHeadIds });
+    Object.assign(body, {
+      name: values.name.trim(),
+      category: values.category,
+      concessionType: values.concessionType,
+      value: amount ?? 0,
+      feeHeadIds: values.feeHeadIds
+    });
     if (values.description.trim()) body.description = values.description.trim();
   } else {
     const before = toValues(concession);
@@ -140,24 +177,36 @@ export function ConcessionDrawer({
       toast.success(res.message);
       onClose();
     };
-    if (concession) update.mutate({ id: concession.id, version: concession.updatedAt, ...body }, { onSuccess: done, onError });
+    if (concession)
+      update.mutate({ id: concession.id, version: concession.updatedAt, ...body }, { onSuccess: done, onError });
     else create.mutate(body as ConcessionInput, { onSuccess: done, onError });
   };
 
   const toggleHead = (id: string) =>
-    form.set("feeHeadIds", values.feeHeadIds.includes(id) ? values.feeHeadIds.filter(x => x !== id) : [...values.feeHeadIds, id]);
+    form.set(
+      "feeHeadIds",
+      values.feeHeadIds.includes(id) ? values.feeHeadIds.filter(x => x !== id) : [...values.feeHeadIds, id]
+    );
 
   return (
     <Drawer
       open={open}
       onClose={onClose}
       title={concession ? concession.name : "New concession"}
-      subtitle={concession ? grantsLink : "A discount you can grant to students, such as a sibling or staff-ward discount"}
+      subtitle={
+        concession ? grantsLink : "A discount you can grant to students, such as a sibling or staff-ward discount"
+      }
       footerStatus={form.formError}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="concession-form" variant="primary" loading={create.isPending || update.isPending} disabled={!!concession && !dirty}>
+          <Button
+            type="submit"
+            form="concession-form"
+            variant="primary"
+            loading={create.isPending || update.isPending}
+            disabled={!!concession && !dirty}
+          >
             {concession ? "Save changes" : "Create concession"}
           </Button>
         </>
@@ -165,11 +214,37 @@ export function ConcessionDrawer({
     >
       <form id="concession-form" className="stack" onSubmit={submit} noValidate>
         <div className="form-grid">
-          <TextInput label="Name" required autoFocus={!concession} maxLength={100} placeholder="Sibling discount" {...form.text("name")} />
-          <Select label="Category" required options={CATEGORY_OPTIONS} hint="Reports group discounts by it" {...form.text("category")} />
+          <TextInput
+            label="Name"
+            required
+            autoFocus={!concession}
+            maxLength={100}
+            placeholder="Sibling discount"
+            {...form.text("name")}
+          />
+          <Select
+            label="Category"
+            required
+            options={CATEGORY_OPTIONS}
+            hint="Reports group discounts by it"
+            {...form.text("category")}
+          />
         </div>
-        <Field label="Takes off" hint={frozen ? "Granted already: type, value and fee heads can no longer change. Create a new concession instead." : undefined}>
-          <RadioGroup aria-label="Type" options={TYPES} value={values.concessionType} disabled={frozen} onChange={t => form.set("concessionType", t)} />
+        <Field
+          label="Takes off"
+          hint={
+            frozen
+              ? "Granted already: type, value and fee heads can no longer change. Create a new concession instead."
+              : undefined
+          }
+        >
+          <RadioGroup
+            aria-label="Type"
+            options={TYPES}
+            value={values.concessionType}
+            disabled={frozen}
+            onChange={t => form.set("concessionType", t)}
+          />
         </Field>
         <div className="form-grid">
           {percent ? (
@@ -197,16 +272,29 @@ export function ConcessionDrawer({
             />
           )}
         </div>
-        <Field label="Fee heads" hint={values.feeHeadIds.length ? `${values.feeHeadIds.length} ticked` : "None ticked: it covers every fee head"}>
+        <Field
+          label="Fee heads"
+          hint={
+            values.feeHeadIds.length ? `${values.feeHeadIds.length} ticked` : "None ticked: it covers every fee head"
+          }
+        >
           <div className="row" role="group" aria-label="Fee heads" style={{ gap: "8px 16px" }}>
             {heads.heads.map(h => (
-              <Checkbox key={h.id} label={h.name} checked={values.feeHeadIds.includes(h.id)} disabled={frozen} onChange={() => toggleHead(h.id)} />
+              <Checkbox
+                key={h.id}
+                label={h.name}
+                checked={values.feeHeadIds.includes(h.id)}
+                disabled={frozen}
+                onChange={() => toggleHead(h.id)}
+              />
             ))}
             {!heads.isLoading && !heads.heads.length && <span className="small muted">No fee heads yet.</span>}
           </div>
         </Field>
         <Textarea label="Description" rows={2} maxLength={1000} {...form.text("description")} />
-        <p className="small muted">Several concessions stack: percentages add up, then fixed amounts. Paid invoices are never changed.</p>
+        <p className="small muted">
+          Several concessions stack: percentages add up, then fixed amounts. Paid invoices are never changed.
+        </p>
       </form>
     </Drawer>
   );

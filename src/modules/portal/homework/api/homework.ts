@@ -36,10 +36,20 @@ export const homeworkListPath = (studentId: string) => `${studentPath(studentId)
 export const homeworkPath = (studentId: string, homeworkId: string) => `${homeworkListPath(studentId)}/${homeworkId}`;
 
 export const homeworkFileLink = (studentId: string, homeworkId: string, fileId: string) =>
-  api.get<{ url: string; fileName: string }>(`${homeworkPath(studentId, homeworkId)}/attachments/${fileId}/download-url`);
+  api.get<{ url: string; fileName: string }>(
+    `${homeworkPath(studentId, homeworkId)}/attachments/${fileId}/download-url`
+  );
 
 /* Multipart: content and/or one file. Only the student themselves can submit. */
-export function submitHomework({ homeworkId, content, file }: { homeworkId: string; content: string; file: File | null }) {
+export function submitHomework({
+  homeworkId,
+  content,
+  file
+}: {
+  homeworkId: string;
+  content: string;
+  file: File | null;
+}) {
   const form = new FormData();
   if (content.trim()) form.append("content", content.trim());
   if (file) form.append("file", file);
@@ -53,7 +63,13 @@ export const HOMEWORK_STATUS_LABELS: Record<HomeworkStatus, string> = {
   RETURNED: "Returned",
   GRADED: "Graded"
 };
-export const HOMEWORK_STATUS_TONES = { NOT_SUBMITTED: "neutral", SUBMITTED: "info", LATE: "warning", RETURNED: "warning", GRADED: "success" } as const;
+export const HOMEWORK_STATUS_TONES = {
+  NOT_SUBMITTED: "neutral",
+  SUBMITTED: "info",
+  LATE: "warning",
+  RETURNED: "warning",
+  GRADED: "success"
+} as const;
 
 /* What the API accepts for a submission (files module, ATTACHMENT): office files, text and images up to 10 MB */
 export const SUBMISSION_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp";

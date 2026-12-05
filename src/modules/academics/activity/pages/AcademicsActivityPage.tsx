@@ -6,7 +6,9 @@ export default function AcademicsActivityPage() {
   return (
     <Page>
       {/* The header tab already says "Activity": no title */}
-      <PageIntro>Who changed what in academics: years, classes, timetables, attendance, exams, marks, results and homework.</PageIntro>
+      <PageIntro>
+        Who changed what in academics: years, classes, timetables, attendance, exams, marks, results and homework.
+      </PageIntro>
       <ActivityLog basePath="/academics/activity" module="academics" />
     </Page>
   );

@@ -14,7 +14,14 @@ import { QUEUE_PATH, type QueueMeta, type QueueView, type StaffTicket } from "..
    tickets assigned to them; every ticket for helpdesk managers and admins), in helpdesk-style views
    with counts, filters and a search. A row opens the ticket (HD-04). */
 export default function QueuePage() {
-  const { params, setParams, setPage } = useListParams({ view: "OPEN", categoryId: "", type: "", priority: "", status: "", q: "" });
+  const { params, setParams, setPage } = useListParams({
+    view: "OPEN",
+    categoryId: "",
+    type: "",
+    priority: "",
+    status: "",
+    q: ""
+  });
   const list = useApiList<StaffTicket>(QUEUE_PATH, {
     view: params.view,
     categoryId: params.categoryId || undefined,
@@ -84,7 +91,15 @@ export default function QueuePage() {
           </span>
         )
     },
-    { key: "raised", header: "Raised", render: t => <span className="nowrap" title={formatDateTime(t.createdAt)}>{relativeTime(t.createdAt)}</span> }
+    {
+      key: "raised",
+      header: "Raised",
+      render: t => (
+        <span className="nowrap" title={formatDateTime(t.createdAt)}>
+          {relativeTime(t.createdAt)}
+        </span>
+      )
+    }
   ];
 
   return (
@@ -99,13 +114,46 @@ export default function QueuePage() {
           <Tabs tabs={tabs} value={params.view} onChange={id => setParams({ view: id })} />
         </div>
         <div className="filter-bar">
-          <Select className="select-sm" label="Category" placeholder="All categories" value={params.categoryId} options={categoryOptions} onChange={e => setParams({ categoryId: e.target.value })} />
-          <Select className="select-sm" label="Type" placeholder="All types" value={params.type} options={TICKET_TYPES.map(t => ({ value: t.value, label: t.label }))} onChange={e => setParams({ type: e.target.value })} />
-          <Select className="select-sm" label="Priority" placeholder="Any priority" value={params.priority} options={TICKET_PRIORITIES.map(p => ({ value: p.value, label: p.label }))} onChange={e => setParams({ priority: e.target.value })} />
-          <Select className="select-sm" label="Status" placeholder="Any status" value={params.status} options={STATUS_OPTIONS} onChange={e => setParams({ status: e.target.value })} />
+          <Select
+            className="select-sm"
+            label="Category"
+            placeholder="All categories"
+            value={params.categoryId}
+            options={categoryOptions}
+            onChange={e => setParams({ categoryId: e.target.value })}
+          />
+          <Select
+            className="select-sm"
+            label="Type"
+            placeholder="All types"
+            value={params.type}
+            options={TICKET_TYPES.map(t => ({ value: t.value, label: t.label }))}
+            onChange={e => setParams({ type: e.target.value })}
+          />
+          <Select
+            className="select-sm"
+            label="Priority"
+            placeholder="Any priority"
+            value={params.priority}
+            options={TICKET_PRIORITIES.map(p => ({ value: p.value, label: p.label }))}
+            onChange={e => setParams({ priority: e.target.value })}
+          />
+          <Select
+            className="select-sm"
+            label="Status"
+            placeholder="Any status"
+            value={params.status}
+            options={STATUS_OPTIONS}
+            onChange={e => setParams({ status: e.target.value })}
+          />
           <div className="field" style={{ minWidth: 220 }}>
             <span className="field-label">Search</span>
-            <SearchInput placeholder="Number, subject or text" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search tickets" />
+            <SearchInput
+              placeholder="Number, subject or text"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search tickets"
+            />
           </div>
         </div>
         <DataTable
@@ -128,7 +176,11 @@ export default function QueuePage() {
             ) : filtered ? (
               <EmptyState icon={<Inbox />} title="No tickets match these filters" />
             ) : (
-              <EmptyState icon={<Inbox />} title={params.view === "MINE" ? "Nothing assigned to you" : "No tickets here"} message="New tickets of your categories show here as they are raised." />
+              <EmptyState
+                icon={<Inbox />}
+                title={params.view === "MINE" ? "Nothing assigned to you" : "No tickets here"}
+                message="New tickets of your categories show here as they are raised."
+              />
             )
           }
         />

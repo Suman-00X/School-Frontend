@@ -5,7 +5,15 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Menu, MenuItem, Tabs, useConfirm, useToast } from "@/common/ui";
-import { BEHAVIOUR_PATH, REMARK_KINDS, TRENDS_PATH, deleteRemark, useBehaviourSummary, type BehaviourRemark, type BehaviourTrends } from "../api/behaviour";
+import {
+  BEHAVIOUR_PATH,
+  REMARK_KINDS,
+  TRENDS_PATH,
+  deleteRemark,
+  useBehaviourSummary,
+  type BehaviourRemark,
+  type BehaviourTrends
+} from "../api/behaviour";
 import { MonthlyPointsChart } from "./BehaviourCharts";
 import { BehaviourKpis, BehaviourLog, NoRemarks } from "./BehaviourLog";
 import { RemarkDrawer } from "./RemarkDrawer";
@@ -36,7 +44,11 @@ export function StudentBehaviourTab({ studentId, studentName }: { studentId: str
   );
 
   const removeRemark = async (r: BehaviourRemark) => {
-    const ok = await confirm({ title: "Remove this remark?", message: "It disappears from the log book for the student, the parents and the teachers.", confirmLabel: "Remove" });
+    const ok = await confirm({
+      title: "Remove this remark?",
+      message: "It disappears from the log book for the student, the parents and the teachers.",
+      confirmLabel: "Remove"
+    });
     if (ok) remove.mutate(r.id, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) });
   };
 
@@ -73,10 +85,29 @@ export function StudentBehaviourTab({ studentId, studentName }: { studentId: str
             loading={list.isLoading}
             meta={list.meta}
             onPageChange={setPage}
-            empty={<NoRemarks message={kind ? "No remarks of this kind this year." : "Appreciation, notes and concerns written about the student this year show here."} actions={!kind && addButton} />}
+            empty={
+              <NoRemarks
+                message={
+                  kind
+                    ? "No remarks of this kind this year."
+                    : "Appreciation, notes and concerns written about the student this year show here."
+                }
+                actions={!kind && addButton}
+              />
+            }
             actions={r =>
               r.canEdit && !readOnly ? (
-                <Menu trigger={toggle => <Button variant="ghost" size="sm" icon={<MoreHorizontal />} aria-label="Remark actions" onClick={toggle} />}>
+                <Menu
+                  trigger={toggle => (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<MoreHorizontal />}
+                      aria-label="Remark actions"
+                      onClick={toggle}
+                    />
+                  )}
+                >
                   {close => (
                     <>
                       <MenuItem
@@ -106,7 +137,13 @@ export function StudentBehaviourTab({ studentId, studentName }: { studentId: str
           />
         </div>
       </Card>
-      <RemarkDrawer open={!!open} remark={open?.remark ?? null} studentId={studentId} fixedName={studentName} onClose={() => setOpen(null)} />
+      <RemarkDrawer
+        open={!!open}
+        remark={open?.remark ?? null}
+        studentId={studentId}
+        fixedName={studentName}
+        onClose={() => setOpen(null)}
+      />
     </div>
   );
 }

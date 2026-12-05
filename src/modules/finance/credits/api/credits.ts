@@ -31,7 +31,10 @@ export const useStudentCredit = (studentId: string | null, enabled = true) =>
 export type CreditApplicationResult = { applied: number; remainingCredit: number; invoice: Invoice };
 
 /* amount left out: as much as the credit and the invoice balance allow */
-export const applyCredit = ({ invoiceId, amount }: ApiBody<"/finance/invoices/{invoiceId}/credit-application", "post"> & { invoiceId: string }) =>
+export const applyCredit = ({
+  invoiceId,
+  amount
+}: ApiBody<"/finance/invoices/{invoiceId}/credit-application", "post"> & { invoiceId: string }) =>
   api.post<CreditApplicationResult>(`/finance/invoices/${invoiceId}/credit-application`, amount ? { amount } : {});
 
 export type CreditRefundInput = ApiBody<"/finance/students/{studentId}/credit-refunds", "post"> & {
@@ -40,7 +43,11 @@ export type CreditRefundInput = ApiBody<"/finance/students/{studentId}/credit-re
   idempotencyKey?: string;
 };
 export const refundCredit = ({ studentId, idempotencyKey, ...body }: CreditRefundInput) =>
-  api.post<Refund>(`/finance/students/${studentId}/credit-refunds`, body, idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined);
+  api.post<Refund>(
+    `/finance/students/${studentId}/credit-refunds`,
+    body,
+    idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
+  );
 
 export const CREDIT_ENTRY_LABELS: Record<CreditEntryType, string> = {
   OVERPAYMENT: "Kept from an overpayment",

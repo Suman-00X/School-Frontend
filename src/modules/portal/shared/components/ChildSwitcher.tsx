@@ -5,7 +5,15 @@ import { studentFullName, studentLine, type PortalStudent } from "../api/student
 /* The child at the top of the portal's side list. A parent with several children picks one
    from a dropdown; everyone else sees their name as plain text. Switching keeps the page
    (timetable stays timetable) and its filters. One height whether loading, one child or many. */
-export function ChildSwitcher({ students, studentId, loading }: { students: PortalStudent[] | undefined; studentId: string; loading?: boolean }) {
+export function ChildSwitcher({
+  students,
+  studentId,
+  loading
+}: {
+  students: PortalStudent[] | undefined;
+  studentId: string;
+  loading?: boolean;
+}) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const current = students?.find(s => s.id === studentId);

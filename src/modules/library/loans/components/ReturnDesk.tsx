@@ -58,7 +58,8 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
   const lookUp = async (raw: string) => {
     const code = raw.trim();
     resetForm();
-    if (!SCAN_CODE.test(code)) return setFound({ state: "none", code, message: "A code is 3 to 64 letters, digits or -, e.g. ACC-000012" });
+    if (!SCAN_CODE.test(code))
+      return setFound({ state: "none", code, message: "A code is 3 to 64 letters, digits or -, e.g. ACC-000012" });
     setFound({ state: "looking", code });
     try {
       const copy = await findCopy(code);
@@ -71,7 +72,11 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
       }
       setFound({ state: "none", code, copy, message: `${copy.accessionNumber} is not on loan` });
     } catch (err) {
-      setFound({ state: "none", code, message: isApiError(err) ? err.message : "Couldn't look the copy up. Try again." });
+      setFound({
+        state: "none",
+        code,
+        message: isApiError(err) ? err.message : "Couldn't look the copy up. Try again."
+      });
     }
   };
 
@@ -79,10 +84,16 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
     e?.preventDefault();
     if (found.state !== "loan") return;
     const charge = damageCharge.trim();
-    if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0)) return setDamageError("must be an amount above 0");
+    if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0))
+      return setDamageError("must be an amount above 0");
     const loan = found.loan;
     ret.mutate(
-      { id: loan.id, condition, ...(condition === "DAMAGED" && charge ? { damageCharge: Number(charge) } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}) },
+      {
+        id: loan.id,
+        condition,
+        ...(condition === "DAMAGED" && charge ? { damageCharge: Number(charge) } : {}),
+        ...(notes.trim() ? { notes: notes.trim() } : {})
+      },
       {
         onSuccess: res => {
           say(res.data, res.message);
@@ -103,7 +114,10 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
   if (!canLookUp)
     return (
       <Card>
-        <p className="muted">Returns at the desk look the copy and its loan up, which needs access to copies and loans. Ask the library's owner to add them to your role.</p>
+        <p className="muted">
+          Returns at the desk look the copy and its loan up, which needs access to copies and loans. Ask the library's
+          owner to add them to your role.
+        </p>
       </Card>
     );
 
@@ -132,7 +146,11 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
               onScan={code => {
                 /* Enter again on the loan shown returns it */
                 const c = code.toUpperCase();
-                if (found.state === "loan" && (c === found.loan.copy.accessionNumber || c === found.loan.copy.barcode?.toUpperCase())) return doReturn();
+                if (
+                  found.state === "loan" &&
+                  (c === found.loan.copy.accessionNumber || c === found.loan.copy.barcode?.toUpperCase())
+                )
+                  return doReturn();
                 void lookUp(code);
               }}
             />
@@ -157,7 +175,14 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
             damageError={damageError}
             disabled={found.state !== "loan"}
           />
-          <Textarea label="Notes" rows={2} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} disabled={found.state !== "loan"} />
+          <Textarea
+            label="Notes"
+            rows={2}
+            maxLength={500}
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            disabled={found.state !== "loan"}
+          />
           <div className="row" style={{ justifyContent: "flex-end" }}>
             <Button
               type="submit"
@@ -195,7 +220,8 @@ function LoanPanel({
     </div>
   );
 
-  if (found.state === "idle") return box("", <span className="muted">Scan the copy that came back: its loan, borrower and fine show here.</span>);
+  if (found.state === "idle")
+    return box("", <span className="muted">Scan the copy that came back: its loan, borrower and fine show here.</span>);
   if (found.state === "looking") return box("", <span className="muted">Looking up {found.code.toUpperCase()}…</span>);
   if (found.state === "none")
     return box(
@@ -218,7 +244,8 @@ function LoanPanel({
       <>
         <span className="desk-preview-title">{l.book.title}</span>
         <span className="small">
-          <span className="mono">{l.copy.accessionNumber}</span> was recorded as lost by {l.borrower.name} on {formatDate(l.lostOn)}.
+          <span className="mono">{l.copy.accessionNumber}</span> was recorded as lost by {l.borrower.name} on{" "}
+          {formatDate(l.lostOn)}.
         </span>
         {action && (
           <div>
@@ -236,7 +263,9 @@ function LoanPanel({
       l.fineOutstanding > 0 ? "" : "is-ok",
       <>
         <span className="desk-preview-title">{found.message}</span>
-        {l.copy.status === "ON_HOLD" && <strong className="text-warning">Keep this copy at the desk: it is held for the next reader.</strong>}
+        {l.copy.status === "ON_HOLD" && (
+          <strong className="text-warning">Keep this copy at the desk: it is held for the next reader.</strong>
+        )}
         {l.fineOutstanding > 0 ? (
           <span className="row" style={{ gap: 10 }}>
             <span>

@@ -1,6 +1,14 @@
 import { Select, TextInput, Textarea } from "@/common/ui";
 import { enumOptions, todayIso } from "@/common/utils/format";
-import { BLOOD_GROUPS, EMPLOYMENT_TYPES, GENDERS, TEACHER_QUALIFICATIONS, type ContactRule, type EmploymentValues, type PersonValues } from "../utils/person";
+import {
+  BLOOD_GROUPS,
+  EMPLOYMENT_TYPES,
+  GENDERS,
+  TEACHER_QUALIFICATIONS,
+  type ContactRule,
+  type EmploymentValues,
+  type PersonValues
+} from "../utils/person";
 
 type Bind<T> = {
   values: T;
@@ -41,7 +49,14 @@ export function PersonFields({
         type="email"
         required={contact === "email"}
         autoComplete="off"
-        hint={emailHint ?? (contact === "emailOrPhone" ? "Email or mobile number: at least one" : contact === "none" ? "Optional" : undefined)}
+        hint={
+          emailHint ??
+          (contact === "emailOrPhone"
+            ? "Email or mobile number: at least one"
+            : contact === "none"
+              ? "Optional"
+              : undefined)
+        }
         {...f("email")}
       />
       <TextInput
@@ -58,12 +73,24 @@ export function PersonFields({
   );
 }
 
-const qualificationOptions = TEACHER_QUALIFICATIONS.map(q => ({ value: q.value, label: q.value, description: q.description }));
+const qualificationOptions = TEACHER_QUALIFICATIONS.map(q => ({
+  value: q.value,
+  label: q.value,
+  description: q.description
+}));
 const bloodGroupOptions = BLOOD_GROUPS.map(g => ({ value: g, label: g }));
 
 /* Employment details shared by teachers and staff. A teacher's qualification is picked from the
    common ones (or typed); staff roles vary too much for a list, so theirs stays free text. */
-export function EmploymentFields({ form, disabled, teacher }: { form: Bind<EmploymentValues>; disabled?: boolean; teacher?: boolean }) {
+export function EmploymentFields({
+  form,
+  disabled,
+  teacher
+}: {
+  form: Bind<EmploymentValues>;
+  disabled?: boolean;
+  teacher?: boolean;
+}) {
   const f = (key: keyof EmploymentValues) => ({
     value: form.values[key],
     error: form.errors[key],
@@ -73,12 +100,23 @@ export function EmploymentFields({ form, disabled, teacher }: { form: Bind<Emplo
   return (
     <div className="form-grid">
       {teacher ? (
-        <Select label="Qualification" placeholder="Not set" creatable options={qualificationOptions} {...f("qualification")} />
+        <Select
+          label="Qualification"
+          placeholder="Not set"
+          creatable
+          options={qualificationOptions}
+          {...f("qualification")}
+        />
       ) : (
         <TextInput label="Qualification" maxLength={255} {...f("qualification")} />
       )}
       <TextInput label="Joining date" type="date" {...f("joiningDate")} />
-      <Select label="Employment type" placeholder="Not set" options={enumOptions(EMPLOYMENT_TYPES)} {...f("employmentType")} />
+      <Select
+        label="Employment type"
+        placeholder="Not set"
+        options={enumOptions(EMPLOYMENT_TYPES)}
+        {...f("employmentType")}
+      />
       <Select label="Blood group" placeholder="Not set" options={bloodGroupOptions} {...f("bloodGroup")} />
       <Textarea label="Notes" rows={2} fieldClassName="span-2" {...f("description")} />
     </div>

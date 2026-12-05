@@ -1,6 +1,13 @@
 import { BarList, ColumnChart, Legend, LineChart, seriesColor, type ChartSeries } from "@/common/ui";
 import { monthLabel } from "@/common/utils/format";
-import { REMARK_KINDS, SEVERITIES, formatPoints, monthShort, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
+import {
+  REMARK_KINDS,
+  SEVERITIES,
+  formatPoints,
+  monthShort,
+  type BehaviourTrends,
+  type MonthPoint
+} from "../api/behaviour";
 
 /* Charts of the behaviour trends (AC-18 Trends, the student profile, PO-12), drawn with the
    shared chart kit. Kinds keep one series colour each. */
@@ -8,7 +15,11 @@ import { REMARK_KINDS, SEVERITIES, formatPoints, monthShort, type BehaviourTrend
 /* Fixed slots chosen to read with the kinds: appreciation green, note blue, concern amber,
    incident orange (seriesColor 2, 0, 3, 1) */
 const KIND_SLOT = { APPRECIATION: 2, NOTE: 0, CONCERN: 3, INCIDENT: 1 } as const;
-const KIND_SERIES: ChartSeries[] = REMARK_KINDS.map(k => ({ key: k.value, label: k.label, color: seriesColor(KIND_SLOT[k.value]) }));
+const KIND_SERIES: ChartSeries[] = REMARK_KINDS.map(k => ({
+  key: k.value,
+  label: k.label,
+  color: seriesColor(KIND_SLOT[k.value])
+}));
 
 const wholeTick = (v: number) => (Number.isInteger(v) ? String(v) : "");
 

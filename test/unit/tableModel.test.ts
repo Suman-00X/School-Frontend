@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { columnRoles } from "@/common/ui/tableModel";
 
 test("the primary column is the first that is not an action, unless one is marked", () => {
-  const cols = [{ key: "code", header: "Code" }, { key: "name", header: "Name" }, { key: "actions", header: "" }];
+  const cols = [
+    { key: "code", header: "Code" },
+    { key: "name", header: "Name" },
+    { key: "actions", header: "" }
+  ];
   assert.equal(columnRoles(cols).primary, "code");
   assert.equal(columnRoles([cols[0], { ...cols[1], primary: true }, cols[2]]).primary, "name");
   /* A leading column of buttons (reorder arrows) marked as an action is skipped */
@@ -11,10 +15,31 @@ test("the primary column is the first that is not an action, unless one is marke
 });
 
 test("action columns: `actions`, a last column without a header, or marked", () => {
-  const roles = columnRoles([{ key: "invoice", header: "Invoice" }, { key: "status", header: "" }, { key: "pay", header: "" }]);
+  const roles = columnRoles([
+    { key: "invoice", header: "Invoice" },
+    { key: "status", header: "" },
+    { key: "pay", header: "" }
+  ]);
   assert.deepEqual([...roles.actions], ["pay"]);
-  assert.deepEqual([...columnRoles([{ key: "a", header: "A" }, { key: "actions", header: "" }, { key: "x", header: "X" }]).actions], ["actions"]);
-  assert.deepEqual([...columnRoles([{ key: "a", header: "A" }, { key: "renew", header: "Renew", action: true }]).actions], ["renew"]);
+  assert.deepEqual(
+    [
+      ...columnRoles([
+        { key: "a", header: "A" },
+        { key: "actions", header: "" },
+        { key: "x", header: "X" }
+      ]).actions
+    ],
+    ["actions"]
+  );
+  assert.deepEqual(
+    [
+      ...columnRoles([
+        { key: "a", header: "A" },
+        { key: "renew", header: "Renew", action: true }
+      ]).actions
+    ],
+    ["renew"]
+  );
   /* A one-column table's only column is never its action */
   assert.deepEqual([...columnRoles([{ key: "only", header: "" }]).actions], []);
 });

@@ -16,7 +16,12 @@ async function listAll(path: string, signal: AbortSignal): Promise<Person[]> {
   for (let page = 1; page <= 10; page++) {
     const res = await api.get<EmployeeRow[]>(path, { page, limit: LIMIT }, { signal });
     for (const r of res.data)
-      out.push({ id: r.user.id, name: `${r.user.firstName} ${r.user.lastName}`.trim(), email: r.user.email, role: r.user.role });
+      out.push({
+        id: r.user.id,
+        name: `${r.user.firstName} ${r.user.lastName}`.trim(),
+        email: r.user.email,
+        role: r.user.role
+      });
     if (!res.meta || page >= res.meta.totalPages) break;
   }
   return out;
@@ -46,11 +51,18 @@ export function useEmployees(enabled = true) {
 }
 
 /* People named on loaded assignments, for owners who can't list employees */
-export function usePeopleFrom(rows: { user: { id: string; firstName: string; lastName: string; email?: string; role?: string } }[] | undefined) {
+export function usePeopleFrom(
+  rows: { user: { id: string; firstName: string; lastName: string; email?: string; role?: string } }[] | undefined
+) {
   return useMemo(() => {
     const byId = new Map<string, Person>();
     for (const r of rows ?? [])
-      byId.set(r.user.id, { id: r.user.id, name: `${r.user.firstName} ${r.user.lastName}`.trim(), email: r.user.email, role: r.user.role });
+      byId.set(r.user.id, {
+        id: r.user.id,
+        name: `${r.user.firstName} ${r.user.lastName}`.trim(),
+        email: r.user.email,
+        role: r.user.role
+      });
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [rows]);
 }

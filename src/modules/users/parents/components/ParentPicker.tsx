@@ -29,7 +29,10 @@ export function ParentPicker({
   return (
     <div className="stack-sm">
       <div className="row-between" style={{ minHeight: 30, flexWrap: "nowrap" }}>
-        <div className="small" style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <div
+          className="small"
+          style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+        >
           {value ? (
             <>
               Chosen: <strong>{fullName(value.user)}</strong>{" "}
@@ -39,11 +42,21 @@ export function ParentPicker({
             <span className="muted">No parent chosen yet: pick one from the list.</span>
           )}
         </div>
-        <Button size="sm" variant="ghost" style={{ visibility: value ? undefined : "hidden" }} onClick={() => onChange(null)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          style={{ visibility: value ? undefined : "hidden" }}
+          onClick={() => onChange(null)}
+        >
           Clear
         </Button>
       </div>
-      <SearchInput autoFocus={!value} placeholder="Search by name, email, phone or parent code" value={search} onChange={e => all.setSearch(e.target.value)} />
+      <SearchInput
+        autoFocus={!value}
+        placeholder="Search by name, email, phone or parent code"
+        value={search}
+        onChange={e => all.setSearch(e.target.value)}
+      />
       <div style={{ height: RESULTS_HEIGHT, overflowY: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
         {all.isLoading ? (
           <div style={{ padding: 14 }}>
@@ -61,9 +74,17 @@ export function ParentPicker({
                 key: "chosen",
                 header: "",
                 width: 36,
-                render: p => (p.id === value?.id ? <Check size={16} aria-label="Chosen" style={{ color: "var(--primary)" }} /> : null)
+                render: p =>
+                  p.id === value?.id ? (
+                    <Check size={16} aria-label="Chosen" style={{ color: "var(--primary)" }} />
+                  ) : null
               },
-              { key: "name", primary: true, header: "Parent", render: p => <PersonCell name={fullName(p.user)} sub={p.user.email} /> },
+              {
+                key: "name",
+                primary: true,
+                header: "Parent",
+                render: p => <PersonCell name={fullName(p.user)} sub={p.user.email} />
+              },
               { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
               { key: "parentCode", header: "Code", render: p => <span className="mono">{p.parentCode}</span> }
             ]}
@@ -73,7 +94,8 @@ export function ParentPicker({
       </div>
       {/* A reserved line for the notes about what can be searched */}
       <div className="small muted" style={{ minHeight: 17 }}>
-        {all.total > all.matches.length && `Showing the first ${all.matches.length} of ${all.total}. Type more of a name, email, phone or code to narrow it down.`}
+        {all.total > all.matches.length &&
+          `Showing the first ${all.matches.length} of ${all.total}. Type more of a name, email, phone or code to narrow it down.`}
       </div>
     </div>
   );

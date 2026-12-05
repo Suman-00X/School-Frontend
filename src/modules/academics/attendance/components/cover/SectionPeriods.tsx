@@ -11,7 +11,17 @@ import { MarkFreeDialog, RemoveFreeDialog } from "../FreePeriodDialogs";
 import { RegisterEditor } from "../RegisterEditor";
 
 /* Step 2: the section's periods today; step 3: one period's student list */
-export function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectionId: string; period: number; onPeriod: (p: number) => void; onBack: () => void }) {
+export function SectionPeriods({
+  sectionId,
+  period,
+  onPeriod,
+  onBack
+}: {
+  sectionId: string;
+  period: number;
+  onPeriod: (p: number) => void;
+  onBack: () => void;
+}) {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const teaching = useMyTeaching();
@@ -84,7 +94,13 @@ export function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectio
                   {hhmm(p.startTime)}–{hhmm(p.endTime)}
                 </div>
               </div>
-              {p.free ? <Badge>Free</Badge> : p.taken ? <Badge tone={p.substitute ? "info" : "success"}>{p.substitute ? "Substitute" : "Taken"}</Badge> : <Badge tone="warning">Not taken</Badge>}
+              {p.free ? (
+                <Badge>Free</Badge>
+              ) : p.taken ? (
+                <Badge tone={p.substitute ? "info" : "success"}>{p.substitute ? "Substitute" : "Taken"}</Badge>
+              ) : (
+                <Badge tone="warning">Not taken</Badge>
+              )}
             </div>
             <div className="cover-card-body">
               {p.free ? (
@@ -93,7 +109,9 @@ export function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectio
                 <>
                   {(p.subjectTaught ?? p.timetabled.subject).subjectName}
                   {p.timetabled.teacher?.name ? ` · ${p.timetabled.teacher.name}` : ""}
-                  {p.subjectTaught && p.subjectTaught.id !== p.timetabled.subject.id && <div className="small muted">Timetabled: {p.timetabled.subject.subjectName}</div>}
+                  {p.subjectTaught && p.subjectTaught.id !== p.timetabled.subject.id && (
+                    <div className="small muted">Timetabled: {p.timetabled.subject.subjectName}</div>
+                  )}
                 </>
               ) : (
                 <span className="muted">Nothing timetabled</span>
@@ -103,7 +121,10 @@ export function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectio
             <div className="cover-card-actions">
               {p.free ? (
                 canFree && (
-                  <Button size="sm" onClick={() => setUnfreeing({ id: p.free!.id, label: p.name, reason: p.free!.reason })}>
+                  <Button
+                    size="sm"
+                    onClick={() => setUnfreeing({ id: p.free!.id, label: p.name, reason: p.free!.reason })}
+                  >
                     Remove
                   </Button>
                 )
@@ -113,7 +134,11 @@ export function SectionPeriods({ sectionId, period, onPeriod, onBack }: { sectio
                     {p.taken ? "Open register" : "Take register"}
                   </Button>
                   {canFree && !p.taken && (
-                    <Button size="sm" variant="ghost" onClick={() => setFreeing({ periodNumber: p.periodNumber, periodName: p.name })}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setFreeing({ periodNumber: p.periodNumber, periodName: p.name })}
+                    >
                       Mark free
                     </Button>
                   )}

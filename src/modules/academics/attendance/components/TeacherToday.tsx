@@ -28,7 +28,19 @@ export function TeacherToday() {
   );
 }
 
-function TodayCard({ title, to, linkLabel, loading, children }: { title: string; to: string; linkLabel: string; loading: boolean; children?: ReactNode }) {
+function TodayCard({
+  title,
+  to,
+  linkLabel,
+  loading,
+  children
+}: {
+  title: string;
+  to: string;
+  linkLabel: string;
+  loading: boolean;
+  children?: ReactNode;
+}) {
   return (
     <Card
       title={title}
@@ -65,13 +77,22 @@ function TodaysClasses() {
             return (
               <li key={s.id} className={live ? "now" : undefined}>
                 <span className="small muted nowrap today-time">{formatClock(s.period.startTime)}</span>
-                <span className="today-grow today-two" title={[s.section?.name, s.subject?.subjectName].filter(Boolean).join(" · ")}>
+                <span
+                  className="today-grow today-two"
+                  title={[s.section?.name, s.subject?.subjectName].filter(Boolean).join(" · ")}
+                >
                   <span>{s.section?.name ?? "Class"}</span>
-                  <span className="small muted">{[s.subject?.subjectName ?? "Lesson", s.room].filter(Boolean).join(" · ")}</span>
+                  <span className="small muted">
+                    {[s.subject?.subjectName ?? "Lesson", s.room].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
                 {live && <Badge tone="primary">Now</Badge>}
                 {s.section && (
-                  <ButtonLink size="sm" to={registerLink(s.section.id, todayIso())} aria-label={`Attendance for ${s.section.name}`}>
+                  <ButtonLink
+                    size="sm"
+                    to={registerLink(s.section.id, todayIso())}
+                    aria-label={`Attendance for ${s.section.name}`}
+                  >
                     Attendance
                   </ButtonLink>
                 )}
@@ -90,7 +111,12 @@ function RegistersToTake() {
   const q = useApiGet<MissingRegisters>("/academics/attendance/missing-registers", { from: today, to: today });
   const rows = q.data?.registers ?? [];
   return (
-    <TodayCard title="Registers to take" to={`${ATTENDANCE_PAGES.missing}?from=${today}&to=${today}`} linkLabel="Missing registers" loading={q.isLoading}>
+    <TodayCard
+      title="Registers to take"
+      to={`${ATTENDANCE_PAGES.missing}?from=${today}&to=${today}`}
+      linkLabel="Missing registers"
+      loading={q.isLoading}
+    >
       {q.error ? (
         <p className="muted">Couldn't load the registers.</p>
       ) : !rows.length ? (
@@ -102,7 +128,11 @@ function RegistersToTake() {
               <span className="today-grow">
                 {r.section.name} <span className="muted">· {r.label}</span>
               </span>
-              <ButtonLink size="sm" variant="primary" to={registerLink(r.section.id, r.date, registerKey(r.kind, r.periodNumber))}>
+              <ButtonLink
+                size="sm"
+                variant="primary"
+                to={registerLink(r.section.id, r.date, registerKey(r.kind, r.periodNumber))}
+              >
                 Take
               </ButtonLink>
             </li>
@@ -134,7 +164,8 @@ function HomeworkToReview() {
                   {h.title}
                 </ButtonLink>
                 <span className="small muted">
-                  {(h.submissions?.submitted ?? 0) - (h.submissions?.graded ?? 0)} to grade · {h.subject?.subjectName ?? "Homework"} · due {formatDate(h.dueDate)}
+                  {(h.submissions?.submitted ?? 0) - (h.submissions?.graded ?? 0)} to grade ·{" "}
+                  {h.subject?.subjectName ?? "Homework"} · due {formatDate(h.dueDate)}
                 </span>
               </span>
             </li>

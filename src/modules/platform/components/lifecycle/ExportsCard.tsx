@@ -3,7 +3,13 @@ import { Download, FileArchive } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { Alert, Badge, Button, Card, EmptyState, useToast } from "@/common/ui";
 import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
-import { exportDownloadLink, useExports, useRequestExport, type SchoolDetail, type SchoolExport } from "../../api/schools";
+import {
+  exportDownloadLink,
+  useExports,
+  useRequestExport,
+  type SchoolDetail,
+  type SchoolExport
+} from "../../api/schools";
 
 const exportTone = { READY: "success", FAILED: "danger", EXPIRED: "neutral", QUEUED: "info", RUNNING: "info" } as const;
 
@@ -37,7 +43,12 @@ export function ExportsCard({ school }: { school: SchoolDetail }) {
           icon={<FileArchive size={14} />}
           loading={request.isPending}
           disabled={busy}
-          onClick={() => request.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: err => toast.error(err) })}
+          onClick={() =>
+            request.mutate(undefined, {
+              onSuccess: res => toast.success(res.message),
+              onError: err => toast.error(err)
+            })
+          }
         >
           Export now
         </Button>
@@ -46,14 +57,20 @@ export function ExportsCard({ school }: { school: SchoolDetail }) {
       {exports.error ? (
         <Alert tone="danger">{errorMessage(exports.error)}</Alert>
       ) : !exports.data?.length ? (
-        <EmptyState title="No exports yet" message="Export a school before deleting it, or when it asks for its data." />
+        <EmptyState
+          title="No exports yet"
+          message="Export a school before deleting it, or when it asks for its data."
+        />
       ) : (
         <div>
           {exports.data.slice(0, 5).map(item => (
             <div key={item.id} className="lifecycle-row">
               <span className="school-cell">
                 <span className="inline-icon">
-                  {formatDateTime(item.createdAt)} <Badge tone={exportTone[item.status]}>{item.status === "READY" ? "Ready" : item.status.toLowerCase()}</Badge>
+                  {formatDateTime(item.createdAt)}{" "}
+                  <Badge tone={exportTone[item.status]}>
+                    {item.status === "READY" ? "Ready" : item.status.toLowerCase()}
+                  </Badge>
                 </span>
                 <span className="small muted">
                   {item.status === "READY" && item.contents
@@ -64,7 +81,13 @@ export function ExportsCard({ school }: { school: SchoolDetail }) {
                 </span>
               </span>
               {item.status === "READY" && (
-                <Button size="sm" variant="ghost" icon={<Download size={14} />} loading={fetching === item.id} onClick={() => void download(item)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Download size={14} />}
+                  loading={fetching === item.id}
+                  onClick={() => void download(item)}
+                >
                   Download
                 </Button>
               )}

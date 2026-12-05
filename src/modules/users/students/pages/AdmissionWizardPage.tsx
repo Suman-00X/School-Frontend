@@ -5,18 +5,47 @@ import { CalendarRange, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, PageLoader, Stepper, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  FormActions,
+  Page,
+  PageHeader,
+  PageLoader,
+  Stepper,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { PersonFields, emptyPerson, personPayload, validatePerson } from "@/modules/users/shared";
 import type { Parent } from "@/modules/users/parents";
-import { ADMISSION_TYPES, STUDENTS_PATH, admitStudent, emptyStudentProfile, validateStudentProfile, type AdmissionResult, type Student } from "../api/students";
+import {
+  ADMISSION_TYPES,
+  STUDENTS_PATH,
+  admitStudent,
+  emptyStudentProfile,
+  validateStudentProfile,
+  type AdmissionResult,
+  type Student
+} from "../api/students";
 import { useSections } from "../api/placement";
 import { StudentProfileFields } from "../components/StudentProfileFields";
 import { ParentsStep } from "../components/admission/ParentsStep";
 import { EnrollmentStep } from "../components/admission/EnrollmentStep";
 import { ReviewStep } from "../components/admission/ReviewStep";
 import { AdmissionSuccess } from "../components/admission/AdmissionSuccess";
-import { REVIEW_STEP, STEPS, cardName, cardsPayload, routeAdmissionError, validateCards, type EnrollmentValues, type ParentCard } from "../components/admission/state";
+import {
+  REVIEW_STEP,
+  STEPS,
+  cardName,
+  cardsPayload,
+  routeAdmissionError,
+  validateCards,
+  type EnrollmentValues,
+  type ParentCard
+} from "../components/admission/state";
 import { ConsentsStep, admissionConsentsPayload, emptyAdmissionConsents } from "@/modules/privacy";
 
 /* PE-03, in the User Management list area: student → parents → enrollment → review, then one POST
@@ -39,7 +68,10 @@ function AdmissionWizard({ onAnother }: { onAnother: () => void }) {
 
   return (
     <Page>
-      <PageHeader title="Admit a student" breadcrumbs={[{ label: "Students", to: "/users/students" }, { label: "Admit a student" }]} />
+      <PageHeader
+        title="Admit a student"
+        breadcrumbs={[{ label: "Students", to: "/users/students" }, { label: "Admit a student" }]}
+      />
       {loading ? (
         <PageLoader />
       ) : ready ? (
@@ -73,7 +105,15 @@ function AdmissionWizard({ onAnother }: { onAnother: () => void }) {
   );
 }
 
-function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; defaultYearId: string; onAnother: () => void }) {
+function Wizard({
+  years,
+  defaultYearId,
+  onAnother
+}: {
+  years: AcademicYear[];
+  defaultYearId: string;
+  onAnother: () => void;
+}) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const [step, setStep] = useState(0);
@@ -81,7 +121,12 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   const person = useForm(emptyPerson());
   const profile = useForm({ ...emptyStudentProfile(), admissionDate: todayIso() });
   const [cards, setCards] = useState<ParentCard[]>([]);
-  const [enrollment, setEnrollment] = useState<EnrollmentValues>({ academicYearId: defaultYearId, classId: "", sectionId: "", admissionType: "NEW" });
+  const [enrollment, setEnrollment] = useState<EnrollmentValues>({
+    academicYearId: defaultYearId,
+    classId: "",
+    sectionId: "",
+    admissionType: "NEW"
+  });
   const [enrollmentErrors, setEnrollmentErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AdmissionResult | null>(null);
   const [consents, setConsents] = useState(emptyAdmissionConsents);
@@ -89,7 +134,9 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
   const capacity = useCapacityOverride();
   /* Leaving the page or closing the tab would drop what was typed: ask first (not once admitted) */
   const [blank] = useState(() => JSON.stringify([person.values, profile.values, enrollment]));
-  useUnsavedGuard(!result && (cards.length > 0 || JSON.stringify([person.values, profile.values, enrollment]) !== blank));
+  useUnsavedGuard(
+    !result && (cards.length > 0 || JSON.stringify([person.values, profile.values, enrollment]) !== blank)
+  );
 
   const go = (to: number) => {
     setMessage(null);
@@ -167,13 +214,21 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           const r = routeAdmissionError(err, {
             studentEmail: person.values.email,
             cards,
-            knownStudentEmails: new Set(cached<Student>(STUDENTS_PATH).flatMap(s => (s.user.email ? [s.user.email.toLowerCase()] : []))),
-            knownParentEmails: new Set(cached<Parent>("/users/parents").flatMap(p => (p.user.email ? [p.user.email.toLowerCase()] : [])))
+            knownStudentEmails: new Set(
+              cached<Student>(STUDENTS_PATH).flatMap(s => (s.user.email ? [s.user.email.toLowerCase()] : []))
+            ),
+            knownParentEmails: new Set(
+              cached<Parent>("/users/parents").flatMap(p => (p.user.email ? [p.user.email.toLowerCase()] : []))
+            )
           });
           person.setErrors(r.person);
           profile.setErrors(r.profile);
           setEnrollmentErrors(r.enrollment);
-          setCards(cs => cs.map((c, i) => (r.cards[i] ? { ...c, errors: { ...c.errors, ...r.cards[i].errors }, error: r.cards[i].error } : c)));
+          setCards(cs =>
+            cs.map((c, i) =>
+              r.cards[i] ? { ...c, errors: { ...c.errors, ...r.cards[i].errors }, error: r.cards[i].error } : c
+            )
+          );
           setStep(r.step);
           setMessage(r.message);
         }
@@ -190,7 +245,11 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
       {step === 0 && (
         <>
           <Card title="Student details">
-            <PersonFields form={person} contact="none" emailHint="Optional: without one, the student signs in with a slip or not at all" />
+            <PersonFields
+              form={person}
+              contact="none"
+              emailHint="Optional: without one, the student signs in with a slip or not at all"
+            />
           </Card>
           <Card title="Admission">
             <StudentProfileFields form={profile} />
@@ -221,7 +280,16 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           }}
         />
       )}
-      {step === REVIEW_STEP && <ReviewStep person={person.values} profile={profile.values} cards={cards} enrollment={enrollment} years={years} onEdit={go} />}
+      {step === REVIEW_STEP && (
+        <ReviewStep
+          person={person.values}
+          profile={profile.values}
+          cards={cards}
+          enrollment={enrollment}
+          years={years}
+          onEdit={go}
+        />
+      )}
 
       {/* The form-level message sits in the actions bar (fixed height), never above the step */}
       <FormActions error={message}>
@@ -233,7 +301,11 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
           <ButtonLink to="/users/students">Cancel</ButtonLink>
         )}
         {/* Always in the bar (hidden unless it applies), so Back and Next keep their places */}
-        <Button variant="ghost" onClick={() => go(2)} style={{ visibility: step === 1 && cards.length === 0 ? undefined : "hidden" }}>
+        <Button
+          variant="ghost"
+          onClick={() => go(2)}
+          style={{ visibility: step === 1 && cards.length === 0 ? undefined : "hidden" }}
+        >
           Skip
         </Button>
         {step < REVIEW_STEP ? (

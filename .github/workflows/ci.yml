@@ -36,7 +36,9 @@ jobs:
         run: npm run api:types -- --check
       - name: Typecheck
         run: npx tsc -b
-      # Errors fail the job; the existing warnings are reported (fix them, then add --deny-warnings)
+      # oxlint (0 warnings), module boundaries and the duplicate-helper check
+      - name: Formatting
+        run: npm run format:check
       - name: Lint
         run: npm run lint
       # Import cycles across modules (also through lazy pages) fail; module boundaries are part of lint

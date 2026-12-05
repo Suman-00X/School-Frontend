@@ -5,15 +5,44 @@ import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useCapacityOverride } from "@/common/components/capacity-override";
 import { useApiMutation } from "@/common/hooks";
-import { Badge, Button, DescriptionList, Drawer, Field, RadioGroup, StatusBadge, TextInput, Textarea, useConfirm, useToast } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  DescriptionList,
+  Drawer,
+  Field,
+  RadioGroup,
+  StatusBadge,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast
+} from "@/common/ui";
 import { SectionSelect } from "../../shared/components/SectionSelect";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
-import { ADMISSION_TYPES, admissionLabel, ENROLLMENTS_PATH, studentLabel, updateEnrollment, type AdmissionType, type Enrollment, type EnrollmentChanges } from "../api/enrollments";
+import {
+  ADMISSION_TYPES,
+  admissionLabel,
+  ENROLLMENTS_PATH,
+  studentLabel,
+  updateEnrollment,
+  type AdmissionType,
+  type Enrollment,
+  type EnrollmentChanges
+} from "../api/enrollments";
 
 /* AC-12 roster row: view the enrollment, edit it (move section within the year, roll number,
    admission type, note), mark the student as left, or promote them. Mount it when opened. */
-export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollment: Enrollment; onClose: () => void; onPromote: () => void }) {
+export function EnrollmentDrawer({
+  enrollment,
+  onClose,
+  onPromote
+}: {
+  enrollment: Enrollment;
+  onClose: () => void;
+  onPromote: () => void;
+}) {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
@@ -44,7 +73,8 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
 
   const onError = (err: unknown) => {
     /* The server names the clash: "Roll number 6A-012 is already used in Class 6-A, by …" */
-    if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message))) setErrors({ rollNumber: err.message });
+    if (isApiError(err) && err.status === 409 && (err.fieldErrors().rollNumber || /roll ?number/i.test(err.message)))
+      setErrors({ rollNumber: err.message });
     else if (isApiError(err) && err.isValidation) {
       setErrors(err.fieldErrors());
       setFormError("Please correct the highlighted fields.");
@@ -119,7 +149,10 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
           columns={1}
           items={[
             { label: "Section", value: where },
-            { label: "Roll number", value: enrollment.rollNumber && <span className="mono">{enrollment.rollNumber}</span> },
+            {
+              label: "Roll number",
+              value: enrollment.rollNumber && <span className="mono">{enrollment.rollNumber}</span>
+            },
             { label: "Student code", value: <span className="mono">{enrollment.student.studentCode}</span> },
             { label: "Admission number", value: enrollment.student.admissionNumber },
             { label: "Joined as", value: admissionLabel(enrollment.admissionType) },
@@ -174,9 +207,21 @@ export function EnrollmentDrawer({ enrollment, onClose, onPromote }: { enrollmen
           }}
         />
         <Field label="Joined as" error={errors.admissionType}>
-          <RadioGroup aria-label="Admission type" options={ADMISSION_TYPES} value={admissionType} onChange={setAdmissionType} />
+          <RadioGroup
+            aria-label="Admission type"
+            options={ADMISSION_TYPES}
+            value={admissionType}
+            onChange={setAdmissionType}
+          />
         </Field>
-        <Textarea label="Note" rows={2} maxLength={1000} value={description} error={errors.description} onChange={e => setDescription(e.target.value)} />
+        <Textarea
+          label="Note"
+          rows={2}
+          maxLength={1000}
+          value={description}
+          error={errors.description}
+          onChange={e => setDescription(e.target.value)}
+        />
       </form>
       {capacity.dialog}
     </Drawer>

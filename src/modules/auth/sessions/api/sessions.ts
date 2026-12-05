@@ -18,7 +18,8 @@ export const identifierOf = (typed: string): { email: string } | { username: str
 export type SchoolChoice = { id: string; name: string; code: string; role: string; logoUrl: string | null };
 export type ChooseSchool = { chooseSchool: true; schools: SchoolChoice[] };
 
-export const isChooseSchool = (r: LoginResult | ChooseSchool): r is ChooseSchool => "chooseSchool" in r && r.chooseSchool;
+export const isChooseSchool = (r: LoginResult | ChooseSchool): r is ChooseSchool =>
+  "chooseSchool" in r && r.chooseSchool;
 
 /* A signed-in device (GET /auth/sessions) */
 export type DeviceSession = {
@@ -53,9 +54,11 @@ export type AccountChoice = {
 };
 export type ChooseAccount = { chooseAccount: true; accounts: AccountChoice[] };
 
-export const isChooseAccount = (r: LoginResult | ChooseAccount): r is ChooseAccount => "chooseAccount" in r && r.chooseAccount;
+export const isChooseAccount = (r: LoginResult | ChooseAccount): r is ChooseAccount =>
+  "chooseAccount" in r && r.chooseAccount;
 
-export const requestOtp = (phone: ApiBody<"/auth/otp-requests", "post">["phone"]) => api.post<OtpRequested>("/auth/otp-requests", { phone }, { auth: false });
+export const requestOtp = (phone: ApiBody<"/auth/otp-requests", "post">["phone"]) =>
+  api.post<OtpRequested>("/auth/otp-requests", { phone }, { auth: false });
 
 /* After a "choose an account" answer, the same phone and code again with the account picked */
 export const verifyOtp = (body: ApiBody<"/auth/otp-sessions", "post">) =>
@@ -64,7 +67,10 @@ export const verifyOtp = (body: ApiBody<"/auth/otp-sessions", "post">) =>
 /* An Indian mobile number as people write it (+91, 0, spaces, dashes): 10 digits starting 6-9.
    The server checks the same; this only keeps an obvious typo from costing a request. */
 export const looksLikeIndianMobile = (typed: string) => {
-  const digits = typed.replace(/[\s()-]/g, "").replace(/^\+?91(?=\d{10}$)/, "").replace(/^0(?=\d{10}$)/, "");
+  const digits = typed
+    .replace(/[\s()-]/g, "")
+    .replace(/^\+?91(?=\d{10}$)/, "")
+    .replace(/^0(?=\d{10}$)/, "");
   return /^[6-9]\d{9}$/.test(digits);
 };
 

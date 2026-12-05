@@ -30,7 +30,12 @@ export function MyTicketsList({
   emptyAction?: ReactNode;
 }) {
   const { params, setParams, setPage } = useListParams({ status: "", q: "" });
-  const list = useApiList<RaiserTicket>(rapi.ticketsPath, { status: params.status || undefined, q: params.q || undefined, page: params.page, limit: params.limit });
+  const list = useApiList<RaiserTicket>(rapi.ticketsPath, {
+    status: params.status || undefined,
+    q: params.q || undefined,
+    page: params.page,
+    limit: params.limit
+  });
   const filtered = !!params.status || !!params.q;
   const [search, setSearch] = useState(params.q);
   const debounced = useDebounce(search.trim());
@@ -55,7 +60,17 @@ export function MyTicketsList({
         </span>
       )
     },
-    ...(showStudent ? [{ key: "about", header: "About", render: (t: RaiserTicket) => <span className="nowrap">{studentLabel(t.student) || <span className="muted">—</span>}</span> }] : []),
+    ...(showStudent
+      ? [
+          {
+            key: "about",
+            header: "About",
+            render: (t: RaiserTicket) => (
+              <span className="nowrap">{studentLabel(t.student) || <span className="muted">—</span>}</span>
+            )
+          }
+        ]
+      : []),
     {
       key: "status",
       header: "Status",
@@ -66,9 +81,34 @@ export function MyTicketsList({
         </span>
       )
     },
-    { key: "with", header: "With", render: t => <span className="nowrap">{personName(t.assignee) || <span className="muted">Not picked up yet</span>}</span> },
-    { key: "updated", header: "Last update", render: t => <span className="nowrap" title={formatDate(t.lastActivityAt)}>{relativeTime(t.lastActivityAt)}</span> },
-    { key: "rating", header: "Your rating", render: t => (t.rating ? <Stars value={t.rating} /> : t.canRate ? <Badge tone="info">Rate it</Badge> : <span className="muted">—</span>) }
+    {
+      key: "with",
+      header: "With",
+      render: t => (
+        <span className="nowrap">{personName(t.assignee) || <span className="muted">Not picked up yet</span>}</span>
+      )
+    },
+    {
+      key: "updated",
+      header: "Last update",
+      render: t => (
+        <span className="nowrap" title={formatDate(t.lastActivityAt)}>
+          {relativeTime(t.lastActivityAt)}
+        </span>
+      )
+    },
+    {
+      key: "rating",
+      header: "Your rating",
+      render: t =>
+        t.rating ? (
+          <Stars value={t.rating} />
+        ) : t.canRate ? (
+          <Badge tone="info">Rate it</Badge>
+        ) : (
+          <span className="muted">—</span>
+        )
+    }
   ];
 
   return (
@@ -76,7 +116,12 @@ export function MyTicketsList({
       <div className="row-between" style={{ padding: "0 14px", flexWrap: "nowrap", gap: 12 }}>
         <Tabs tabs={TABS} value={params.status} onChange={id => setParams({ status: id })} />
         <div style={{ width: 260, flexShrink: 0 }}>
-          <SearchInput placeholder="Number or subject" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search your tickets" />
+          <SearchInput
+            placeholder="Number or subject"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            aria-label="Search your tickets"
+          />
         </div>
       </div>
       <DataTable

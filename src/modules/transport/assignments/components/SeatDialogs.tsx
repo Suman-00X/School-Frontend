@@ -14,7 +14,15 @@ type ChangeValues = { routeId: string; stopId: string; direction: Direction; eff
 
 /* TR-03 "Change": a new route or stop from a date. The current seat ends the day before;
    the new one is linked to it. */
-export function ChangeSeatDialog({ assignment, onClose, onDone }: { assignment: SeatAssignment | null; onClose: () => void; onDone?: (a: SeatAssignment) => void }) {
+export function ChangeSeatDialog({
+  assignment,
+  onClose,
+  onDone
+}: {
+  assignment: SeatAssignment | null;
+  onClose: () => void;
+  onDone?: (a: SeatAssignment) => void;
+}) {
   const toast = useToast();
   const form = useForm<ChangeValues>({ routeId: "", stopId: "", direction: "BOTH", effectiveDate: "" });
   const change = useApiMutation(changeSeat, { invalidate: ["/transport"] });
@@ -37,10 +45,16 @@ export function ChangeSeatDialog({ assignment, onClose, onDone }: { assignment: 
     if (!values.routeId) errs.routeId = "Pick a route";
     if (!values.stopId) errs.stopId = "Pick a stop";
     if (!values.effectiveDate) errs.effectiveDate = "Pick the first day on the new stop";
-    else if (values.effectiveDate < a.startDate) errs.effectiveDate = `On or after ${formatDate(a.startDate)}, when this seat started`;
+    else if (values.effectiveDate < a.startDate)
+      errs.effectiveDate = `On or after ${formatDate(a.startDate)}, when this seat started`;
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
-    const body: ChangeInput & { id: string } = { id: a.id, routeId: values.routeId, stopId: values.stopId, effectiveDate: values.effectiveDate };
+    const body: ChangeInput & { id: string } = {
+      id: a.id,
+      routeId: values.routeId,
+      stopId: values.stopId,
+      effectiveDate: values.effectiveDate
+    };
     if (values.direction !== a.direction) body.direction = values.direction;
     change.mutate(body, {
       onSuccess: res => {
@@ -90,9 +104,20 @@ export function ChangeSeatDialog({ assignment, onClose, onDone }: { assignment: 
             keepRouteId={a.routeId}
           />
           <Field label="Direction">
-            <RadioGroup aria-label="Direction" options={DIRECTION_OPTIONS} value={values.direction} onChange={v => form.set("direction", v)} />
+            <RadioGroup
+              aria-label="Direction"
+              options={DIRECTION_OPTIONS}
+              value={values.direction}
+              onChange={v => form.set("direction", v)}
+            />
           </Field>
-          <TextInput label="First day on the new stop" type="date" required min={a.startDate} {...form.text("effectiveDate")} />
+          <TextInput
+            label="First day on the new stop"
+            type="date"
+            required
+            min={a.startDate}
+            {...form.text("effectiveDate")}
+          />
         </form>
       )}
     </Dialog>
@@ -116,7 +141,8 @@ export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignm
     if (!a) return;
     form.setFormError(null);
     if (!form.values.endDate) return form.setErrors({ endDate: "Pick the last day" });
-    if (form.values.endDate < a.startDate) return form.setErrors({ endDate: `On or after ${formatDate(a.startDate)}, when this seat started` });
+    if (form.values.endDate < a.startDate)
+      return form.setErrors({ endDate: `On or after ${formatDate(a.startDate)}, when this seat started` });
     end.mutate(
       { id: a.id, endDate: form.values.endDate },
       {
@@ -152,7 +178,8 @@ export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignm
       {a && (
         <form id="end-seat-form" className="stack" onSubmit={submit} noValidate>
           <p>
-            {riderName(a)} stops using {routeLabel(a.route)} ({a.stop.name}). The seat is freed for someone else straight away, even if the last day is later.
+            {riderName(a)} stops using {routeLabel(a.route)} ({a.stop.name}). The seat is freed for someone else
+            straight away, even if the last day is later.
           </p>
           <TextInput label="Last day of use" type="date" required min={a.startDate} {...form.text("endDate")} />
         </form>

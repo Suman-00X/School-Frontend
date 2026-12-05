@@ -10,7 +10,15 @@ import { useDownload } from "../hooks/useDownload";
 import { useFileNames } from "../hooks/useFileNames";
 
 /* One file's details (GET /files/:fileId adds the checksum), with Download and Delete */
-export function FileDrawer({ id, onClose, onDelete }: { id: string; onClose: () => void; onDelete: (f: StoredFile) => void }) {
+export function FileDrawer({
+  id,
+  onClose,
+  onDelete
+}: {
+  id: string;
+  onClose: () => void;
+  onDelete: (f: StoredFile) => void;
+}) {
   const { can } = useAuth();
   const q = useApiGet<StoredFile>(`${FILES_PATH}/${id}`);
   const f = q.data;

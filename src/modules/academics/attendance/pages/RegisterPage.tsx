@@ -16,12 +16,24 @@ export default function RegisterPage() {
   ];
   const [tab, setTab] = useTabParam(tabs);
   const p = policy.data;
-  const lockText = p ? (p.editWindowDays === 0 ? "the same day" : `${p.editWindowDays} day${p.editWindowDays === 1 ? "" : "s"} after their date`) : "";
+  const lockText = p
+    ? p.editWindowDays === 0
+      ? "the same day"
+      : `${p.editWindowDays} day${p.editWindowDays === 1 ? "" : "s"} after their date`
+    : "";
 
   return (
     <div className="stack">
-      <PageIntro actions={<Link to={SETUP_PATHS.attendancePolicy} className="btn btn-sm btn-ghost">Attendance policy</Link>}>
-        {p ? `The school takes attendance ${MODE_TEXT[p.mode]}. Registers lock ${lockText}.` : "Take and review a section's registers."}
+      <PageIntro
+        actions={
+          <Link to={SETUP_PATHS.attendancePolicy} className="btn btn-sm btn-ghost">
+            Attendance policy
+          </Link>
+        }
+      >
+        {p
+          ? `The school takes attendance ${MODE_TEXT[p.mode]}. Registers lock ${lockText}.`
+          : "Take and review a section's registers."}
       </PageIntro>
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {tab === "register" ? <RegisterTab /> : <SummaryTab />}

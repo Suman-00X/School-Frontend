@@ -16,4 +16,6 @@ const AADHAAR_TYPES = new Set(["IDENTITY_DOCUMENT", "ADDRESS_PROOF"]);
 export const needsAadhaarConfirmation = (type: string) => AADHAAR_TYPES.has(type);
 
 export const documentTypeLabel = (type: string | null | undefined) =>
-  type === "PHOTOGRAPH" ? "Photograph" : (DOCUMENT_TYPES.find(t => t.value === type)?.label ?? (type ? type : "Not typed"));
+  type === "PHOTOGRAPH"
+    ? "Photograph"
+    : (DOCUMENT_TYPES.find(t => t.value === type)?.label ?? (type ? type : "Not typed"));

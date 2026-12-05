@@ -2,7 +2,17 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Button, ButtonLink, FormActions, FormTabs, Page, PageHeader, TextInput, errorCount, useToast } from "@/common/ui";
+import {
+  Button,
+  ButtonLink,
+  FormActions,
+  FormTabs,
+  Page,
+  PageHeader,
+  TextInput,
+  errorCount,
+  useToast
+} from "@/common/ui";
 import {
   EMPLOYMENT_KEYS,
   EmploymentFields,
@@ -30,7 +40,13 @@ const FIELD_MAP = { ...nestedFieldMap("user", PERSON_KEYS), ...nestedFieldMap("p
 export default function NewTeacherPage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const form = useForm({ ...emptyPerson(), ...emptyEmployment(), experienceYears: "", department: "", designation: "" });
+  const form = useForm({
+    ...emptyPerson(),
+    ...emptyEmployment(),
+    experienceYears: "",
+    department: "",
+    designation: ""
+  });
   const create = useApiMutation(createTeacher, { invalidate: ["/users"] });
   /* Failed saves: FormTabs opens the first tab with errors */
   const [attempt, setAttempt] = useState(0);
@@ -85,7 +101,12 @@ export default function NewTeacherPage() {
         <FormTabs
           attempt={attempt}
           tabs={[
-            { id: "personal", label: "Personal details", errors: errorCount(form.errors, PERSON_KEYS), content: <PersonFields form={form} /> },
+            {
+              id: "personal",
+              label: "Personal details",
+              errors: errorCount(form.errors, PERSON_KEYS),
+              content: <PersonFields form={form} />
+            },
             {
               id: "employment",
               label: "Employment",
@@ -95,9 +116,26 @@ export default function NewTeacherPage() {
                 <div className="stack">
                   <EmploymentFields form={form} teacher />
                   <div className="form-grid">
-                    <TextInput label="Experience (years)" type="number" min={0} max={60} step={1} {...form.text("experienceYears")} />
-                    <TextInput label="Department" maxLength={100} placeholder="e.g. Science" {...form.text("department")} />
-                    <TextInput label="Designation" maxLength={100} placeholder="e.g. PGT Physics" {...form.text("designation")} />
+                    <TextInput
+                      label="Experience (years)"
+                      type="number"
+                      min={0}
+                      max={60}
+                      step={1}
+                      {...form.text("experienceYears")}
+                    />
+                    <TextInput
+                      label="Department"
+                      maxLength={100}
+                      placeholder="e.g. Science"
+                      {...form.text("department")}
+                    />
+                    <TextInput
+                      label="Designation"
+                      maxLength={100}
+                      placeholder="e.g. PGT Physics"
+                      {...form.text("designation")}
+                    />
                   </div>
                 </div>
               )

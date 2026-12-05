@@ -86,7 +86,9 @@ export const OPEN_TYPES: EventType[] = ["EXAM", "MEETING"];
 /* A holiday is a few days at most; a longer break is a vacation (as the API) */
 export const MAX_HOLIDAY_DAYS = 7;
 
-export const EVENT_CATEGORIES: Partial<Record<EventType, { value: EventCategory; label: string; description: string }[]>> = {
+export const EVENT_CATEGORIES: Partial<
+  Record<EventType, { value: EventCategory; label: string; description: string }[]>
+> = {
   HOLIDAY: [
     { value: "NATIONAL", label: "National holiday", description: "Independence Day, Republic Day, Gandhi Jayanti" },
     { value: "FESTIVAL", label: "Festival", description: "Diwali, Eid, Christmas, Pongal" },
@@ -119,17 +121,25 @@ export const EVENT_CATEGORIES: Partial<Record<EventType, { value: EventCategory;
 /* Meetings for staff only: no classes */
 export const STAFF_MEETINGS: EventCategory[] = ["STAFF", "MANAGEMENT"];
 
-export const categoryLabel = (t: EventType, c: EventCategory | null | undefined) => EVENT_CATEGORIES[t]?.find(o => o.value === c)?.label ?? "";
+export const categoryLabel = (t: EventType, c: EventCategory | null | undefined) =>
+  EVENT_CATEGORIES[t]?.find(o => o.value === c)?.label ?? "";
 
 export const eventTypeLabel = (t: EventType | string) => EVENT_TYPES.find(e => e.value === t)?.label ?? t;
 export const eventTone = (t: EventType): Tone => EVENT_TYPES.find(e => e.value === t)?.tone ?? "neutral";
 
 export const createEvent = (body: CalendarEventInput) => api.post<CalendarEvent>(EVENTS_PATH, body);
-export const updateEvent = ({ id, ...body }: CalendarEventPatch & { id: string }) => api.patch<CalendarEvent>(`${EVENTS_PATH}/${id}`, body);
+export const updateEvent = ({ id, ...body }: CalendarEventPatch & { id: string }) =>
+  api.patch<CalendarEvent>(`${EVENTS_PATH}/${id}`, body);
 export const deleteEvent = (id: string) => api.delete<CalendarEvent>(`${EVENTS_PATH}/${id}`);
 
 /* Events overlapping [from, to] */
-export function useEventsBetween(from: string, to: string, eventType: string, yearId: string | undefined, enabled = true) {
+export function useEventsBetween(
+  from: string,
+  to: string,
+  eventType: string,
+  yearId: string | undefined,
+  enabled = true
+) {
   return useQuery({
     queryKey: [EVENTS_PATH, { from, to, eventType, yearId, all: true }],
     enabled,
@@ -152,4 +162,5 @@ export function useWorkingDays(from: string, to: string, yearId: string | undefi
 }
 
 /* "Weekly off", "Holiday: Gandhi Jayanti" */
-export const closedReason = (c: ClosedDay) => (c.reason === "WEEKLY_OFF" ? "Weekly off" : `${eventTypeLabel(c.reason)}${c.title ? `: ${c.title}` : ""}`);
+export const closedReason = (c: ClosedDay) =>
+  c.reason === "WEEKLY_OFF" ? "Weekly off" : `${eventTypeLabel(c.reason)}${c.title ? `: ${c.title}` : ""}`;

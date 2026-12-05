@@ -38,7 +38,13 @@ export function SectionsStep({
         />
       ) : (
         <div className="form-grid">
-          <SectionSelect label={`From (${yearName})`} value={fromSection} required hint={fromHint} onChange={e => onFromSection(e.target.value)} />
+          <SectionSelect
+            label={`From (${yearName})`}
+            value={fromSection}
+            required
+            hint={fromHint}
+            onChange={e => onFromSection(e.target.value)}
+          />
           <div />
           <Select
             label="Into year"
@@ -56,7 +62,15 @@ export function SectionsStep({
             options={sectionOptions}
             value={toSection}
             disabled={!toYear}
-            placeholder={!toYear ? "Pick the year first" : sectionsLoading ? "Loading sections…" : sectionOptions.length ? "Pick the section" : "That year has no sections yet"}
+            placeholder={
+              !toYear
+                ? "Pick the year first"
+                : sectionsLoading
+                  ? "Loading sections…"
+                  : sectionOptions.length
+                    ? "Pick the section"
+                    : "That year has no sections yet"
+            }
             hint="Where everyone goes unless you say otherwise"
             onChange={e => onToSection(e.target.value)}
           />

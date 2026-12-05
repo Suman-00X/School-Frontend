@@ -4,5 +4,12 @@ import { BehaviourPage } from "./pages/lazy";
 
 /* Routes inside the signed-in app shell */
 export const routes: RouteObject[] = [
-  { path: "/academics/behaviour", element: <RequirePermission permission="academics.behaviourRemarks.read"><BehaviourPage /></RequirePermission> }
+  {
+    path: "/academics/behaviour",
+    element: (
+      <RequirePermission permission="academics.behaviourRemarks.read">
+        <BehaviourPage />
+      </RequirePermission>
+    )
+  }
 ];

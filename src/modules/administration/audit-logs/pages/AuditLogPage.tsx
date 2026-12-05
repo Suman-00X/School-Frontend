@@ -15,8 +15,7 @@ export default function AuditLogPage() {
   const [tab] = useTabParam(tabs);
 
   /* Both logs keep their filters in the URL: a new tab starts with none */
-  const switchTab = (id: string) =>
-    setSearch(id === tabs[0].id ? {} : { tab: id }, { replace: true });
+  const switchTab = (id: string) => setSearch(id === tabs[0].id ? {} : { tab: id }, { replace: true });
 
   return (
     <Page>

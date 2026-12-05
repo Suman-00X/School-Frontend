@@ -37,7 +37,15 @@ export default function InvoicesPage() {
   const { can } = useAuth();
   const { readOnly, selected: year } = useAcademicYear();
   const money = useMoney();
-  const { params, setParam, setParams, setPage } = useListParams({ status: "", kind: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "", sort: "" });
+  const { params, setParam, setParams, setPage } = useListParams({
+    status: "",
+    kind: "",
+    feeStructureId: "",
+    installmentPlanId: "",
+    overdue: "",
+    studentId: "",
+    sort: ""
+  });
   /* The filters' options are the API's values (an empty one is left out) */
   const list = useInvoices(params as InvoiceFilters);
   const structures = useStructureOptions();
@@ -62,18 +70,73 @@ export default function InvoicesPage() {
         { replace: true }
       );
   };
-  const filtered = !!(params.status || params.kind || params.feeStructureId || params.installmentPlanId || params.overdue || params.studentId);
+  const filtered = !!(
+    params.status ||
+    params.kind ||
+    params.feeStructureId ||
+    params.installmentPlanId ||
+    params.overdue ||
+    params.studentId
+  );
 
   const columns: Column<Invoice>[] = [
-    { key: "invoiceNumber", sortKey: "invoiceNumber", header: "Invoice no.", render: i => <span className="mono nowrap">{i.invoiceNumber}</span> },
+    {
+      key: "invoiceNumber",
+      sortKey: "invoiceNumber",
+      header: "Invoice no.",
+      render: i => <span className="mono nowrap">{i.invoiceNumber}</span>
+    },
     { key: "student", sortKey: "student", header: "Student", render: i => <StudentCell student={i.student} /> },
-    { key: "structure", header: "Structure", render: i => i.structure?.name ?? (i.kind && i.kind !== "STRUCTURE" ? INVOICE_KIND_LABELS[i.kind] : <span className="muted">—</span>) },
-    { key: "installment", header: "Installment", render: i => (i.installment ? `${i.installment.name}${i.plan ? ` · ${i.plan.name}` : ""}` : <span className="muted">—</span>) },
-    { key: "dueDate", sortKey: "dueDate", sortFirst: "desc", header: "Due", render: i => <span className="nowrap">{formatDate(i.dueDate)}</span> },
-    { key: "total", sortKey: "total", sortFirst: "desc", header: "Total", align: "right", render: i => <Amount value={i.total} format={money} /> },
-    { key: "amountPaid", sortKey: "amountPaid", sortFirst: "desc", header: "Paid", align: "right", render: i => <Amount value={i.amountPaid} format={money} dashZero /> },
-    { key: "balance", sortKey: "balance", sortFirst: "desc", header: "Balance", align: "right", render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero /> },
-    { key: "status", sortKey: "status", header: "Status", render: i => <InvoiceStatus status={i.status} overdue={i.isOverdue} /> }
+    {
+      key: "structure",
+      header: "Structure",
+      render: i =>
+        i.structure?.name ??
+        (i.kind && i.kind !== "STRUCTURE" ? INVOICE_KIND_LABELS[i.kind] : <span className="muted">—</span>)
+    },
+    {
+      key: "installment",
+      header: "Installment",
+      render: i =>
+        i.installment ? `${i.installment.name}${i.plan ? ` · ${i.plan.name}` : ""}` : <span className="muted">—</span>
+    },
+    {
+      key: "dueDate",
+      sortKey: "dueDate",
+      sortFirst: "desc",
+      header: "Due",
+      render: i => <span className="nowrap">{formatDate(i.dueDate)}</span>
+    },
+    {
+      key: "total",
+      sortKey: "total",
+      sortFirst: "desc",
+      header: "Total",
+      align: "right",
+      render: i => <Amount value={i.total} format={money} />
+    },
+    {
+      key: "amountPaid",
+      sortKey: "amountPaid",
+      sortFirst: "desc",
+      header: "Paid",
+      align: "right",
+      render: i => <Amount value={i.amountPaid} format={money} dashZero />
+    },
+    {
+      key: "balance",
+      sortKey: "balance",
+      sortFirst: "desc",
+      header: "Balance",
+      align: "right",
+      render: i => <Amount value={i.status === "CANCELLED" ? null : i.balance} format={money} dashZero />
+    },
+    {
+      key: "status",
+      sortKey: "status",
+      header: "Status",
+      render: i => <InvoiceStatus status={i.status} overdue={i.isOverdue} />
+    }
   ];
 
   return (
@@ -82,7 +145,11 @@ export default function InvoicesPage() {
         actions={
           canIssue && (
             <>
-              <Button icon={<ArrowRightLeft />} onClick={() => setCarrying(true)} title="Year end: unpaid dues of one year into the next">
+              <Button
+                icon={<ArrowRightLeft />}
+                onClick={() => setCarrying(true)}
+                title="Year end: unpaid dues of one year into the next"
+              >
                 Carry dues forward
               </Button>
               <Button icon={<SquarePlus />} onClick={() => setCharging(true)}>
@@ -95,7 +162,8 @@ export default function InvoicesPage() {
           )
         }
       >
-        Fee invoices of {year?.yearName ?? "the selected year"}, newest due date first. Open one to see its lines, payments and late fee.
+        Fee invoices of {year?.yearName ?? "the selected year"}, newest due date first. Open one to see its lines,
+        payments and late fee.
       </PageIntro>
       <Card flush>
         <div className="filter-bar">
@@ -144,7 +212,11 @@ export default function InvoicesPage() {
           )}
           <Field label="Show">
             <div style={{ height: 32, display: "flex", alignItems: "center" }}>
-              <Switch label="Overdue only" checked={params.overdue === "true"} onChange={on => setParam("overdue", on ? "true" : "")} />
+              <Switch
+                label="Overdue only"
+                checked={params.overdue === "true"}
+                onChange={on => setParam("overdue", on ? "true" : "")}
+              />
             </div>
           </Field>
         </div>
@@ -168,7 +240,14 @@ export default function InvoicesPage() {
                 actions={
                   <Button
                     onClick={() =>
-                      setParams({ status: "", kind: "", feeStructureId: "", installmentPlanId: "", overdue: "", studentId: "" })
+                      setParams({
+                        status: "",
+                        kind: "",
+                        feeStructureId: "",
+                        installmentPlanId: "",
+                        overdue: "",
+                        studentId: ""
+                      })
                     }
                   >
                     Clear filters
@@ -192,7 +271,9 @@ export default function InvoicesPage() {
           }
         />
       </Card>
-      {canIssue && (generating || !!generateFor) && <GenerateInvoicesDialog structureId={generateFor ?? undefined} onClose={closeWizard} />}
+      {canIssue && (generating || !!generateFor) && (
+        <GenerateInvoicesDialog structureId={generateFor ?? undefined} onClose={closeWizard} />
+      )}
       {canIssue && charging && <ChargeStudentsDialog onClose={() => setCharging(false)} />}
       {canIssue && carrying && <CarryForwardDialog onClose={() => setCarrying(false)} />}
     </Page>

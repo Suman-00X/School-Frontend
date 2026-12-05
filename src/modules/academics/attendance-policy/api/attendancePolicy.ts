@@ -31,12 +31,23 @@ export type AttendancePolicy = {
 export type AttendancePolicyChanges = Omit<ApiBody<"/academics/attendance/policy", "patch">, "classModes">;
 export const ATTENDANCE_POLICY_PATH = "/academics/attendance/policy";
 
-export const updateAttendancePolicy = (body: AttendancePolicyChanges) => api.patch<AttendancePolicy>(ATTENDANCE_POLICY_PATH, body);
+export const updateAttendancePolicy = (body: AttendancePolicyChanges) =>
+  api.patch<AttendancePolicy>(ATTENDANCE_POLICY_PATH, body);
 
 export const MODES: { value: AttendanceMode; label: string; description: string; sentence: string }[] = [
   { value: "DAILY", label: "Once a day", description: "One register a day", sentence: "takes attendance once a day" },
-  { value: "TWO_SESSIONS", label: "Forenoon and afternoon", description: "Two registers a day; each is half a day", sentence: "takes attendance in the forenoon and the afternoon" },
-  { value: "PERIOD_WISE", label: "Every period", description: "One register per timetabled period", sentence: "takes attendance by period" }
+  {
+    value: "TWO_SESSIONS",
+    label: "Forenoon and afternoon",
+    description: "Two registers a day; each is half a day",
+    sentence: "takes attendance in the forenoon and the afternoon"
+  },
+  {
+    value: "PERIOD_WISE",
+    label: "Every period",
+    description: "One register per timetabled period",
+    sentence: "takes attendance by period"
+  }
 ];
 
 export const modeLabel = (m: AttendanceMode) => MODES.find(x => x.value === m)?.label ?? m;
@@ -44,6 +55,7 @@ export const modeLabel = (m: AttendanceMode) => MODES.find(x => x.value === m)?.
 /* The mode on a day, from today's mode and the scheduled changes */
 export const modeOn = (policy: Pick<AttendancePolicy, "mode" | "scheduled">, date: string) => {
   let mode = policy.mode;
-  for (const s of [...policy.scheduled].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))) if (s.effectiveFrom <= date) mode = s.mode;
+  for (const s of [...policy.scheduled].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom)))
+    if (s.effectiveFrom <= date) mode = s.mode;
   return mode;
 };

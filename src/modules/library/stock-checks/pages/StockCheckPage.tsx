@@ -7,7 +7,22 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Field, Page, StatTile, StatTiles, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  Field,
+  Page,
+  StatTile,
+  StatTiles,
+  useConfirm,
+  useTabParam,
+  useToast,
+  type TabItem
+} from "@/common/ui";
 import { formatDate, formatDateTime, plural } from "@/common/utils/format";
 import type { MissingCopy, ScanOutcome, StockCheckSummary, UnexpectedScan } from "../../shared/api/types";
 import { CopyStatusBadge, ScanInput } from "../../shared/components/LibraryBits";
@@ -47,7 +62,17 @@ export default function StockCheckPage() {
       back="/library/stock-checks"
       backLabel="Back to stock checks"
       title={
-        <span style={{ display: "inline-block", width: "min(260px, 40vw)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }} title={c?.title}>
+        <span
+          style={{
+            display: "inline-block",
+            width: "min(260px, 40vw)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            verticalAlign: "bottom"
+          }}
+          title={c?.title}
+        >
           {c?.title ?? "Stock check"}
         </span>
       }
@@ -70,25 +95,67 @@ export default function StockCheckPage() {
       {header}
       <div className="row-between" style={{ minHeight: 34 }}>
         <span className="row muted" style={{ gap: 8 }}>
-          {c && (c.status === "OPEN" ? <Badge tone="info" dot>Open</Badge> : <Badge dot>Closed {formatDate(c.closedOn)}</Badge>)}
+          {c &&
+            (c.status === "OPEN" ? (
+              <Badge tone="info" dot>
+                Open
+              </Badge>
+            ) : (
+              <Badge dot>Closed {formatDate(c.closedOn)}</Badge>
+            ))}
           {c && `Started ${formatDate(c.startedOn)}${c.notes ? ` · ${c.notes}` : ""}`}
         </span>
       </div>
       <StatTiles>
         <StatTile label="Expected" value={shown?.expected} loading={!shown} hint="On the shelf, held or damaged" />
-        <StatTile label="Found" value={shown?.found} loading={!shown} hint={shown && shown.expected ? `${Math.round((shown.found / shown.expected) * 100)}% of expected` : " "} />
-        <StatTile label="Missing" value={shown?.missing} loading={!shown} hint={isOpen ? "Not scanned yet" : "Marked missing"} hintTone={shown?.missing ? "bad" : undefined} />
-        <StatTile label="Unexpected" value={shown?.unexpected} loading={!shown} hint="Should be elsewhere" hintTone={shown?.unexpected ? "warn" : undefined} />
-        <StatTile label="Unknown" value={shown?.unknown} loading={!shown} hint="No copy has the code" hintTone={shown?.unknown ? "warn" : undefined} />
+        <StatTile
+          label="Found"
+          value={shown?.found}
+          loading={!shown}
+          hint={shown && shown.expected ? `${Math.round((shown.found / shown.expected) * 100)}% of expected` : " "}
+        />
+        <StatTile
+          label="Missing"
+          value={shown?.missing}
+          loading={!shown}
+          hint={isOpen ? "Not scanned yet" : "Marked missing"}
+          hintTone={shown?.missing ? "bad" : undefined}
+        />
+        <StatTile
+          label="Unexpected"
+          value={shown?.unexpected}
+          loading={!shown}
+          hint="Should be elsewhere"
+          hintTone={shown?.unexpected ? "warn" : undefined}
+        />
+        <StatTile
+          label="Unknown"
+          value={shown?.unknown}
+          loading={!shown}
+          hint="No copy has the code"
+          hintTone={shown?.unknown ? "warn" : undefined}
+        />
       </StatTiles>
-      {c && tab === "scan" && canScan && <ScanPanel checkId={c.id} title={c.title} summary={shown} onSummary={setSummary} />}
+      {c && tab === "scan" && canScan && (
+        <ScanPanel checkId={c.id} title={c.title} summary={shown} onSummary={setSummary} />
+      )}
       {tab === "missing" && <MissingTab checkId={stockCheckId} isOpen={!!isOpen} />}
       {tab === "unexpected" && <UnexpectedTab checkId={stockCheckId} />}
     </Page>
   );
 }
 
-function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; title: string; summary?: StockCheckSummary; onSummary: (s: StockCheckSummary) => void }) {
+function ScanPanel({
+  checkId,
+  title,
+  summary,
+  onSummary
+}: {
+  checkId: string;
+  title: string;
+  summary?: StockCheckSummary;
+  onSummary: (s: StockCheckSummary) => void;
+}) {
   const toast = useToast();
   const confirm = useConfirm();
   const qc = useQueryClient();
@@ -105,7 +172,10 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
   /* pendingRef is the queue's source of truth: every change sets it and `pending` together */
 
   const refreshLists = useCallback(() => {
-    void qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(`${STOCK_CHECKS_PATH}/${checkId}/`) });
+    void qc.invalidateQueries({
+      predicate: q =>
+        typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(`${STOCK_CHECKS_PATH}/${checkId}/`)
+    });
   }, [qc, checkId]);
 
   const flush = useCallback(async () => {
@@ -122,7 +192,9 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
       setLog(lines => {
         const out = [...lines];
         const queue = [...res.data.results];
-        for (let i = out.length - 1; i >= 0 && queue.length; i--) if (!out[i].outcome && !out[i].error && out[i].code === queue[0].code) out[i] = { ...out[i], outcome: queue.shift() };
+        for (let i = out.length - 1; i >= 0 && queue.length; i--)
+          if (!out[i].outcome && !out[i].error && out[i].code === queue[0].code)
+            out[i] = { ...out[i], outcome: queue.shift() };
         return out;
       });
       refreshLists();
@@ -193,7 +265,12 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
     >
       <div className="stack">
         <div className="row" style={{ gap: 10, alignItems: "flex-start", flexWrap: "nowrap" }}>
-          <Field label="Scan or type" error={inputError} hint="Accession number or barcode; Enter after each" className="desk-scan lib-grow">
+          <Field
+            label="Scan or type"
+            error={inputError}
+            hint="Accession number or barcode; Enter after each"
+            className="desk-scan lib-grow"
+          >
             <ScanInput
               ref={inputRef}
               value={code}
@@ -207,7 +284,13 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
               onScan={add}
             />
           </Field>
-          <Button icon={<Send />} onClick={() => void flush()} loading={sending} disabled={!pending.length} style={{ marginTop: 22 }}>
+          <Button
+            icon={<Send />}
+            onClick={() => void flush()}
+            loading={sending}
+            disabled={!pending.length}
+            style={{ marginTop: 22 }}
+          >
             Send {pending.length || ""}
           </Button>
         </div>
@@ -220,17 +303,35 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
                 <li key={l.key} className={tone ? `is-${tone}` : undefined}>
                   <span className="mono small">{l.code.toUpperCase()}</span>
                   <span className="lib-log-text">
-                    {l.error ?? (!o ? <span className="muted">Waiting to send…</span> : o.title ? `${o.title}${o.accessionNumber && o.accessionNumber !== l.code.toUpperCase() ? ` (${o.accessionNumber})` : ""}` : "No copy has this code")}
+                    {l.error ??
+                      (!o ? (
+                        <span className="muted">Waiting to send…</span>
+                      ) : o.title ? (
+                        `${o.title}${o.accessionNumber && o.accessionNumber !== l.code.toUpperCase() ? ` (${o.accessionNumber})` : ""}`
+                      ) : (
+                        "No copy has this code"
+                      ))}
                   </span>
                   <span className="small nowrap">
-                    {o && (o.repeated ? <Badge>Scanned before</Badge> : <Badge tone={SCAN_RESULT_TONES[o.result]}>{o.result === "UNEXPECTED" && o.copyStatus ? `${SCAN_RESULT_LABELS.UNEXPECTED}: ${o.copyStatus.toLowerCase().replace("_", " ")}` : SCAN_RESULT_LABELS[o.result]}</Badge>)}
+                    {o &&
+                      (o.repeated ? (
+                        <Badge>Scanned before</Badge>
+                      ) : (
+                        <Badge tone={SCAN_RESULT_TONES[o.result]}>
+                          {o.result === "UNEXPECTED" && o.copyStatus
+                            ? `${SCAN_RESULT_LABELS.UNEXPECTED}: ${o.copyStatus.toLowerCase().replace("_", " ")}`
+                            : SCAN_RESULT_LABELS[o.result]}
+                        </Badge>
+                      ))}
                   </span>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="muted small">Each scan shows here: found in green, should be elsewhere in amber, unknown in red, repeated in grey.</p>
+          <p className="muted small">
+            Each scan shows here: found in green, should be elsewhere in amber, unknown in red, repeated in grey.
+          </p>
         )}
       </div>
     </Card>
@@ -239,9 +340,16 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
 
 function MissingTab({ checkId, isOpen }: { checkId: string; isOpen: boolean }) {
   const { params, setPage } = useListParams({});
-  const list = useApiList<MissingCopy>(`${STOCK_CHECKS_PATH}/${checkId}/missing`, { page: params.page, limit: params.limit });
+  const list = useApiList<MissingCopy>(`${STOCK_CHECKS_PATH}/${checkId}/missing`, {
+    page: params.page,
+    limit: params.limit
+  });
   return (
-    <Card flush title="Missing" subtitle={isOpen ? "Expected on the shelf but not scanned yet, in shelf order" : "Copies marked missing"}>
+    <Card
+      flush
+      title="Missing"
+      subtitle={isOpen ? "Expected on the shelf but not scanned yet, in shelf order" : "Copies marked missing"}
+    >
       <DataTable
         rows={list.rows}
         rowKey={c => c.id}
@@ -254,7 +362,11 @@ function MissingTab({ checkId, isOpen }: { checkId: string; isOpen: boolean }) {
         columns={[
           { key: "accessionNumber", header: "Copy", render: c => <span className="mono">{c.accessionNumber}</span> },
           { key: "title", header: "Title", render: c => c.title ?? c.book?.title ?? "—" },
-          { key: "shelf", header: "Shelf", render: c => c.shelfLocation ?? c.book?.shelfLocation ?? <span className="muted">—</span> },
+          {
+            key: "shelf",
+            header: "Shelf",
+            render: c => c.shelfLocation ?? c.book?.shelfLocation ?? <span className="muted">—</span>
+          },
           { key: "status", header: "Status", render: c => <CopyStatusBadge status={c.status} /> }
         ]}
       />
@@ -264,9 +376,16 @@ function MissingTab({ checkId, isOpen }: { checkId: string; isOpen: boolean }) {
 
 function UnexpectedTab({ checkId }: { checkId: string }) {
   const { params, setPage } = useListParams({});
-  const list = useApiList<UnexpectedScan>(`${STOCK_CHECKS_PATH}/${checkId}/unexpected`, { page: params.page, limit: params.limit });
+  const list = useApiList<UnexpectedScan>(`${STOCK_CHECKS_PATH}/${checkId}/unexpected`, {
+    page: params.page,
+    limit: params.limit
+  });
   return (
-    <Card flush title="Unexpected" subtitle="Scanned copies whose record says they are elsewhere, and codes no copy has">
+    <Card
+      flush
+      title="Unexpected"
+      subtitle="Scanned copies whose record says they are elsewhere, and codes no copy has"
+    >
       <DataTable
         rows={list.rows}
         rowKey={s => s.id}
@@ -278,11 +397,28 @@ function UnexpectedTab({ checkId }: { checkId: string }) {
         empty={<EmptyState title="Nothing out of place" />}
         columns={[
           { key: "code", header: "Scanned", render: s => <span className="mono">{s.code}</span> },
-          { key: "result", header: "Result", render: s => <Badge tone={SCAN_RESULT_TONES[s.result]}>{SCAN_RESULT_LABELS[s.result]}</Badge> },
-          { key: "copyStatus", header: "Record says", render: s => (s.copyStatus ? <CopyStatusBadge status={s.copyStatus} /> : <span className="muted">—</span>) },
-          { key: "copy", header: "Copy", render: s => (s.copy ? <span className="mono">{s.copy.accessionNumber}</span> : <span className="muted">—</span>) },
+          {
+            key: "result",
+            header: "Result",
+            render: s => <Badge tone={SCAN_RESULT_TONES[s.result]}>{SCAN_RESULT_LABELS[s.result]}</Badge>
+          },
+          {
+            key: "copyStatus",
+            header: "Record says",
+            render: s => (s.copyStatus ? <CopyStatusBadge status={s.copyStatus} /> : <span className="muted">—</span>)
+          },
+          {
+            key: "copy",
+            header: "Copy",
+            render: s =>
+              s.copy ? <span className="mono">{s.copy.accessionNumber}</span> : <span className="muted">—</span>
+          },
           { key: "title", header: "Title", render: s => s.copy?.book?.title ?? <span className="muted">—</span> },
-          { key: "scannedAt", header: "When", render: s => <span className="nowrap">{formatDateTime(s.scannedAt ?? s.createdAt)}</span> }
+          {
+            key: "scannedAt",
+            header: "When",
+            render: s => <span className="nowrap">{formatDateTime(s.scannedAt ?? s.createdAt)}</span>
+          }
         ]}
       />
     </Card>

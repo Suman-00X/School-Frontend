@@ -45,7 +45,11 @@ export default function HelpdeskPage() {
         rapi={rapi}
         open={raising}
         onClose={() => setRaising(false)}
-        students={parent ? students.map(s => ({ value: s.id, label: studentFullName(s), description: s.current?.section })) : null}
+        students={
+          parent
+            ? students.map(s => ({ value: s.id, label: studentFullName(s), description: s.current?.section }))
+            : null
+        }
         defaultStudentId={parent ? student.id : undefined}
         onRaised={t => navigate(`${base}/${t.id}`)}
       />

@@ -19,14 +19,20 @@ export type ExamRuleValues = {
 };
 
 let seq = 0;
-export const sittingRow = (s: { name: string; startTime: string; endTime: string }): SittingRow => ({ key: `s${++seq}`, ...s });
+export const sittingRow = (s: { name: string; startTime: string; endTime: string }): SittingRow => ({
+  key: `s${++seq}`,
+  ...s
+});
 
 export const isScheduled = (p: ExamPaper) => !!(p.examDate && p.startTime && p.endTime);
 
 export const valuesFor = (exam: Exam, request?: ExamRequest): ExamRuleValues => ({
   startDate: request?.startDate ?? exam.startDate ?? "",
   endDate: request?.endDate ?? exam.endDate ?? "",
-  sessions: (request?.sessions?.length ? request.sessions : [{ name: "Morning", startTime: "09:30", endTime: "12:30" }]).map(sittingRow),
+  sessions: (request?.sessions?.length
+    ? request.sessions
+    : [{ name: "Morning", startTime: "09:30", endTime: "12:30" }]
+  ).map(sittingRow),
   maxPapersPerDay: String(request?.maxPapersPerDay ?? 1),
   minGapDays: String(request?.minGapDays ?? 0),
   align: request?.align ?? "CLASS",
@@ -39,7 +45,8 @@ export const valuesFor = (exam: Exam, request?: ExamRequest): ExamRuleValues => 
 /* The field errors of the rules (a sitting's fields are keyed sessions.<row key>.<field>) */
 export const validateExamRules = (exam: Exam, values: ExamRuleValues): Record<string, string> => {
   const e: Record<string, string> = {};
-  if (!values.startDate) e.startDate = exam.startDate ? "Pick the first day" : "The exam has no dates: pick the first day";
+  if (!values.startDate)
+    e.startDate = exam.startDate ? "Pick the first day" : "The exam has no dates: pick the first day";
   if (!values.endDate) e.endDate = exam.endDate ? "Pick the last day" : "The exam has no dates: pick the last day";
   if (values.startDate && values.endDate && values.endDate < values.startDate) e.endDate = "On or after the first day";
   values.sessions.forEach((s, i) => {
@@ -48,7 +55,8 @@ export const validateExamRules = (exam: Exam, values: ExamRuleValues): Record<st
     if (!s.endTime) e[`sessions.${s.key}.endTime`] = "Pick the end";
     else if (s.startTime && s.endTime <= s.startTime) e[`sessions.${s.key}.endTime`] = "After the start";
     const before = values.sessions[i - 1];
-    if (before?.endTime && s.startTime && s.startTime < before.endTime) e[`sessions.${s.key}.startTime`] = `After ${before.name || "the sitting before"} ends`;
+    if (before?.endTime && s.startTime && s.startTime < before.endTime)
+      e[`sessions.${s.key}.startTime`] = `After ${before.name || "the sitting before"} ends`;
   });
   return e;
 };

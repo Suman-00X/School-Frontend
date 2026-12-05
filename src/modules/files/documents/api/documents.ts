@@ -43,7 +43,12 @@ export const FILE_RULES: Record<FileCategory, { accept: string; maxBytes: number
     maxBytes: 10 * 1024 * 1024,
     hint: "PDF, Word, Excel, PowerPoint, text, CSV or an image, up to 10 MB"
   },
-  PHOTO: { label: "Photo", accept: "image/jpeg,image/png,image/webp", maxBytes: 5 * 1024 * 1024, hint: "JPEG, PNG or WebP, up to 5 MB" }
+  PHOTO: {
+    label: "Photo",
+    accept: "image/jpeg,image/png,image/webp",
+    maxBytes: 5 * 1024 * 1024,
+    hint: "JPEG, PNG or WebP, up to 5 MB"
+  }
 };
 
 /* What each tab needs, beyond files.documents.read (which reaches the page and the general files) */
@@ -83,21 +88,39 @@ export const uploadFile = (input: {
 export const deleteFile = (id: string) => api.delete<null>(`${FILES_PATH}/${id}`);
 
 /* A signed link valid for 5 minutes; needs no token. Never cache it. */
-export const downloadUrl = (id: string) => api.get<{ url: string; fileName: string; contentType: string; expiresAt: string }>(`${FILES_PATH}/${id}/download-url`);
+export const downloadUrl = (id: string) =>
+  api.get<{ url: string; fileName: string; contentType: string; expiresAt: string }>(
+    `${FILES_PATH}/${id}/download-url`
+  );
 
-type StaffRow = { id: string; userId: string; employeeCode: string; designation: string | null; user: { id: string; firstName: string; lastName: string; email: string; role: string } };
+type StaffRow = {
+  id: string;
+  userId: string;
+  employeeCode: string;
+  designation: string | null;
+  user: { id: string; firstName: string; lastName: string; email: string; role: string };
+};
 
 /* Staff records the person may list (ADMIN, PRINCIPAL) for the owner picker: searched on the
    server as the person types (20 matches), with the chosen one fetched by id */
 export function useStaffSearch(chosen: string) {
   const { can } = useAuth();
   const allowed = can("users.staff.read");
-  const s = useServerSearch<StaffRow>("/users/staff", { chosen: [chosen], enabled: allowed, query: { sort: "name" }, idOf: r => r.id });
+  const s = useServerSearch<StaffRow>("/users/staff", {
+    chosen: [chosen],
+    enabled: allowed,
+    query: { sort: "name" },
+    idOf: r => r.id
+  });
   const options = useMemo(() => {
     const seen = new Set<string>();
     return [...s.chosen, ...s.matches]
       .filter(r => !seen.has(r.id) && !!seen.add(r.id))
-      .map(r => ({ value: r.id, label: fullName(r.user), description: [r.employeeCode, r.designation].filter(Boolean).join(" · ") }));
+      .map(r => ({
+        value: r.id,
+        label: fullName(r.user),
+        description: [r.employeeCode, r.designation].filter(Boolean).join(" · ")
+      }));
   }, [s.chosen, s.matches]);
   return { allowed, options, onSearch: s.setSearch, isLoading: s.isLoading };
 }

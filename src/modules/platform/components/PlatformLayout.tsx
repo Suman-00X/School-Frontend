@@ -52,8 +52,22 @@ export function PlatformLayout() {
               <span>{me.data.name}</span>
               <span className="platform-user-email">System admin · {me.data.email}</span>
             </span>
-            <Button variant="ghost" size="sm" icon={<ShieldCheck size={15} />} onClick={() => navigate("/adminConsole/security")} aria-label="Sign-in security" title="Sign-in security" />
-            <Button variant="ghost" size="sm" icon={<LogOut size={15} />} onClick={() => void signOut()} aria-label="Sign out" title="Sign out" />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<ShieldCheck size={15} />}
+              onClick={() => navigate("/adminConsole/security")}
+              aria-label="Sign-in security"
+              title="Sign-in security"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<LogOut size={15} />}
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              title="Sign out"
+            />
           </div>
         )}
       </header>

@@ -54,7 +54,10 @@ export function useAllAccounts(enabled = true) {
     queryKey: [`${LEDGER_PATH}/accounts`, { all: true }],
     enabled,
     staleTime: 60_000,
-    queryFn: async () => (await fetchAll<LedgerAccount>(`${LEDGER_PATH}/accounts`, {}, { maxPages: 10 })).sort((a, b) => a.code.localeCompare(b.code))
+    queryFn: async () =>
+      (await fetchAll<LedgerAccount>(`${LEDGER_PATH}/accounts`, {}, { maxPages: 10 })).sort((a, b) =>
+        a.code.localeCompare(b.code)
+      )
   });
   return { ...q, accounts: q.data ?? [] };
 }
@@ -72,17 +75,20 @@ export function useAccountOptions({ manualOnly = false }: { manualOnly?: boolean
   return { options, byId, isLoading };
 }
 
-export const useAccount = (accountId: string | null) => useApiGet<LedgerAccount>(accountId ? `${LEDGER_PATH}/accounts/${accountId}` : null);
+export const useAccount = (accountId: string | null) =>
+  useApiGet<LedgerAccount>(accountId ? `${LEDGER_PATH}/accounts/${accountId}` : null);
 
 export type AccountInput = ApiBody<"/finance/ledger/accounts", "post">;
 /* Only the name and description change */
 export type AccountChanges = ApiBody<"/finance/ledger/accounts/{accountId}", "patch">;
 
 export const createAccount = (body: AccountInput) => api.post<LedgerAccount>(`${LEDGER_PATH}/accounts`, body);
-export const updateAccount = ({ id, ...body }: AccountChanges & { id: string }) => api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${id}`, body);
+export const updateAccount = ({ id, ...body }: AccountChanges & { id: string }) =>
+  api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${id}`, body);
 export const removeAccount = (id: string) => api.delete<null>(`${LEDGER_PATH}/accounts/${id}`);
 
-export const useLedgerMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) => useApiMutation(fn, { invalidate: [LEDGER_PATH] });
+export const useLedgerMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) =>
+  useApiMutation(fn, { invalidate: [LEDGER_PATH] });
 
 /* ---- account ledger ---- */
 
@@ -103,7 +109,14 @@ export type LedgerLine = {
 };
 
 export type LedgerMeta = ListMeta & {
-  account: { accountId: string; code: string; name: string; accountType: AccountType; isContra: boolean; normalBalance: "DEBIT" | "CREDIT" };
+  account: {
+    accountId: string;
+    code: string;
+    name: string;
+    accountType: AccountType;
+    isContra: boolean;
+    normalBalance: "DEBIT" | "CREDIT";
+  };
   from: string | null;
   to: string;
   openingBalance: number;
@@ -173,9 +186,11 @@ export type JournalEntry = {
 
 export type JournalFilters = ApiQuery<"/finance/ledger/journal-entries">;
 
-export const useJournal = (filters: JournalFilters, opts: { enabled?: boolean } = {}) => useApiList<JournalEntry>(`${LEDGER_PATH}/journal-entries`, filters as Query, opts);
+export const useJournal = (filters: JournalFilters, opts: { enabled?: boolean } = {}) =>
+  useApiList<JournalEntry>(`${LEDGER_PATH}/journal-entries`, filters as Query, opts);
 
-export const useJournalEntry = (entryId: string | null) => useApiGet<JournalEntry>(entryId ? `${LEDGER_PATH}/journal-entries/${entryId}` : null);
+export const useJournalEntry = (entryId: string | null) =>
+  useApiGet<JournalEntry>(entryId ? `${LEDGER_PATH}/journal-entries/${entryId}` : null);
 
 export type ManualEntryInput = ApiBody<"/finance/ledger/journal-entries", "post">;
 type ReversalInput = ApiBody<"/finance/ledger/journal-entries/{entryId}/reversal", "post">;
@@ -189,7 +204,15 @@ export const reverseEntry = ({ entryId, reason, date }: ReversalInput & { entryI
 
 export type TrialBalance = {
   asOf: string;
-  accounts: { accountId: string; code: string; name: string; accountType: AccountType; isContra: boolean; debit: number; credit: number }[];
+  accounts: {
+    accountId: string;
+    code: string;
+    name: string;
+    accountType: AccountType;
+    isContra: boolean;
+    debit: number;
+    credit: number;
+  }[];
   totals: { debit: number; credit: number };
   balanced: boolean;
 };
@@ -198,10 +221,18 @@ export const useTrialBalance = (asOf: string) =>
   useQuery({
     queryKey: [`${LEDGER_PATH}/trial-balance`, { asOf }],
     placeholderData: keepPreviousData,
-    queryFn: async ({ signal }) => (await api.get<TrialBalance>(`${LEDGER_PATH}/trial-balance`, { asOf: asOf || undefined }, { signal })).data
+    queryFn: async ({ signal }) =>
+      (await api.get<TrialBalance>(`${LEDGER_PATH}/trial-balance`, { asOf: asOf || undefined }, { signal })).data
   });
 
-type SummaryAccount = { accountId: string; code: string; name: string; accountType: AccountType; isContra: boolean; amount: number };
+type SummaryAccount = {
+  accountId: string;
+  code: string;
+  name: string;
+  accountType: AccountType;
+  isContra: boolean;
+  amount: number;
+};
 
 export type IncomeSummary = {
   from: string;
@@ -221,5 +252,6 @@ export const useIncomeSummary = (from: string, to: string) =>
     queryKey: [`${LEDGER_PATH}/income-summary`, { from, to }],
     enabled: !!from && !!to && from <= to,
     placeholderData: keepPreviousData,
-    queryFn: async ({ signal }) => (await api.get<IncomeSummary>(`${LEDGER_PATH}/income-summary`, { from, to }, { signal })).data
+    queryFn: async ({ signal }) =>
+      (await api.get<IncomeSummary>(`${LEDGER_PATH}/income-summary`, { from, to }, { signal })).data
   });

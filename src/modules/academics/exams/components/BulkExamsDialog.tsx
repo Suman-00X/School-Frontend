@@ -29,9 +29,23 @@ const TYPE_OPTIONS = EXAM_TYPES.map(t => ({
 
 /* AC-13: several exams of the header's year in one all-or-nothing request (the year's plan).
    Each row's problem shows in its own reserved line. Mount it when opened. */
-export function BulkExamsDialog({ open, onClose, yearName, existing }: { open: boolean; onClose: () => void; yearName: string; existing: string[] }) {
+export function BulkExamsDialog({
+  open,
+  onClose,
+  yearName,
+  existing
+}: {
+  open: boolean;
+  onClose: () => void;
+  yearName: string;
+  existing: string[];
+}) {
   const toast = useToast();
-  const [rows, setRows] = useState<Row[]>(() => [blank("Unit Test 1"), blank("Half-Yearly Examination"), blank("Annual Examination", "FINAL")]);
+  const [rows, setRows] = useState<Row[]>(() => [
+    blank("Unit Test 1"),
+    blank("Half-Yearly Examination"),
+    blank("Annual Examination", "FINAL")
+  ]);
   const [serverErrors, setServerErrors] = useState<Record<number, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const mutation = useApiMutation(createExams, { invalidate: [EXAMS_PATH] });
@@ -104,7 +118,9 @@ export function BulkExamsDialog({ open, onClose, yearName, existing }: { open: b
       }
     >
       <div className="stack">
-        <p className="muted small">Rows without a name are skipped. Dates are optional; grade scales and papers are set on each exam afterwards.</p>
+        <p className="muted small">
+          Rows without a name are skipped. Dates are optional; grade scales and papers are set on each exam afterwards.
+        </p>
         <div className="bulk-exams">
           <div className="bulk-exams-head" aria-hidden>
             <span>Name</span>
@@ -157,7 +173,12 @@ export function BulkExamsDialog({ open, onClose, yearName, existing }: { open: b
           ))}
         </div>
         <div>
-          <Button size="sm" icon={<Plus />} disabled={rows.length >= 20} onClick={() => setRows(rs => [...rs, blank()])}>
+          <Button
+            size="sm"
+            icon={<Plus />}
+            disabled={rows.length >= 20}
+            onClick={() => setRows(rs => [...rs, blank()])}
+          >
             Add a row
           </Button>
         </div>

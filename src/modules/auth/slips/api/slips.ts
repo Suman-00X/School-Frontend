@@ -5,7 +5,12 @@ import type { ApiBody } from "@/common/api/contract";
 /* POST /auth/sign-in-slips (AUD-013): the codes are in this answer only */
 export type Slip = { userId: string; name: string; role: string; username: string; code: string; expiresAt: string };
 export type SlipSkip = { userId: string; name: string; reason: string };
-export type SlipBatch = { school: { name: string | null; code: string | null }; signInUrl: string; slips: Slip[]; skipped: SlipSkip[] };
+export type SlipBatch = {
+  school: { name: string | null; code: string | null };
+  signInUrl: string;
+  slips: Slip[];
+  skipped: SlipSkip[];
+};
 
 /* 1 to 200 accounts at a time (students and parents) */
 export const SLIP_BATCH_MAX = 200;
@@ -24,6 +29,9 @@ export const firstSignIn = (body: ApiBody<"/auth/first-sign-in", "post">) =>
 
 /* "ab12cd34" / "AB12 CD34" -> "AB12-CD34" as it is typed (the server accepts any case, dash optional) */
 export const formatSlipCode = (typed: string) => {
-  const chars = typed.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  const chars = typed
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 8);
   return chars.length > 4 ? `${chars.slice(0, 4)}-${chars.slice(4)}` : chars;
 };

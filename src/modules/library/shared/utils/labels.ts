@@ -20,7 +20,15 @@ export const ITEM_TYPE_HINTS: Record<ItemType, string> = {
 export const itemTypeOptions = (types: ItemType[] = ITEM_TYPES) =>
   types.map(t => ({ value: t, label: ITEM_TYPE_LABELS[t], description: ITEM_TYPE_HINTS[t] }));
 
-export const COPY_STATUSES: CopyStatus[] = ["AVAILABLE", "ISSUED", "ON_HOLD", "LOST", "DAMAGED", "WITHDRAWN", "MISSING"];
+export const COPY_STATUSES: CopyStatus[] = [
+  "AVAILABLE",
+  "ISSUED",
+  "ON_HOLD",
+  "LOST",
+  "DAMAGED",
+  "WITHDRAWN",
+  "MISSING"
+];
 /* The ones a librarian sets by hand; ISSUED and ON_HOLD come from circulation */
 export const MANUAL_COPY_STATUSES: CopyStatus[] = ["AVAILABLE", "LOST", "DAMAGED", "WITHDRAWN", "MISSING"];
 export const COPY_STATUS_LABELS: Record<CopyStatus, string> = {
@@ -61,10 +69,23 @@ export const HOLD_STATUS_TONES: Record<HoldStatus, Tone> = {
   EXPIRED: "neutral"
 };
 
-export const FINE_METHOD_LABELS: Record<FineMethod, string> = { CASH: "Cash", UPI: "UPI", CARD: "Card", LIBRARY_CREDIT: "Library credit" };
+export const FINE_METHOD_LABELS: Record<FineMethod, string> = {
+  CASH: "Cash",
+  UPI: "UPI",
+  CARD: "Card",
+  LIBRARY_CREDIT: "Library credit"
+};
 
-export const SCAN_RESULT_LABELS: Record<ScanResult, string> = { FOUND: "Found", UNEXPECTED: "Should be elsewhere", UNKNOWN: "Unknown code" };
-export const SCAN_RESULT_TONES: Record<ScanResult, Tone> = { FOUND: "success", UNEXPECTED: "warning", UNKNOWN: "danger" };
+export const SCAN_RESULT_LABELS: Record<ScanResult, string> = {
+  FOUND: "Found",
+  UNEXPECTED: "Should be elsewhere",
+  UNKNOWN: "Unknown code"
+};
+export const SCAN_RESULT_TONES: Record<ScanResult, Tone> = {
+  FOUND: "success",
+  UNEXPECTED: "warning",
+  UNKNOWN: "danger"
+};
 
 /* Who may borrow: students and every employee (the backend's BORROWER_ROLES) */
 export const STAFF_BORROWER_ROLES = [

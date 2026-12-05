@@ -16,7 +16,12 @@ export default function FirstSignInPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [search] = useSearchParams();
-  const form = useForm({ username: search.get("username")?.trim().toLowerCase() ?? "", code: "", password: "", confirm: "" });
+  const form = useForm({
+    username: search.get("username")?.trim().toLowerCase() ?? "",
+    code: "",
+    password: "",
+    confirm: ""
+  });
   const [busy, setBusy] = useState(false);
   const cooldown = useCooldown();
   const { username, code, password, confirm } = form.values;
@@ -85,7 +90,13 @@ export default function FirstSignInPage() {
           onChange={e => form.set("code", formatSlipCode(e.target.value))}
         />
         <div className="stack-sm">
-          <PasswordInput label="New password" required maxLength={128} autoComplete="new-password" {...form.text("password")} />
+          <PasswordInput
+            label="New password"
+            required
+            maxLength={128}
+            autoComplete="new-password"
+            {...form.text("password")}
+          />
           <PasswordChecklist password={password} />
         </div>
         <PasswordInput

@@ -1,6 +1,13 @@
 import { Star } from "lucide-react";
 import { Badge } from "@/common/ui";
-import { PRIORITY_TONES, STATUS_LABELS, STATUS_TONES, priorityLabel, type TicketPriority, type TicketStatus } from "../api/helpdesk";
+import {
+  PRIORITY_TONES,
+  STATUS_LABELS,
+  STATUS_TONES,
+  priorityLabel,
+  type TicketPriority,
+  type TicketStatus
+} from "../api/helpdesk";
 import "./helpdesk.css";
 
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
@@ -29,7 +36,15 @@ export function Stars({ value }: { value: number }) {
 }
 
 /* Pick 1–5 stars */
-export function StarPicker({ value, onChange, disabled }: { value: number; onChange: (n: number) => void; disabled?: boolean }) {
+export function StarPicker({
+  value,
+  onChange,
+  disabled
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  disabled?: boolean;
+}) {
   const words = ["", "Very poor", "Poor", "Okay", "Good", "Excellent"];
   return (
     <span className="hd-stars" role="radiogroup" aria-label="Rating">

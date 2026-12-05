@@ -10,11 +10,24 @@ import "./helpdesk.css";
 
 /* One article: the question opens its answer, with "Was this helpful?" (the person's answer
    shows; they can change it) */
-export function FaqArticle({ faq, rapi, open, onToggle }: { faq: ReaderFaq; rapi: RaiserApi; open: boolean; onToggle: () => void }) {
+export function FaqArticle({
+  faq,
+  rapi,
+  open,
+  onToggle
+}: {
+  faq: ReaderFaq;
+  rapi: RaiserApi;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const toast = useToast();
   const vote = useApiMutation(rapi.vote, { invalidate: [rapi.faqsPath] });
   const answer = (helpful: boolean) =>
-    vote.mutate({ id: faq.id, helpful }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+    vote.mutate(
+      { id: faq.id, helpful },
+      { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+    );
   const mine = vote.isPending ? vote.variables?.helpful : faq.myVote;
 
   return (
@@ -28,10 +41,24 @@ export function FaqArticle({ faq, rapi, open, onToggle }: { faq: ReaderFaq; rapi
           <p className="hd-faq-text">{faq.answer}</p>
           <div className="row" style={{ gap: 8 }}>
             <span className="small muted">Was this helpful?</span>
-            <Button size="sm" variant={mine === true ? "primary" : "ghost"} icon={<ThumbsUp />} aria-pressed={mine === true} disabled={vote.isPending} onClick={() => answer(true)}>
+            <Button
+              size="sm"
+              variant={mine === true ? "primary" : "ghost"}
+              icon={<ThumbsUp />}
+              aria-pressed={mine === true}
+              disabled={vote.isPending}
+              onClick={() => answer(true)}
+            >
               Yes
             </Button>
-            <Button size="sm" variant={mine === false ? "primary" : "ghost"} icon={<ThumbsDown />} aria-pressed={mine === false} disabled={vote.isPending} onClick={() => answer(false)}>
+            <Button
+              size="sm"
+              variant={mine === false ? "primary" : "ghost"}
+              icon={<ThumbsDown />}
+              aria-pressed={mine === false}
+              disabled={vote.isPending}
+              onClick={() => answer(false)}
+            >
               No
             </Button>
           </div>
@@ -65,7 +92,12 @@ export function FaqBrowser({ rapi, emptyAction }: { rapi: RaiserApi; emptyAction
   return (
     <div className="stack">
       <div style={{ maxWidth: 420 }}>
-        <SearchInput placeholder="Search the FAQs" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search the FAQs" />
+        <SearchInput
+          placeholder="Search the FAQs"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          aria-label="Search the FAQs"
+        />
       </div>
       {list.error ? (
         <Card>
@@ -80,7 +112,11 @@ export function FaqBrowser({ rapi, emptyAction }: { rapi: RaiserApi; emptyAction
           <EmptyState
             icon={<BookOpen />}
             title={q ? "No FAQ matches your search" : "No FAQs yet"}
-            message={q ? "Try other words, or raise a ticket and the school will answer." : "Raise a ticket and the school will answer."}
+            message={
+              q
+                ? "Try other words, or raise a ticket and the school will answer."
+                : "Raise a ticket and the school will answer."
+            }
             actions={emptyAction}
           />
         </Card>
@@ -120,7 +156,13 @@ export function FaqSuggestions({ rapi, faqs }: { rapi: RaiserApi; faqs: ReaderFa
       </div>
       <div className="hd-faqs">
         {faqs.map(f => (
-          <FaqArticle key={f.id} faq={f} rapi={rapi} open={openId === f.id} onToggle={() => setOpenId(openId === f.id ? null : f.id)} />
+          <FaqArticle
+            key={f.id}
+            faq={f}
+            rapi={rapi}
+            open={openId === f.id}
+            onToggle={() => setOpenId(openId === f.id ? null : f.id)}
+          />
         ))}
       </div>
     </div>

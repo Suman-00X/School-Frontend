@@ -22,8 +22,12 @@ export function AdmissionSuccess({ result, onAnother }: { result: AdmissionResul
         title={`${name} admitted`}
         message={
           <>
-            Admission no. <strong className="mono">{result.admissionNumber}</strong>, student code <strong className="mono">{result.studentCode}</strong>, roll no. <strong className="mono">{result.enrollment.rollNumber}</strong>
-            {result.parents.length > 0 && `, ${result.parents.length} parent${result.parents.length === 1 ? "" : "s"} linked`}.
+            Admission no. <strong className="mono">{result.admissionNumber}</strong>, student code{" "}
+            <strong className="mono">{result.studentCode}</strong>, roll no.{" "}
+            <strong className="mono">{result.enrollment.rollNumber}</strong>
+            {result.parents.length > 0 &&
+              `, ${result.parents.length} parent${result.parents.length === 1 ? "" : "s"} linked`}
+            .
           </>
         }
         actions={
@@ -38,7 +42,11 @@ export function AdmissionSuccess({ result, onAnother }: { result: AdmissionResul
               label={invitations > 1 ? `Send ${invitations} invitations` : "Send invitation"}
             />
             {/* AUD-013: for those without email (invitations skip them) */}
-            <SlipsButton userIds={userIds} disabled={links.isLoading} label={invitations > 1 ? "Print sign-in slips" : "Print sign-in slip"} />
+            <SlipsButton
+              userIds={userIds}
+              disabled={links.isLoading}
+              label={invitations > 1 ? "Print sign-in slips" : "Print sign-in slip"}
+            />
             <Button icon={<UserPlus />} onClick={onAnother}>
               Admit another
             </Button>

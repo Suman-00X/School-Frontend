@@ -18,7 +18,9 @@ export default function SubjectsPage() {
   const canEdit = can("academics.subjects.update");
 
   const q = search.trim().toLowerCase();
-  const rows = q ? list.subjects.filter(s => s.subjectName.toLowerCase().includes(q) || s.subjectCode.toLowerCase().includes(q)) : list.subjects;
+  const rows = q
+    ? list.subjects.filter(s => s.subjectName.toLowerCase().includes(q) || s.subjectCode.toLowerCase().includes(q))
+    : list.subjects;
 
   const addButton = canCreate && (
     <Button variant="primary" icon={<Plus />} onClick={() => setDrawer({ subject: null })}>
@@ -33,7 +35,8 @@ export default function SubjectsPage() {
         subtitle={
           <>
             Every subject the school teaches, the same in every year. Give them to sections on{" "}
-            {can("academics.sectionSubjects.read") ? <Link to={SETUP_PATHS.curriculum}>Curriculum</Link> : "Curriculum"}.
+            {can("academics.sectionSubjects.read") ? <Link to={SETUP_PATHS.curriculum}>Curriculum</Link> : "Curriculum"}
+            .
           </>
         }
         actions={addButton}
@@ -43,7 +46,9 @@ export default function SubjectsPage() {
           <Field label="Search" className="filter-wide">
             <SearchInput placeholder="Name or code" value={search} onChange={e => setSearch(e.target.value)} />
           </Field>
-          <span className="muted">{!list.isLoading && `${list.subjects.length} subject${list.subjects.length === 1 ? "" : "s"}`}</span>
+          <span className="muted">
+            {!list.isLoading && `${list.subjects.length} subject${list.subjects.length === 1 ? "" : "s"}`}
+          </span>
         </div>
         <DataTable
           rows={list.isLoading ? undefined : rows}
@@ -54,7 +59,11 @@ export default function SubjectsPage() {
           onRowClick={s => setDrawer({ subject: s })}
           empty={
             q ? (
-              <EmptyState icon={<BookOpen />} title="No subject matches" message={`Nothing named or coded “${search.trim()}”.`} />
+              <EmptyState
+                icon={<BookOpen />}
+                title="No subject matches"
+                message={`Nothing named or coded “${search.trim()}”.`}
+              />
             ) : (
               <EmptyState
                 icon={<BookOpen />}
@@ -66,8 +75,18 @@ export default function SubjectsPage() {
           }
           columns={[
             { key: "code", header: "Code", width: 100, render: s => <span className="mono">{s.subjectCode}</span> },
-            { key: "name", primary: true, header: "Subject", render: s => <strong style={{ fontWeight: 550 }}>{s.subjectName}</strong> },
-            { key: "type", header: "Type", width: 110, render: s => subjectTypeLabel(s.subjectType) || <span className="muted">—</span> },
+            {
+              key: "name",
+              primary: true,
+              header: "Subject",
+              render: s => <strong style={{ fontWeight: 550 }}>{s.subjectName}</strong>
+            },
+            {
+              key: "type",
+              header: "Type",
+              width: 110,
+              render: s => subjectTypeLabel(s.subjectType) || <span className="muted">—</span>
+            },
             {
               key: "default",
               header: "In a class",
@@ -78,7 +97,13 @@ export default function SubjectsPage() {
           ]}
         />
       </Card>
-      <SubjectDrawer open={!!drawer} subject={drawer?.subject ?? null} subjects={list.subjects} canEdit={canEdit} onClose={() => setDrawer(null)} />
+      <SubjectDrawer
+        open={!!drawer}
+        subject={drawer?.subject ?? null}
+        subjects={list.subjects}
+        canEdit={canEdit}
+        onClose={() => setDrawer(null)}
+      />
     </Page>
   );
 }

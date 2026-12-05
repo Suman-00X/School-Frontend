@@ -4,10 +4,30 @@ import { Link2, Star, Unlink, UserPlus, UsersRound } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm, useSchoolCurrency } from "@/common/hooks";
-import { Button, Card, DataTable, Dialog, Drawer, EmptyState, Select, Switch, useConfirm, useToast, type Column } from "@/common/ui";
+import {
+  Button,
+  Card,
+  DataTable,
+  Dialog,
+  Drawer,
+  EmptyState,
+  Select,
+  Switch,
+  useConfirm,
+  useToast,
+  type Column
+} from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
-import { PARENT_RELATIONS, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, validatePerson } from "@/modules/users/shared";
+import {
+  PARENT_RELATIONS,
+  PERSON_KEYS,
+  PersonFields,
+  emptyPerson,
+  nestedFieldMap,
+  personPayload,
+  validatePerson
+} from "@/modules/users/shared";
 import {
   PARENT_PROFILE_KEYS,
   ParentPicker,
@@ -18,7 +38,14 @@ import {
   validateParentProfile,
   type Parent
 } from "@/modules/users/parents";
-import { linkParent, unlinkParent, useStudentParents, type ParentRelation, type Student, type StudentParent } from "../api/students";
+import {
+  linkParent,
+  unlinkParent,
+  useStudentParents,
+  type ParentRelation,
+  type Student,
+  type StudentParent
+} from "../api/students";
 
 const relationOptions = enumOptions(PARENT_RELATIONS);
 
@@ -42,7 +69,10 @@ export function ParentsTab({ student }: { student: Student }) {
       confirmLabel: "Unlink"
     });
     if (!ok) return;
-    unlink.mutate({ studentId: student.id, parentId: l.parentId }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
+    unlink.mutate(
+      { studentId: student.id, parentId: l.parentId },
+      { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) }
+    );
   };
 
   const columns: Column<StudentParent>[] = [
@@ -93,7 +123,9 @@ export function ParentsTab({ student }: { student: Student }) {
       /* Always one line: the missing-primary note takes the place of the usual text, not a banner above the table */
       subtitle={
         links.rows && rows.length > 0 && !hasPrimary ? (
-          <span style={{ color: "var(--warning-text)" }}>No primary contact: links can't be edited, so unlink a parent and link them again as primary.</span>
+          <span style={{ color: "var(--warning-text)" }}>
+            No primary contact: links can't be edited, so unlink a parent and link them again as primary.
+          </span>
         ) : (
           "The primary contact is called first."
         )
@@ -105,7 +137,13 @@ export function ParentsTab({ student }: { student: Student }) {
             <InviteButton size="sm" label="Invite all" userIds={rows.map(l => l.parent.user.id)} names={names} />
           </span>
           {/* AUD-013: parents without email get printed first sign-in slips */}
-          {rows.length > 0 && <SlipsButton size="sm" label={rows.length > 1 ? "Print slips" : "Print slip"} userIds={rows.map(l => l.parent.user.id)} />}
+          {rows.length > 0 && (
+            <SlipsButton
+              size="sm"
+              label={rows.length > 1 ? "Print slips" : "Print slip"}
+              userIds={rows.map(l => l.parent.user.id)}
+            />
+          )}
           {canManage && can("users.parents.read") && (
             <Button size="sm" icon={<Link2 />} onClick={() => setDialog("link")}>
               Link existing parent
@@ -126,10 +164,25 @@ export function ParentsTab({ student }: { student: Student }) {
         loading={links.isLoading}
         error={links.error}
         onRetry={() => void links.refetch()}
-        empty={<EmptyState icon={<UsersRound />} title="No parents linked" message="Link an existing parent or add a new one." />}
+        empty={
+          <EmptyState
+            icon={<UsersRound />}
+            title="No parents linked"
+            message="Link an existing parent or add a new one."
+          />
+        }
       />
-      {dialog === "link" && <LinkParentDialog student={student} linkedIds={rows.map(l => l.parentId)} hasPrimary={hasPrimary} onClose={() => setDialog(null)} />}
-      {dialog === "add" && <AddParentDrawer student={student} hasPrimary={hasPrimary} onClose={() => setDialog(null)} />}
+      {dialog === "link" && (
+        <LinkParentDialog
+          student={student}
+          linkedIds={rows.map(l => l.parentId)}
+          hasPrimary={hasPrimary}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === "add" && (
+        <AddParentDrawer student={student} hasPrimary={hasPrimary} onClose={() => setDialog(null)} />
+      )}
     </Card>
   );
 }
@@ -149,7 +202,15 @@ function LinkFields({
 }) {
   return (
     <div className="form-grid">
-      <Select label="Relation" required placeholder="Choose" options={relationOptions} value={relation} error={error} onChange={e => onRelation(e.target.value)} />
+      <Select
+        label="Relation"
+        required
+        placeholder="Choose"
+        options={relationOptions}
+        value={relation}
+        error={error}
+        onChange={e => onRelation(e.target.value)}
+      />
       <div className="field" style={{ justifyContent: "flex-end" }}>
         <Switch label="Primary contact" checked={primary} onChange={onPrimary} />
       </div>
@@ -157,7 +218,17 @@ function LinkFields({
   );
 }
 
-function LinkParentDialog({ student, linkedIds, hasPrimary, onClose }: { student: Student; linkedIds: string[]; hasPrimary: boolean; onClose: () => void }) {
+function LinkParentDialog({
+  student,
+  linkedIds,
+  hasPrimary,
+  onClose
+}: {
+  student: Student;
+  linkedIds: string[];
+  hasPrimary: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const [parent, setParent] = useState<Parent | null>(null);
   const [relation, setRelation] = useState("");
@@ -198,21 +269,38 @@ function LinkParentDialog({ student, linkedIds, hasPrimary, onClose }: { student
       }
     >
       <div className="stack">
-        <ParentPicker value={parent} onChange={p => {
+        <ParentPicker
+          value={parent}
+          onChange={p => {
             setParent(p);
             setError(null);
-          }} exclude={linkedIds} />
-        <LinkFields relation={relation} primary={primary} onRelation={r => {
+          }}
+          exclude={linkedIds}
+        />
+        <LinkFields
+          relation={relation}
+          primary={primary}
+          onRelation={r => {
             setRelation(r);
             setError(null);
-          }} onPrimary={setPrimary} />
+          }}
+          onPrimary={setPrimary}
+        />
       </div>
     </Dialog>
   );
 }
 
 /* New parent account + profile, then the link: two calls, so a failed link leaves the parent created */
-function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; hasPrimary: boolean; onClose: () => void }) {
+function AddParentDrawer({
+  student,
+  hasPrimary,
+  onClose
+}: {
+  student: Student;
+  hasPrimary: boolean;
+  onClose: () => void;
+}) {
   const toast = useToast();
   const currency = useSchoolCurrency();
   const person = useForm(emptyPerson());
@@ -234,7 +322,10 @@ function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; h
           toast.success(res.message);
           onClose();
         },
-        onError: e => person.setFormError(`${fullName(parent.user)} was created but not linked: ${isApiError(e) ? e.message : "please try again"}.`)
+        onError: e =>
+          person.setFormError(
+            `${fullName(parent.user)} was created but not linked: ${isApiError(e) ? e.message : "please try again"}.`
+          )
       }
     );
 
@@ -262,7 +353,8 @@ function AddParentDrawer({ student, hasPrimary, onClose }: { student: Student; h
           if (isApiError(err) && err.status === 409 && /email/i.test(err.message))
             return person.setErrors({ email: `${err.message}. Use "Link existing parent" if it's this parent.` });
           person.setServerErrors(err, nestedFieldMap("user", PERSON_KEYS));
-          if (isApiError(err) && err.isValidation) profile.setServerErrors(err, nestedFieldMap("profile", PARENT_PROFILE_KEYS));
+          if (isApiError(err) && err.isValidation)
+            profile.setServerErrors(err, nestedFieldMap("profile", PARENT_PROFILE_KEYS));
         }
       }
     );

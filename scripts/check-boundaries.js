@@ -33,7 +33,9 @@ for (const [file, imports] of graphOf(src, { types: true, dynamic: true })) {
       continue;
     } else if (isRoutes(to)) {
       if (from[0] !== "app" && !isRoutes(from)) {
-        problems.push(`${rel(file)}:${line} imports ${rel(target)}: a module's routes are mounted by src/app (or another module's routes.ts)`);
+        problems.push(
+          `${rel(file)}:${line} imports ${rel(target)}: a module's routes are mounted by src/app (or another module's routes.ts)`
+        );
       }
     } else if (!isEntry(to)) {
       problems.push(
