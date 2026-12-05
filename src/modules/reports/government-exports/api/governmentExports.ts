@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiQuery } from "@/common/api/contract";
 
 /* UDISE+ and APAAR student files (backend reports/government-exports), for schools whose NEP policy opts in */
 
@@ -18,8 +19,12 @@ export type Readiness = {
 
 export type ExportFormat = "xlsx" | "csv";
 
-export const downloadUdise = (q: { format: ExportFormat; sectionId?: string; examId?: string }) =>
+/* The page always says the format */
+type UdiseQuery = ApiQuery<"/reports/government-exports/udise"> & { format: ExportFormat };
+type ApaarQuery = ApiQuery<"/reports/government-exports/apaar"> & { format: ExportFormat };
+
+export const downloadUdise = (q: UdiseQuery) =>
   api.download(`${GOV_EXPORTS_PATH}/udise`, q, `udise-plus-students.${q.format}`);
 
-export const downloadApaar = (q: { format: ExportFormat; sectionId?: string; pending?: boolean }) =>
+export const downloadApaar = (q: ApaarQuery) =>
   api.download(`${GOV_EXPORTS_PATH}/apaar`, q, `apaar-students.${q.format}`);

@@ -103,7 +103,7 @@ export function GovernmentExportsPanel({
               <Button icon={<FileDown />} loading={busy === "apaar"} onClick={() => void run("apaar", () => downloadApaar(q))}>
                 APAAR: all students
               </Button>
-              <Button icon={<FileDown />} loading={busy === "pending"} onClick={() => void run("pending", () => downloadApaar({ ...q, pending: true }))}>
+              <Button icon={<FileDown />} loading={busy === "pending"} onClick={() => void run("pending", () => downloadApaar({ ...q, pending: "true" }))}>
                 APAAR: ids still to generate
               </Button>
             </div>
