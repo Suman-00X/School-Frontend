@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { ExternalLink, Mail, Pencil, Phone, ShieldCheck } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ExternalLink, Mail, Pencil, Phone, ShieldCheck, UserX } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
@@ -15,6 +15,7 @@ import {
   Page,
   RoleBadge,
   SkeletonBlock,
+  useConfirm,
   useTabParam,
   useToast,
   type TabItem
@@ -32,7 +33,7 @@ import {
   employmentFrom,
   patchFrom
 } from "@/modules/users/shared";
-import { STAFF_PROFILE_KEYS, STAFF_ROLE_INFO, updateStaffMember, useStaffMember, type StaffMember, type StaffRole } from "../api/staff";
+import { STAFF_PROFILE_KEYS, STAFF_ROLE_INFO, deactivateStaffMember, mayKeepStaff, updateStaffMember, useStaffMember, type StaffMember, type StaffRole } from "../api/staff";
 import { StaffDocuments } from "../components/StaffDocuments";
 import { StaffProfileFields } from "../components/StaffProfileFields";
 
@@ -40,9 +41,13 @@ import { StaffProfileFields } from "../components/StaffProfileFields";
    with the key facts and actions, then the open tab */
 export default function StaffDetailPage() {
   const { staffId = "" } = useParams();
-  const { can } = useAuth();
+  const { can, me } = useAuth();
   const staff = useStaffMember(staffId);
   const [editing, setEditing] = useState(false);
+  const confirm = useConfirm();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const deactivate = useApiMutation(() => deactivateStaffMember(staffId), { invalidate: ["/users"] });
 
   const tabs: TabItem[] = [
     { id: "profile", label: "Profile" },
@@ -53,6 +58,24 @@ export default function StaffDetailPage() {
 
   const s = staff.data;
   const name = s ? fullName(s.user) : "";
+  /* Administrators, principals and HR managers are kept by an administrator only */
+  const keeps = !!s && mayKeepStaff(me?.role, s.user.role);
+
+  const onDeactivate = async () => {
+    const ok = await confirm({
+      title: `Deactivate ${name}?`,
+      message: "They are signed out at once and can no longer sign in. Their record, documents and HR history stay.",
+      confirmLabel: "Deactivate"
+    });
+    if (!ok) return;
+    try {
+      const res = await deactivate.mutateAsync(undefined);
+      toast.success(res.message || `${name} deactivated`);
+      navigate("/users/staff");
+    } catch (e) {
+      toast.error(e);
+    }
+  };
   const header = <DrillHeader back="/users/staff" backLabel="Back to staff" title={<DrillName name={name} />} tabs={tabs} value={tab} onChange={setTab} />;
 
   if (staff.error || (!staff.isLoading && !s))
@@ -104,9 +127,14 @@ export default function StaffDetailPage() {
                 Account
               </ButtonLink>
             )}
-            {can("users.staff.update") && (
+            {can("users.staff.update") && keeps && (
               <Button icon={<Pencil />} disabled={!s} onClick={() => setEditing(true)}>
                 Edit profile
+              </Button>
+            )}
+            {can("users.staff.deactivate") && keeps && s?.user.id !== me?.account.id && (
+              <Button icon={<UserX />} variant="danger" loading={deactivate.isPending} onClick={() => void onDeactivate()}>
+                Deactivate
               </Button>
             )}
             {/* AUD-016: after the account is deactivated (sign-in), erases the person's data */}

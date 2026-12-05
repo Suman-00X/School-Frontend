@@ -17,6 +17,11 @@ export const STAFF_ROLES = [
 
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
+/* Accounts only an administrator adds, edits or deactivates; the HR manager keeps the rest
+   (owner decision 2026-12-05) */
+export const ADMIN_KEPT_ROLES: readonly string[] = ["ADMIN", "PRINCIPAL", "HR_MANAGER"];
+export const mayKeepStaff = (myRole: string | undefined, role: string | undefined) => myRole === "ADMIN" || !ADMIN_KEPT_ROLES.includes(role ?? "");
+
 export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: string }> = {
   ADMIN: { label: "Administrator", description: "Full access to every module, school settings and user accounts." },
   PRINCIPAL: { label: "Principal", description: "Runs academics, manages teachers and reads most records." },
@@ -48,6 +53,8 @@ export type StaffMember = {
 };
 
 export const STAFF_PROFILE_KEYS = ["designation", "department"];
+
+export const deactivateStaffMember = (staffId: string) => api.delete<null>(`/users/staff/${staffId}`);
 
 export const useStaffMember = (staffId: string | undefined) => useApiGet<StaffMember>(staffId ? `/users/staff/${staffId}` : null);
 
