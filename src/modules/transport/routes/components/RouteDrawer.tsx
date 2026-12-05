@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
+import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Select, TextInput, Textarea, useToast, type Option } from "@/common/ui";
 import { useSchoolCurrency } from "@/modules/users/shared";
 import { routeLabel, VEHICLE_STATUS_LABELS, type VehicleStatus } from "../../shared/utils/format";
 import { useAllVehicles } from "../../vehicles/api/vehicles";
+import { useAllFeeSlabs } from "../../fee-slabs";
 import { createRoute, updateRoute, type RouteDetail, type RouteInput, type TransportRoute } from "../api/routes";
 import { blankStop, StopsEditor, stopsBody, validateStops, type StopRow } from "./StopsEditor";
 
@@ -46,6 +48,8 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
   const toast = useToast();
   const navigate = useNavigate();
   const currency = useSchoolCurrency();
+  const { can } = useAuth();
+  const slabs = useAllFeeSlabs(open && can("transport.feeSlabs.read"));
   const form = useForm<Values>(EMPTY);
   const [stops, setStops] = useState<StopRow[]>([]);
   const [stopErrors, setStopErrors] = useState<Record<string, string>>({});
@@ -182,7 +186,7 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
         {!route && (
           <>
             <div className="section-title">Stops</div>
-            <StopsEditor rows={stops} onChange={setStops} errors={stopErrors} currency={currency} />
+            <StopsEditor rows={stops} onChange={setStops} errors={stopErrors} currency={currency} slabs={slabs.rows ?? []} />
           </>
         )}
       </form>

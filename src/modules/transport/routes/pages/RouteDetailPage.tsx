@@ -222,7 +222,20 @@ function StopsCard({ route, canManage }: { route: RouteDetail; canManage: boolea
     { key: "pickup", header: "Pickup", render: s => hhmm(s.pickupTime) || <span className="muted">—</span> },
     { key: "drop", header: "Drop", render: s => hhmm(s.dropTime) || <span className="muted">—</span> },
     { key: "landmark", header: "Landmark", render: s => s.landmark || <span className="muted">—</span> },
-    { key: "fee", header: "Monthly fee", align: "right", render: s => (s.monthlyFee ? formatMoney(s.monthlyFee, currency) : <span className="muted">—</span>) },
+    {
+      key: "fee",
+      header: "Monthly fee",
+      align: "right",
+      render: s => {
+        const fee = s.effectiveMonthlyFee ?? s.monthlyFee;
+        return (
+          <span title={s.feeSlab ? `Fee slab: ${s.feeSlab.name}` : undefined}>
+            {fee ? formatMoney(fee, currency) : <span className="muted">—</span>}
+            {s.feeSlab && <span className="small muted"> · {s.feeSlab.name}</span>}
+          </span>
+        );
+      }
+    },
     { key: "students", header: "Students", align: "right", width: 90, render: s => s.assignedCount }
   ];
 

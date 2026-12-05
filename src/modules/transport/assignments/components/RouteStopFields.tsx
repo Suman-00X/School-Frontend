@@ -50,7 +50,7 @@ export function RouteStopFields({
         .map(s => ({
           value: s.id,
           label: `${s.sequence}. ${s.name}`,
-          description: [timesLabel(s.pickupTime, s.dropTime), s.monthlyFee ? `${formatMoney(s.monthlyFee, currency)} a month` : null, s.landmark]
+          description: [timesLabel(s.pickupTime, s.dropTime), (s.effectiveMonthlyFee ?? s.monthlyFee) ? `${formatMoney(s.effectiveMonthlyFee ?? s.monthlyFee, currency)} a month` : null, s.landmark]
             .filter(Boolean)
             .join(" · ")
         })),

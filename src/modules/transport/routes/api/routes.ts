@@ -13,6 +13,10 @@ export type RouteStop = {
   dropTime: string | null;
   landmark: string | null;
   monthlyFee: number;
+  /* AUD-032: a stop on a fee slab charges the slab's fee (effectiveMonthlyFee) instead of its own */
+  feeSlabId?: string | null;
+  feeSlab?: { id: string; name: string; monthlyFee: number } | null;
+  effectiveMonthlyFee?: number;
 };
 
 export type RouteVehicle = {
@@ -62,6 +66,7 @@ export type StopInput = {
   dropTime?: string;
   landmark?: string;
   monthlyFee: number;
+  feeSlabId?: string | null;
 };
 
 export type RouteInput = {

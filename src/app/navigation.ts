@@ -254,6 +254,7 @@ export const MODULES: NavModule[] = [
     tabs: [
       { label: "Vehicles", to: "/transport/vehicles", permissions: ["transport.vehicles.read"] },
       { label: "Routes", to: "/transport/routes", permissions: ["transport.routes.read"] },
+      { label: "Fee slabs", to: "/transport/fee-slabs", permissions: ["transport.feeSlabs.read"] },
       { label: "Seat assignments", to: "/transport/assignments", permissions: ["transport.assignments.read"] },
       { label: "Rosters", to: "/transport/rosters", permissions: ["transport.roster.read"] },
       { label: "Activity", to: "/transport/activity", permissions: ["transport.activity.read"] }

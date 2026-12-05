@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
-import { Button, TextInput } from "@/common/ui";
+import { Button, Select, TextInput } from "@/common/ui";
+import { formatMoney } from "@/common/utils/format";
+import type { FeeSlab } from "../../fee-slabs";
 import { hhmm } from "../../shared/utils/format";
 import type { RouteStop, StopInput } from "../api/routes";
 import "../../shared/components/transport.css";
@@ -14,13 +16,15 @@ export type StopRow = {
   dropTime: string;
   landmark: string;
   monthlyFee: string;
+  /* "": the stop's own fee */
+  feeSlabId: string;
   assignedCount: number;
 };
 
 let seq = 0;
 const newKey = () => `new-${++seq}`;
 
-export const blankStop = (): StopRow => ({ key: newKey(), name: "", pickupTime: "", dropTime: "", landmark: "", monthlyFee: "", assignedCount: 0 });
+export const blankStop = (): StopRow => ({ key: newKey(), name: "", pickupTime: "", dropTime: "", landmark: "", monthlyFee: "", feeSlabId: "", assignedCount: 0 });
 
 export const stopRowsFrom = (stops: (RouteStop & { assignedCount?: number })[]): StopRow[] =>
   [...stops]
@@ -33,13 +37,18 @@ export const stopRowsFrom = (stops: (RouteStop & { assignedCount?: number })[]):
       dropTime: hhmm(s.dropTime),
       landmark: s.landmark ?? "",
       monthlyFee: s.monthlyFee ? String(s.monthlyFee) : "",
+      feeSlabId: s.feeSlabId ?? "",
       assignedCount: s.assignedCount ?? 0
     }));
 
 /* The list as the API takes it: in the order shown (sequence left out, so the server numbers them) */
 export const stopsBody = (rows: StopRow[]): StopInput[] =>
   rows.map(r => {
-    const s: StopInput = { name: r.name.trim().replace(/\s+/g, " "), monthlyFee: r.monthlyFee.trim() ? Number(r.monthlyFee) : 0 };
+    const s: StopInput = {
+      name: r.name.trim().replace(/\s+/g, " "),
+      monthlyFee: r.monthlyFee.trim() ? Number(r.monthlyFee) : 0,
+      feeSlabId: r.feeSlabId || null
+    };
     if (r.id) s.id = r.id;
     if (r.pickupTime) s.pickupTime = r.pickupTime;
     if (r.dropTime) s.dropTime = r.dropTime;
@@ -72,13 +81,21 @@ export function StopsEditor({
   rows,
   onChange,
   errors,
-  currency
+  currency,
+  slabs = []
 }: {
   rows: StopRow[];
   onChange: (rows: StopRow[]) => void;
   errors: Record<string, string>;
   currency: string;
+  /* Fee slabs a stop may charge instead of its own fee (AUD-032) */
+  slabs?: FeeSlab[];
 }) {
+  const slabOptions = [
+    { value: "", label: "Own fee" },
+    ...slabs.map(s => ({ value: s.id, label: s.name, description: `${formatMoney(s.monthlyFee, currency)} a month` }))
+  ];
+  const slabOf = (id: string) => slabs.find(s => s.id === id);
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
 
@@ -105,6 +122,7 @@ export function StopsEditor({
         <span>Pickup</span>
         <span>Drop</span>
         <span>Landmark</span>
+        <span>Fee slab</span>
         <span>Monthly fee ({currency})</span>
         <span style={{ textAlign: "right" }}>Students</span>
         <span />
@@ -171,6 +189,14 @@ export function StopsEditor({
             error={errors[`stops.${i}.landmark`]}
             onChange={e => patch(r.key, { landmark: e.target.value })}
           />
+          <Select
+            label="Fee slab"
+            aria-label={`Stop ${i + 1} fee slab`}
+            value={r.feeSlabId}
+            options={slabOptions}
+            error={errors[`stops.${i}.feeSlabId`]}
+            onChange={e => patch(r.key, { feeSlabId: e.target.value })}
+          />
           <TextInput
             label={`Monthly fee (${currency})`}
             aria-label={`Stop ${i + 1} monthly fee`}
@@ -178,7 +204,10 @@ export function StopsEditor({
             inputMode="decimal"
             min={0}
             step="0.01"
-            value={r.monthlyFee}
+            /* On a slab the slab's fee applies; the stop's own is kept for when it leaves the slab */
+            disabled={!!r.feeSlabId}
+            title={r.feeSlabId ? "The slab's fee applies" : undefined}
+            value={r.feeSlabId ? String(slabOf(r.feeSlabId)?.monthlyFee ?? "") : r.monthlyFee}
             placeholder="0"
             error={errors[`stops.${i}.monthlyFee`]}
             onChange={e => patch(r.key, { monthlyFee: e.target.value })}

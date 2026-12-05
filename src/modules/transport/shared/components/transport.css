@@ -74,7 +74,7 @@
 }
 .stop-row {
   display: grid;
-  grid-template-columns: 28px minmax(140px, 2fr) 104px 104px minmax(120px, 1.5fr) 110px 64px auto;
+  grid-template-columns: 28px minmax(140px, 2fr) 104px 104px minmax(120px, 1.5fr) 150px 110px 64px auto;
   gap: 8px;
   align-items: start;
   padding: 8px;
