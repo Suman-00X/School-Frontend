@@ -3,6 +3,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useRecordsById, useServerSearch } from "@/common/hooks";
 import { fullName } from "@/common/utils/format";
+import type { ApiQuery } from "@/common/api/contract";
 
 export const OWNER_TYPES = ["STUDENT", "STAFF", "GENERAL"] as const;
 export type OwnerType = (typeof OWNER_TYPES)[number];
@@ -58,13 +59,14 @@ export const OWNER_LABELS: Record<OwnerType, { tab: string; one: string }> = {
   GENERAL: { tab: "General", one: "Whole school" }
 };
 
+/* Multipart: the OpenAPI document describes only the file part, so the form fields are typed here */
 export const uploadFile = (input: {
   ownerType: OwnerType;
   ownerId: string;
   category: FileCategory;
   description: string;
   file: File;
-  documentType?: string;
+  documentType?: ApiQuery<"/files">["documentType"];
   aadhaarMasked?: boolean;
 }) => {
   const form = new FormData();

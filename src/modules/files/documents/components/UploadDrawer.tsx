@@ -6,7 +6,7 @@ import { formatBytes } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { FILE_RULES, FILES_PATH, OWNER_LABELS, uploadFile, useStaffSearch, type FileCategory, type OwnerType } from "../api/documents";
 import { DocumentTypeFields } from "./DocumentTypeFields";
-import { needsAadhaarConfirmation } from "../utils/documentTypes";
+import { needsAadhaarConfirmation, type DocumentType } from "../utils/documentTypes";
 
 /* FL-01 upload: who the file belongs to, what kind it is, a description and the file itself.
    Every field keeps its place whatever is chosen (the owner field is disabled for General). */
@@ -42,7 +42,7 @@ export function UploadDrawer({ ownerType: initialType, ownerId: initialOwner, on
     setFormError(Object.keys(errs).length ? "Fill in the highlighted fields." : null);
     if (Object.keys(errs).length) return;
     upload.mutate(
-      { ownerType, ownerId, category, description, file: file!, ...(typed && { documentType, aadhaarMasked }) },
+      { ownerType, ownerId, category, description, file: file!, ...(typed && { documentType: documentType as DocumentType, aadhaarMasked }) },
       {
         onSuccess: res => {
           toast.success(res.message);
