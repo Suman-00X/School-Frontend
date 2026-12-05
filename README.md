@@ -50,7 +50,7 @@ Same shape as the backend: modules → submodules → folders per file type, wit
 
 ```
 src/
-  app/                 App providers, router, sidebar (navigation.ts)
+  app/                 App providers, router, navigation (navigation.ts), the app shell (shell/: rail, header tabs, menus)
   common/              Framework only, no business logic
     api/               Client: base URL, bearer token, refresh rotation, academic-year header, ApiError;
                        generated/ (OpenAPI copy + types, npm run api:types), contract.ts (type helpers)
@@ -59,7 +59,7 @@ src/
     hooks/             useApiList / useApiGet / useApiMutation, useListParams (filters in the URL), useForm
     ui/                Buttons, form fields, DataTable, Drawer, Dialog, confirm(), toasts, tabs, badges…
     components/        Shared feature components (ActivityLog = MA-01)
-    layout/            App shell
+    layout/            Shell slots pages use (ShellHeader, SideNav)
   modules/
     auth/              sessions (sign-in), credentials (password links, invitations), my-account
     home/
@@ -69,9 +69,9 @@ src/
   styles/              tokens.css (light + dark), base, components, layout
 ```
 
-Each submodule has `pages/`, `components/`, `api/` and an `index.tsx` that exports its `routes`. A module's `index.ts` collects its submodules' routes; `app/router.tsx` mounts the modules.
+Each module and submodule has two entry files: `routes.ts(x)` declares its pages (a module's collects its submodules'; `app/router.tsx` mounts the modules' `routes.ts`), and `index.ts` is its public API for other modules (components, hooks, constants; never routes). Another module imports only `@/modules/<module>` or `@/modules/<module>/<submodule>` (their `index.ts`), never a file inside them, and `src/common` imports no module: `npm run lint` checks both (scripts/check-boundaries.js). `npm run check:cycles` (scripts/check-cycles.js, in CI) fails on an import cycle across modules, lazy pages included: because an `index.ts` holds no routes, importing another module's component never pulls in that module's pages (AR-CQF-2).
 
-Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `React.lazy`, and its `index.tsx` imports them from there (never `import X from "./pages/X"`), so each page downloads on its first visit. The shell shows a spinner in the content area meanwhile; a page whose file is gone after a release reloads the app once, then offers a Reload button. The sign-in and password-link pages stay in the main bundle.
+Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `React.lazy`, and its `routes.tsx` imports them from there (never `import X from "./pages/X"`), so each page downloads on its first visit. The shell shows a spinner in the content area meanwhile; a page whose file is gone after a release reloads the app once, then offers a Reload button. The sign-in and password-link pages stay in the main bundle.
 
 ## Conventions
 
@@ -85,6 +85,7 @@ Pages are code-split: a submodule's `pages/lazy.ts` declares its pages with `Rea
 - **Unsaved work:** a page whose input would be lost calls `useUnsavedGuard(dirty)` (one line): leaving it inside the app asks "Discard unsaved changes?" and closing the browser tab warns. Call `guard.release()` before navigating away right after a save; pass `{ blockSearchChanges: false }` when a new query string keeps the work on screen. `Drawer`/`Dialog` ask before Escape, a click outside or the X discards edited fields on their own; pass `dirty` to follow a form's state, or `dirty={false}` when their inputs are filters.
 - **Generated files** (exports, templates, PDFs) use `api.download(path, query)`, which sends the token. **Uploaded files** use the signed `…/download-url` link.
 - Styling uses the existing classes and tokens. Inline styles only for one-off spacing.
+- **Formatting and size:** Prettier with the backend's settings (`npm run format`, `npm run format:check` in CI). oxlint warns when a file passes 450 lines (blank and comment lines not counted): split it into components and hooks inside its submodule.
 
 ## Navigation
 
