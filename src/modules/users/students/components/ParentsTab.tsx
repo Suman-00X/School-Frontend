@@ -6,7 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Card, DataTable, Dialog, Drawer, EmptyState, Select, Switch, useConfirm, useToast, type Column } from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { PARENT_RELATIONS, PERSON_KEYS, PersonFields, emptyPerson, nestedFieldMap, personPayload, useSchoolCurrency, validatePerson } from "@/modules/users/shared";
 import {
   PARENT_PROFILE_KEYS,
@@ -67,7 +67,7 @@ export function ParentsTab({ student }: { student: Student }) {
       render: l => (l.isPrimaryContact ? <Star size={16} fill="currentColor" aria-label="Primary contact" /> : null)
     },
     { key: "phone", header: "Phone", render: l => l.parent.user.phone ?? <span className="muted">—</span> },
-    { key: "email", header: "Email", render: l => l.parent.user.email },
+    { key: "email", header: "Email", render: l => l.parent.user.email ?? <span className="muted">—</span> },
     { key: "code", header: "Parent code", render: l => <span className="mono">{l.parent.parentCode}</span> },
     {
       key: "actions",
@@ -104,6 +104,8 @@ export function ParentsTab({ student }: { student: Student }) {
           <span style={{ visibility: rows.length > 1 ? undefined : "hidden" }}>
             <InviteButton size="sm" label="Invite all" userIds={rows.map(l => l.parent.user.id)} names={names} />
           </span>
+          {/* AUD-013: parents without email get printed first sign-in slips */}
+          {rows.length > 0 && <SlipsButton size="sm" label={rows.length > 1 ? "Print slips" : "Print slip"} userIds={rows.map(l => l.parent.user.id)} />}
           {canManage && can("users.parents.read") && (
             <Button size="sm" icon={<Link2 />} onClick={() => setDialog("link")}>
               Link existing parent

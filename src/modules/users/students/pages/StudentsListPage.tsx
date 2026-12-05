@@ -5,7 +5,7 @@ import { useDebounce, useListParams } from "@/common/hooks";
 import { api } from "@/common/api";
 import { Button, ButtonLink, Card, DataTable, EmptyState, Menu, MenuItem, Page, PageHeader, PersonCell, SearchInput, Switch, useToast, type Column } from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { useStudents, type Student } from "../api/students";
 import { SectionPickers, SectionRosterTable } from "../components/SectionRoster";
 
@@ -38,7 +38,7 @@ export default function StudentsListPage() {
     /* Contact columns only for those who may read them (users.students.readContact) */
     ...(can("users.students.readContact")
       ? ([
-          { key: "email", header: "Email", render: s => s.user.email },
+          { key: "email", header: "Email", render: s => s.user.email ?? <span className="muted">—</span> },
           { key: "phone", header: "Phone", render: s => s.user.phone ?? <span className="muted">—</span> }
         ] satisfies Column<Student>[])
       : []),
@@ -118,8 +118,14 @@ export default function StudentsListPage() {
             sort={params.sort}
             onSortChange={s => setParam("sort", s)}
             rowHref={s => `/users/students/${s.id}`}
-            selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
-            bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
+            selection={can("auth.credentials.invite") || can("auth.slips.issue") ? { selected, onChange: select } : undefined}
+            bulkActions={
+              <>
+                <InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />
+                {/* AUD-013: no email? a printed first sign-in slip */}
+                <SlipsButton size="sm" userIds={[...selected]} onDone={() => setSelected(new Set())} />
+              </>
+            }
             empty={
               params.search ? (
                 <EmptyState icon={<GraduationCap />} title="No students match" message="Try part of the name, the admission or roll number, or the email." />

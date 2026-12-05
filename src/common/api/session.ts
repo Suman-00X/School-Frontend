@@ -4,7 +4,8 @@ export type SessionUser = {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  /* null for a family account that signs in by mobile number or username (AUD-013) */
+  email: string | null;
   role: string;
 };
 

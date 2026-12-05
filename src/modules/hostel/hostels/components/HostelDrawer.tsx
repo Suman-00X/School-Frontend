@@ -45,7 +45,7 @@ export function HostelDrawer({ open, hostel, onClose }: { open: boolean; hostel:
   const known = useMemo(() => {
     const byId = new Map<string, Person>();
     for (const h of all.rows ?? []) if (h.warden) byId.set(h.warden.id, toPerson(h.warden));
-    if (me?.account) byId.set(me.account.id, { id: me.account.id, name: `${me.account.firstName} ${me.account.lastName}`.trim(), email: me.account.email, role: me.account.role });
+    if (me?.account) byId.set(me.account.id, { id: me.account.id, name: `${me.account.firstName} ${me.account.lastName}`.trim(), email: me.account.email ?? undefined, role: me.account.role });
     return [...byId.values()];
   }, [all.rows, me]);
 

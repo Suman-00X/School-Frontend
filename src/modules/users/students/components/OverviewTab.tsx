@@ -1,4 +1,5 @@
 import type { Account } from "@/common/api";
+import { SignInMethodsCard } from "@/modules/auth";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
@@ -67,7 +68,7 @@ export function OverviewTab({ student: s }: { student: Student }) {
                 { label: "Gender", value: a ? enumLabel(a.gender) : <Skeleton width="50%" /> },
                 { label: "Date of birth", value: a ? formatDate(a.dob) : <Skeleton width="50%" /> },
                 { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : <Skeleton width="60%" /> },
-                { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (send an invitation)") : <Skeleton width="60%" /> },
+                { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (send an invitation or print a slip)") : <Skeleton width="60%" /> },
                 { label: "Address", value: a ? a.address : <Skeleton width="70%" /> }
               ]}
             />
@@ -76,6 +77,8 @@ export function OverviewTab({ student: s }: { student: Student }) {
           )}
         </Card>
       )}
+      {/* AUD-013: which ways work, and why the student's own sign-in is off (class, setting, consent) */}
+      {can("auth.credentials.invite") && <SignInMethodsCard userId={s.userId} />}
     </div>
   );
 }

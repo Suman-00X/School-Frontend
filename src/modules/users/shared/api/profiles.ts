@@ -6,8 +6,11 @@ export type UserSummary = {
   id: string;
   firstName: string;
   lastName: string;
-  email?: string;
+  /* null: a student or parent without email (AUD-013) */
+  email?: string | null;
   phone?: string | null;
+  /* A school-issued sign-in name (families) */
+  username?: string | null;
   role: string;
 };
 

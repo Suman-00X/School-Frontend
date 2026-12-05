@@ -5,9 +5,11 @@ import { useApiGet } from "@/common/hooks";
 
 export const useAccount = (userId: string | undefined) => useApiGet<Account>(userId ? `/users/${userId}` : null);
 
-/* Any subset of the person fields */
-/* version: the account's updatedAt as read (409 VERSION_CONFLICT when someone changed it since) */
-export const updateAccount = (userId: string, body: Record<string, string>, version?: string) =>
+/* Any subset of the person fields, and username. null clears phone and username, and the email of
+   a student or parent (AUD-013; 422 for staff). 409: email or username taken, or another parent
+   has the mobile number (detail reason PARENT_PHONE_TAKEN).
+   version: the account's updatedAt as read (409 VERSION_CONFLICT when someone changed it since) */
+export const updateAccount = (userId: string, body: Record<string, string | null>, version?: string) =>
   api.patch<Account>(`/users/${userId}`, body, { version });
 
 /* Signs the person out of every device at once */

@@ -92,13 +92,23 @@ export const nestedFieldMap = (prefix: string, keys: string[]) =>
 export const PERSON_KEYS = Object.keys(emptyPerson());
 export const EMPLOYMENT_KEYS = Object.keys(emptyEmployment());
 
+/* Which contact a person needs (AUD-013): staff and teachers sign in with their email; a student
+   needs neither; a parent needs an email or a mobile number, so the school can reach them */
+export type ContactRule = "email" | "none" | "emailOrPhone";
+
+/* A school-issued sign-in name, as the API checks it (stored lower-case) */
+export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,39}$/;
+export const USERNAME_HINT = "3–40 lower-case letters, digits, dot, dash or underscore";
+
 /* The client-side checks Next/Save runs before calling the API */
-export function validatePerson(v: PersonValues): Record<string, string> {
+export function validatePerson(v: PersonValues, contact: ContactRule = "email"): Record<string, string> {
   const e: Record<string, string> = {};
   if (!v.firstName.trim()) e.firstName = "is required";
   if (!v.lastName.trim()) e.lastName = "is required";
-  if (!v.email.trim()) e.email = "is required";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "must be a valid email";
+  if (!v.email.trim()) {
+    if (contact === "email") e.email = "is required";
+    else if (contact === "emailOrPhone" && !v.phone.trim()) e.phone = "or email is required: the school needs a way to reach the parent";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "must be a valid email";
   if (v.phone && !/^[+0-9 ()-]{5,20}$/.test(v.phone)) e.phone = "must be a valid phone number";
   /* The API refuses the same (AUD-059); a student's age is also checked against the class on admission */
   if (v.dob && v.dob > todayIso()) e.dob = "can't be in the future";

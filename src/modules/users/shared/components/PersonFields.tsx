@@ -1,6 +1,6 @@
 import { Select, TextInput, Textarea } from "@/common/ui";
 import { enumOptions, todayIso } from "@/common/utils/format";
-import { BLOOD_GROUPS, EMPLOYMENT_TYPES, GENDERS, TEACHER_QUALIFICATIONS, type EmploymentValues, type PersonValues } from "../utils/person";
+import { BLOOD_GROUPS, EMPLOYMENT_TYPES, GENDERS, TEACHER_QUALIFICATIONS, type ContactRule, type EmploymentValues, type PersonValues } from "../utils/person";
 
 type Bind<T> = {
   values: T;
@@ -9,8 +9,22 @@ type Bind<T> = {
 };
 
 /* Personal details shared by every kind of person (the backend's personSchema).
-   Use with useForm(emptyPerson()) and send personPayload(values) as `user`. */
-export function PersonFields({ form, disabled, emailHint }: { form: Bind<PersonValues>; disabled?: boolean; emailHint?: string }) {
+   Use with useForm(emptyPerson()) and send personPayload(values) as `user`.
+   contact (AUD-013): "email" (staff, teachers: the email is required, it is how they sign in),
+   "none" (students: neither is needed) or "emailOrPhone" (parents: one of the two). */
+export function PersonFields({
+  form,
+  disabled,
+  emailHint,
+  phoneHint,
+  contact = "email"
+}: {
+  form: Bind<PersonValues>;
+  disabled?: boolean;
+  emailHint?: string;
+  phoneHint?: string;
+  contact?: ContactRule;
+}) {
   const f = (key: keyof PersonValues) => ({
     value: form.values[key],
     error: form.errors[key],
@@ -22,8 +36,21 @@ export function PersonFields({ form, disabled, emailHint }: { form: Bind<PersonV
       <TextInput label="First name" required maxLength={100} autoComplete="off" {...f("firstName")} />
       <TextInput label="Middle name" maxLength={100} autoComplete="off" {...f("middleName")} />
       <TextInput label="Last name" required maxLength={100} autoComplete="off" {...f("lastName")} />
-      <TextInput label="Email" type="email" required autoComplete="off" hint={emailHint} {...f("email")} />
-      <TextInput label="Phone" type="tel" placeholder="+91 98765 43210" {...f("phone")} />
+      <TextInput
+        label="Email"
+        type="email"
+        required={contact === "email"}
+        autoComplete="off"
+        hint={emailHint ?? (contact === "emailOrPhone" ? "Email or mobile number: at least one" : contact === "none" ? "Optional" : undefined)}
+        {...f("email")}
+      />
+      <TextInput
+        label={contact === "email" ? "Phone" : "Mobile number"}
+        type="tel"
+        placeholder="+91 98765 43210"
+        hint={phoneHint ?? (contact === "email" ? undefined : "An Indian mobile number can sign in with a code by SMS")}
+        {...f("phone")}
+      />
       <Select label="Gender" placeholder="Not set" options={enumOptions(GENDERS)} {...f("gender")} />
       <TextInput label="Date of birth" type="date" min="1900-01-01" max={todayIso()} {...f("dob")} />
       <Textarea label="Address" maxLength={500} rows={2} fieldClassName="span-2" {...f("address")} />

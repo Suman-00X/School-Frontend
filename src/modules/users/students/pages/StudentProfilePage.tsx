@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Badge, Button, ButtonLink, ErrorState, Page, SkeletonBlock, useTabParam, type TabItem } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { StudentBehaviourTab } from "@/modules/academics";
 import { StudentAccountLink } from "@/modules/finance";
 import { EraseButton, StudentConsentsTab } from "@/modules/privacy";
@@ -105,11 +105,13 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
         contact={
           /* The email and phone come only with users.students.readContact */
           s &&
-          s.user.email && (
+          (s.user.email || s.user.phone) && (
             <>
-              <span className="row" style={{ gap: 4 }}>
-                <Mail size={14} /> {s.user.email}
-              </span>
+              {s.user.email && (
+                <span className="row" style={{ gap: 4 }}>
+                  <Mail size={14} /> {s.user.email}
+                </span>
+              )}
               {s.user.phone && (
                 <span className="row" style={{ gap: 4 }}>
                   <Phone size={14} /> {s.user.phone}
@@ -128,6 +130,7 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
             {/* FI-11: the student's invoices, payments and balance (shown with finance.invoices.read) */}
             <StudentAccountLink studentId={studentId} />
             <InviteButton userIds={s ? [s.userId] : []} names={s ? { [s.userId]: name } : {}} />
+            <SlipsButton userIds={s ? [s.userId] : []} label="Print slip" />
             {/* AUD-016: not "deactivate" (sign-in) or "left" (enrolment): erases the data */}
             <EraseButton subjectType="STUDENT" subjectId={s?.id ?? ""} name={name} backTo="/users/students" />
             {can("users.students.update") && (

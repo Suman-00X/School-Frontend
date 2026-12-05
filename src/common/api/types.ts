@@ -42,8 +42,11 @@ export type Account = {
   firstName: string;
   middleName: string | null;
   lastName: string;
-  email: string;
+  /* null: a student or parent without email (AUD-013); staff always have one */
+  email: string | null;
   phone: string | null;
+  /* A school-issued sign-in name (families; set by a first sign-in slip or by the office) */
+  username?: string | null;
   role: Role;
   gender: Gender | null;
   dob: string | null;

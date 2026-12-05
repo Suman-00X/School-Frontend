@@ -1,6 +1,7 @@
 import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Page } from "@/common/ui";
+import { SignInMethodsCard } from "../../credentials/components/SignInMethodsCard";
 import { DevicesCard } from "../components/DevicesCard";
 import { PasswordCard } from "../components/PasswordCard";
 import { ProfileCard } from "../components/ProfileCard";
@@ -18,6 +19,8 @@ export default function MyAccountPage() {
           <ProfileCard />
           {canChangePassword && <PasswordCard />}
         </div>
+        {/* AUD-013: email, username or a code to the mobile number (same endpoint's permission) */}
+        {canChangePassword && <SignInMethodsCard />}
         {can("auth.sessions.manageOwn") && <DevicesCard />}
       </div>
     </Page>

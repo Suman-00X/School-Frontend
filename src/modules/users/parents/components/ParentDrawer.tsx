@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import { Alert, Button, ButtonLink, DescriptionList, Drawer, ErrorState, Skeleton, StatusBadge, useToast, type DLItem } from "@/common/ui";
 import { formatDate, formatDateTime, formatMoney, fullName, enumLabel } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { EraseButton } from "@/modules/privacy";
 import { nestedFieldMap, patchFrom, useSchoolCurrency } from "@/modules/users/shared";
 import { updateParent, useParent, type Parent } from "../api/parents";
@@ -42,6 +42,7 @@ function ParentDrawerFor({ parentId, onClose }: { parentId: string | null; onClo
             </ButtonLink>
           )}
           <InviteButton userIds={p ? [p.userId] : []} names={p ? { [p.userId]: fullName(p.user) } : {}} />
+          <SlipsButton userIds={p ? [p.userId] : []} label="Print slip" />
           <EraseButton subjectType="PARENT" subjectId={p?.id ?? ""} name={p ? fullName(p.user) : ""} backTo="/users/parents" />
           {can("users.parents.update") && (
             <Button variant="primary" icon={<Pencil />} disabled={!p} onClick={() => setEditing(true)}>
@@ -70,7 +71,7 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
     { label: "Gender", value: a ? enumLabel(a.gender) : wait("40%") },
     { label: "Date of birth", value: a ? formatDate(a.dob) : wait("50%") },
     { label: "Last sign-in", value: a ? (a.lastLoginAt ? formatDateTime(a.lastLoginAt) : "Never") : wait() },
-    { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (invite them)") : wait() },
+    { label: "Password set", value: a ? (a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : "Not yet (invite them or print a slip)") : wait() },
     { label: "Address", value: a ? a.address : wait("80%"), wide: true }
   ];
   return (
@@ -79,7 +80,8 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
       <DescriptionList
         items={[
           { label: "Email", value: p ? p.user.email : wait() },
-          { label: "Phone", value: p ? p.user.phone : wait("50%") }
+          { label: "Mobile number", value: p ? p.user.phone : wait("50%") },
+          { label: "Username", value: p ? p.user.username && <span className="mono">{p.user.username}</span> : wait("50%"), hidden: !!p && !p.user.username }
         ]}
       />
       {/* Occupation, income and notes: the office and management only (users.parents.readSensitive) */}

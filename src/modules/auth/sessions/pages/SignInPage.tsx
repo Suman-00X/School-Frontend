@@ -160,6 +160,7 @@ export default function SignInPage() {
       footer={
         <>
           <Link to={linkedSchool ? `/forgot-password?school=${encodeURIComponent(linkedSchool)}` : "/forgot-password"}>Forgot password?</Link>
+          <Link to="/first-sign-in">Got a first sign-in slip?</Link>
           <button type="button" className="btn btn-link" onClick={() => setShowHelp(true)}>
             First time here?
           </button>
@@ -205,6 +206,10 @@ export default function SignInPage() {
           <p>
             <strong>Students and parents:</strong> open the <em>Mobile number</em> tab and sign in with the code we send by SMS to the
             number the school has for you. No password needed.
+          </p>
+          <p>
+            <strong>Got a slip from the school office?</strong> <Link to="/first-sign-in">Use it here</Link>: enter its username and
+            one-time code, then choose your password.
           </p>
           <p>
             <strong>With an email:</strong> ask the school office to send you an invitation email, then use its link to set your password.

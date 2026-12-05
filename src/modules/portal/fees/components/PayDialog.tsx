@@ -80,7 +80,7 @@ export function PayDialog({ open, onClose, studentId, invoice, currency }: { ope
         currency: order.currency,
         name: session?.school.name,
         description: `Invoice ${order.invoiceNumber}`,
-        prefill: { name: [me?.account.firstName, me?.account.lastName].filter(Boolean).join(" "), email: me?.account.email, contact: me?.account.phone ?? undefined }
+        prefill: { name: [me?.account.firstName, me?.account.lastName].filter(Boolean).join(" "), email: me?.account.email ?? undefined, contact: me?.account.phone ?? undefined }
       });
       if (!result) {
         setError(NOT_COMPLETED);

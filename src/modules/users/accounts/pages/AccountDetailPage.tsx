@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Mail, Pencil, Phone, RotateCcw, ShieldPlus, UserCog, UserX } from "lucide-react";
+import { AtSign, ExternalLink, Mail, Pencil, Phone, RotateCcw, ShieldPlus, UserCog, UserX } from "lucide-react";
 import { EMPLOYEE_ROLES, isApiError, type Account } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
@@ -18,6 +18,7 @@ import {
   RoleBadge,
   Select,
   SkeletonBlock,
+  TextInput,
   StatusBadge,
   useConfirm,
   useTabParam,
@@ -26,7 +27,7 @@ import {
 } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime, fullName } from "@/common/utils/format";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SignInMethodsCard, SlipsButton } from "@/modules/auth";
 import {
   DrillName,
   EffectiveAccess,
@@ -35,6 +36,8 @@ import {
   PersonFields,
   patchFrom,
   personFromAccount,
+  USERNAME_HINT,
+  USERNAME_PATTERN,
   validatePerson
 } from "@/modules/users/shared";
 import { changeRole, deactivateAccount, restoreAccount, updateAccount, useAccount, useRoleProfile } from "../api/accounts";
@@ -115,9 +118,16 @@ export default function AccountDetailPage() {
         contact={
           a && (
             <>
-              <span className="row" style={{ gap: 4 }}>
-                <Mail size={14} /> {a.email}
-              </span>
+              {a.email && (
+                <span className="row" style={{ gap: 4 }}>
+                  <Mail size={14} /> {a.email}
+                </span>
+              )}
+              {a.username && (
+                <span className="row mono" style={{ gap: 4 }} title="Username">
+                  <AtSign size={14} /> {a.username}
+                </span>
+              )}
               {a.phone && (
                 <span className="row" style={{ gap: 4 }}>
                   <Phone size={14} /> {a.phone}
@@ -146,6 +156,8 @@ export default function AccountDetailPage() {
           ) : (
           <>
             <InviteButton userIds={[userId]} names={{ [userId]: name }} disabled={!a} />
+            {/* AUD-013: students and parents without email get a printed slip instead */}
+            {a && FAMILY_ROLES.includes(a.role) && <SlipsButton userIds={[userId]} />}
             {can("users.accounts.update") && (
               <Button icon={<Pencil />} disabled={!a} onClick={() => setEditing(true)}>
                 Edit
@@ -198,7 +210,10 @@ export default function AccountDetailPage() {
   );
 }
 
+const FAMILY_ROLES = ["STUDENT", "PARENT"];
+
 function AccountTab({ account: a }: { account: Account }) {
+  const { can } = useAuth();
   const profile = useRoleProfile(a);
   const label = profile.kind === "teacher" ? "Teacher profile" : profile.kind === "staff" ? "Staff profile" : null;
   return (
@@ -223,15 +238,22 @@ function AccountTab({ account: a }: { account: Account }) {
             items={[
               { label: "Status", value: <StatusBadge status={a.status} /> },
               { label: "Role", value: <RoleBadge role={a.role} /> },
+              { label: "Username", value: a.username ? <span className="mono">{a.username}</span> : <span className="muted">None</span> },
               { label: "Last sign-in", value: a.lastLoginAt ? formatDateTime(a.lastLoginAt) : <span className="muted">Never</span> },
               {
                 label: "Password set",
-                value: a.passwordChangedAt ? formatDateTime(a.passwordChangedAt) : <span className="muted">Not yet: send an invitation</span>
+                value: a.passwordChangedAt ? (
+                  formatDateTime(a.passwordChangedAt)
+                ) : (
+                  <span className="muted">{FAMILY_ROLES.includes(a.role) ? "Not yet: send an invitation or print a slip" : "Not yet: send an invitation"}</span>
+                )
               },
               { label: "Created", value: formatDateTime(a.createdAt) }
             ]}
           />
         </Card>
+        {/* AUD-013: which ways work (email, username, mobile code), and why a student's are off */}
+        {can("auth.credentials.invite") && <SignInMethodsCard userId={a.id} />}
         <Card title="Profile">
           {/* One line high whether it is looking up, found or not found */}
           <div className="row" style={{ minHeight: 36 }}>
@@ -318,35 +340,47 @@ function ChangeRoleDrawer({ account, onClose }: { account: Account; onClose: () 
   );
 }
 
-/* Name, email and the rest of the person fields (ADMIN) */
+/* Name, email, username, mobile number and the rest of the person fields (ADMIN). Students and
+   parents may have no email (AUD-013): theirs, the phone and the username can be cleared. */
 function EditAccountDrawer({ account, open, onClose }: { account: Account; open: boolean; onClose: () => void }) {
   const toast = useToast();
-  const original = personFromAccount(account);
+  const family = FAMILY_ROLES.includes(account.role);
+  const original = { ...personFromAccount(account), username: account.username ?? "" };
   const form = useForm(original);
-  const save = useApiMutation((body: Record<string, string>) => updateAccount(account.id, body, account.updatedAt), { invalidate: ["/users"] });
-  const emailChanged = form.values.email.trim().toLowerCase() !== account.email.toLowerCase();
+  const save = useApiMutation((body: Record<string, string | null>) => updateAccount(account.id, body, account.updatedAt), {
+    invalidate: ["/users", "/auth/sign-in-methods"]
+  });
+  const emailChanged = form.values.email.trim().toLowerCase() !== (account.email ?? "").toLowerCase();
 
   const close = () => {
-    form.reset(personFromAccount(account));
+    form.reset(original);
     onClose();
   };
 
   const submit = async () => {
-    const invalid = validatePerson(form.values);
-    const { body, errors } = patchFrom(original, form.values, PERSON_TEXT_KEYS);
+    const values = { ...form.values, username: form.values.username.trim().toLowerCase() };
+    const invalid: Record<string, string> = validatePerson(values, family ? (account.role === "PARENT" ? "emailOrPhone" : "none") : "email");
+    if (values.username && !USERNAME_PATTERN.test(values.username)) invalid.username = `must be ${USERNAME_HINT}, starting with a letter or digit`;
+    /* Cleared with null: the phone and username of anyone, the email of a student or parent */
+    const clearable = ["phone", "username", ...(family ? ["email"] : [])];
+    const { body, errors } = patchFrom(original, values, [...PERSON_TEXT_KEYS, ...clearable]);
     if (Object.keys(invalid).length || Object.keys(errors).length) {
       form.setErrors({ ...errors, ...invalid });
       return;
     }
     if (!Object.keys(body).length) return close();
+    const nulled = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, v === "" && clearable.includes(k) ? null : v]));
     try {
-      const res = await save.mutateAsync(body);
+      const res = await save.mutateAsync(nulled);
       toast.success(res.message);
       onClose();
     } catch (e) {
       form.setServerErrors(e);
-      /* 409: the email belongs to another account */
-      if (isApiError(e) && e.status === 409 && e.code !== "VERSION_CONFLICT") form.setErrors({ email: e.message });
+      /* 409: the email or username belongs to another account, or (PARENT_PHONE_TAKEN) another parent has the number */
+      if (isApiError(e) && e.status === 409 && e.code !== "VERSION_CONFLICT") {
+        const field = e.details.find(d => d.field)?.field ?? (/username/i.test(e.message) ? "username" : "email");
+        form.setErrors({ [field]: e.message });
+      }
     }
   };
 
@@ -355,7 +389,7 @@ function EditAccountDrawer({ account, open, onClose }: { account: Account; open:
       open={open}
       onClose={close}
       title={`Edit ${fullName(account)}`}
-      subtitle="Personal details on the account"
+      subtitle="Personal details and sign-in names on the account"
       footerStatus={form.formError}
       footer={
         <>
@@ -374,9 +408,26 @@ function EditAccountDrawer({ account, open, onClose }: { account: Account; open:
         }}
       >
         {/* The email warning is the email field's hint (its line is reserved), not a banner that pushes the form down */}
-        <PersonFields form={form} emailHint={emailChanged ? "Saving a new email signs them out everywhere" : undefined} />
+        <PersonFields
+          form={form}
+          contact={family ? (account.role === "PARENT" ? "emailOrPhone" : "none") : "email"}
+          emailHint={emailChanged && account.email ? "Saving a new email signs them out everywhere" : undefined}
+        />
+        <div className="form-grid">
+          <TextInput
+            label="Username"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={40}
+            className="mono"
+            hint={family ? `Signs in with a password, no email needed · ${USERNAME_HINT}` : USERNAME_HINT}
+            {...form.text("username")}
+          />
+        </div>
         <div className="small muted">
           Changing the email signs this person out everywhere, cancels their open links and tells the old address.
+          {family && " A student or parent can sign in with a code sent to an Indian mobile number."}
         </div>
       </form>
     </Drawer>

@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
 import { ButtonLink, Card, DataTable, EmptyState, Page, PageHeader, PersonCell, type Column } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
-import { InviteButton } from "@/modules/auth";
+import { InviteButton, SlipsButton } from "@/modules/auth";
 import { useParents, type Parent } from "../api/parents";
 import { ParentDrawer } from "../components/ParentDrawer";
 
@@ -40,7 +40,7 @@ export default function ParentsListPage() {
     { key: "parentCode", sortKey: "parentCode", header: "Parent code", width: 140, render: p => <span className="mono">{p.parentCode}</span> },
     { key: "name", primary: true, sortKey: "name", header: "Name", render: p => <PersonCell name={fullName(p.user)} /> },
     { key: "phone", header: "Phone", render: p => p.user.phone ?? <span className="muted">—</span> },
-    { key: "email", header: "Email", render: p => p.user.email }
+    { key: "email", header: "Email", render: p => p.user.email ?? <span className="muted">—</span> }
   ];
 
   return (
@@ -69,8 +69,14 @@ export default function ParentsListPage() {
           sort={params.sort}
           onSortChange={s => setParam("sort", s)}
           onRowClick={p => open(p.id)}
-          selection={can("auth.credentials.invite") ? { selected, onChange: select } : undefined}
-          bulkActions={<InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />}
+          selection={can("auth.credentials.invite") || can("auth.slips.issue") ? { selected, onChange: select } : undefined}
+          bulkActions={
+              <>
+                <InviteButton size="sm" userIds={[...selected]} names={names} onDone={() => setSelected(new Set())} />
+                {/* AUD-013: no email? a printed first sign-in slip */}
+                <SlipsButton size="sm" userIds={[...selected]} onDone={() => setSelected(new Set())} />
+              </>
+            }
           empty={
             <EmptyState
               icon={<UsersRound />}
