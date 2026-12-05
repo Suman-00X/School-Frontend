@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* GET /academics/homework rows (header's year) and GET /academics/homework/:homeworkId */
@@ -31,18 +32,11 @@ export type Homework = {
 
 export type StoredFile = { id: string; fileName: string; contentType: string; size: number; createdAt: string; uploadedBy: string | null };
 
-export type HomeworkInput = {
-  sectionId: string;
-  subjectId: string;
-  title: string;
-  description?: string;
-  dueDate: string;
-  maxMarks?: number;
-  allowLateSubmission: boolean;
-  /* Counts toward a scheme bucket (needs maxMarks) */
-  bucketId?: string;
-};
-
+/* bucketId: counts toward a scheme bucket (needs maxMarks) */
+export type HomeworkInput = ApiBody<"/academics/homework", "post">;
+/* bucketId null takes the homework out of its bucket; maxMarks null makes it feedback only */
+export type HomeworkChanges = ApiBody<"/academics/homework/{homeworkId}", "patch">;
+type GradingInput = ApiBody<"/academics/homework/{homeworkId}/submissions/{submissionId}/grading", "post">;
 export type SubmissionStatus = "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "GRADED" | "RETURNED";
 
 export type Submission = {
@@ -69,17 +63,7 @@ export const HOMEWORK_PATH = "/academics/homework";
 export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${id}`;
 
 export const createHomework = (body: HomeworkInput) => api.post<Homework>(HOMEWORK_PATH, body);
-/* bucketId null takes the homework out of its bucket; maxMarks null makes it feedback only */
-export const updateHomework = ({
-  id,
-  version,
-  ...body
-}: Partial<Omit<HomeworkInput, "sectionId" | "subjectId" | "bucketId" | "maxMarks">> & {
-  id: string;
-  bucketId?: string | null;
-  maxMarks?: number | null;
-  version?: string;
-}) => api.patch<Homework>(homeworkPath(id), body, { version });
+export const updateHomework = ({ id, version, ...body }: HomeworkChanges & { id: string; version?: string }) => api.patch<Homework>(homeworkPath(id), body, { version });
 export const deleteHomework = (id: string) => api.delete<null>(homeworkPath(id));
 
 export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
@@ -94,7 +78,7 @@ export const attachmentUrl = (id: string, fileId: string) => api.get<{ url: stri
 export const submissionAttachmentUrl = (id: string, submissionId: string, fileId: string) =>
   api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/submissions/${submissionId}/attachments/${fileId}/download-url`);
 
-export const gradeSubmission = ({ id, submissionId, ...body }: { id: string; submissionId: string; status: "GRADED" | "RETURNED"; marksAwarded?: number; feedback?: string }) =>
+export const gradeSubmission = ({ id, submissionId, ...body }: GradingInput & { id: string; submissionId: string }) =>
   api.post<Submission>(`${homeworkPath(id)}/submissions/${submissionId}/grading`, body);
 
 /* What the backend accepts for attachments (files module, category ATTACHMENT) */

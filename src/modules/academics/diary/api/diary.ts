@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 
 /* /academics/diary (header's year): a section's daily diary, and the portal's
    /me/students/:id/diary. Dates are "YYYY-MM-DD". */
@@ -60,8 +61,8 @@ export type SignatureRow = {
 
 export type SectionDiarySummary = { date: string; entries: number; signed: number };
 
-export type EntryInput = { sectionId: string; entryDate: string; kind: DiaryKind; subjectId?: string; studentId?: string; body: string };
-export type EntryPatch = { id: string; kind?: DiaryKind; subjectId?: string | null; body?: string };
+export type EntryInput = ApiBody<"/academics/diary/entries", "post">;
+export type EntryPatch = ApiBody<"/academics/diary/entries/{entryId}", "patch"> & { id: string };
 
 export const DIARY_PATH = "/academics/diary";
 const sectionPath = (sectionId: string) => `${DIARY_PATH}/sections/${sectionId}`;

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import type { Tone } from "@/common/ui";
+import type { ApiBody } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* School calendar of one academic year (the header's year) */
@@ -53,34 +54,16 @@ export type CalendarEvent = {
   updatedAt: string;
 };
 
+/* title: not for an exam (named after the exam); startDate / endDate: not for an exam (its
+   timetable sets them); classIds: [] for the whole school */
+export type CalendarEventInput = ApiBody<"/academics/calendar/events", "post">;
+
 /* EXAM: every paper of the exam once */
-export type TimetableRow = { paperId: string; examDate: string; startTime: string; endTime: string };
+export type TimetableRow = NonNullable<CalendarEventInput["timetable"]>[number];
 
-export type CalendarEventInput = {
-  /* Not for an exam: it is named after the exam */
-  title?: string;
-  eventType: EventType;
-  category?: EventCategory;
-  examId?: string;
-  timetable?: TimetableRow[];
-  /* Not for an exam: its timetable sets them */
-  startDate?: string;
-  endDate?: string;
-  isHoliday?: boolean;
-  /* null clears them (update) */
-  startTime?: string | null;
-  endTime?: string | null;
-  /* "" clears it */
-  venue?: string;
-  /* [] for the whole school */
-  classIds?: string[];
-  /* "" clears it */
-  description?: string;
-};
-
-/* The type and exam are fixed once the event exists */
-export type CalendarEventPatch = Partial<Omit<CalendarEventInput, "eventType" | "examId">>;
-
+/* The type and exam are fixed once the event exists; startTime / endTime null and venue or
+   description "" clear them */
+export type CalendarEventPatch = ApiBody<"/academics/calendar/events/{eventId}", "patch">;
 export type ClosedDay = { date: string; reason: "WEEKLY_OFF" | EventType; title?: string };
 export type WorkingDays = { from: string; to: string; workingDays: string[]; closedDays: ClosedDay[] };
 
