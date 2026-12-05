@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Repeat } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -47,17 +47,24 @@ export default function HandoverWizardPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<HandoverResult | null>(null);
 
-  useEffect(() => {
+  /* One module only: pick it when the modules arrive (adjusted while rendering, not in an effect) */
+  const [seenModules, setSeenModules] = useState<typeof modules | null>(null);
+  if (modules !== seenModules) {
+    setSeenModules(modules);
     if (!module && modules.length === 1) setModule(modules[0].value);
-  }, [modules]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   /* Everyone with live access in the module, so a deactivated person can still be picked */
   const current = useAssignments({ module: module as AccessModule, status: "ACTIVE", limit: 100 }, !!module);
   const known = usePeopleFrom(current.rows);
   const prefFrom = usePersonById(search.get("fromUserId"), known);
-  useEffect(() => {
-    if (prefFrom && !from) setFrom(prefFrom);
-  }, [prefFrom]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* The person in the link is preselected once they resolve (by id: the object is rebuilt while the
+     people load), adjusted while rendering */
+  const [seenFromId, setSeenFromId] = useState<string | null>(null);
+  if (prefFrom && prefFrom.id !== seenFromId) {
+    setSeenFromId(prefFrom.id);
+    if (!from) setFrom(prefFrom);
+  }
 
   const moduleLabel = modules.find(m => m.value === module)?.label ?? module;
   const fromRows = (current.rows ?? []).filter(a => a.userId === from?.id && (a.kind === "OPERATOR" || includeOwnership));

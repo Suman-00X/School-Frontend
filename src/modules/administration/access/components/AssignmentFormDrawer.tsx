@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, type FormEvent } from "react";
 import { useAuth } from "@/common/auth";
 import { compact, useForm } from "@/common/hooks";
 import { Button, Drawer, Select, TextInput, Textarea, useToast } from "@/common/ui";
@@ -52,12 +52,17 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
   const { values } = form;
 
   /* The role link carries no module: take it from the role */
+  const takeRoleModule = useEffectEvent((role: NonNullable<typeof prefRole.data>) => {
+    if (!values.module) form.set("module", role.module);
+  });
   useEffect(() => {
-    if (prefRole.data && !values.module) form.set("module", prefRole.data.module);
-  }, [prefRole.data]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
+    if (prefRole.data) takeRoleModule(prefRole.data);
+  }, [prefRole.data]);
+  /* One module only: pick it */
+  const pickOnlyModule = useEffectEvent(() => {
     if (!values.module && modules.length === 1) form.set("module", modules[0].value);
-  }, [modules]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => pickOnlyModule(), [modules]);
 
   const roles = useOperatorRoles({ module: values.module as AccessModule, limit: 100 }, kind === "OPERATOR" && !!values.module);
   /* Owners can't list employees: offer the people already working in the module */

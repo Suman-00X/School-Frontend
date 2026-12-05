@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
@@ -85,9 +85,10 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
   );
 
   /* One module only: pick it */
-  useEffect(() => {
+  const pickOnlyModule = useEffectEvent(() => {
     if (!role && !form.values.module && modules.length === 1) form.set("module", modules[0].value);
-  }, [modules]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => pickOnlyModule(), [modules]);
 
   const module = form.values.module;
   const catalogue = useGrantableCatalogue(module || undefined, !!module);

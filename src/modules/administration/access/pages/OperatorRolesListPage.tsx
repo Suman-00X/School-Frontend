@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { KeyRound, Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -18,10 +18,11 @@ export default function OperatorRolesListPage() {
   const { params, setParam, setPage } = useListParams({ module: "", search: "" });
   const [searchText, setSearchText] = useState(params.search);
   const search = useDebounce(searchText, 300);
-  useEffect(() => {
-    if (search !== params.search) setParam("search", search);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  /* Runs when the typed text settles; reads the URL's current search without re-running when it changes */
+  const applySearch = useEffectEvent((text: string) => {
+    if (text !== params.search) setParam("search", text);
+  });
+  useEffect(() => applySearch(search), [search]);
 
   const list = useOperatorRoles({ ...params, module: params.module as AccessModule });
 
