@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 
 /* GET /administration/settings */
 export type SchoolSettings = {
@@ -18,10 +19,7 @@ export type SchoolSettings = {
   logoUrl: string | null;
 };
 
-export type SettingsChanges = Partial<
-  Pick<SchoolSettings, "name" | "address" | "contactEmail" | "contactPhone" | "description" | "timezone" | "currency" | "country">
->;
-
+export type SettingsChanges = ApiBody<"/administration/settings", "patch">;
 const PATH = "/administration/settings";
 
 /* Same key as the app shell's brand query, so both share one cache entry */

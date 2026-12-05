@@ -10,7 +10,8 @@ import {
   useOperatorRole,
   useOperatorRoles,
   type AssignmentKind,
-  type NewAssignment
+  type NewAssignment,
+  type AccessModule
 } from "../api/access";
 import { usePeopleFrom, type Person } from "../api/people";
 import { PersonPicker, usePersonById } from "./PersonPicker";
@@ -58,9 +59,9 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
     if (!values.module && modules.length === 1) form.set("module", modules[0].value);
   }, [modules]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const roles = useOperatorRoles({ module: values.module, limit: 100 }, kind === "OPERATOR" && !!values.module);
+  const roles = useOperatorRoles({ module: values.module as AccessModule, limit: 100 }, kind === "OPERATOR" && !!values.module);
   /* Owners can't list employees: offer the people already working in the module */
-  const inModule = useAssignments({ module: values.module, limit: 100 }, !!values.module && !can("users.staff.read"));
+  const inModule = useAssignments({ module: values.module as AccessModule, limit: 100 }, !!values.module && !can("users.staff.read"));
   const known = usePeopleFrom(inModule.rows);
 
   const prefPerson = usePersonById(prefill.userId, known);
@@ -86,7 +87,7 @@ function FormDrawer({ kind, onClose, prefill }: { kind: AssignmentKind; onClose:
     const dates = compact({ validFrom: values.validFrom, validTo: values.validTo, note: values.note.trim() });
     const body: NewAssignment =
       kind === "OWNER"
-        ? { kind: "OWNER", module: values.module, userId: chosen!.id, ...dates }
+        ? { kind: "OWNER", module: values.module as AccessModule, userId: chosen!.id, ...dates }
         : { operatorRoleId: values.operatorRoleId, userId: chosen!.id, ...dates };
     form.setFormError(null);
     create.mutate(body, {

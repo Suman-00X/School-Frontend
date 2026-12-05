@@ -23,7 +23,8 @@ import {
   useManagedModules,
   useOperatorRole,
   useUpdateOperatorRole,
-  type OperatorRole
+  type OperatorRole,
+  type AccessModule
 } from "../api/access";
 import { PermissionTree } from "../components/PermissionTree";
 import { ROLES_PATH, rolePath } from "../utils/paths";
@@ -128,7 +129,7 @@ function RoleEditor({ role }: { role?: OperatorRole }) {
 
     if (!role) {
       create.mutate(
-        { module, name: form.values.name.trim(), description: form.values.description.trim() || undefined, permissions },
+        { module: module as AccessModule, name: form.values.name.trim(), description: form.values.description.trim() || undefined, permissions },
         {
           onSuccess: res => {
             toast.success(res.message);

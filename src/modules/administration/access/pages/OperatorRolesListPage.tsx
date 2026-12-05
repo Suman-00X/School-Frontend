@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useDebounce, useListParams } from "@/common/hooks";
 import { Badge, Button, ButtonLink, Card, DataTable, EmptyState, PageHeader, SearchInput, Select, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
-import { useManagedModules, useOperatorRoles, type OperatorRole } from "../api/access";
+import { useManagedModules, useOperatorRoles, type AccessModule, type OperatorRole } from "../api/access";
 import { ASSIGNMENTS_PATH, ROLES_PATH, rolePath } from "../utils/paths";
 
 /* AD-04 (a section of the Access control area) */
@@ -23,7 +23,7 @@ export default function OperatorRolesListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const list = useOperatorRoles(params);
+  const list = useOperatorRoles({ ...params, module: params.module as AccessModule });
 
   const columns: Column<OperatorRole>[] = [
     {

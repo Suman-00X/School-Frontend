@@ -30,7 +30,9 @@ import {
   useOperatorRoles,
   useRevokeAssignment,
   type Assignment,
-  type AssignmentKind
+  type AssignmentKind,
+  type AccessModule,
+  type AssignmentQuery
 } from "../api/access";
 import { useEmployees } from "../api/people";
 import { AssignmentFormDrawer } from "../components/AssignmentFormDrawer";
@@ -67,15 +69,15 @@ function Assignments({ kind }: { kind: AssignmentKind }) {
   const { params, setParam, setParams, setPage } = useListParams({ module: "", status: "ACTIVE", operatorRoleId: "", userId: "" });
   const { modules, isLoading: modulesLoading } = useManagedModules();
   const { people, canList } = useEmployees();
-  const roles = useOperatorRoles({ module: params.module, limit: 100 }, kind === "OPERATOR");
+  const roles = useOperatorRoles({ module: params.module as AccessModule, limit: 100 }, kind === "OPERATOR");
   /* A role from a link that isn't in the list (yet): its name for the Role filter */
   const roleMissing = kind === "OPERATOR" && !!params.operatorRoleId && !!roles.rows && !roles.rows.some(r => r.id === params.operatorRoleId);
   const linkedRole = useOperatorRole(roleMissing ? params.operatorRoleId : null);
 
-  const query = {
+  const query: AssignmentQuery = {
     kind,
-    module: params.module,
-    status: params.status === ANY ? undefined : params.status,
+    module: params.module as AccessModule,
+    status: params.status === ANY ? undefined : (params.status as AssignmentQuery["status"]),
     operatorRoleId: kind === "OPERATOR" ? params.operatorRoleId : undefined,
     userId: params.userId,
     page: params.page,

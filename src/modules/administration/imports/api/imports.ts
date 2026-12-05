@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useApiList, useApiMutation } from "@/common/hooks";
+import type { ApiBody, ApiQuery } from "@/common/api/contract";
 
 export type ImportStatus = "MAPPING" | "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | "CANCELLED";
 export const IMPORT_STATUSES: ImportStatus[] = ["MAPPING", "QUEUED", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED"];
@@ -75,7 +76,10 @@ export type ImportView = Omit<ImportJob, "columns"> & {
 
 const BASE = "/administration/imports";
 
-export const useImports = (query: { status?: string; type?: string; page: number; limit: number }) => useApiList<ImportJob>(BASE, query);
+export type ImportFilters = ApiQuery<"/administration/imports">;
+type MappingBody = ApiBody<"/administration/imports/{importId}", "patch">;
+
+export const useImports = (query: ImportFilters) => useApiList<ImportJob>(BASE, query);
 
 /* Polls every 3 s while the import is queued or running */
 export const useImport = (importId: string | undefined) =>
@@ -128,7 +132,7 @@ function useImportWrite<TVars>(importId: string, fn: (vars: TVars) => Promise<{ 
 }
 
 export const useUpdateMapping = (importId: string) =>
-  useImportWrite(importId, (mapping: Record<string, string | null>) => api.patch<ImportView>(`${BASE}/${importId}`, { mapping }));
+  useImportWrite(importId, (mapping: MappingBody["mapping"]) => api.patch<ImportView>(`${BASE}/${importId}`, { mapping }));
 
 export const useStartImport = (importId: string) =>
   useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/start`));

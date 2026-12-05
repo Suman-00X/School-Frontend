@@ -4,7 +4,7 @@ import { useAuth } from "@/common/auth";
 import { useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, Select, StatusBadge, type Column } from "@/common/ui";
 import { enumOptions, formatDateTime, relativeTime } from "@/common/utils/format";
-import { IMPORT_STATUSES, IMPORT_TYPE_LABELS, useImportTypes, useImports, type ImportJob } from "../api/imports";
+import { IMPORT_STATUSES, IMPORT_TYPE_LABELS, useImportTypes, useImports, type ImportFilters, type ImportJob } from "../api/imports";
 import { UploadDialog } from "../components/UploadDialog";
 import { PageIntro } from "../../shared/components/PageIntro";
 
@@ -14,7 +14,7 @@ export default function ImportsListPage() {
   /* Whoever may run some kind of import; the dialog offers the kinds they may run */
   const canCreate = can("administration.imports.run");
   const { params, setParam, setPage } = useListParams({ status: "", type: "" });
-  const list = useImports(params);
+  const list = useImports({ ...params, status: params.status as ImportFilters["status"], type: params.type as ImportFilters["type"] });
   const types = useImportTypes();
   const [uploading, setUploading] = useState(false);
   const filtered = !!(params.status || params.type);

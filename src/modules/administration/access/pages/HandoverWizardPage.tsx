@@ -21,7 +21,7 @@ import {
 } from "@/common/ui";
 import { errorMessage } from "@/common/api";
 import { formatDate } from "@/common/utils/format";
-import { accessName, useAssignments, useHandover, useManagedModules, type Assignment, type HandoverResult } from "../api/access";
+import { accessName, useAssignments, useHandover, useManagedModules, type AccessModule, type Assignment, type HandoverResult } from "../api/access";
 import { usePeopleFrom, type Person } from "../api/people";
 import { PersonPicker, usePersonById } from "../components/PersonPicker";
 import { ASSIGNMENTS_PATH, OWNERS_PATH } from "../utils/paths";
@@ -52,7 +52,7 @@ export default function HandoverWizardPage() {
   }, [modules]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Everyone with live access in the module, so a deactivated person can still be picked */
-  const current = useAssignments({ module, status: "ACTIVE", limit: 100 }, !!module);
+  const current = useAssignments({ module: module as AccessModule, status: "ACTIVE", limit: 100 }, !!module);
   const known = usePeopleFrom(current.rows);
   const prefFrom = usePersonById(search.get("fromUserId"), known);
   useEffect(() => {
@@ -72,7 +72,7 @@ export default function HandoverWizardPage() {
     if (!from || !to) return;
     setError(null);
     handover.mutate(
-      { module, fromUserId: from.id, toUserId: to.id, note: note.trim() || undefined, includeOwnership: includeOwnership || undefined },
+      { module: module as AccessModule, fromUserId: from.id, toUserId: to.id, note: note.trim() || undefined, includeOwnership: includeOwnership || undefined },
       { onSuccess: res => setResult(res.data), onError: e => setError(errorMessage(e)) }
     );
   };

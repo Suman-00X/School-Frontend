@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
+import type { ApiBody, ApiQuery } from "@/common/api/contract";
 
 const BASE = "/administration/access";
 
@@ -70,9 +71,13 @@ export type OperatorRole = {
   updatedAt: string;
 };
 
-export type OperatorRoleBody = { module: string; name: string; description?: string; permissions: string[] };
+export type OperatorRoleBody = ApiBody<"/administration/access/operator-roles", "post">;
+/* An add-on module that has operator roles and owners */
+export type AccessModule = OperatorRoleBody["module"];
+export type OperatorRoleChanges = ApiBody<"/administration/access/operator-roles/{operatorRoleId}", "patch">;
+export type OperatorRoleQuery = ApiQuery<"/administration/access/operator-roles">;
 
-export const useOperatorRoles = (query: { module?: string; search?: string; page?: number; limit?: number }, enabled = true) =>
+export const useOperatorRoles = (query: OperatorRoleQuery, enabled = true) =>
   useApiList<OperatorRole>(`${BASE}/operator-roles`, query, { enabled });
 
 export const useOperatorRole = (id: string | null | undefined) =>
@@ -85,7 +90,7 @@ export const useCreateOperatorRole = () =>
 
 export const useUpdateOperatorRole = (id: string) =>
   useApiMutation(
-    (changes: Partial<Omit<OperatorRoleBody, "module">>) => api.patch<OperatorRole>(`${BASE}/operator-roles/${id}`, changes),
+    (changes: OperatorRoleChanges) => api.patch<OperatorRole>(`${BASE}/operator-roles/${id}`, changes),
     { invalidate }
   );
 
@@ -121,21 +126,12 @@ export type Assignment = {
   createdAt: string;
 };
 
-export type AssignmentQuery = {
-  module?: string;
-  kind?: AssignmentKind;
-  userId?: string;
-  operatorRoleId?: string;
-  status?: string;
-  page?: number;
-  limit?: number;
-};
+export type AssignmentQuery = ApiQuery<"/administration/access/assignments">;
+/* An operator role (the role says the module) or a module's ownership: the API checks which */
+export type NewAssignment = Omit<ApiBody<"/administration/access/assignments", "post">, "kind" | "operatorRoleId" | "module"> &
+  ({ kind?: "OPERATOR"; operatorRoleId: string } | { kind: "OWNER"; module: AccessModule });
 
-export type NewAssignment =
-  | { kind?: "OPERATOR"; operatorRoleId: string; userId: string; validFrom?: string; validTo?: string; note?: string }
-  | { kind: "OWNER"; module: string; userId: string; validFrom?: string; validTo?: string; note?: string };
-
-export type AssignmentChanges = { validFrom?: string | null; validTo?: string | null; note?: string | null };
+export type AssignmentChanges = ApiBody<"/administration/access/assignments/{assignmentId}", "patch">;
 
 export const useAssignments = (query: AssignmentQuery, enabled = true) =>
   useApiList<Assignment>(`${BASE}/assignments`, query, { enabled });
@@ -160,7 +156,7 @@ export const accessName = (a: Pick<Assignment, "kind" | "operatorRole">) =>
 
 /* ---- handovers ---- */
 
-export type HandoverBody = { module: string; fromUserId: string; toUserId: string; note?: string; includeOwnership?: boolean };
+export type HandoverBody = ApiBody<"/administration/access/handovers", "post">;
 
 export type HandoverResult = {
   module: string;
@@ -203,5 +199,6 @@ export type RolePolicy = RolePolicySummary & {
 
 export const useRolePolicies = () => useApiGet<RolePolicySummary[]>(`${BASE}/role-policies`);
 export const useRolePolicy = (role: string) => useApiGet<RolePolicy>(role ? `${BASE}/role-policies/${role}` : null);
-export const saveRolePolicy = ({ role, removed, added }: { role: string; removed: string[]; added: string[] }) =>
+type RolePolicyBody = Required<ApiBody<"/administration/access/role-policies/{role}", "put">>;
+export const saveRolePolicy = ({ role, removed, added }: RolePolicyBody & { role: string }) =>
   api.put<RolePolicy>(`${BASE}/role-policies/${role}`, { removed, added });
