@@ -8382,7 +8382,7 @@ export interface paths {
             "application/json": {
               success: true;
               message: string;
-              data: components["schemas"]["Payment"];
+              data: components["schemas"]["FamilyPaymentConfirmation"];
             };
           };
         };
@@ -15584,7 +15584,7 @@ export interface paths {
             "application/json": {
               success: true;
               message: string;
-              data: components["schemas"]["LibraryLoan"][];
+              data: components["schemas"]["MyLibraryLoan"][];
               meta?: components["schemas"]["ListMeta"];
             };
           };
@@ -15609,7 +15609,7 @@ export interface paths {
             "application/json": {
               success: true;
               message: string;
-              data: components["schemas"]["LibraryLoanDetail"];
+              data: components["schemas"]["MyLibraryLoanDetail"];
             };
           };
         };
@@ -15702,7 +15702,7 @@ export interface paths {
             "application/json": {
               success: true;
               message: string;
-              data: components["schemas"]["LibraryAccount"][];
+              data: components["schemas"]["MyLibraryAccount"][];
             };
           };
         };
@@ -19773,6 +19773,137 @@ export interface components {
         sectionName: string;
       };
     };
+    FamilyCreditEntry: {
+      id: string;
+      createdAt: string;
+      entryType: "OVERPAYMENT" | "APPLIED" | "REFUNDED" | "REFUND_REVERSED";
+      amount: number;
+      paymentId: string | null;
+      invoiceId: string | null;
+      method: string | null;
+      reference: string | null;
+      /** On statements only */
+      invoice?: {
+        id: string;
+        invoiceNumber: string;
+      } | null;
+    };
+    FamilyInvoice: {
+      id: string;
+      createdAt: string;
+      invoiceNumber: string;
+      studentId: string;
+      academicYearId: string;
+      kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
+      carriedForwardToInvoiceId: string | null;
+      issueDate: string;
+      dueDate: string;
+      subtotal: number;
+      discount: number;
+      lateFee: number;
+      total: number;
+      amountPaid: number;
+      balance: number;
+      status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      notes: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      lines: {
+        id: string;
+        description: string;
+        lineType: "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
+        carriedFromInvoiceId: string | null;
+        amount: number;
+        discount: number;
+        netAmount: number;
+        feeHead: {
+          id: string;
+          name: string;
+          code: string;
+        };
+        concessions: components["schemas"]["InvoiceConcession"][];
+      }[];
+      installment: {
+        id: string;
+        name: string;
+        sequence: number;
+        dueDate: string;
+        sharePercent: number;
+      } | null;
+      plan: {
+        id: string;
+        name: string;
+      } | null;
+      structure: {
+        id: string;
+        name: string;
+      } | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+      isOverdue: boolean;
+      concessions: components["schemas"]["InvoiceConcession"][];
+      lateFeeWaiver: ({
+        amount: number;
+        reason: string | null;
+        waivedAt: string;
+      }) | null;
+    };
+    FamilyPayment: {
+      id: string;
+      createdAt: string;
+      invoiceId: string;
+      studentId: string;
+      amount: number;
+      excessAmount: number;
+      refundedAmount: number;
+      balanceAfter: number | null;
+      method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER" | "ONLINE";
+      status: "PENDING" | "SUCCEEDED" | "FAILED" | "VOIDED" | "EXPIRED";
+      receiptNumber: string | null;
+      paidAt: string | null;
+      reference: string | null;
+      statusNote: string | null;
+    };
+    FamilyPaymentConfirmation: {
+      id: string;
+      createdAt: string;
+      invoiceId: string;
+      studentId: string;
+      amount: number;
+      excessAmount: number;
+      refundedAmount: number;
+      balanceAfter: number | null;
+      method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER" | "ONLINE";
+      status: "PENDING" | "SUCCEEDED" | "FAILED" | "VOIDED" | "EXPIRED";
+      receiptNumber: string | null;
+      paidAt: string | null;
+      reference: string | null;
+      statusNote: string | null;
+      invoice: {
+        id: string;
+        invoiceNumber: string;
+        total: number;
+        amountPaid: number;
+        balance: number;
+        status: "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
+      };
+    };
+    FamilyRefund: {
+      id: string;
+      createdAt: string;
+      paymentId: string | null;
+      invoiceId: string | null;
+      studentId: string;
+      refundNumber: string | null;
+      amount: number;
+      fromInvoice: number;
+      fromCredit: number;
+      method: "ORIGINAL" | "CASH" | "CHEQUE" | "UPI" | "BANK_TRANSFER";
+      status: "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED" | "REJECTED" | "SUBMITTING";
+      reference: string | null;
+      processedAt: string | null;
+      failedAt: string | null;
+      statusNote: string | null;
+    };
     FeeStatement: {
       studentId: string;
       academicYearId: string;
@@ -20861,6 +20992,162 @@ export interface components {
       registers: components["schemas"]["MissingRegister"][];
       freePeriods: components["schemas"]["MissingRegister"][];
     };
+    MyLibraryAccount: {
+      borrower: {
+        id: string;
+        name: string;
+        role: string;
+        status: string;
+      };
+      openLoans: number;
+      overdueLoans: number;
+      finesOutstanding: number;
+      credit: number;
+      canBorrow: boolean;
+      blocks: components["schemas"]["LibraryBorrowerBlock"][];
+      loansWithFines: {
+        loanId: string;
+        title: string;
+        accessionNumber: string;
+        status: "ISSUED" | "RETURNED" | "LOST";
+        dueDate: string;
+        lateFine: number;
+        lostCharge: number;
+        damageCharge: number;
+        finePaid: number;
+        fineWaived: number;
+        fineOutstanding: number;
+      }[];
+      payments: {
+        id: string;
+        loanId: string;
+        amount: number;
+        method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
+        receiptNumber: string;
+        paidAt: string;
+        title: string;
+      }[];
+      credits: {
+        id: string;
+        createdAt: string;
+        amount: number;
+        reason: string;
+        loanId: string | null;
+        paymentId: string | null;
+      }[];
+    };
+    MyLibraryLoan: {
+      id: string;
+      createdAt: string;
+      copyId: string;
+      bookId: string;
+      borrowerUserId: string;
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      loanDays: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      fineCap: number | null;
+      issuedOn: string;
+      dueDate: string;
+      returnedOn: string | null;
+      lostOn: string | null;
+      foundOn: string | null;
+      status: "ISSUED" | "RETURNED" | "LOST";
+      returnCondition: ("OK" | "DAMAGED" | "LOST") | null;
+      renewalCount: number;
+      lateFine: number;
+      lostCharge: number;
+      damageCharge: number;
+      lostChargeReversed: number;
+      finePaid: number;
+      fineWaived: number;
+      fineCredited: number;
+      fineOutstanding: number;
+      copy: {
+        id: string;
+        accessionNumber: string;
+      };
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+      };
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        name: string;
+      };
+      fineTotal: number;
+      fineIsFinal: boolean;
+      isOverdue: boolean;
+      daysOverdue: number;
+    };
+    MyLibraryLoanDetail: {
+      id: string;
+      createdAt: string;
+      copyId: string;
+      bookId: string;
+      borrowerUserId: string;
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      loanDays: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      fineCap: number | null;
+      issuedOn: string;
+      dueDate: string;
+      returnedOn: string | null;
+      lostOn: string | null;
+      foundOn: string | null;
+      status: "ISSUED" | "RETURNED" | "LOST";
+      returnCondition: ("OK" | "DAMAGED" | "LOST") | null;
+      renewalCount: number;
+      lateFine: number;
+      lostCharge: number;
+      damageCharge: number;
+      lostChargeReversed: number;
+      finePaid: number;
+      fineWaived: number;
+      fineCredited: number;
+      fineOutstanding: number;
+      copy: {
+        id: string;
+        accessionNumber: string;
+      };
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+      };
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        name: string;
+      };
+      fineTotal: number;
+      fineIsFinal: boolean;
+      isOverdue: boolean;
+      daysOverdue: number;
+      payments: {
+        id: string;
+        amount: number;
+        method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
+        receiptNumber: string;
+        paidAt: string;
+        reference: string | null;
+      }[];
+      waivers: {
+        id: string;
+        amount: number;
+        reason: string;
+        waivedAt: string;
+      }[];
+    };
     Notification: {
       id: string;
       tenantId: string;
@@ -21110,27 +21397,21 @@ export interface components {
       credit: {
         balance: number;
       };
-      invoices: components["schemas"]["Invoice"][];
-      payments: components["schemas"]["PaymentRecord"][];
-      refunds: components["schemas"]["PaymentRefundRecord"][];
-      creditEntries: components["schemas"]["StudentCreditEntry"][];
+      invoices: components["schemas"]["FamilyInvoice"][];
+      payments: components["schemas"]["FamilyPayment"][];
+      refunds: components["schemas"]["FamilyRefund"][];
+      creditEntries: components["schemas"]["FamilyCreditEntry"][];
       pastPayments: components["schemas"]["PastFeePayment"][];
       /** The school takes payments online (else at the fee counter) */
       onlinePayments: boolean;
     };
     PortalInvoiceDetail: {
       id: string;
-      tenantId: string;
-      isActive: boolean;
       createdAt: string;
-      updatedAt: string;
       invoiceNumber: string;
       studentId: string;
       academicYearId: string;
       kind: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
-      feeStructureId: string | null;
-      installmentPlanId: string | null;
-      planInstallmentId: string | null;
       carriedForwardToInvoiceId: string | null;
       issueDate: string;
       dueDate: string;
@@ -21144,11 +21425,21 @@ export interface components {
       notes: string | null;
       cancelledAt: string | null;
       cancelReason: string | null;
-      lateFeeWaivedAt: string | null;
-      lateFeeWaivedBy: string | null;
-      lateFeeWaivedAmount: number;
-      lateFeeWaiverReason: string | null;
-      lines: components["schemas"]["InvoiceLine"][];
+      lines: {
+        id: string;
+        description: string;
+        lineType: "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
+        carriedFromInvoiceId: string | null;
+        amount: number;
+        discount: number;
+        netAmount: number;
+        feeHead: {
+          id: string;
+          name: string;
+          code: string;
+        };
+        concessions: components["schemas"]["InvoiceConcession"][];
+      }[];
       installment: {
         id: string;
         name: string;
@@ -21171,12 +21462,9 @@ export interface components {
         amount: number;
         reason: string | null;
         waivedAt: string;
-        waivedBy: string | null;
-        /** On a single invoice only */
-        waivedByName?: string | null;
       }) | null;
-      payments: components["schemas"]["PaymentRecord"][];
-      creditApplications: components["schemas"]["StudentCreditEntry"][];
+      payments: components["schemas"]["FamilyPayment"][];
+      creditApplications: components["schemas"]["FamilyCreditEntry"][];
       currency: string;
       /** The school takes payments online (else at the fee counter) */
       onlinePayments: boolean;

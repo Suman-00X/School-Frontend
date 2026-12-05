@@ -5,8 +5,9 @@ import type { ApiData, Schemas } from "@/common/api/contract";
 
 type Borrower = { id: string; firstName?: string; lastName?: string; role?: string; name: string };
 
-/* GET /library/my-loans rows (types generated from the API's OpenAPI document) */
-export type Loan = Schemas["LibraryLoan"];
+/* GET /library/my-loans rows: the borrower's view, without the desk's notes and staff ids
+   (types generated from the API's OpenAPI document; backend AR-CQF-1) */
+export type Loan = Schemas["MyLibraryLoan"];
 
 export type Hold = {
   id: string;
@@ -25,7 +26,7 @@ export type Hold = {
 };
 
 /* GET /library/my-fines: one account for the caller, or one per child for a parent */
-export type LibraryAccount = Schemas["LibraryAccount"];
+export type LibraryAccount = Schemas["MyLibraryAccount"];
 
 export type CatalogueBook = {
   id: string;

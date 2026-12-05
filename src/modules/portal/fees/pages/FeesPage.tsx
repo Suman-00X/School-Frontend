@@ -190,9 +190,12 @@ export default function FeesPage() {
                     key: "status",
                     header: "Status",
                     render: r => (
-                      <Badge tone={REFUND_STATUS_TONES[r.status as keyof typeof REFUND_STATUS_TONES] ?? "neutral"} dot>
-                        {REFUND_STATUS_LABELS[r.status] ?? r.status}
-                      </Badge>
+                      <div>
+                        <Badge tone={REFUND_STATUS_TONES[r.status as keyof typeof REFUND_STATUS_TONES] ?? "neutral"} dot>
+                          {REFUND_STATUS_LABELS[r.status] ?? r.status}
+                        </Badge>
+                        {r.status === "FAILED" && r.statusNote && <div className="small muted">{r.statusNote}</div>}
+                      </div>
                     )
                   },
                   { key: "processedAt", header: "Date", render: r => <span className="nowrap">{formatDate(r.processedAt ?? r.createdAt)}</span> },

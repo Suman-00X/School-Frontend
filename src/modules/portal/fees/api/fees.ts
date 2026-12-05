@@ -4,14 +4,16 @@ import { studentPath } from "../../shared/api/students";
 
 /* Types generated from the API's OpenAPI document (npm run api:types) */
 
+/* The family views of the finance records: no staff identities, notes, reasons or gateway ids
+   (backend AR-CQF-1) */
 export type InvoiceStatus = Invoice["status"];
-export type InvoiceLine = Schemas["InvoiceLine"];
-export type Invoice = Schemas["Invoice"];
-/* A successful payment on the statement or an invoice */
-export type Payment = Schemas["PaymentRecord"];
-/* Families see refunds once approved (PENDING, PROCESSED, FAILED) */
-export type Refund = Schemas["PaymentRefundRecord"];
-export type CreditEntry = Schemas["StudentCreditEntry"];
+export type InvoiceLine = Invoice["lines"][number];
+export type Invoice = Schemas["FamilyInvoice"];
+/* A successful payment on the statement or an invoice (statusNote explains a status that needs it) */
+export type Payment = Schemas["FamilyPayment"];
+/* Families see refunds once approved (PENDING, PROCESSED, FAILED; statusNote says what happens next) */
+export type Refund = Schemas["FamilyRefund"];
+export type CreditEntry = Schemas["FamilyCreditEntry"];
 
 /* GET /me/students/:studentId/fees: the year's statement, with whether the school takes payments online */
 export type Statement = Schemas["PortalFeeStatement"];
