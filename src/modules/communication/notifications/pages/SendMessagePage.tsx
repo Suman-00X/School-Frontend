@@ -4,6 +4,7 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Card, Field, FormActions, MultiSelect, Page, PageIntro, Select, Switch, TextInput, Textarea, useConfirm, useToast, type Option } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import { useStudentSearch } from "@/modules/users";
 import { useSectionOptions } from "@/modules/academics";
 import { useEmployees } from "@/modules/administration";
@@ -30,8 +31,6 @@ async function sectionStudentIds(sectionId: string) {
   }
   return ids;
 }
-
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 /* CO-02 · Send message: a direct message to chosen students (and their parents) and staff.
    Messages are type MESSAGE and land in each person's inbox; email and SMS are extra. */

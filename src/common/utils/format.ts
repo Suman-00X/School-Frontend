@@ -13,6 +13,9 @@ export const initials = (name: string) =>
     .map(w => w[0]!.toUpperCase())
     .join("") || "?";
 
+/* 1 → "1 lesson", 3 → "3 lessons"; `many` for other plurals ("2 classes") */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 /* "FULL_TIME" → "Full time" */
 export const enumLabel = (value: string | null | undefined) =>
   value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, " ") : "";

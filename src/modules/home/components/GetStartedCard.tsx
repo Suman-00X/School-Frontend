@@ -5,6 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiList } from "@/common/hooks";
 import { Card } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import "./home.css";
 
 type Status = "done" | "warn" | "todo" | "loading";
@@ -15,8 +16,6 @@ function useTotal(path: string, enabled: boolean) {
   const q = useApiList<unknown>(path, { limit: 1 }, { enabled });
   return { total: enabled && !q.error ? (q.meta?.total ?? null) : null, loading: enabled && q.isLoading, error: q.error };
 }
-
-const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 /* The setup steps before a school can admit students, each shown with its permission.
    Which steps show depends on permissions only, never on the counts, so the card keeps its height. */

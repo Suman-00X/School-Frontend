@@ -1,4 +1,4 @@
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 
 /* HR display helpers: months ("2026-09"), day counts, attendance statuses */
 
@@ -28,10 +28,7 @@ export const monthRange = (from: string, to: string) => {
 };
 
 /* 1 -> "1 day", 2.5 -> "2.5 days" */
-export const dayCount = (days: number | null | undefined) => {
-  const n = Number(days ?? 0);
-  return `${n} day${n === 1 ? "" : "s"}`;
-};
+export const dayCount = (days: number | null | undefined) => plural(Number(days ?? 0), "day");
 
 /* "2026-10-19" plus n days */
 export const addDays = (date: string, n: number) => {

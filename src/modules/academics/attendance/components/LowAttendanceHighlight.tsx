@@ -4,7 +4,7 @@ import { ChevronRight, TrendingDown } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Badge, ButtonLink, Dialog } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import { LOW_ATTENDANCE_PATH, recoverText, type LowAttendance, type LowAttendanceStudent } from "../api/attendance";
 import { ATTENDANCE_PAGES } from "../api/paths";
 import { Percent } from "./Percent";
@@ -14,7 +14,6 @@ import "./attendance.css";
 const ROLE_LABELS = { CLASS_TEACHER: "Class teacher", DEPUTY: "Deputy class teacher", SUBJECT: "Subject teacher" } as const;
 
 const nameOf = (s: Pick<LowAttendanceStudent, "firstName" | "lastName">) => [s.firstName, s.lastName].filter(Boolean).join(" ");
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* Home, for teachers: students of their sections whose attendance for the year is under the
    school's threshold, highlighted; it goes away when nobody is. Opens the list by section. */

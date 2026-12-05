@@ -3,12 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, UserX } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import { plural } from "@/common/utils/format";
 import { SUMMARY_PATH, type CoverSummary } from "../api/substitutions";
 import { dayName } from "../utils/dates";
 import { SubstitutionOverlay } from "./SubstitutionOverlay";
 import "./substitutions.css";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* Home: periods of absent teachers still to plan today, highlighted; it goes away once every
    one is planned. With today done, a quieter line for the next working day. Opens the plan. */

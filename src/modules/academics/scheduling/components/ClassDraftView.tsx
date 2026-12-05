@@ -5,7 +5,7 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, FormActions, Kpi, Select, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { formatDateTime, plural } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import { sectionTitle, useSectionOptions } from "../../shared/components/SectionSelect";
 import { TIMETABLE_INVALIDATE, type GridSlot, type TimetableGridData } from "../../timetable/api/timetable";
@@ -27,8 +27,6 @@ import {
 } from "../api/scheduling";
 import { seconds, TIMETABLE_PAGE } from "../utils/links";
 import { AgentBadge, IssueList, Reasons, RunStatusBadge } from "./RunBits";
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /* The grid marks each lesson by what the draft does with it */
 const slotClass = (slot: GridSlot) => `sch-slot-${(slot as unknown as DraftSlot).status.toLowerCase()}`;

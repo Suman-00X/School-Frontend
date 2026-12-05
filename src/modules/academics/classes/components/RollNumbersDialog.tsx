@@ -4,9 +4,8 @@ import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Skeleton, useToast } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import { assignRollNumbers, ENROLLMENTS_PATH, orderLabel, type RollAssignment, type RollTarget } from "../api/rollNumbers";
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /* One line: the rule, what is covered and how many numbers change */
 function summaryOf(p: RollAssignment) {

@@ -1,9 +1,7 @@
 import { Badge } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import type { ExpiringDocument } from "../api/vehicles";
 import "../../shared/components/transport.css";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* "Insurance expired 3 days ago" (red), "Permit in 12 days" (amber) */
 export const documentText = (d: ExpiringDocument) => {

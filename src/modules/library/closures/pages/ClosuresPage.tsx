@@ -5,10 +5,10 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, Dialog, EmptyState, TextInput, Textarea, useConfirm, useToast, type Column } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import type { Closure } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
-import { daysInclusive, plural } from "../../shared/utils/labels";
+import { daysInclusive } from "../../shared/utils/labels";
 
 const PATH = "/library/closures";
 const HELP =

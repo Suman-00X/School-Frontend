@@ -8,10 +8,10 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Field, Page, StatTile, StatTiles, useConfirm, useTabParam, useToast, type TabItem } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, plural } from "@/common/utils/format";
 import type { MissingCopy, ScanOutcome, StockCheckSummary, UnexpectedScan } from "../../shared/api/types";
 import { CopyStatusBadge, ScanInput } from "../../shared/components/LibraryBits";
-import { SCAN_CODE, SCAN_RESULT_LABELS, SCAN_RESULT_TONES, plural } from "../../shared/utils/labels";
+import { SCAN_CODE, SCAN_RESULT_LABELS, SCAN_RESULT_TONES } from "../../shared/utils/labels";
 import { STOCK_CHECKS_PATH, sendScans, useCloseStockCheck, useStockCheck } from "../api/stockChecks";
 
 const BATCH = 50;

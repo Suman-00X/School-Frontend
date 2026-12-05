@@ -82,8 +82,8 @@ export const STAFF_BORROWER_ROLES = [
 ];
 export const BORROWER_ROLES = ["STUDENT", ...STAFF_BORROWER_ROLES];
 
-/* "1 day", "3 days" */
-export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
+/* Temporary re-export for pages not yet switched to "@/common/utils/format" (remove with the last importer) */
+export { plural } from "@/common/utils/format";
 
 /* "1st", "2nd", "3rd", "11th" */
 export const ordinal = (n: number) => {

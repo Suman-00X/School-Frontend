@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { isApiError } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, RadioGroup, Select, Skeleton, TextInput, useToast, type Option } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import {
   ACTIVITY_SUGGESTIONS,
   CANDIDATES_PATH,
@@ -14,8 +15,6 @@ import {
 } from "../api/substitutions";
 
 const message = (e: unknown) => (isApiError(e) ? e.message : "Something went wrong. Please try again.");
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* "Suggested · Teaches this class · 3 lessons that day" / "Unavailable: they teach Maths in Class 7-B then" */
 const describe = (c: Candidate, subjectName: string, suggested: boolean) => {

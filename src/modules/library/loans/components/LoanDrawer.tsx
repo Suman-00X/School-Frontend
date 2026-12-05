@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { Button, DataTable, DescriptionList, Drawer, ErrorState, RoleBadge, SkeletonBlock } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, plural } from "@/common/utils/format";
 import { LoanStatusBadge } from "../../shared/components/LibraryBits";
 import { useMoney } from "../../shared/hooks/useLibraryLookups";
-import { FINE_METHOD_LABELS, plural } from "../../shared/utils/labels";
+import { FINE_METHOD_LABELS } from "../../shared/utils/labels";
 import { useLoan } from "../api/loans";
 import { useLoanActions } from "../hooks/useLoanActions";
 

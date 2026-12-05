@@ -7,6 +7,7 @@ import { BookOpen, CalendarDays, Clock, UserRound, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList } from "@/common/hooks";
 import { Badge, DataTable, DescriptionList, EmptyState, PersonCell, SkeletonBlock, ErrorState } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import { useSectionSubjects, type SectionSubject } from "../../section-subjects/api/sectionSubjects";
 import { TEACHER_ASSIGNMENTS_PATH, teacherName, type TeacherAssignment } from "../../teacher-assignments/api/teacherAssignments";
 import { admissionLabel, studentLabel, useRoster, type Enrollment } from "../../enrollments/api/enrollments";
@@ -16,7 +17,6 @@ import { useTeacherOptions, type Section } from "../api/sections";
 import "./sectionTabs.css";
 
 const dash = <span className="muted">—</span>;
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /* Where the full pages open on this section */
 export const sectionLinks = (sectionId: string) => ({
