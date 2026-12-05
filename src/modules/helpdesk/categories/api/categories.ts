@@ -3,8 +3,9 @@ import type { Person, RaiserGroup } from "../../shared/api/helpdesk";
 
 /* /helpdesk/categories: what tickets are about, who may raise in each, its handlers (any
    employee) and whether raisers may stay anonymous (SLA disabled, D-89: no hours). The list is
-   every category in the school's order, disabled ones included. Admins create and remove
-   categories (helpdesk.categories.create); helpdesk managers edit them. */
+   every category in the school's order, disabled ones included. Helpdesk managers and admins
+   create and edit categories (helpdesk.categories.create, .manage); only admins remove one
+   (helpdesk.categories.remove). */
 export const CATEGORIES_PATH = "/helpdesk/categories";
 export const HANDLER_OPTIONS_PATH = `${CATEGORIES_PATH}/handler-options`;
 

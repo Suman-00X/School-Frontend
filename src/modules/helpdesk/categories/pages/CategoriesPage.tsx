@@ -21,6 +21,7 @@ export default function CategoriesPage() {
   const confirm = useConfirm();
   const { can } = useAuth();
   const canCreate = can("helpdesk.categories.create");
+  const canRemove = can("helpdesk.categories.remove");
   const list = useApiGet<HelpdeskCategory[]>(CATEGORIES_PATH);
   const [drawer, setDrawer] = useState<{ category: HelpdeskCategory | null } | null>(null);
   const reorder = useApiMutation(reorderCategories, { invalidate: INVALIDATE });
@@ -66,7 +67,7 @@ export default function CategoriesPage() {
           error={list.error}
           onRetry={() => void list.refetch()}
           onRowClick={c => setDrawer({ category: c })}
-          empty={<EmptyState icon={<FolderTree />} title="No categories" message={canCreate ? "Add one so people can raise tickets." : "An admin adds categories."} actions={newButton} />}
+          empty={<EmptyState icon={<FolderTree />} title="No categories" message={canCreate ? "Add one so people can raise tickets." : "A helpdesk manager or an admin adds categories."} actions={newButton} />}
           columns={[
             {
               key: "order",
@@ -119,7 +120,7 @@ export default function CategoriesPage() {
               render: c => (
                 <div className="row-actions" onClick={e => e.stopPropagation()}>
                   <Button size="sm" variant="ghost" icon={<Pencil />} onClick={() => setDrawer({ category: c })} aria-label={`Edit ${c.name}`} title="Edit" />
-                  {canCreate && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove ${c.name}`} title="Remove" />}
+                  {canRemove && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => void askRemove(c)} aria-label={`Remove ${c.name}`} title="Remove" />}
                 </div>
               )
             }
