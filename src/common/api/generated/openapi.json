@@ -19363,7 +19363,6 @@
                     ]
                   },
                   "profile": {
-                    "default": {},
                     "type": "object",
                     "properties": {
                       "qualification": {
@@ -19390,9 +19389,16 @@
                         "maxLength": 1000
                       },
                       "experienceYears": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 60
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 60
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "department": {
                         "type": "string",
@@ -19696,9 +19702,16 @@
                     "maxLength": 1000
                   },
                   "experienceYears": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 60
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "department": {
                     "type": "string",
@@ -19830,7 +19843,6 @@
                     ]
                   },
                   "profile": {
-                    "default": {},
                     "type": "object",
                     "properties": {
                       "occupation": {
@@ -19838,9 +19850,16 @@
                         "maxLength": 100
                       },
                       "annualIncome": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 9999999999
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 9999999999
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "description": {
                         "type": "string",
@@ -20123,9 +20142,16 @@
                     "maxLength": 100
                   },
                   "annualIncome": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 9999999999
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 9999999999
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "description": {
                     "type": "string",
@@ -20402,7 +20428,6 @@
                               ]
                             },
                             "profile": {
-                              "default": {},
                               "type": "object",
                               "properties": {
                                 "occupation": {
@@ -20410,9 +20435,16 @@
                                   "maxLength": 100
                                 },
                                 "annualIncome": {
-                                  "type": "number",
-                                  "minimum": 0,
-                                  "maximum": 9999999999
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 9999999999
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 },
                                 "description": {
                                   "type": "string",

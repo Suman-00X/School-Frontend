@@ -1288,7 +1288,7 @@ export interface paths {
               employmentType?: "FULL_TIME" | "PART_TIME";
               bloodGroup?: string;
               description?: string;
-              experienceYears?: number;
+              experienceYears?: number | null;
               department?: string;
               designation?: string;
             };
@@ -1348,7 +1348,7 @@ export interface paths {
             employmentType?: "FULL_TIME" | "PART_TIME";
             bloodGroup?: string;
             description?: string;
-            experienceYears?: number;
+            experienceYears?: number | null;
             department?: string;
             designation?: string;
           };
@@ -1416,7 +1416,7 @@ export interface paths {
             };
             profile?: {
               occupation?: string;
-              annualIncome?: number;
+              annualIncome?: number | null;
               description?: string;
             };
           };
@@ -1471,7 +1471,7 @@ export interface paths {
         content: {
           "application/json": {
             occupation?: string;
-            annualIncome?: number;
+            annualIncome?: number | null;
             description?: string;
           };
         };
@@ -1565,7 +1565,7 @@ export interface paths {
               };
               profile?: {
                 occupation?: string;
-                annualIncome?: number;
+                annualIncome?: number | null;
                 description?: string;
               };
               relation: "FATHER" | "MOTHER" | "GUARDIAN";
