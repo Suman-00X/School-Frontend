@@ -1,7 +1,7 @@
 import { api } from "@/common/api";
 import { studentPath } from "../../shared/api/students";
 
-export type InvoiceStatus = "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED";
+export type InvoiceStatus = "ISSUED" | "PARTIALLY_PAID" | "PAID" | "CANCELLED" | "CARRIED_FORWARD";
 
 export type InvoiceLine = {
   id: string;
@@ -10,6 +10,7 @@ export type InvoiceLine = {
   discount: number;
   netAmount: number;
   feeHead?: { id: string; name: string; code: string } | null;
+  lineType?: "FEE" | "OPENING_BALANCE" | "PREVIOUS_DUES";
 };
 
 export type Invoice = {
@@ -24,6 +25,8 @@ export type Invoice = {
   amountPaid: number;
   balance: number;
   status: InvoiceStatus;
+  /* STRUCTURE (a fee installment), AD_HOC (charges), OPENING_BALANCE / ARREARS (previous dues) */
+  kind?: "STRUCTURE" | "AD_HOC" | "OPENING_BALANCE" | "ARREARS";
   isOverdue: boolean;
   notes: string | null;
   cancelReason: string | null;
@@ -58,13 +61,41 @@ export type Statement = {
   /* The school's currency (families can't read the school settings) */
   currency: string;
   installmentPlan: { id: string; name: string; installmentCount: number } | null;
-  concessions: { grantId: string; name: string; category: string | null; concessionType: string; value: number; amount: number; reason: string | null }[];
-  totals: { gross: number; concessions: number; lateFees: number; lateFeesWaived: number; billed: number; paid: number; refunded: number; balance: number; overdue: number };
+  concessions: {
+    grantId: string;
+    name: string;
+    category: string | null;
+    concessionType: string;
+    value: number;
+    amount: number;
+    reason: string | null;
+  }[];
+  totals: {
+    gross: number;
+    concessions: number;
+    lateFees: number;
+    lateFeesWaived: number;
+    billed: number;
+    paid: number;
+    refunded: number;
+    balance: number;
+    carriedForward?: number;
+    overdue: number;
+  };
   credit: { balance: number };
   invoices: Invoice[];
   payments: Payment[];
   refunds: Refund[];
   creditEntries: CreditEntry[];
+  /* Paid before the school moved in, for reference (AUD-031) */
+  pastPayments?: {
+    id: string;
+    paidOn: string;
+    amount: number;
+    receiptNumber: string | null;
+    method: string | null;
+    description: string | null;
+  }[];
 };
 
 export type InvoiceDetail = Invoice & { currency: string; payments: Payment[]; creditApplications: { id: string; amount: number; createdAt: string }[] };
@@ -103,8 +134,27 @@ export const MIN_ONLINE_PAYMENT = 100;
 
 export const isPayable = (i: Invoice) => i.balance > 0 && (i.status === "ISSUED" || i.status === "PARTIALLY_PAID");
 
-export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = { ISSUED: "Due", PARTIALLY_PAID: "Part paid", PAID: "Paid", CANCELLED: "Cancelled" };
-export const INVOICE_STATUS_TONES = { ISSUED: "warning", PARTIALLY_PAID: "info", PAID: "success", CANCELLED: "neutral" } as const;
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  ISSUED: "Due",
+  PARTIALLY_PAID: "Part paid",
+  PAID: "Paid",
+  CANCELLED: "Cancelled",
+  CARRIED_FORWARD: "Moved to next year"
+};
+export const INVOICE_STATUS_TONES = {
+  ISSUED: "warning",
+  PARTIALLY_PAID: "info",
+  PAID: "success",
+  CANCELLED: "neutral",
+  CARRIED_FORWARD: "neutral"
+} as const;
+/* What an invoice is for, when it is not a fee installment */
+export const invoiceFor = (i: Invoice) =>
+  i.kind === "OPENING_BALANCE" || i.kind === "ARREARS"
+    ? "Previous dues"
+    : i.kind === "AD_HOC"
+      ? "Charges"
+      : [i.installment?.name, i.structure?.name].filter(Boolean).join(" · ") || "—";
 export const METHOD_LABELS: Record<string, string> = {
   CASH: "Cash",
   CHEQUE: "Cheque",

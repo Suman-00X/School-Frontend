@@ -18,6 +18,7 @@ import {
   downloadReceipt,
   downloadRefundReceipt,
   feesPath,
+  invoiceFor,
   invoicePagePath,
   isPayable,
   type Invoice,
@@ -64,9 +65,27 @@ export default function FeesPage() {
       ) : (
         <>
           <div className="kpis">
-            <Kpi label="Balance due" value={figure(s?.totals.balance)} hint={s ? `of ${money(s.totals.billed)} billed this year` : " "} />
-            <Kpi label="Overdue" value={figure(s?.totals.overdue, s && s.totals.overdue > 0 ? "po-danger" : undefined)} hint={s && s.totals.overdue > 0 ? "Past the due date" : "Nothing overdue"} />
-            <Kpi label="Paid this year" value={figure(s?.totals.paid)} hint={s && s.totals.refunded > 0 ? `${money(s.totals.refunded)} refunded` : " "} />
+            <Kpi
+              label="Balance due"
+              value={figure(s?.totals.balance)}
+              hint={
+                s
+                  ? s.totals.carriedForward
+                    ? `${money(s.totals.carriedForward)} moved to next year's previous dues`
+                    : `of ${money(s.totals.billed)} billed this year`
+                  : " "
+              }
+            />
+            <Kpi
+              label="Overdue"
+              value={figure(s?.totals.overdue, s && s.totals.overdue > 0 ? "po-danger" : undefined)}
+              hint={s && s.totals.overdue > 0 ? "Past the due date" : "Nothing overdue"}
+            />
+            <Kpi
+              label="Paid this year"
+              value={figure(s?.totals.paid)}
+              hint={s && s.totals.refunded > 0 ? `${money(s.totals.refunded)} refunded` : " "}
+            />
             {s && s.credit.balance > 0 && <Kpi label="Credit held" value={money(s.credit.balance)} hint="Used on the next invoice" />}
           </div>
 
@@ -82,7 +101,9 @@ export default function FeesPage() {
                 {
                   key: "for",
                   header: "For",
-                  render: i => <span className="muted">{[i.installment?.name, i.structure?.name].filter(Boolean).join(" · ") || "—"}</span>
+                  render: i => (
+                    <span className={i.kind === "OPENING_BALANCE" || i.kind === "ARREARS" ? undefined : "muted"}>{invoiceFor(i)}</span>
+                  )
                 },
                 { key: "dueDate", header: "Due", render: i => <span className={`nowrap${i.isOverdue ? " po-danger" : ""}`}>{formatDate(i.dueDate)}</span> },
                 { key: "total", header: "Total", align: "right", render: i => <span className="po-num">{money(i.total)}</span> },
@@ -184,6 +205,25 @@ export default function FeesPage() {
                         </Button>
                       ) : null
                   }
+                ]}
+              />
+            </Card>
+          )}
+
+          {s && (s.pastPayments?.length ?? 0) > 0 && (
+            <Card
+              title="Paid before the school's new system"
+              subtitle="For reference: anything still owed then is shown above as previous dues"
+              flush
+            >
+              <DataTable
+                rows={s.pastPayments}
+                rowKey={p => p.id}
+                columns={[
+                  { key: "paidOn", header: "Paid on", render: p => <span className="nowrap">{formatDate(p.paidOn)}</span> },
+                  { key: "receiptNumber", header: "Receipt", render: p => <span className="mono">{p.receiptNumber ?? "—"}</span> },
+                  { key: "description", header: "For", render: p => p.description ?? "—" },
+                  { key: "amount", header: "Amount", align: "right", render: p => <span className="po-num">{money(p.amount)}</span> }
                 ]}
               />
             </Card>

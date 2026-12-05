@@ -16,6 +16,7 @@ import {
   METHOD_LABELS,
   downloadReceipt,
   feesPath,
+  invoiceFor,
   invoicePath,
   isPayable,
   type InvoiceDetail
@@ -85,7 +86,14 @@ export default function InvoicePage() {
                 {i.isOverdue && <Badge tone="danger">Overdue</Badge>}
               </span>
             }
-            subtitle={[studentFullName(student), i.structure?.name, i.installment?.name].filter(Boolean).join(" · ")}
+            subtitle={[
+              studentFullName(student),
+              i.kind && i.kind !== "STRUCTURE" ? invoiceFor(i) : null,
+              i.structure?.name,
+              i.installment?.name
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             actions={
               can("portal.fees.pay") &&
               !unavailable &&
