@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { useForm } from "@/common/hooks";
 import { Button, DescriptionList, Drawer, Select, TextInput, roleLabel, useConfirm, useToast } from "@/common/ui";
@@ -77,9 +77,10 @@ export function RuleDrawer({ open, rule, canEdit, onClose }: { open: boolean; ru
   const remove = useDeleteRule();
   const { values } = form;
 
+  /* Fill the form when the drawer opens or shows another rule, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(rule ? toValues(rule) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(rule ? toValues(rule) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, rule?.id]);
 
   const title = rule ? rule.appliesTo.charAt(0).toUpperCase() + rule.appliesTo.slice(1) : "New circulation rule";

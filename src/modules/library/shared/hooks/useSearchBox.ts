@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useDebounce } from "@/common/hooks";
 
 /* A search box bound to a URL param: typing updates the param after a pause, and a link that
@@ -9,12 +9,12 @@ export function useSearchBox(value: string, commit: (next: string) => void) {
   const debounced = useDebounce(search, 300);
   const sent = useRef(value);
 
-  useEffect(() => {
-    const next = debounced.trim();
+  /* Runs for a new pause in typing only, with the latest value and commit */
+  const send = useEffectEvent((next: string) => {
     sent.current = next;
     if (next !== value) commit(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  });
+  useEffect(() => send(debounced.trim()), [debounced]);
 
   useEffect(() => {
     if (value !== sent.current) {

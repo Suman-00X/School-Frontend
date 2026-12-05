@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useForm } from "@/common/hooks";
@@ -74,13 +74,18 @@ export function BookDrawer({ open, book, onClose }: { open: boolean; book: Book 
   const subjects = useSubjectOptions();
   const { values, errors } = form;
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(book ? toValues(book) : EMPTY);
-    setAuthors(book?.authors ?? []);
-    setIsbnClash(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, book?.id]);
+  /* Fill the form when the drawer opens or shows another book, not when the same one refetches
+     (while rendering, so the first frame already shows it) */
+  const showing = open ? (book?.id ?? "new") : null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (showing !== filledFor) {
+    setFilledFor(showing);
+    if (showing !== null) {
+      form.reset(book ? toValues(book) : EMPTY);
+      setAuthors(book?.authors ?? []);
+      setIsbnClash(null);
+    }
+  }
 
   const validate = () => {
     const e: Record<string, string> = {};

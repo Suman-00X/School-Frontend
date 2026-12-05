@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useRef, type FormEvent } from "react";
 import { useForm } from "@/common/hooks";
 import { Button, Dialog, TextInput, Textarea } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
@@ -41,11 +41,13 @@ export function IssueOptionsDialog({
   const { values } = form;
   const today = todayIso();
 
-  useEffect(() => {
-    if (!open) return;
+  /* On opening: start from the options in use (focusing the override when asked) */
+  const onOpen = useEffectEvent(() => {
     form.reset(value);
     if (focusOverride) setTimeout(() => overrideRef.current?.focus(), 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (open) onOpen();
   }, [open]);
 
   const backdated = !!values.issuedOn && values.issuedOn < today;

@@ -28,7 +28,11 @@ export default function StockCheckPage() {
   const canScan = can("library.stockChecks.manage") && isOpen;
   const [summary, setSummary] = useState<StockCheckSummary | null>(null);
   /* Scans update the tiles at once; a refetch (e.g. after closing) takes over again */
-  useEffect(() => setSummary(null), [c?.status, c?.updatedAt]);
+  const [summaryOf, setSummaryOf] = useState({ status: c?.status, updatedAt: c?.updatedAt });
+  if (summaryOf.status !== c?.status || summaryOf.updatedAt !== c?.updatedAt) {
+    setSummaryOf({ status: c?.status, updatedAt: c?.updatedAt });
+    setSummary(null);
+  }
   const shown = summary ?? c?.summary;
 
   const tabs: TabItem[] = [
@@ -98,7 +102,7 @@ function ScanPanel({ checkId, title, summary, onSummary }: { checkId: string; ti
   const seq = useRef(0);
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  pendingRef.current = pending;
+  /* pendingRef is the queue's source of truth: every change sets it and `pending` together */
 
   const refreshLists = useCallback(() => {
     void qc.invalidateQueries({ predicate: q => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(`${STOCK_CHECKS_PATH}/${checkId}/`) });

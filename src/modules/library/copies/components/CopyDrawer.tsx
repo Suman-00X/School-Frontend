@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
@@ -56,10 +56,11 @@ export function CopyDrawer({ copyId, onClose, showBook = true }: { copyId: strin
   const copy = q.data;
   const { values } = form;
 
-  useEffect(() => {
+  /* Fill the form for another copy or a newer version of it, not for every refetch */
+  const fill = useEffectEvent(() => {
     if (copy) form.reset(toValues(copy));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [copy?.id, copy?.updatedAt]);
+  });
+  useEffect(() => fill(), [copy?.id, copy?.updatedAt]);
 
   const circulating = copy?.status === "ISSUED";
   const statusLocked = circulating;

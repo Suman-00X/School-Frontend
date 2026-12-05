@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { BookmarkPlus, X } from "lucide-react";
 import { useForm } from "@/common/hooks";
 import { Button, Dialog, TextInput, Textarea, useToast } from "@/common/ui";
@@ -25,9 +25,10 @@ export function PlaceHoldDialog({
   const form = useForm({ bookId: "", borrowerUserId: "", notNeededAfter: "" });
   const { values } = form;
 
+  /* Start afresh (with the given book and reader) each time the dialog opens */
+  const fill = useEffectEvent(() => form.reset({ bookId: bookId ?? "", borrowerUserId: borrower?.userId ?? "", notNeededAfter: "" }));
   useEffect(() => {
-    if (open) form.reset({ bookId: bookId ?? "", borrowerUserId: borrower?.userId ?? "", notNeededAfter: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open]);
 
   const submit = (e: FormEvent) => {
@@ -97,10 +98,13 @@ export function CancelHoldDialog({ hold, onClose, onDone }: { hold: Hold | null;
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  /* Another hold starts with an empty form (while rendering, so the first frame already shows it) */
+  const [shownId, setShownId] = useState(hold?.id);
+  if (hold?.id !== shownId) {
+    setShownId(hold?.id);
     setReason("");
     setError(null);
-  }, [hold?.id]);
+  }
 
   if (!hold) return null;
   const submit = (e: FormEvent) => {

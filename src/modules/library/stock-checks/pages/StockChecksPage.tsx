@@ -1,5 +1,5 @@
 /* LB-07 · Stock checks: the list, and starting one */
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ClipboardCheck, Plus } from "lucide-react";
 import { isApiError } from "@/common/api";
@@ -77,14 +77,20 @@ function StartDialog({ open, onClose, openCheck }: { open: boolean; onClose: () 
   const form = useForm({ title: "", notes: "" });
   const [conflict, setConflict] = useState(false);
 
+  /* Start afresh each time the dialog opens: this month's title, and no conflict from last time
+     (cleared while rendering, so the first frame does not show it) */
+  const fill = useEffectEvent(() => {
+    const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    form.reset({ title: `Stock check ${month}`, notes: "" });
+  });
   useEffect(() => {
-    if (open) {
-      const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
-      form.reset({ title: `Stock check ${month}`, notes: "" });
-      setConflict(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open]);
+  const [shownOpen, setShownOpen] = useState(open);
+  if (open !== shownOpen) {
+    setShownOpen(open);
+    if (open) setConflict(false);
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Copy as CopyIcon } from "lucide-react";
 import { useForm } from "@/common/hooks";
 import { Badge, Button, Dialog, Select, TextInput, Textarea, useToast } from "@/common/ui";
@@ -19,13 +19,15 @@ export function AddCopiesDialog({ open, book, onClose }: { open: boolean; book: 
   const [added, setAdded] = useState<Copy[] | null>(null);
   const { values } = form;
 
-  useEffect(() => {
+  /* Start afresh each time the dialog opens (while rendering, so the first frame already shows it) */
+  const [shownOpen, setShownOpen] = useState(false);
+  if (open !== shownOpen) {
+    setShownOpen(open);
     if (open) {
       form.reset({ ...EMPTY, acquiredOn: todayIso() });
       setAdded(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

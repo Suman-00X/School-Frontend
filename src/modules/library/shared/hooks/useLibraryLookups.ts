@@ -44,7 +44,10 @@ export function useBorrowers(known: Borrower[] = []) {
     [viaDesk, desk, students]
   );
 
+  /* Callers pass a new array each render: keep the list until its people change */
   const knownKey = known.map(k => k.userId).join();
+  const [stableKnown, setStableKnown] = useState({ key: knownKey, known });
+  if (stableKnown.key !== knownKey) setStableKnown({ key: knownKey, known });
   const borrowers = useMemo(() => {
     const byId = new Map<string, Borrower>();
     if (viaDesk)
@@ -57,10 +60,9 @@ export function useBorrowers(known: Borrower[] = []) {
       for (const p of employees.people)
         if (p.role !== "PARENT" && (!q || p.name.toLowerCase().includes(q))) byId.set(p.id, { userId: p.id, name: p.name, role: p.role ?? "" });
     }
-    for (const k of known) if (!byId.has(k.userId)) byId.set(k.userId, k);
+    for (const k of stableKnown.known) if (!byId.has(k.userId)) byId.set(k.userId, k);
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viaDesk, desk.matches, students.matches, employees.people, query, knownKey]);
+  }, [viaDesk, desk.matches, students.matches, employees.people, query, stableKnown]);
 
   const options = useMemo<Option[]>(
     () =>

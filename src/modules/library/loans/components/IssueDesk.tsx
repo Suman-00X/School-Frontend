@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BookUp, ExternalLink, SlidersHorizontal } from "lucide-react";
 import { isApiError } from "@/common/api";
@@ -43,7 +43,8 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
   const canCopies = can("library.copies.read");
   const account = useAccount(borrowerId || null, canRead);
   const issue = useIssue();
-  const [scan, setScan] = useState("");
+  /* Opened from a ready hold (?borrower=…&copy=ACC-…), the box starts with the copy's code */
+  const [scan, setScan] = useState(() => params.get("copy") ?? "");
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
   const [options, setOptions] = useState<IssueOptions>(NO_OPTIONS);
   const [optionsOpen, setOptionsOpen] = useState<{ focusOverride: boolean } | null>(null);
@@ -150,14 +151,13 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
   };
 
   /* Opened from a ready hold (?borrower=…&copy=ACC-…): look the copy up once */
-  useEffect(() => {
+  const lookUpPending = useEffectEvent(() => {
     const code = pendingCopy.current;
     if (!code) return;
     pendingCopy.current = null;
-    setScan(code);
     void lookUp(code);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  useEffect(() => lookUpPending(), []);
 
   useEffect(() => {
     if (!borrowerId) return;

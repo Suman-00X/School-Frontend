@@ -99,12 +99,11 @@ function AddClosureDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const toast = useToast();
   const form = useForm({ fromDate: "", toDate: "", reason: "" });
   const create = useApiMutation((body: { fromDate: string; toDate: string; reason: string }) => api.post<Closure>(PATH, body), { invalidate: [PATH] });
-  const { values } = form;
+  const { values, reset } = form;
 
   useEffect(() => {
-    if (open) form.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+    if (open) reset();
+  }, [open, reset]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

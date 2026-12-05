@@ -1,5 +1,5 @@
 /* LB-01 · Policy and circulation rules: the Policy tab (settings form) */
-import { useEffect, useMemo, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/common/auth";
 import { useForm } from "@/common/hooks";
 import { Badge, Button, Card, ErrorState, Field, FormActions, RadioGroup, Switch, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
@@ -138,10 +138,11 @@ function PolicyForm({ policy, canEdit }: { policy: LibraryPolicy | undefined; ca
 
   /* A newer policy (a save, a refetch): adopt it unless there are unsaved edits */
   const previous = useRef(original);
-  useEffect(() => {
-    if (Object.keys(patchOf(previous.current, form.values)).length === 0) form.reset(original);
-    previous.current = original;
-  }, [original]); // eslint-disable-line react-hooks/exhaustive-deps
+  const adopt = useEffectEvent((next: Values) => {
+    if (Object.keys(patchOf(previous.current, form.values)).length === 0) form.reset(next);
+    previous.current = next;
+  });
+  useEffect(() => adopt(original), [original]);
 
   const changes = patchOf(original, values);
   const dirty = Object.keys(changes).length > 0;
