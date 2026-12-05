@@ -3,8 +3,7 @@
    every free period, with Remove. */
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/common/auth";
-import { Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { CoverSteps } from "../components/cover/CoverSteps";
 import { FreePeriods } from "../components/cover/FreePeriods";
 

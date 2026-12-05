@@ -2,8 +2,7 @@
    Period n, as the school's mode takes them), one register's student list to take or retake,
    or the whole day read-only. Summary tab: totals per student over a date range. */
 import { Link } from "react-router-dom";
-import { Tabs, useTabParam, type TabItem } from "@/common/ui";
-import { PageIntro } from "../../shared/components/PageIntro";
+import { PageIntro, Tabs, useTabParam, type TabItem } from "@/common/ui";
 import { SETUP_PATHS } from "../../shared/utils/paths";
 import { MODE_TEXT, useAttendancePolicy } from "../api/attendance";
 import { RegisterTab } from "../components/register/RegisterTab";

@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 import { Badge, Button, DescriptionList, Drawer, Field, SkeletonBlock } from "@/common/ui";
-import { shortTime, useExamPapers } from "../../../exams/api/exams";
+import { hhmm } from "@/common/utils/format";
+import { useExamPapers } from "../../../exams/api/exams";
 import { useSectionOptions } from "../../../shared/components/SectionSelect";
 import { categoryLabel, eventTone, eventTypeLabel, STAFF_MEETINGS, type CalendarEvent, type EventCategory } from "../../api/calendar";
 import { eventDates, RULES } from "../../utils/eventForm";
@@ -50,7 +51,7 @@ export function EventReadOnly({
           items={[
             { label: "Type", value: eventTypeLabel(event.eventType) },
             { label: "Dates", value: eventDates(event) },
-            { label: "Hours", value: event.startTime ? `${shortTime(event.startTime)}–${shortTime(event.endTime)}` : null, hidden: !event.startTime },
+            { label: "Hours", value: event.startTime ? `${hhmm(event.startTime)}–${hhmm(event.endTime)}` : null, hidden: !event.startTime },
             { label: "Venue", value: event.venue, hidden: !event.venue },
             { label: "For", value: classNames(event.classIds), hidden: !RULES[event.eventType].classes || STAFF_MEETINGS.includes(event.category as EventCategory) },
             { label: "School", value: event.isHoliday ? "Closed" : "Open as usual" },

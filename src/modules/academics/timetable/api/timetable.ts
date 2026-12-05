@@ -67,9 +67,6 @@ export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${i
 /* Every write here can change any grid: refresh them all */
 export const TIMETABLE_INVALIDATE = ["/academics/timetable", "/academics/periods", "/me/teaching/timetable"];
 
-/* Temporary re-export for pages not yet switched to "@/common/utils/format" (remove with the last importer) */
-export { hhmm } from "@/common/utils/format";
-
 /* GET /academics/section-subjects?sectionId=: the subjects taught in a section */
 export type SectionSubject = { id: string; sectionId: string; subjectId: string; subject: { id: string; subjectName: string; subjectCode: string } };
 

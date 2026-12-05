@@ -1,5 +1,4 @@
-import { formatDate } from "@/common/utils/format";
-import { shortTime } from "../../exams/api/exams";
+import { formatDate, hhmm } from "@/common/utils/format";
 import {
   CLOSING_TYPES,
   EVENT_CATEGORIES,
@@ -52,8 +51,8 @@ export const toValues = (e: CalendarEvent): EventValues => ({
   startDate: e.startDate,
   endDate: e.endDate,
   isHoliday: e.isHoliday,
-  startTime: shortTime(e.startTime),
-  endTime: shortTime(e.endTime),
+  startTime: hhmm(e.startTime),
+  endTime: hhmm(e.endTime),
   venue: e.venue ?? "",
   classIds: e.classIds ?? [],
   description: e.description ?? ""

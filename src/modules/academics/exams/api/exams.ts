@@ -94,9 +94,6 @@ export const deletePaper = ({ examId, paperId }: { examId: string; paperId: stri
 
 export const useExam = (examId: string | null | undefined) => useApiGet<Exam>(examId ? examPath(examId) : null);
 
-/* Temporary re-export for pages not yet switched to "@/common/api" (remove with the last importer) */
-export { fetchAll } from "@/common/api";
-
 /* Every exam of the header's year, earliest first (pickers) */
 export function useAllExams(enabled = true) {
   const { can } = useAuth();
@@ -127,9 +124,6 @@ export function useExamPapers(examId: string | null | undefined, sectionId?: str
 
 /* "Theory", or "" for a whole paper */
 export const componentLabel = (c: PaperComponent | null | undefined) => (c ? COMPONENT_LABELS[c] : "");
-
-/* Temporary: hhmm from "@/common/utils/format" under its old name, for pages not yet switched (remove with the last importer) */
-export { hhmm as shortTime } from "@/common/utils/format";
 
 export const timeRange = (p: Pick<ExamPaper, "startTime" | "endTime">) =>
   p.startTime ? `${hhmm(p.startTime)}${p.endTime ? `–${hhmm(p.endTime)}` : ""}` : "";

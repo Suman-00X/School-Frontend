@@ -99,9 +99,6 @@ export const parseRegisterKey = (key: string): { kind: RegisterKind; periodNumbe
   return m ? { kind: "PERIOD", periodNumber: Number(m[1]) } : null;
 };
 
-/* Temporary re-export for pages not yet switched to "@/common/utils/dates" (remove with the last importer) */
-export { addDays } from "@/common/utils/dates";
-
 export const weekdayName = (date: string) => new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
 
 /* The policy: everyone who reads attendance may read it */
