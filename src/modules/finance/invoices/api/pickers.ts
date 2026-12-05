@@ -8,7 +8,13 @@ import type { Option } from "@/common/ui";
    header's academic year; the setup pages own them, these only read. (Installment plan
    options come from the installment-plans submodule.) */
 
-export type StructureOption = { id: string; name: string; classId: string; academicYearId: string };
+export type StructureOption = {
+  id: string;
+  name: string;
+  classId: string;
+  academicYearId: string;
+  kind?: "CLASS" | "TRANSPORT" | "HOSTEL";
+};
 
 async function allPages<T>(path: string): Promise<T[]> {
   const rows: T[] = [];

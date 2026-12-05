@@ -76,7 +76,17 @@ export default function FeeStructuresPage() {
               )
             },
             { key: "class", header: "Class", render: s => s.class?.className ?? <span className="muted">Every class</span> },
-            { key: "totalAmount", header: "Annual total", align: "right", render: s => <span className="amount">{money(s.totalAmount)}</span> },
+            {
+              key: "totalAmount",
+              header: "Annual total",
+              align: "right",
+              render: s =>
+                s.totalAmount === null ? (
+                  <span className="muted">{s.kind === "HOSTEL" ? "Room fee, by month" : "Stop fee, by month"}</span>
+                ) : (
+                  <span className="amount">{money(s.totalAmount)}</span>
+                )
+            },
             {
               key: "plans",
               header: "Plans",

@@ -75,9 +75,14 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
     [structures.options, structures.byId, classes.byId]
   );
 
+  /* Transport and hostel structures for every class bill whoever has a seat or a bed */
+  const users =
+    structure?.kind === "TRANSPORT" ? "Everyone with a bus seat" : structure?.kind === "HOSTEL" ? "Everyone with a hostel bed" : null;
   const scopeLabel =
     scope === "CLASS"
-      ? `Every section of ${className ?? "the class"}`
+      ? users && !className
+        ? users
+        : `Every section of ${className ?? "the class"}`
       : scope === "SECTION"
         ? section
           ? sectionTitle(section)
@@ -205,7 +210,8 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
           message={
             <div className="stack-sm" style={{ alignItems: "center" }}>
               <div>
-                {result.skipped > 0 ? `${result.skipped} already issued, skipped. ` : ""}Installments due up to {formatDate(result.throughDate)}.
+                {result.skipped > 0 ? `${result.skipped} already issued, skipped. ` : ""}
+                Installments due up to {formatDate(result.throughDate)}.
               </div>
               {result.byPlan.length > 0 && (
                 <div className="chips" style={{ justifyContent: "center" }}>
@@ -248,7 +254,13 @@ export function GenerateInvoicesDialog({ onClose, structureId: preset }: { onClo
                   setStudentIds(new Set());
                 }}
                 options={[
-                  { value: "CLASS", label: `Whole ${className ?? "class"}`, description: "Every student enrolled in a section of the class" },
+                  users && !className
+                    ? { value: "CLASS", label: users, description: "Billed by month from their assignments or allocations" }
+                    : {
+                        value: "CLASS",
+                        label: `Whole ${className ?? "class"}`,
+                        description: "Every student enrolled in a section of the class"
+                      },
                   { value: "SECTION", label: "One section" },
                   { value: "STUDENTS", label: "Chosen students", description: "Pick from a section's roster" }
                 ]}

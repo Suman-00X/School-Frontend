@@ -7,7 +7,26 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import { useApiMutation, useForm } from "@/common/hooks";
-import { Badge, Button, ButtonLink, Card, ErrorState, Field, FormActions, NotFound, Page, Select, SkeletonBlock, Switch, TextInput, Textarea, useConfirm, useToast, type Option } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  ErrorState,
+  Field,
+  FormActions,
+  NotFound,
+  Page,
+  RadioGroup,
+  Select,
+  SkeletonBlock,
+  Switch,
+  TextInput,
+  Textarea,
+  useConfirm,
+  useToast,
+  type Option
+} from "@/common/ui";
 import { useFeeHeadOptions } from "../../fee-heads";
 import { usePlanOptions } from "../../installment-plans";
 import { useRuleOptions } from "../../late-fee-rules";
@@ -19,7 +38,8 @@ import {
   updateStructure,
   useStructure,
   type FeeStructure,
-  type StructureInput
+  type StructureInput,
+  type StructureKind
 } from "../api/feeStructures";
 import { ItemsGrid, itemsFrom, itemsInput, itemsTotal, newItem, type ItemRow } from "../components/ItemsGrid";
 import { PlansPanel } from "../components/PlansPanel";
@@ -31,6 +51,8 @@ type Values = { name: string; classId: string; description: string };
 const EVERY_CLASS = "";
 
 const FROZEN = "Invoices have been issued from this structure; its items can no longer change.";
+
+const KIND_LABELS: Record<StructureKind, string> = { CLASS: "Class fees", TRANSPORT: "Transport", HOSTEL: "Hostel" };
 
 export default function FeeStructurePage() {
   const { feeStructureId } = useParams();
@@ -97,7 +119,9 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
       offered: structure?.installmentPlans.map(p => p.id) ?? [],
       defaultId: structure?.defaultInstallmentPlanId ?? "",
       chargesLateFee: structure?.chargesLateFee ?? true,
-      ruleId: structure?.lateFeeRuleId ?? ""
+      ruleId: structure?.lateFeeRuleId ?? "",
+      kind: (structure?.kind ?? "CLASS") as StructureKind,
+      feeHeadId: structure?.feeHeadId ?? ""
     }),
     [structure]
   );
@@ -108,6 +132,9 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
   const [defaultId, setDefaultId] = useState(initial.defaultId);
   const [chargesLateFee, setChargesLateFee] = useState(initial.chargesLateFee);
   const [ruleId, setRuleId] = useState(initial.ruleId);
+  const [kind, setKind] = useState<StructureKind>(initial.kind);
+  const [feeHeadId, setFeeHeadId] = useState(initial.feeHeadId);
+  const usage = kind !== "CLASS";
   const [panelErrors, setPanelErrors] = useState<{ items?: string; plans?: string; lateFee?: string }>({});
 
   /* A save brings a new structure: adopt it */
@@ -121,6 +148,8 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
     setDefaultId(initial.defaultId);
     setChargesLateFee(initial.chargesLateFee);
     setRuleId(initial.ruleId);
+    setKind(initial.kind);
+    setFeeHeadId(initial.feeHeadId);
   }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const invalidate = [STRUCTURES_PATH, "/finance/invoices"];
@@ -136,7 +165,8 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
   if (structure) {
     if (v.name.trim() !== structure.name) patch.name = v.name.trim();
     if (v.description.trim() !== (structure.description ?? "")) patch.description = v.description.trim();
-    if (itemsChanged && !frozen) patch.items = itemsInput(items);
+    if (itemsChanged && !frozen && !usage) patch.items = itemsInput(items);
+    if (usage && feeHeadId !== initial.feeHeadId && !frozen) patch.feeHeadId = feeHeadId;
     if (plansChanged) patch.installmentPlanIds = offered;
     if (defaultId !== initial.defaultId) patch.defaultInstallmentPlanId = defaultId;
     if (chargesLateFee !== initial.chargesLateFee) patch.chargesLateFee = chargesLateFee;
@@ -147,7 +177,8 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
   const validate = () => {
     const e: Record<string, string> = {};
     if (!v.name.trim()) e.name = "Enter a name, e.g. Class 6 fees 2026-27";
-    if (!structure || patch.items) {
+    if (usage && !feeHeadId) e.feeHeadId = "Pick the fee head its charges are billed under";
+    if (!usage && (!structure || patch.items)) {
       items.forEach((r, i) => {
         if (!r.feeHeadId) e[`items.${i}.feeHeadId`] = "Pick a fee head";
         const n = parseAmount(r.amount);
@@ -193,7 +224,7 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
     if (!structure) {
       const body: StructureInput = {
         name: v.name.trim(),
-        items: itemsInput(items),
+        ...(usage ? { kind, feeHeadId } : { items: itemsInput(items) }),
         installmentPlanIds: offered,
         defaultInstallmentPlanId: defaultId,
         chargesLateFee
@@ -228,6 +259,7 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
     setDefaultId(initial.defaultId);
     setChargesLateFee(initial.chargesLateFee);
     setRuleId(initial.ruleId);
+    setFeeHeadId(initial.feeHeadId);
     setPanelErrors({});
   };
 
@@ -235,7 +267,7 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
     if (!structure) return;
     const ok = await confirm({
       title: `Remove ${structure.name}?`,
-      message: `${structure.name} (${structure.class?.className ?? "every class"}, ${money(structure.totalAmount)} a year) will no longer bill anyone. A structure with invoices can't be removed: cancel them first.`,
+      message: `${structure.name} (${structure.class?.className ?? "every class"}${structure.totalAmount === null ? "" : `, ${money(structure.totalAmount)} a year`}) will no longer bill anyone. A structure with invoices can't be removed: cancel them first.`,
       confirmLabel: "Remove structure"
     });
     if (ok)
@@ -279,9 +311,15 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
             <span>
               <span className="muted">Year</span> <strong>{year?.id === structure.academicYearId ? year.yearName : "Another year"}</strong>
             </span>
-            <span>
-              <span className="muted">Annual total</span> <strong className="amount">{money(itemsTotal(items))}</strong>
-            </span>
+            {usage ? (
+              <span>
+                <span className="muted">Billed</span> <strong>{KIND_LABELS[kind]}, by month</strong>
+              </span>
+            ) : (
+              <span>
+                <span className="muted">Annual total</span> <strong className="amount">{money(itemsTotal(items))}</strong>
+              </span>
+            )}
             {frozen && <Badge tone="warning">Invoices issued</Badge>}
             <span style={{ marginLeft: "auto" }} className="row">
               {can("finance.invoices.read") && (
@@ -317,34 +355,96 @@ function StructureEditor({ structure }: { structure: FeeStructure | null }) {
         <div>
           <Card title="Details">
             <div className="form-grid">
-              <TextInput label="Name" required autoFocus={!structure} maxLength={100} placeholder={`Class 6 fees ${year?.yearName ?? ""}`.trim()} disabled={!canEdit} {...form.text("name")} />
+              {!structure && (
+                <Field label="What it bills" className="span-2">
+                  <RadioGroup<StructureKind>
+                    aria-label="What it bills"
+                    value={kind}
+                    onChange={setKind}
+                    disabled={!canEdit}
+                    options={[
+                      { value: "CLASS", label: "Class fees", description: "Annual amounts per fee head" },
+                      { value: "TRANSPORT", label: "Transport", description: "Each student's stop fee, by month" },
+                      { value: "HOSTEL", label: "Hostel", description: "Each student's room fee, by month" }
+                    ]}
+                  />
+                </Field>
+              )}
+              <TextInput
+                label="Name"
+                required
+                autoFocus={!structure}
+                maxLength={100}
+                placeholder={`Class 6 fees ${year?.yearName ?? ""}`.trim()}
+                disabled={!canEdit}
+                {...form.text("name")}
+              />
               {structure ? (
                 <TextInput label="Class" value={structure.class?.className ?? "Every class"} disabled readOnly hint="The class can't change once created" />
               ) : (
-                <Select label="Class" options={classOptions} required hint="Or every class, for fees everyone pays" disabled={!canEdit} {...form.text("classId")} />
+                <Select
+                  label="Class"
+                  options={classOptions}
+                  required
+                  hint={
+                    usage
+                      ? `Or every class: everyone with ${kind === "TRANSPORT" ? "a bus seat" : "a hostel bed"}`
+                      : "Or every class, for fees everyone pays"
+                  }
+                  disabled={!canEdit}
+                  {...form.text("classId")}
+                />
               )}
               <Textarea label="Description" rows={2} maxLength={1000} fieldClassName="span-2" disabled={!canEdit} {...form.text("description")} />
             </div>
           </Card>
-          <Card title="Fee items" subtitle="The annual amount of each fee head">
-            {heads.isLoading ? (
-              <SkeletonBlock lines={4} />
-            ) : (
-              <ItemsGrid
-                rows={items}
-                onChange={next => {
-                  setItems(next);
-                  setPanelErrors(p => ({ ...p, items: undefined }));
-                  form.setErrors(e => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("items."))));
-                }}
-                headOptions={headOptions}
-                errors={form.errors}
-                message={panelErrors.items ?? null}
-                readOnly={itemsReadOnly}
-                frozenNote={frozen ? (panelErrors.items ?? FROZEN) : null}
-              />
-            )}
-          </Card>
+          {usage ? (
+            <Card
+              title="Charges"
+              subtitle={kind === "TRANSPORT" ? "From each student's transport assignment" : "From each student's hostel allocation"}
+            >
+              <div className="stack-sm">
+                <Select
+                  label="Fee head"
+                  options={headOptions}
+                  value={feeHeadId}
+                  onChange={e => {
+                    setFeeHeadId(e.target.value);
+                    form.setErrors(er => ({ ...er, feeHeadId: "" }));
+                  }}
+                  required
+                  disabled={!canEdit || frozen}
+                  error={form.errors.feeHeadId}
+                  hint={frozen ? FROZEN : "Invoices list the charge under this head"}
+                />
+                <p className="small muted">
+                  Each installment bills the months from its due date&apos;s month until the next installment, at the monthly fee of the
+                  student&apos;s {kind === "TRANSPORT" ? "stop (or the stop's fee slab)" : "room"}. A month used only in part follows the
+                  pro-rata rule in Finance settings, and unpaid invoices are re-priced when a student joins, leaves or moves.
+                </p>
+              </div>
+            </Card>
+          ) : (
+            <Card title="Fee items" subtitle="The annual amount of each fee head">
+              {heads.isLoading ? (
+                <SkeletonBlock lines={4} />
+              ) : (
+                <ItemsGrid
+                  rows={items}
+                  onChange={next => {
+                    setItems(next);
+                    setPanelErrors(p => ({ ...p, items: undefined }));
+                    form.setErrors(e => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("items."))));
+                  }}
+                  headOptions={headOptions}
+                  errors={form.errors}
+                  message={panelErrors.items ?? null}
+                  readOnly={itemsReadOnly}
+                  frozenNote={frozen ? (panelErrors.items ?? FROZEN) : null}
+                />
+              )}
+            </Card>
+          )}
         </div>
         <div>
           <Card title="Plans" subtitle="How families can pay this structure">

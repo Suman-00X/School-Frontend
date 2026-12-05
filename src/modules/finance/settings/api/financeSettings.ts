@@ -7,6 +7,8 @@ export type FinanceSettings = {
   refundApprovalLimit: number;
   /* A counter payment may be dated up to this many days back (older: an administrator, with a reason) */
   paymentBackdateDays: number;
+  /* Transport and hostel billing (AUD-032): how a month used only in part is charged */
+  prorataRule: ProrataRule;
   /* At the school, now: the latest and the earliest date a counter payment may carry */
   today: string;
   earliestPaymentDate: string;
@@ -15,8 +17,10 @@ export type FinanceSettings = {
   updatedAt: string | null;
 };
 
+export type ProrataRule = "FULL_MONTH" | "HALF_MONTH" | "DAILY" | "NO_CHARGE";
+
 export const FINANCE_SETTINGS_PATH = "/finance/settings";
 
 export const useFinanceSettings = () => useApiGet<FinanceSettings>(FINANCE_SETTINGS_PATH);
-export const updateFinanceSettings = (body: { refundApprovalLimit?: number; paymentBackdateDays?: number }) =>
+export const updateFinanceSettings = (body: { refundApprovalLimit?: number; paymentBackdateDays?: number; prorataRule?: ProrataRule }) =>
   api.patch<FinanceSettings>(FINANCE_SETTINGS_PATH, body);

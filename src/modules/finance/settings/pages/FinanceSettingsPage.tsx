@@ -3,11 +3,28 @@ import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Card, ErrorState, FormActions, PageHeader, SkeletonBlock, TextInput, useToast, useUnsavedGuard } from "@/common/ui";
+import {
+  Button,
+  Card,
+  ErrorState,
+  FormActions,
+  PageHeader,
+  RadioGroup,
+  SkeletonBlock,
+  TextInput,
+  useToast,
+  useUnsavedGuard
+} from "@/common/ui";
 import { formatDate, relativeTime } from "@/common/utils/format";
 import { PaymentSettingsCard } from "../../payment-settings";
 import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName, useMoney } from "../../shared";
-import { FINANCE_SETTINGS_PATH, updateFinanceSettings, useFinanceSettings, type FinanceSettings } from "../api/financeSettings";
+import {
+  FINANCE_SETTINGS_PATH,
+  updateFinanceSettings,
+  useFinanceSettings,
+  type FinanceSettings,
+  type ProrataRule
+} from "../api/financeSettings";
 import "../../payment-settings/components/paymentSettings.css";
 
 export default function FinanceSettingsPage() {
@@ -21,6 +38,7 @@ export default function FinanceSettingsPage() {
       <div className="finance-settings">
         {can("finance.settings.read") && <RefundApprovalCard />}
         {can("finance.settings.read") && <PaymentDatesCard />}
+        {can("finance.settings.read") && <ProrataCard />}
         {can("finance.paymentSettings.read") && <PaymentSettingsCard />}
       </div>
     </div>
@@ -189,5 +207,46 @@ function BackdateForm({ settings, canEdit }: { settings: FinanceSettings; canEdi
         </Button>
       </FormActions>
     </form>
+  );
+}
+
+const PRORATA_OPTIONS: { value: ProrataRule; label: string; description: string }[] = [
+  { value: "FULL_MONTH", label: "Full month", description: "A month used at all is charged in full" },
+  { value: "HALF_MONTH", label: "Half month", description: "Half for 15 days or fewer, else in full" },
+  { value: "DAILY", label: "By the day", description: "The days used, out of the month's days" },
+  { value: "NO_CHARGE", label: "Free", description: "A month used in part is not charged" }
+];
+
+/* AUD-032: transport and hostel months a student used only in part (joined or left mid-month) */
+function ProrataCard() {
+  const { can } = useAuth();
+  const toast = useToast();
+  const settings = useFinanceSettings();
+  const update = useApiMutation(updateFinanceSettings, { invalidate: [FINANCE_SETTINGS_PATH] });
+  const canEdit = can("finance.settings.manage");
+  return (
+    <Card title="Transport and hostel: part months" subtitle="When a student joins, leaves or moves within a month">
+      {settings.error ? (
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+      ) : !settings.data ? (
+        <SkeletonBlock lines={3} />
+      ) : (
+        <div className="stack-sm">
+          <RadioGroup<ProrataRule>
+            aria-label="Part months"
+            value={settings.data.prorataRule ?? "FULL_MONTH"}
+            disabled={!canEdit || update.isPending}
+            title={canEdit ? undefined : "Only an administrator can change it"}
+            onChange={rule =>
+              update.mutate({ prorataRule: rule }, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) })
+            }
+            options={PRORATA_OPTIONS}
+          />
+          <p className="small muted">
+            Applies to invoices issued from now on, and to unpaid ones when the student&apos;s transport or hostel stay changes.
+          </p>
+        </div>
+      )}
+    </Card>
   );
 }

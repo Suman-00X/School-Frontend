@@ -8,10 +8,17 @@ export type OfferedPlan = Pick<InstallmentPlan, "id" | "name" | "academicYearId"
 
 /* What a class pays in a year (annual amounts per fee head), its plans and late-fee rule.
    classId null = every class. chargesLateFee true with no rule = the school's default rule. */
+/* CLASS: annual amounts per fee head. TRANSPORT / HOSTEL (AUD-032): no items; each installment
+   bills the months it covers at the student's stop (or fee slab) or room fee, under feeHeadId */
+export type StructureKind = "CLASS" | "TRANSPORT" | "HOSTEL";
+
 export type FeeStructure = {
   id: string;
   academicYearId: string;
   classId: string | null;
+  kind?: StructureKind;
+  feeHeadId?: string | null;
+  feeHead?: { id: string; name: string; code: string } | null;
   name: string;
   description: string | null;
   chargesLateFee: boolean;
@@ -19,7 +26,8 @@ export type FeeStructure = {
   items: StructureItem[];
   class: { id: string; className: string } | null;
   lateFeeRule: { id: string; name: string } | null;
-  totalAmount: number;
+  /* null for TRANSPORT / HOSTEL */
+  totalAmount: number | null;
   defaultInstallmentPlanId: string | null;
   /* Default first */
   installmentPlans: OfferedPlan[];
@@ -33,7 +41,9 @@ export type StructureInput = {
   name: string;
   classId?: string;
   description?: string;
-  items: { feeHeadId: string; amount: number }[];
+  kind?: StructureKind;
+  feeHeadId?: string;
+  items?: { feeHeadId: string; amount: number }[];
   installmentPlanIds: string[];
   defaultInstallmentPlanId: string;
   chargesLateFee: boolean;
