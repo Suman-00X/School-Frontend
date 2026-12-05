@@ -1,4 +1,5 @@
 import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import type { PolicySettings, ResultPolicy } from "../../exams/api/grading";
 
 /* Results computed live from marks under the result policy, and their published versions
@@ -308,7 +309,8 @@ export const publishVersion = (s: Source) => api.post<Publication>(sourcePaths(s
 export const withdraw = (s: Source) => api.delete<unknown>(sourcePaths(s).publication);
 export const checkIntegrity = (s: Source, version: number) => api.get<Integrity>(sourcePaths(s).integrity(version));
 
-export type PreviewBody = { sectionId?: string; policyId?: string; policy?: Partial<PolicySettings> & { name?: string } };
+/* A scheme's preview body; an exam's adds examId */
+export type PreviewBody = ApiBody<"/academics/assessment-schemes/{schemeId}/previews", "post">;
 export const runPreview = (s: Source, body: PreviewBody) =>
   api.post<Preview>(sourcePaths(s).preview, s.kind === "exam" ? { examId: s.id, ...body } : body);
 

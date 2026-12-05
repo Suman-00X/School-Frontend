@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import type { ApiBody, ApiQuery } from "@/common/api/contract";
 import type { GridDay, GridPeriod, GridSlot } from "../../timetable/api/timetable";
 
 /* Generated timetables (backend academics/scheduling). Generating makes a draft run and never
@@ -26,46 +27,19 @@ export type Issue = {
 
 /* ---------- class timetable ---------- */
 
+/* POST …/class-timetable/runs. sectionIds left out: every section of the year. seed: the same
+   seed and inputs give the same timetable; leave out for a new one. The page always says the mode. */
+export type ClassRequest = ApiBody<"/academics/scheduling/class-timetable/runs", "post"> & { mode: ClassMode };
+/* doublePeriods: how many of the weekly classes are doubles; preferred / avoid periods are
+   bell-schedule period numbers; room: a shared room (a lab), never two classes in it at once */
+export type SubjectRule = NonNullable<ClassRequest["subjects"]>[number];
+export type TeacherRule = NonNullable<ClassRequest["teachers"]>[number];
 /* ISO weekday: 1 = Monday … 7 = Sunday; periodNumbers left out = the whole day */
-export type Unavailable = { weekday: number; periodNumbers?: number[] };
-
-export type SubjectRule = {
-  subjectId: string;
-  classIds?: string[];
-  sectionIds?: string[];
-  /* How many of the weekly classes are doubles (two periods in a row) */
-  doublePeriods?: number;
-  maxPerDay?: number;
-  /* Period numbers of the bell schedule */
-  preferredPeriods?: number[];
-  avoidPeriods?: number[];
-  /* A shared room (a lab): never two classes in it at once */
-  room?: string;
-};
-
-export type TeacherRule = { teacherId: string; unavailable?: Unavailable[]; maxPerDay?: number; maxConsecutive?: number };
-export type ClosedPeriod = { weekday: number; periodNumbers?: number[]; classIds?: string[]; sectionIds?: string[] };
-export type PinnedClass = { sectionId: string; weekday: number; periodNumber: number; subjectId: string };
-export type Weights = Partial<Record<WeightKey, number>>;
-export type WeightKey = "spread" | "adjacency" | "holes" | "balance" | "teacherGaps" | "preferences";
-
-export type ClassRequest = {
-  /* Default: every section of the year */
-  sectionIds?: string[];
-  mode: ClassMode;
-  subjects?: SubjectRule[];
-  teachers?: TeacherRule[];
-  closedPeriods?: ClosedPeriod[];
-  pinned?: PinnedClass[];
-  teacherMaxPerDay?: number;
-  teacherMaxConsecutive?: number;
-  weights?: Weights;
-  /* Same seed and inputs give the same timetable; leave out for a new one */
-  seed?: number;
-  attempts?: number;
-  timeLimitMs?: number;
-};
-
+export type Unavailable = NonNullable<TeacherRule["unavailable"]>[number];
+export type ClosedPeriod = NonNullable<ClassRequest["closedPeriods"]>[number];
+export type PinnedClass = NonNullable<ClassRequest["pinned"]>[number];
+export type Weights = NonNullable<ClassRequest["weights"]>;
+export type WeightKey = keyof Weights;
 /* GET …/class-timetable/inputs: what a timetable would be made from, before generating */
 export type ClassInputs = {
   academicYearId: string;
@@ -125,25 +99,10 @@ export type ClassResult = {
 
 /* ---------- exam timetable ---------- */
 
-export type Sitting = { name: string; startTime: string; endTime: string };
-
-export type ExamRequest = {
-  examId: string;
-  /* Default: the exam's dates (required when the exam has none) */
-  startDate?: string;
-  endDate?: string;
-  sessions?: Sitting[];
-  maxPapersPerDay?: number;
-  minGapDays?: number;
-  align?: ExamAlign;
-  spread?: ExamSpread;
-  durations?: { subjectId?: string; component?: string; classIds?: string[]; minutes: number }[];
-  restDayBefore?: string[];
-  avoidDates?: string[];
-  keepScheduled?: boolean;
-  seed?: number;
-};
-
+/* POST …/exam-timetable/runs. startDate / endDate: default the exam's dates (required when the
+   exam has none) */
+export type ExamRequest = ApiBody<"/academics/scheduling/exam-timetable/runs", "post">;
+export type Sitting = NonNullable<ExamRequest["sessions"]>[number];
 export type ExamUnplaced = {
   message: string;
   subjectName: string;
@@ -210,12 +169,12 @@ export const generateClassTimetable = (body: ClassRequest) => api.post<ClassRun>
 /* The exam's own year */
 export const generateExamTimetable = (body: ExamRequest) => api.post<ExamRun>(`${SCHEDULING_PATH}/exam-timetable/runs`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* 409 when the timetable or papers changed since the draft; 422 when incomplete without allowIncomplete */
-export const applyRun = ({ runId, allowIncomplete }: { runId: string; allowIncomplete?: boolean }) =>
+export const applyRun = ({ runId, allowIncomplete }: ApiBody<"/academics/scheduling/runs/{runId}/apply", "post"> & { runId: string }) =>
   api.post<ClassApplied | ExamApplied>(`${runPath(runId)}/apply`, allowIncomplete ? { allowIncomplete } : {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const discardRun = (runId: string) => api.post<null>(`${runPath(runId)}/discard`);
 
 /* Runs of the header's year, newest first (no result) */
-export function useRuns(query: { kind: RunKind; status?: RunStatus; examId?: string; limit?: number }, opts: { enabled?: boolean; academicYearId?: string } = {}) {
+export function useRuns(query: ApiQuery<"/academics/scheduling/runs"> & { kind: RunKind }, opts: { enabled?: boolean; academicYearId?: string } = {}) {
   const { can } = useAuth();
   return useQuery({
     queryKey: [RUNS_PATH, { ...query, academicYearId: opts.academicYearId ?? "" }],
