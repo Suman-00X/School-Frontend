@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -127,9 +127,10 @@ export function VehicleDrawer({
   const update = useApiMutation(updateVehicle, { invalidate: ["/transport"] });
   const { values, errors } = form;
 
+  /* Fill the form when the drawer opens or shows another vehicle, not when the same one refetches */
+  const fill = useEffectEvent(() => form.reset(vehicle ? toValues(vehicle) : EMPTY));
   useEffect(() => {
-    if (open) form.reset(vehicle ? toValues(vehicle) : EMPTY);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, vehicle?.id]);
 
   const before = vehicle ? toValues(vehicle) : null;

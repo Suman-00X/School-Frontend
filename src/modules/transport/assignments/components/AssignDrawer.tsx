@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useApiMutation, useForm } from "@/common/hooks";
@@ -47,9 +47,12 @@ export function AssignDrawer({
   /* Today, moved inside the year (what the server uses when no date is sent) */
   const defaultStart = year ? (today < year.startDate ? year.startDate : today > year.endDate ? year.endDate : today) : today;
 
+  /* Start afresh when the drawer opens or its route or student changes (not when the year loads) */
+  const fill = useEffectEvent(() =>
+    form.reset({ studentId: studentId ?? "", routeId: routeId ?? "", stopId: "", direction: "BOTH", startDate: defaultStart, notes: "" })
+  );
   useEffect(() => {
-    if (open) form.reset({ studentId: studentId ?? "", routeId: routeId ?? "", stopId: "", direction: "BOTH", startDate: defaultStart, notes: "" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) fill();
   }, [open, routeId, studentId]);
 
   const validate = () => {

@@ -1,4 +1,4 @@
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useEffectEvent, type FormEvent } from "react";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Field, RadioGroup, TextInput, useToast } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
@@ -21,10 +21,11 @@ export function ChangeSeatDialog({ assignment, onClose, onDone }: { assignment: 
   const a = assignment;
   const { values, errors } = form;
 
-  useEffect(() => {
+  /* Fill the form when another seat is shown, not when the same one refetches */
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ routeId: a.routeId, stopId: a.stopId, direction: a.direction, effectiveDate: notBefore(a) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const same = !!a && values.routeId === a.routeId && values.stopId === a.stopId && values.direction === a.direction;
 
@@ -105,10 +106,10 @@ export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignm
   const end = useApiMutation(endSeat, { invalidate: ["/transport"] });
   const a = assignment;
 
-  useEffect(() => {
+  const fill = useEffectEvent(() => {
     if (a) form.reset({ endDate: notBefore(a) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [a?.id]);
+  });
+  useEffect(() => fill(), [a?.id]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

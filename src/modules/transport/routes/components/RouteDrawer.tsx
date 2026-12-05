@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -58,17 +58,23 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
   const update = useApiMutation(updateRoute, { invalidate: ["/transport"] });
   const { values } = form;
 
-  const before: Values | null = route
-    ? { name: route.name, code: route.code, vehicleId: route.vehicleId ?? "", description: route.description ?? "" }
-    : null;
+  const before: Values | null = useMemo(
+    () => (route ? { name: route.name, code: route.code, vehicleId: route.vehicleId ?? "", description: route.description ?? "" } : null),
+    [route]
+  );
 
-  useEffect(() => {
-    if (!open) return;
-    form.reset(before ?? EMPTY);
-    setStops([blankStop()]);
-    setStopErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, route?.id]);
+  /* Fill the form when the drawer opens or shows another route, not when the same one refetches
+     (while rendering, so the first frame already shows it) */
+  const showing = open ? (route?.id ?? "new") : null;
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (showing !== filledFor) {
+    setFilledFor(showing);
+    if (showing !== null) {
+      form.reset(before ?? EMPTY);
+      setStops([blankStop()]);
+      setStopErrors({});
+    }
+  }
 
   const changes = useMemo(() => {
     if (!before) return null;
@@ -79,8 +85,7 @@ export function RouteDrawer({ open, route, onClose }: { open: boolean; route: Tr
     if (values.vehicleId !== before.vehicleId) out.vehicleId = values.vehicleId || null;
     if (values.description.trim() !== before.description) out.description = values.description.trim();
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, route]);
+  }, [values, before]);
 
   const validate = () => {
     const e: Record<string, string> = {};

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Textarea, TextInput, useToast } from "@/common/ui";
@@ -20,14 +20,19 @@ export function FeeSlabDialog({ open, slab, onClose }: { open: boolean; slab: Fe
   const [formError, setFormError] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
 
-  useEffect(() => {
-    if (!open) return;
-    setName(slab?.name ?? "");
-    setFee(slab ? String(slab.monthlyFee) : "");
-    setDescription(slab?.description ?? "");
-    setErrors({});
-    setFormError(null);
-  }, [open, slab]);
+  /* Fill the fields whenever the dialog opens or is given a slab (while rendering, so the first
+     frame already shows them) */
+  const [shown, setShown] = useState<{ open: boolean; slab: FeeSlab | null } | null>(null);
+  if (!shown || shown.open !== open || shown.slab !== slab) {
+    setShown({ open, slab });
+    if (open) {
+      setName(slab?.name ?? "");
+      setFee(slab ? String(slab.monthlyFee) : "");
+      setDescription(slab?.description ?? "");
+      setErrors({});
+      setFormError(null);
+    }
+  }
 
   const submit = () => {
     const found: Record<string, string> = {};
