@@ -248,6 +248,7 @@ function ReasonDialog({
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={!!reason.trim()}
       title={title}
       footerStatus={formError}
       footer={

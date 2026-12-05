@@ -6,9 +6,10 @@ import { CATEGORIES_PATH, type HelpdeskCategory } from "../../categories/api/cat
 import { STATUS_LABELS, type TicketStatus } from "../../shared/api/helpdesk";
 import { QUEUE_PATH, setTicketStatus, transferTicket, type StaffTicket, type StaffTicketDetail } from "../api/queue";
 
-/* What each move asks for. The note is always shown to the raiser. */
+/* What each move asks for. The note is always shown to the raiser. An optional note's hint gets
+   "Optional." in front where it is shown, so the hints here never say it. */
 const MOVES: Partial<Record<TicketStatus, { title: string; label: string; hint: string; required: boolean | "unlessResolved"; confirm: string }>> = {
-  IN_PROGRESS: { title: "Mark in progress", label: "Note to the raiser", hint: "Optional. The raiser sees this", required: false, confirm: "Mark in progress" },
+  IN_PROGRESS: { title: "Mark in progress", label: "Note to the raiser", hint: "The raiser sees this", required: false, confirm: "Mark in progress" },
   ON_HOLD: { title: "Put on hold", label: "What you need from the raiser", hint: "The raiser is asked for this and replies on the ticket", required: true, confirm: "Put on hold" },
   RESOLVED: { title: "Resolve ticket", label: "Resolution", hint: "How it was resolved. The raiser sees this and can reopen within 7 days", required: true, confirm: "Resolve" },
   CLOSED: { title: "Close ticket", label: "Why it is closed", hint: "The raiser sees this", required: "unlessResolved", confirm: "Close ticket" }
@@ -50,6 +51,8 @@ export function StatusDialog({ ticket, status, onClose }: { ticket: StaffTicket;
     <Dialog
       open={!!status}
       onClose={onClose}
+      /* Typed text is kept: a click outside or Escape asks before discarding it */
+      dirty={!!note.trim()}
       title={spec ? `${spec.title}: ${ticket.ticketNumber}` : ""}
       footerStatus={formError}
       footer={
@@ -118,6 +121,7 @@ export function TransferDialog({ ticket, open, onClose, onMoved }: { ticket: Sta
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={!!note.trim() || !!categoryId}
       title={`Transfer ${ticket.ticketNumber}`}
       footerStatus={formError}
       footer={
