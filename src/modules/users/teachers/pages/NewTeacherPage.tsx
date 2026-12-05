@@ -49,7 +49,7 @@ export default function NewTeacherPage() {
     const v = form.values;
     try {
       const res = await create.mutateAsync({
-        user: personPayload(pick(v, PERSON_KEYS) as PersonValues),
+        user: { ...personPayload(pick(v, PERSON_KEYS) as PersonValues), email: v.email.trim() },
         profile: {
           ...employmentPayload(pick(v, EMPLOYMENT_KEYS) as EmploymentValues),
           ...(v.experienceYears.trim() && { experienceYears: Number(v.experienceYears) }),

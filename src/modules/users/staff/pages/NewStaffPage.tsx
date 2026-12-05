@@ -17,7 +17,7 @@ import {
   type PersonValues,
   DeactivatedAccountAlert
 } from "@/modules/users/shared";
-import { STAFF_PROFILE_KEYS, createStaffMember } from "../api/staff";
+import { STAFF_PROFILE_KEYS, createStaffMember, type NewStaffBody, type StaffRole } from "../api/staff";
 import { RolePicker } from "../components/RolePicker";
 import { StaffProfileFields } from "../components/StaffProfileFields";
 
@@ -47,9 +47,9 @@ export default function NewStaffPage() {
     const v = form.values;
     try {
       const res = await create.mutateAsync({
-        role: v.role,
-        user: personPayload(pick(v, PERSON_KEYS) as PersonValues),
-        profile: compact(pick(v, PROFILE_KEYS))
+        role: v.role as StaffRole,
+        user: { ...personPayload(pick(v, PERSON_KEYS) as PersonValues), email: v.email.trim() },
+        profile: compact(pick(v, PROFILE_KEYS)) as NewStaffBody["profile"]
       });
       toast.success(`${res.message}. Employee code ${res.data.employeeCode}`);
       navigate(`/users/staff/${res.data.id}`, { replace: true });

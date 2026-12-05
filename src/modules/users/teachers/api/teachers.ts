@@ -1,36 +1,24 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
-/* The account summary every profile embeds */
-export type UserSummary = { id: string; firstName: string; lastName: string; email: string; phone: string | null; role: string };
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
-export type Teacher = {
-  id: string;
-  userId: string;
-  employeeCode: string;
-  qualification: string | null;
-  experienceYears: number | null;
-  department: string | null;
-  designation: string | null;
-  joiningDate: string | null;
-  employmentType: "FULL_TIME" | "PART_TIME" | null;
-  bloodGroup: string | null;
-  description: string | null;
-  createdAt: string;
-  /* The record's version: sent back when editing it (If-Match) */
-  updatedAt: string;
-  user: UserSummary;
-};
+/* A teacher with the account summary (`user`) */
+export type Teacher = Schemas["Teacher"];
+/* What an edit answers: the profile without `user` (callers refetch) */
+export type TeacherProfile = Schemas["TeacherProfile"];
 
-export type TeacherProfileBody = Record<string, string | number>;
+export type NewTeacherBody = ApiBody<"/users/teachers", "post">;
+export type TeacherProfileBody = ApiBody<"/users/teachers/{teacherId}", "patch">;
 
 export const useTeacher = (teacherId: string | undefined) => useApiGet<Teacher>(teacherId ? `/users/teachers/${teacherId}` : null);
 
 /* employeeCode is generated */
-export const createTeacher = (body: { user: Record<string, unknown>; profile: TeacherProfileBody }) => api.post<Teacher>("/users/teachers", body);
+export const createTeacher = (body: NewTeacherBody) => api.post<Teacher>("/users/teachers", body);
 
 export const updateTeacher = (teacherId: string, body: TeacherProfileBody, version?: string) =>
-  api.patch<Teacher>(`/users/teachers/${teacherId}`, body, { version });
+  api.patch<TeacherProfile>(`/users/teachers/${teacherId}`, body, { version });
 
 /* ---- teaching (academics module, year-scoped by the header's year) ---- */
 

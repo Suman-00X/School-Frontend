@@ -1,5 +1,6 @@
 import { api, type Role } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* The roles a staff account can have (users/staff); the role is fixed once created */
 export const STAFF_ROLES = [
@@ -35,22 +36,13 @@ export const STAFF_ROLE_INFO: Record<StaffRole, { label: string; description: st
   HELPDESK_MANAGER: { label: "Owner of Helpdesk", description: "Runs the helpdesk: every ticket, categories' handlers, FAQs and reports, and who helps (Helpdesk manager)." }
 };
 
-export type StaffMember = {
-  id: string;
-  userId: string;
-  employeeCode: string;
-  designation: string | null;
-  department: string | null;
-  qualification: string | null;
-  joiningDate: string | null;
-  employmentType: "FULL_TIME" | "PART_TIME" | null;
-  bloodGroup: string | null;
-  description: string | null;
-  createdAt: string;
-  /* The record's version: sent back when editing it (If-Match) */
-  updatedAt: string;
-  user: { id: string; firstName: string; lastName: string; email: string; phone: string | null; role: Role };
-};
+/* A staff member with the account summary (`user`) */
+export type StaffMember = Schemas["StaffMember"];
+/* What an edit answers: the profile without `user` (callers refetch) */
+export type StaffProfile = Schemas["StaffProfile"];
+
+export type NewStaffBody = ApiBody<"/users/staff", "post">;
+export type StaffProfileBody = ApiBody<"/users/staff/{staffId}", "patch">;
 
 export const STAFF_PROFILE_KEYS = ["designation", "department"];
 
@@ -58,8 +50,7 @@ export const deactivateStaffMember = (staffId: string) => api.delete<null>(`/use
 
 export const useStaffMember = (staffId: string | undefined) => useApiGet<StaffMember>(staffId ? `/users/staff/${staffId}` : null);
 
-export const createStaffMember = (body: { role: string; user: Record<string, unknown>; profile: Record<string, unknown> }) =>
-  api.post<StaffMember>("/users/staff", body);
+export const createStaffMember = (body: NewStaffBody) => api.post<StaffMember>("/users/staff", body);
 
-export const updateStaffMember = (staffId: string, body: Record<string, string>, version?: string) =>
-  api.patch<StaffMember>(`/users/staff/${staffId}`, body, { version });
+export const updateStaffMember = (staffId: string, body: StaffProfileBody, version?: string) =>
+  api.patch<StaffProfile>(`/users/staff/${staffId}`, body, { version });
