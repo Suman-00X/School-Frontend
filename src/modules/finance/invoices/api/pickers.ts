@@ -51,7 +51,7 @@ export type RosterRow = {
 
 export function useSectionRoster(sectionId: string | null) {
   return useQuery({
-    queryKey: ["/academics/enrollments", { sectionId, all: true }],
+    queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
     staleTime: 60_000,
     queryFn: async () => {

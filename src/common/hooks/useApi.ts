@@ -6,6 +6,12 @@ type ReadOptions = { enabled?: boolean; key?: QueryKey; academicYearId?: string 
 const keyOf = (path: string | null, query: Query, opts: ReadOptions): QueryKey =>
   opts.key ?? (opts.academicYearId ? [path, query, { academicYearId: opts.academicYearId }] : [path, query]);
 
+/* A list caches { rows, meta }, unlike useApiGet and hand-written reads, which cache the API's data
+   as it is: its key ends in "list" so the two shapes never share one cache entry (a screen reading
+   an array found { rows, meta } and crashed). Prefix invalidation by path still reaches it. */
+const LIST_KEY = "list";
+export const listKeyOf = (path: string, query: Query = {}, opts: ReadOptions = {}): QueryKey => opts.key ?? [...keyOf(path, query, opts), LIST_KEY];
+
 /* Not answered yet: fetching, or waiting for the network ("paused" while offline). TanStack's own
    isLoading is false while paused, which made screens show "nothing here" when offline; with
    this, a paused read shows its loading state (and DataTable says it is offline) until it can run.
@@ -15,7 +21,7 @@ const loadingOf = (q: { isPending: boolean; fetchStatus: string }) => q.isPendin
 /* GET a paginated list: { rows, meta, ...query } */
 export function useApiList<T>(path: string, query: Query = {}, opts: ReadOptions = {}) {
   const q = useQuery({
-    queryKey: keyOf(path, query, opts),
+    queryKey: listKeyOf(path, query, opts),
     enabled: opts.enabled ?? true,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {

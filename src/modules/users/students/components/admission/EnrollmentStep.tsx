@@ -44,7 +44,7 @@ export function EnrollmentStep({
           label="Class"
           required
           placeholder={classes.isLoading ? "Loading…" : "Choose a class"}
-          options={(classes.data ?? []).map(c => ({ value: c.id, label: c.className }))}
+          options={(classes.rows ?? []).map(c => ({ value: c.id, label: c.className }))}
           value={values.classId}
           error={errors.classId}
           onChange={e => onChange({ classId: e.target.value, sectionId: "" })}

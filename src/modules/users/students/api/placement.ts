@@ -29,14 +29,13 @@ export type Enrollment = {
   section?: { id: string; sectionName: string };
 };
 
-export const useClasses = (enabled = true) =>
-  useQuery({
-    queryKey: ["/academics/classes", { limit: 100 }],
-    enabled,
-    staleTime: 5 * 60_000,
-    queryFn: async () =>
-      (await api.get<SchoolClass[]>("/academics/classes", { limit: 100 })).data.sort((a, b) => a.classOrder - b.classOrder)
-  });
+/* The same list read as the Classes page and the grading screens (one cache entry, { rows, meta }),
+   in class order */
+export function useClasses(enabled = true) {
+  const list = useApiList<SchoolClass>("/academics/classes", { limit: 100 }, { enabled });
+  const rows = list.rows ? [...list.rows].sort((a, b) => a.classOrder - b.classOrder) : undefined;
+  return { ...list, rows };
+}
 
 /* Sections of one year (sent as X-Academic-Year-Id), optionally of one class.
    undefined year = the header's year. */

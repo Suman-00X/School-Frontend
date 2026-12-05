@@ -33,7 +33,7 @@ export function SectionPickers({
         className="select-sm"
         value={classId}
         placeholder={classes.isLoading ? "Loading…" : "Choose a class"}
-        options={(classes.data ?? []).map(c => ({ value: c.id, label: c.className }))}
+        options={(classes.rows ?? []).map(c => ({ value: c.id, label: c.className }))}
         onChange={e => onChange({ classId: e.target.value, sectionId: "" })}
       />
       <Select
@@ -42,7 +42,7 @@ export function SectionPickers({
         value={sectionId}
         disabled={!classId}
         placeholder={classId && sections.data?.rows.length === 0 ? "No sections this year" : "Choose a section"}
-        options={(sections.data?.rows ?? []).map(s => ({ value: s.id, label: sectionLabel(s, classes.data) }))}
+        options={(sections.data?.rows ?? []).map(s => ({ value: s.id, label: sectionLabel(s, classes.rows) }))}
         onChange={e => onChange({ sectionId: e.target.value })}
       />
       <span className="small muted" style={{ paddingBottom: 7, minWidth: 90 }}>

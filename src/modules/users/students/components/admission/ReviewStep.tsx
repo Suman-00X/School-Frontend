@@ -78,7 +78,7 @@ export function ReviewStep({
           columns={3}
           items={[
             { label: "Academic year", value: years.find(y => y.id === enrollment.academicYearId)?.yearName },
-            { label: "Section", value: section ? sectionLabel(section, classes.data) : null },
+            { label: "Section", value: section ? sectionLabel(section, classes.rows) : null },
             { label: "Admission type", value: enumLabel(enrollment.admissionType) }
           ]}
         />

@@ -28,7 +28,7 @@ type RosterRow = { studentId: string; status: string; rollNumber: string | null;
 
 function useRoster(sectionId: string) {
   return useQuery({
-    queryKey: ["/academics/enrollments", { sectionId, all: true }],
+    queryKey: ["/academics/enrollments", { sectionId, all: true, status: "ACTIVE" }],
     enabled: !!sectionId,
     queryFn: async () => {
       const rows: RosterRow[] = [];
