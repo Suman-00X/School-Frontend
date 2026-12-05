@@ -38,7 +38,10 @@ export function BedBoard({ onOpen, onAllocate }: { onOpen: (allocationId: string
   }, [occ.data]);
 
   const t = occ.data?.totals;
-  const kpi = (v: number | undefined) => (v === undefined ? <Skeleton width={40} height={24} /> : v);
+  /* No hostel to show (none yet, or the list failed): the tiles read 0 instead of loading forever */
+  const noHostel = !params.hostelId && !hostels.isLoading && !first;
+  const loading = !noHostel && !occ.data && !occ.error;
+  const kpi = (v: number | undefined) => (loading ? <Skeleton width={40} height={24} /> : occ.error && !noHostel ? "—" : (v ?? 0));
 
   return (
     <div className="stack">
@@ -64,7 +67,9 @@ export function BedBoard({ onOpen, onAllocate }: { onOpen: (allocationId: string
         <Kpi label="Free" value={kpi(t?.free)} />
         <Kpi label="Allocatable" value={kpi(t?.allocatable)} hint="Free in rooms that take residents" />
       </div>
-      {!params.hostelId && !hostels.isLoading ? (
+      {hostels.error && !params.hostelId ? (
+        <ErrorState error={hostels.error} onRetry={() => void hostels.refetch()} />
+      ) : noHostel ? (
         <EmptyState icon={<BedDouble />} title="No hostels yet" message="Add a hostel and its rooms first." />
       ) : occ.error ? (
         <ErrorState error={occ.error} onRetry={() => void occ.refetch()} />
