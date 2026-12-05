@@ -8,10 +8,7 @@ import type { Hold } from "../../shared/api/types";
 import { HoldStatusBadge } from "../../shared/components/LibraryBits";
 import { useHold } from "../api/holds";
 import { CancelHoldDialog } from "./HoldDialogs";
-
-/* The desk link that issues a ready hold: borrower and copy filled in */
-export const issueLink = (h: Pick<Hold, "borrowerUserId" | "copy">) =>
-  `/library/desk?borrower=${h.borrowerUserId}${h.copy ? `&copy=${encodeURIComponent(h.copy.accessionNumber)}` : ""}`;
+import { issueLink } from "../utils/issueLink";
 
 /* LB-06 hold drawer */
 export function HoldDrawer({ holdId, onClose }: { holdId: string | null; onClose: () => void }) {

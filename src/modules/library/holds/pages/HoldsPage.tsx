@@ -11,7 +11,8 @@ import { BookSelect, BorrowerSelect, HoldStatusBadge, LibraryIntro } from "../..
 import { HOLD_STATUS_LABELS, HOLD_STATUSES } from "../../shared/utils/labels";
 import { HOLDS_PATH } from "../api/holds";
 import { CancelHoldDialog, PlaceHoldDialog } from "../components/HoldDialogs";
-import { HoldDrawer, issueLink } from "../components/HoldDrawer";
+import { HoldDrawer } from "../components/HoldDrawer";
+import { issueLink } from "../utils/issueLink";
 
 const VIEWS = [
   { id: "ready", label: "Ready for pickup" },

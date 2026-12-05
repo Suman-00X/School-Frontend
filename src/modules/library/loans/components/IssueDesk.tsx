@@ -12,7 +12,8 @@ import { useAccount, useIssue, type IssueInput } from "../api/loans";
 import { AccountChips, StandingBox } from "./BorrowerStanding";
 import { DeskLoans } from "./DeskLoans";
 import type { LogEntry } from "./DeskLog";
-import { IssueOptionsDialog, NO_OPTIONS, optionsSummary, type IssueOptions } from "./IssueOptionsDialog";
+import { IssueOptionsDialog } from "./IssueOptionsDialog";
+import { NO_OPTIONS, optionsSummary, type IssueOptions } from "../utils/issueOptions";
 
 type Preview =
   | { state: "idle" }

@@ -6,7 +6,7 @@ import { formatDate } from "@/common/utils/format";
 import { CopyStatusBadge, ItemTypeBadge } from "../../shared/components/LibraryBits";
 import { ITEM_TYPE_LABELS } from "../../shared/utils/labels";
 import { useCatalogueEntry } from "../api/books";
-import { availabilityLine } from "./CataloguePage";
+import { availabilityLine } from "../utils/availability";
 
 export default function CatalogueEntryPage() {
   const { bookId = "" } = useParams();

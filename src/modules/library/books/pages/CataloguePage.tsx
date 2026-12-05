@@ -10,10 +10,7 @@ import { useBookOptions, useSubjectOptions } from "../../shared/hooks/useLibrary
 import { useSearchBox } from "../../shared/hooks/useSearchBox";
 import { ITEM_TYPE_LABELS, ITEM_TYPES } from "../../shared/utils/labels";
 import { CATALOGUE_PATH } from "../api/books";
-
-/* "2 of 5 available · 3 waiting" */
-export const availabilityLine = (a: CatalogueEntry["availability"]) =>
-  [a.total ? `${a.available} of ${a.total} available` : "No copies yet", a.holdsWaiting ? `${a.holdsWaiting} waiting` : ""].filter(Boolean).join(" · ");
+import { availabilityLine } from "../utils/availability";
 
 export default function CataloguePage() {
   const { can } = useAuth();
