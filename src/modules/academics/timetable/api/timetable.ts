@@ -100,6 +100,6 @@ export function useSectionAssignments(sectionId: string | null | undefined) {
     queryKey: ["/academics/teacher-assignments", { sectionId, all: true }],
     enabled: !!sectionId && can("academics.teacherAssignments.read"),
     staleTime: 60_000,
-    queryFn: async () => fetchAll<SectionAssignment>("/academics/teacher-assignments", { sectionId: sectionId! })
+    queryFn: () => fetchAll<SectionAssignment>("/academics/teacher-assignments", { sectionId: sectionId! })
   });
 }

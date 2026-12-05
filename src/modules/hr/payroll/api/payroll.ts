@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
-import { fetchAllPages } from "@/modules/users/shared";
+import { api, fetchAll, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import type { AttendanceStatus } from "../../shared/utils/format";
 
@@ -125,7 +124,7 @@ export function useAllComponents() {
   return useQuery({
     queryKey: [COMPONENTS_PATH, "all"],
     staleTime: 60_000,
-    queryFn: async () => (await fetchAllPages<SalaryComponent>(COMPONENTS_PATH, {}, 500)).rows
+    queryFn: () => fetchAll<SalaryComponent>(COMPONENTS_PATH, {}, { maxRows: 500 })
   });
 }
 
@@ -135,7 +134,7 @@ export function useAllSalaries(enabled = true) {
   return useQuery({
     queryKey: [SALARIES_PATH, "all"],
     enabled,
-    queryFn: async () => (await fetchAllPages<SalaryRevision>(SALARIES_PATH, {}, 5000)).rows
+    queryFn: () => fetchAll<SalaryRevision>(SALARIES_PATH, {}, { maxRows: 5000 })
   });
 }
 
@@ -144,7 +143,7 @@ export function useRunPayslips(runId: string | undefined) {
   return useQuery({
     queryKey: [RUNS_PATH, runId, "payslips", "all"],
     enabled: !!runId,
-    queryFn: async () => (await fetchAllPages<Payslip>(`${RUNS_PATH}/${runId}/payslips`, {}, 5000)).rows
+    queryFn: () => fetchAll<Payslip>(`${RUNS_PATH}/${runId}/payslips`, {}, { maxRows: 5000 })
   });
 }
 

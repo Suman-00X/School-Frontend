@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 
@@ -16,16 +16,6 @@ export type StructureOption = {
   kind?: "CLASS" | "TRANSPORT" | "HOSTEL";
 };
 
-async function allPages<T>(path: string): Promise<T[]> {
-  const rows: T[] = [];
-  for (let page = 1; page <= 10; page++) {
-    const res = await api.get<T[]>(path, { page, limit: 100 });
-    rows.push(...res.data);
-    if (!res.meta || page >= res.meta.totalPages) break;
-  }
-  return rows;
-}
-
 export function useStructureOptions(enabled = true) {
   const { can } = useAuth();
   const allowed = enabled && can("finance.feeStructures.read");
@@ -33,7 +23,7 @@ export function useStructureOptions(enabled = true) {
     queryKey: ["/finance/fee-structures", { all: true }],
     enabled: allowed,
     staleTime: 60_000,
-    queryFn: () => allPages<StructureOption>("/finance/fee-structures")
+    queryFn: () => fetchAll<StructureOption>("/finance/fee-structures", {}, { maxPages: 10 })
   });
   const options = useMemo<Option[]>(() => (q.data ?? []).map(s => ({ value: s.id, label: s.name })), [q.data]);
   const byId = useMemo(() => new Map((q.data ?? []).map(s => [s.id, s])), [q.data]);

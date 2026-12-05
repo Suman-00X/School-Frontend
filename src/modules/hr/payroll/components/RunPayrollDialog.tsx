@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { isApiError } from "@/common/api";
+import { fetchAll, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, Select, Textarea, useToast } from "@/common/ui";
 import { monthLabel, todayIso } from "@/common/utils/format";
 import { addMonths, monthOf } from "@/common/utils/dates";
-import { fetchAllPages } from "@/modules/users/shared";
 import { monthRange } from "../../shared/utils/format";
 import { RUNS_PATH, runPayroll, type PayrollRun } from "../api/payroll";
 
@@ -18,7 +17,7 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
   const runs = useQuery({
     queryKey: [RUNS_PATH, "all"],
     enabled: open,
-    queryFn: async () => (await fetchAllPages<PayrollRun>(RUNS_PATH, {}, 500)).rows
+    queryFn: () => fetchAll<PayrollRun>(RUNS_PATH, {}, { maxRows: 500 })
   });
   const byMonth = new Map((runs.data ?? []).map(r => [r.month, r]));
   const firstFree = monthRange(addMonths(thisMonth, -18), thisMonth)

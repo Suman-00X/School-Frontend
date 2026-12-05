@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
-import { fetchAllPages } from "@/modules/users/shared";
+import { api, fetchAll } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 
 export const VENDORS_PATH = "/inventory/vendors";
@@ -31,6 +30,6 @@ export function useAllVendors(enabled = true) {
     queryKey: [VENDORS_PATH, "all"],
     enabled,
     staleTime: 60_000,
-    queryFn: async () => (await fetchAllPages<Vendor>(VENDORS_PATH, {}, 1000)).rows
+    queryFn: () => fetchAll<Vendor>(VENDORS_PATH, {}, { maxRows: 1000 })
   });
 }

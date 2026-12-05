@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/common/auth";
 import { useServerSearch } from "@/common/hooks";
 import { roleLabel, type Option } from "@/common/ui";
+import { fetchAll } from "@/common/api";
 import { useEmployees } from "@/modules/administration";
 import { useStudentSearch } from "@/modules/users";
-import { fetchAllPages } from "@/modules/users/shared";
 import type { Book, CatalogueEntry } from "../api/types";
 
 /* Temporary re-export for pages not yet switched to "@/common/hooks" (remove with the last importer) */
@@ -85,7 +85,7 @@ export function useBookOptions(enabled = true) {
     queryKey: [path, "all"],
     enabled: enabled && (staff || can("library.books.browse")),
     staleTime: 60_000,
-    queryFn: async () => (await fetchAllPages<Book | CatalogueEntry>(path, {}, 1000)).rows
+    queryFn: () => fetchAll<Book | CatalogueEntry>(path, {}, { maxRows: 1000 })
   });
   const books = q.data;
   const options = useMemo<Option[]>(
@@ -111,7 +111,7 @@ export function useSubjectOptions() {
     queryKey: ["/academics/subjects", "all"],
     enabled: can("academics.subjects.read"),
     staleTime: 5 * 60_000,
-    queryFn: async () => (await fetchAllPages<{ id: string; subjectName: string; subjectCode: string }>("/academics/subjects", {}, 500)).rows
+    queryFn: () => fetchAll<{ id: string; subjectName: string; subjectCode: string }>("/academics/subjects", {}, { maxRows: 500 })
   });
   return useMemo<Option[]>(
     () => (q.data ?? []).map(s => ({ value: s.id, label: s.subjectName, description: s.subjectCode })).sort((a, b) => a.label.localeCompare(b.label)),
@@ -126,7 +126,7 @@ export function useClassOptions() {
     queryKey: ["/academics/classes", "all"],
     enabled: can("academics.classes.read"),
     staleTime: 5 * 60_000,
-    queryFn: async () => (await fetchAllPages<{ id: string; className: string; classOrder: number }>("/academics/classes", {}, 500)).rows
+    queryFn: () => fetchAll<{ id: string; className: string; classOrder: number }>("/academics/classes", {}, { maxRows: 500 })
   });
   return useMemo<Option[]>(
     () => [...(q.data ?? [])].sort((a, b) => a.classOrder - b.classOrder).map(c => ({ value: c.id, label: c.className })),

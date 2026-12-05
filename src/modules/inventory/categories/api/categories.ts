@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
-import { fetchAllPages } from "@/modules/users/shared";
+import { api, fetchAll } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 
 export const CATEGORIES_PATH = "/inventory/categories";
@@ -19,6 +18,6 @@ export function useAllCategories(enabled = true) {
     queryKey: [CATEGORIES_PATH, "all"],
     enabled,
     staleTime: 60_000,
-    queryFn: async () => (await fetchAllPages<Category>(CATEGORIES_PATH, {}, 1000)).rows
+    queryFn: () => fetchAll<Category>(CATEGORIES_PATH, {}, { maxRows: 1000 })
   });
 }

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { fetchAll } from "./exams";
 
 /* Read-only views of the grading setup (AC-06 owns the editors): scales, policies, which policy applies */
 

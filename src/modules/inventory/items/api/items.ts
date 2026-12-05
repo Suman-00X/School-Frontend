@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
-import { fetchAllPages } from "@/modules/users/shared";
+import { api, fetchAll } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import type { Unit } from "../../shared/utils/format";
 
@@ -39,6 +38,6 @@ export function useAllItems(enabled = true) {
   return useQuery({
     queryKey: [ITEMS_PATH, "all"],
     enabled,
-    queryFn: async () => (await fetchAllPages<Item>(ITEMS_PATH, {}, 2000)).rows
+    queryFn: () => fetchAll<Item>(ITEMS_PATH, {}, { maxRows: 2000 })
   });
 }

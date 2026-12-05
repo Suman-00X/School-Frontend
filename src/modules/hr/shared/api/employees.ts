@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { todayIso } from "@/common/utils/format";
-import { fetchAllPages } from "@/modules/users/shared";
 
 /* An employee as HR knows them */
 export type Employee = {
@@ -41,7 +40,7 @@ export function useHrEmployees() {
     /* Same key and rows as the salaries page's list (payroll's useAllSalaries) */
     queryKey: ["/hr/employee-salaries", "all"],
     enabled: viaSalaries,
-    queryFn: async () => (await fetchAllPages<SalaryUser>("/hr/employee-salaries", {}, 5000)).rows
+    queryFn: () => fetchAll<SalaryUser>("/hr/employee-salaries", {}, { maxRows: 5000 })
   });
 
   const employees = useMemo<Employee[]>(() => {

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
@@ -94,16 +94,8 @@ export const deletePaper = ({ examId, paperId }: { examId: string; paperId: stri
 
 export const useExam = (examId: string | null | undefined) => useApiGet<Exam>(examId ? examPath(examId) : null);
 
-/* Every page of a list (lists cap at 100 a page) */
-export async function fetchAll<T>(path: string, query: Record<string, string | undefined> = {}) {
-  const rows: T[] = [];
-  for (let page = 1; ; page++) {
-    const res = await api.get<T[]>(path, { ...query, page, limit: 100 });
-    rows.push(...res.data);
-    if (!res.meta || page >= res.meta.totalPages) break;
-  }
-  return rows;
-}
+/* Temporary re-export for pages not yet switched to "@/common/api" (remove with the last importer) */
+export { fetchAll } from "@/common/api";
 
 /* Every exam of the header's year, earliest first (pickers) */
 export function useAllExams(enabled = true) {
