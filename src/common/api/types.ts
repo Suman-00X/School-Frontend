@@ -1,5 +1,7 @@
 /* Shapes the backend returns everywhere (framework level only; module types live in the modules) */
 
+import type { Schemas } from "./contract";
+
 export type Role =
   | "ADMIN"
   | "PRINCIPAL"
@@ -36,30 +38,8 @@ export const EMPLOYEE_ROLES: Role[] = ROLES.filter(r => r !== "STUDENT" && r !==
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BLOCKED";
 export type Gender = "MALE" | "FEMALE" | "OTHER";
 
-/* A user account (GET /users/:userId, GET /me → account) */
-export type Account = {
-  id: string;
-  firstName: string;
-  middleName: string | null;
-  lastName: string;
-  /* null: a student or parent without email (AUD-013); staff always have one */
-  email: string | null;
-  phone: string | null;
-  /* A school-issued sign-in name (families; set by a first sign-in slip or by the office) */
-  username?: string | null;
-  role: Role;
-  gender: Gender | null;
-  dob: string | null;
-  address: string | null;
-  status: UserStatus;
-  isActive?: boolean;
-  passwordChangedAt: string | null;
-  /* Has a password (also one stored when the account was seeded or imported, which has no passwordChangedAt) */
-  hasPassword?: boolean;
-  lastLoginAt: string | null;
-  createdAt: string;
-  updatedAt?: string;
-};
+/* A user account (GET /users/:userId, GET /me → account), never its password hash */
+export type Account = Schemas["Account"];
 
 /* GET /administration/access/me/access and /administration/access/users/:userId/access */
 export type PermissionSource = {

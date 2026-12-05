@@ -1093,7 +1093,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffMember"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1134,7 +1139,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffMember"];
+            };
           };
         };
       };
@@ -1154,7 +1163,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffMember"];
+            };
           };
         };
       };
@@ -1172,7 +1185,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -1202,7 +1219,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffProfile"];
+            };
           };
         };
       };
@@ -1225,7 +1246,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Teacher"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1266,7 +1292,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Teacher"];
+            };
           };
         };
       };
@@ -1286,7 +1316,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Teacher"];
+            };
           };
         };
       };
@@ -1317,7 +1351,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeacherProfile"];
+            };
           };
         };
       };
@@ -1340,7 +1378,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Parent"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1376,7 +1419,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Parent"];
+            };
           };
         };
       };
@@ -1396,7 +1443,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Parent"];
+            };
           };
         };
       };
@@ -1422,7 +1473,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ParentProfile"];
+            };
           };
         };
       };
@@ -1445,7 +1500,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Student"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1522,7 +1582,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentAdmission"];
+            };
           };
         };
       };
@@ -1542,7 +1606,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Student"];
+            };
           };
         };
       };
@@ -1575,7 +1643,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentProfile"];
+            };
           };
         };
       };
@@ -1598,7 +1670,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentParent"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1624,7 +1701,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentParentLink"];
+            };
           };
         };
       };
@@ -1645,7 +1726,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -1670,7 +1755,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Account"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1690,7 +1780,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Account"];
+            };
           };
         };
       };
@@ -1708,7 +1802,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -1740,7 +1838,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Account"];
+            };
           };
         };
       };
@@ -1758,9 +1860,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Account"];
+            };
           };
         };
       };
@@ -1786,7 +1892,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AccountRoleChange"];
+            };
           };
         };
       };
@@ -18692,6 +18802,65 @@ export interface paths {
 
 export interface components {
   schemas: {
+    Account: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      firstName: string;
+      middleName: string | null;
+      lastName: string;
+      /** null: a student or parent without email; staff always have one */
+      email: string | null;
+      phone: string | null;
+      /** The phone as an Indian mobile number (+91XXXXXXXXXX), or null */
+      phoneE164: string | null;
+      /** A school-issued sign-in name (families) */
+      username: string | null;
+      role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
+      gender: ("MALE" | "FEMALE" | "OTHER") | null;
+      dob: string | null;
+      address: string | null;
+      status: "ACTIVE" | "INACTIVE" | "BLOCKED";
+      passwordChangedAt: string | null;
+      lastLoginAt: string | null;
+      /** The person was erased (privacy): only a placeholder name is kept */
+      erasedAt: string | null;
+      /** Can sign in with a password (lists and single reads; also one stored by a seed or import) */
+      hasPassword?: boolean;
+    };
+    AccountRoleChange: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      firstName: string;
+      middleName: string | null;
+      lastName: string;
+      /** null: a student or parent without email; staff always have one */
+      email: string | null;
+      phone: string | null;
+      /** The phone as an Indian mobile number (+91XXXXXXXXXX), or null */
+      phoneE164: string | null;
+      /** A school-issued sign-in name (families) */
+      username: string | null;
+      role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
+      gender: ("MALE" | "FEMALE" | "OTHER") | null;
+      dob: string | null;
+      address: string | null;
+      status: "ACTIVE" | "INACTIVE" | "BLOCKED";
+      passwordChangedAt: string | null;
+      lastLoginAt: string | null;
+      /** The person was erased (privacy): only a placeholder name is kept */
+      erasedAt: string | null;
+      /** Can sign in with a password (lists and single reads; also one stored by a seed or import) */
+      hasPassword?: boolean;
+      previousRole: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
+      /** What happened to the profile: "kept", "staff profile created" or "teacher profile created" */
+      profile: string;
+    };
     ClassLevel: {
       level: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
       className: string;
@@ -18705,6 +18874,34 @@ export interface components {
       total: number;
       totalPages: number;
     };
+    Parent: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      parentCode: string;
+      occupation?: string | null;
+      /** An amount as text, e.g. "1200000.00" */
+      annualIncome?: string | null;
+      description?: string | null;
+      user: components["schemas"]["UserSummary"];
+    };
+    /** A parent's profile without the account (what an edit answers) */
+    ParentProfile: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      parentCode: string;
+      occupation?: string | null;
+      /** An amount as text, e.g. "1200000.00" */
+      annualIncome?: string | null;
+      description?: string | null;
+    };
     SchoolClass: {
       id: string;
       tenantId: string;
@@ -18716,6 +18913,210 @@ export interface components {
       classOrder: number;
       description: string | null;
       studentLogin: boolean;
+    };
+    StaffMember: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      employeeCode: string;
+      designation: string | null;
+      department: string | null;
+      qualification: string | null;
+      joiningDate: string | null;
+      employmentType: ("FULL_TIME" | "PART_TIME") | null;
+      bloodGroup: string | null;
+      description: string | null;
+      user: components["schemas"]["UserSummary"];
+    };
+    /** A staff member's profile without the account (what an edit answers) */
+    StaffProfile: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      employeeCode: string;
+      designation: string | null;
+      department: string | null;
+      qualification: string | null;
+      joiningDate: string | null;
+      employmentType: ("FULL_TIME" | "PART_TIME") | null;
+      bloodGroup: string | null;
+      description: string | null;
+    };
+    Student: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      studentCode: string;
+      admissionNumber: string;
+      admissionDate: string | null;
+      bloodGroup?: string | null;
+      category?: string | null;
+      religion?: string | null;
+      /** UDISE+ Permanent Education Number (11 digits) */
+      pen?: string | null;
+      /** APAAR id (12 digits) */
+      apaarId?: string | null;
+      /** When the parents consented to the APAAR id */
+      apaarConsentOn?: string | null;
+      motherTongue?: string | null;
+      description?: string | null;
+      /** When the retention purge cleared the optional data of a student who left */
+      optionalDataPurgedAt: string | null;
+      /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
+      studentLogin: "CLASS" | "ALLOWED" | "NONE";
+      user: components["schemas"]["UserSummary"];
+    };
+    StudentAdmission: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      studentCode: string;
+      admissionNumber: string;
+      admissionDate: string | null;
+      bloodGroup?: string | null;
+      category?: string | null;
+      religion?: string | null;
+      /** UDISE+ Permanent Education Number (11 digits) */
+      pen?: string | null;
+      /** APAAR id (12 digits) */
+      apaarId?: string | null;
+      /** When the parents consented to the APAAR id */
+      apaarConsentOn?: string | null;
+      motherTongue?: string | null;
+      description?: string | null;
+      /** When the retention purge cleared the optional data of a student who left */
+      optionalDataPurgedAt: string | null;
+      /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
+      studentLogin: "CLASS" | "ALLOWED" | "NONE";
+      user: components["schemas"]["UserSummary"];
+      parents: components["schemas"]["StudentParentLink"][];
+      enrollment: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        academicYearId: string;
+        studentId: string;
+        sectionId: string;
+        rollNumber: string;
+        admissionType: ("NEW" | "PROMOTED" | "REPEAT") | null;
+        status: string;
+        description: string | null;
+      };
+    };
+    StudentParent: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      parentId: string;
+      relation: "FATHER" | "MOTHER" | "GUARDIAN";
+      isPrimaryContact: boolean;
+      parent: {
+        id: string;
+        parentCode: string;
+        user: components["schemas"]["UserSummary"];
+      };
+    };
+    StudentParentLink: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      parentId: string;
+      relation: "FATHER" | "MOTHER" | "GUARDIAN";
+      isPrimaryContact: boolean;
+    };
+    /** A student's profile without the account (what an edit answers) */
+    StudentProfile: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      studentCode: string;
+      admissionNumber: string;
+      admissionDate: string | null;
+      bloodGroup?: string | null;
+      category?: string | null;
+      religion?: string | null;
+      /** UDISE+ Permanent Education Number (11 digits) */
+      pen?: string | null;
+      /** APAAR id (12 digits) */
+      apaarId?: string | null;
+      /** When the parents consented to the APAAR id */
+      apaarConsentOn?: string | null;
+      motherTongue?: string | null;
+      description?: string | null;
+      /** When the retention purge cleared the optional data of a student who left */
+      optionalDataPurgedAt: string | null;
+      /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
+      studentLogin: "CLASS" | "ALLOWED" | "NONE";
+    };
+    Teacher: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      employeeCode: string;
+      qualification: string | null;
+      department: string | null;
+      designation: string | null;
+      experienceYears: number | null;
+      joiningDate: string | null;
+      employmentType: ("FULL_TIME" | "PART_TIME") | null;
+      bloodGroup: string | null;
+      description: string | null;
+      user: components["schemas"]["UserSummary"];
+    };
+    /** A teacher's profile without the account (what an edit answers) */
+    TeacherProfile: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      employeeCode: string;
+      qualification: string | null;
+      department: string | null;
+      designation: string | null;
+      experienceYears: number | null;
+      joiningDate: string | null;
+      employmentType: ("FULL_TIME" | "PART_TIME") | null;
+      bloodGroup: string | null;
+      description: string | null;
+    };
+    UserSummary: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      /** null: a student or parent without email */
+      email?: string | null;
+      phone?: string | null;
+      /** A school-issued sign-in name (families) */
+      username?: string | null;
+      role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
     };
     /** The answer of a route without a response schema yet: data is not described */
     Success: {

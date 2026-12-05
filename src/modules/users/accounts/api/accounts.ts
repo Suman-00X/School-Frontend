@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, EMPLOYEE_ROLES, type Account, type Query } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const useAccount = (userId: string | undefined) => useApiGet<Account>(userId ? `/users/${userId}` : null);
 
@@ -9,7 +10,8 @@ export const useAccount = (userId: string | undefined) => useApiGet<Account>(use
    a student or parent (AUD-013; 422 for staff). 409: email or username taken, or another parent
    has the mobile number (detail reason PARENT_PHONE_TAKEN).
    version: the account's updatedAt as read (409 VERSION_CONFLICT when someone changed it since) */
-export const updateAccount = (userId: string, body: Record<string, string | null>, version?: string) =>
+export type AccountPatch = ApiBody<"/users/{userId}", "patch">;
+export const updateAccount = (userId: string, body: AccountPatch, version?: string) =>
   api.patch<Account>(`/users/${userId}`, body, { version });
 
 /* Signs the person out of every device at once */
@@ -19,12 +21,13 @@ export const deactivateAccount = (userId: string) => api.delete<null>(`/users/${
 export const restoreAccount = (userId: string) => api.post<Account>(`/users/${userId}/restore`, {});
 
 /* An employee's new role; signs them out everywhere. The answer says what happened to the profile. */
-export type RoleChange = Account & { previousRole: string; profile: string };
-export const changeRole = ({ userId, role }: { userId: string; role: string }) => api.put<RoleChange>(`/users/${userId}/role`, { role });
+export type RoleChange = Schemas["AccountRoleChange"];
+export type NewRole = ApiBody<"/users/{userId}/role", "put">["role"];
+export const changeRole = ({ userId, role }: { userId: string; role: NewRole }) => api.put<RoleChange>(`/users/${userId}/role`, { role });
 
 /* ---- the role profile behind an account ---- */
 
-type ProfileRow = { id: string; userId: string; employeeCode?: string };
+type ProfileRow = Pick<Schemas["Teacher"], "id" | "userId" | "employeeCode">;
 
 const MAX_PAGES = 10;
 

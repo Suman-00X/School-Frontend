@@ -42,7 +42,7 @@ import {
   USERNAME_PATTERN,
   validatePerson
 } from "@/modules/users/shared";
-import { changeRole, deactivateAccount, restoreAccount, updateAccount, useAccount, useRoleProfile } from "../api/accounts";
+import { changeRole, deactivateAccount, restoreAccount, updateAccount, useAccount, useRoleProfile, type NewRole } from "../api/accounts";
 
 /* AD-06 · One user account: Account, Access and Activity tabs in the drill-in header */
 export default function AccountDetailPage() {
@@ -294,7 +294,7 @@ function ChangeRoleDrawer({ account, onClose }: { account: Account; onClose: () 
     if (!role) return setError("Choose the new role");
     setError(null);
     save.mutate(
-      { userId: account.id, role },
+      { userId: account.id, role: role as NewRole },
       {
         onSuccess: res => {
           toast.success(res.message);
