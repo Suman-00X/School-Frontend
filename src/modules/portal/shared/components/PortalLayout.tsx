@@ -1,29 +1,15 @@
 import { useEffect, useState } from "react";
-import { Outlet, useOutletContext, useParams } from "react-router-dom";
+import { Outlet, useParams } from "react-router-dom";
 import { Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { SideNav } from "@/common/layout/SideNav";
 import { Badge, EmptyState, ErrorState, Page, Select, SkeletonBlock } from "@/common/ui";
-import { studentPath, useMyStudents, type PortalStudent, type PortalYear } from "../api/students";
+import { studentPath, useMyStudents, type PortalYear } from "../api/students";
 import { useRememberedStudent } from "../hooks/useRememberedStudent";
 import { ChildSwitcher } from "./ChildSwitcher";
 import { NotLinked } from "./PortalError";
+import type { PortalContext } from "../hooks/usePortalStudent";
 import "../portal.css";
-
-export type PortalContext = {
-  student: PortalStudent;
-  students: PortalStudent[];
-  /* The year the child's pages show: the picked one, else the current one (null: the child is
-     not enrolled this year) */
-  year: PortalYear | null;
-  /* Sent as X-Academic-Year-Id for a picked year; undefined for the current one */
-  academicYearId: string | undefined;
-  /* Another year than the current one: nothing can be changed */
-  readOnly: boolean;
-};
-
-/* The selected child, for pages inside the layout */
-export const usePortalStudent = () => useOutletContext<PortalContext>();
 
 /* The year picked per child, kept while the app is open (record pages such as a homework open
    outside the layout, and coming back keeps the year); a reload shows the current year again */

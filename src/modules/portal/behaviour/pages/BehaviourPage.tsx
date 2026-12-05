@@ -3,7 +3,7 @@ import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Button, Card, Page, PageHeader, Tabs, useToast } from "@/common/ui";
 import { BehaviourKpis, BehaviourLog, MonthlyKindsChart, MonthlyPointsChart, NoRemarks, type BehaviourRemark } from "@/modules/academics";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { acknowledgeRemark, behaviourPath, useMyBehaviourSummary, useMyBehaviourTrends } from "../api/behaviour";

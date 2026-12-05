@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, Lock } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -9,15 +9,7 @@ import { formatDate, formatMoney } from "@/common/utils/format";
 import { studentPath } from "../../shared/api/students";
 import { MIN_ONLINE_PAYMENT, confirmPayment, downloadReceipt, startPayment, type Invoice, type Payment } from "../api/fees";
 import { openCheckout } from "../api/razorpay";
-
-const UNAVAILABLE_KEY = ["portal", "online-payments-unavailable"];
-
-/* No online payments: the statement or invoice says the school has no gateway (onlinePayments
-   false), or a Pay already met "not set up" this session. Pay buttons hide and point to the counter. */
-export function useOnlinePaymentsUnavailable(answer?: { onlinePayments?: boolean } | null) {
-  const q = useQuery({ queryKey: UNAVAILABLE_KEY, queryFn: () => false, initialData: false, staleTime: Infinity, gcTime: Infinity });
-  return q.data || answer?.onlinePayments === false;
-}
+import { UNAVAILABLE_KEY } from "../hooks/useOnlinePaymentsUnavailable";
 
 const NOT_COMPLETED = "The payment was not completed. If money was deducted, it will be confirmed automatically.";
 

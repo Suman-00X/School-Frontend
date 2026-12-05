@@ -21,7 +21,8 @@ import {
   PAY_AT_COUNTER,
   type InvoiceDetail
 } from "../api/fees";
-import { PayDialog, useOnlinePaymentsUnavailable } from "../components/PayDialog";
+import { PayDialog } from "../components/PayDialog";
+import { useOnlinePaymentsUnavailable } from "../hooks/useOnlinePaymentsUnavailable";
 
 /* PO-06 · Invoice: its lines, concessions, late fee (and waiver) and the payments made on it */
 export default function InvoicePage() {

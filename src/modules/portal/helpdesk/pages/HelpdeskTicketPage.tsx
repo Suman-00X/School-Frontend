@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { ButtonLink, Page } from "@/common/ui";
 import { PORTAL_BASE, RaiserTicketView, raiserApi } from "@/modules/helpdesk";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 
 const rapi = raiserApi(PORTAL_BASE);
 

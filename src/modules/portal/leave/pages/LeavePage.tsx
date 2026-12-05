@@ -6,7 +6,7 @@ import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Dialog, EmptyState, Page, PageHeader, StatusBadge, Tabs, Textarea, useToast, type Column } from "@/common/ui";
 import { formatDate, fullName } from "@/common/utils/format";
 import { ON_LEAVE_PATH, STUDENT_LEAVES_PATH, leaveDates, leaveDays, reasonLabel, type StudentLeave } from "@/modules/academics";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { cancelLeave, leavePath } from "../api/leave";

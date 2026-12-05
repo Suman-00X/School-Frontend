@@ -4,7 +4,7 @@ import { Download, FileBadge } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Page, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDate, hhmm } from "@/common/utils/format";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { admitCardsPath, downloadPortalAdmitCard, type PortalAdmitCard } from "../api/learning";

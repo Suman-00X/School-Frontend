@@ -2,7 +2,7 @@ import { BookOpenCheck } from "lucide-react";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, Page, PageHeader, Tabs, type Column } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { HOMEWORK_STATUS_LABELS, HOMEWORK_STATUS_TONES, homeworkListPath, type Homework } from "../api/homework";

@@ -4,7 +4,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useSchoolCurrency } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, Kpi, Page, PageHeader, Skeleton, useToast } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import {
@@ -24,7 +24,8 @@ import {
   type Invoice,
   type Statement
 } from "../api/fees";
-import { PayDialog, useOnlinePaymentsUnavailable } from "../components/PayDialog";
+import { PayDialog } from "../components/PayDialog";
+import { useOnlinePaymentsUnavailable } from "../hooks/useOnlinePaymentsUnavailable";
 
 /* PO-06 · Fees: this year's statement (totals, invoices, payments, refunds, credit) with
    online payment per invoice. Receipts are PDFs fetched with the token. */

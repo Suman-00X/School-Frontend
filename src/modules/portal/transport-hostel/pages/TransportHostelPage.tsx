@@ -3,7 +3,7 @@ import { useAuth } from "@/common/auth";
 import { Badge, Card, DescriptionList, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
 import { enumLabel, formatClock, formatDate, formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { studentFullName } from "../../shared/api/students";
 import { useMyHostel, useMyTransport, type HostelStay, type MyHostel, type MyTransport } from "../api/transportHostel";
 

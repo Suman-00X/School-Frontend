@@ -6,7 +6,7 @@ import { useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, Dialog, EmptyState, Page, PageHeader, Tabs, useToast, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { CERTIFICATE_TYPE_ORDER, CERTIFICATE_TYPE_SHORT, CertificatePreview, openPdf } from "@/modules/academics";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import { certificatesPath, downloadPortalCertificate, portalCertificateDocument, portalCertificatePdf, type PortalCertificate } from "../api/certificates";

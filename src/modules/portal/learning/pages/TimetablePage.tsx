@@ -1,7 +1,7 @@
 import { CalendarOff } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Card, EmptyState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { WeekTimetable } from "../../shared/components/WeekTimetable";
 import { studentFullName } from "../../shared/api/students";

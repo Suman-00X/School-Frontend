@@ -20,7 +20,7 @@ import {
 } from "@/common/ui";
 import { formatDate, pct, todayIso } from "@/common/utils/format";
 import { monthOf } from "@/common/utils/dates";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
 import {

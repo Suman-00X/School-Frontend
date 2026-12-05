@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Button, Page, PageHeader, Tabs, useTabParam } from "@/common/ui";
 import { FaqBrowser, MyTicketsList, PORTAL_BASE, RaiseTicketDrawer, raiserApi } from "@/modules/helpdesk";
-import { usePortalStudent } from "../../shared/components/PortalLayout";
+import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { studentFullName } from "../../shared/api/students";
 
 const rapi = raiserApi(PORTAL_BASE);
