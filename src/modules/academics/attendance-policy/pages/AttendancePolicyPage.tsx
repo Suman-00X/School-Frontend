@@ -1,5 +1,5 @@
 /* AC-08 · Attendance policy (Academics › Setup) */
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { CalendarClock } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -200,16 +200,13 @@ function RulesCard({ policy, canEdit }: { policy?: AttendancePolicy; canEdit: bo
   const [formError, setFormError] = useState<string | null>(null);
   const original = rulesOf(policy);
 
-  /* New data (a save, a refetch): adopt it unless there are unsaved edits */
+  /* New data (a save, a refetch): adopt it unless there are unsaved edits (adjusted while rendering) */
   const key = policy ? `${policy.id}:${policy.updatedAt}` : "";
   const [seen, setSeen] = useState(key);
-  useEffect(() => {
-    if (key !== seen) {
-      setValues(rulesOf(policy));
-      setSeen(key);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  if (key !== seen) {
+    setValues(rulesOf(policy));
+    setSeen(key);
+  }
 
   const periodWise = !!policy && (policy.mode === "PERIOD_WISE" || policy.scheduled.some(s => s.mode === "PERIOD_WISE"));
   const disabled = !canEdit || !policy || save.isPending;

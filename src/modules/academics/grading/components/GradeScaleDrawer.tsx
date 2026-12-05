@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
@@ -40,10 +40,13 @@ export function GradeScaleDrawer({ scale, canManage, onClose }: { scale: GradeSc
   const [formError, setFormError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
-  useEffect(() => {
+  /* Another scale, or this one saved: start from it again (adjusted while rendering) */
+  const scaleKey = `${scale?.id}:${scale?.updatedAt}`;
+  const [seenScale, setSeenScale] = useState(scaleKey);
+  if (scaleKey !== seenScale) {
+    setSeenScale(scaleKey);
     setValues(initial);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scale?.id, scale?.updatedAt]);
+  }
 
   const template = templates.data?.find(t => t.key === values.templateKey);
   const editable = canManage;

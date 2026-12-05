@@ -1,5 +1,5 @@
 /* Exam eligibility policy (Academics › Setup › Policy): who may sit exams and get an admit card */
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { errorMessage, isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
@@ -55,16 +55,13 @@ function RulesForm({ policy, canEdit }: { policy?: ExamEligibilityPolicy; canEdi
   const [formError, setFormError] = useState<string | null>(null);
   const original = valuesOf(policy);
 
-  /* New data (a save, a refetch): adopt it unless there are unsaved edits */
+  /* New data (a save, a refetch): adopt it unless there are unsaved edits (adjusted while rendering) */
   const key = policy ? `${policy.id}:${policy.updatedAt}` : "";
   const [seen, setSeen] = useState(key);
-  useEffect(() => {
-    if (key !== seen) {
-      setValues(valuesOf(policy));
-      setSeen(key);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  if (key !== seen) {
+    setValues(valuesOf(policy));
+    setSeen(key);
+  }
 
   const changes: ExamEligibilityPolicyChanges = {};
   if (policy) {
