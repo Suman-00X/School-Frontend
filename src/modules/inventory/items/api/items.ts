@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { fetchAllPages } from "@/modules/users/shared";
+import type { ApiBody } from "@/common/api/contract";
 import type { Unit } from "../../shared/utils/format";
 
 export const ITEMS_PATH = "/inventory/items";
@@ -25,19 +26,12 @@ export type Item = {
   updatedAt: string;
 };
 
-export type ItemInput = {
-  sku: string;
-  name: string;
-  categoryId: string;
-  unit: Unit;
-  reorderLevel: number;
-  location?: string;
-  description?: string;
-  discontinued: boolean;
-};
-
+/* Stock on hand and average cost are kept by movements: the API refuses them here */
+type ReadOnly = "stockOnHand" | "averageUnitCost";
+export type ItemInput = Omit<ApiBody<"/inventory/items", "post">, ReadOnly>;
+export type ItemChanges = Omit<ApiBody<"/inventory/items/{itemId}", "patch">, ReadOnly>;
 export const createItem = (body: ItemInput) => api.post<Item>(ITEMS_PATH, body);
-export const updateItem = ({ id, ...body }: Partial<ItemInput> & { id: string }) => api.patch<Item>(`${ITEMS_PATH}/${id}`, body);
+export const updateItem = ({ id, ...body }: ItemChanges & { id: string }) => api.patch<Item>(`${ITEMS_PATH}/${id}`, body);
 export const removeItem = (id: string) => api.delete<null>(`${ITEMS_PATH}/${id}`);
 
 /* Every item, for the movement form's picker (stock and cost shown per option) */

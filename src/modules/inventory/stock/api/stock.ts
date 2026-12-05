@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import { personName, type MovementType } from "../../shared/utils/format";
 
 export const MOVEMENTS_PATH = "/inventory/movements";
@@ -29,19 +30,7 @@ export type Movement = {
   creator: PersonRef | null;
 };
 
-export type MovementInput = {
-  type: MovementType;
-  quantity?: number;
-  quantityChange?: number;
-  unitCost?: number;
-  vendorId?: string;
-  issuedToUserId?: string;
-  issuedTo?: string;
-  reason?: string;
-  reference?: string;
-  movementDate?: string;
-};
-
+export type MovementInput = ApiBody<"/inventory/items/{itemId}/movements", "post">;
 export const recordMovement = ({ itemId, ...body }: MovementInput & { itemId: string }) => api.post<Movement>(`/inventory/items/${itemId}/movements`, body);
 
 /* Vendor for receipts, the person or place for issues and returns */

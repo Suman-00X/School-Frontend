@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { fetchAllPages } from "@/modules/users/shared";
+import type { ApiBody } from "@/common/api/contract";
 
 export const CATEGORIES_PATH = "/inventory/categories";
 
 export type Category = { id: string; name: string; description: string | null; createdAt: string; updatedAt: string };
-export type CategoryInput = { name: string; description?: string };
+export type CategoryInput = ApiBody<"/inventory/categories", "post">;
+export type CategoryChanges = ApiBody<"/inventory/categories/{categoryId}", "patch">;
 
 export const createCategory = (body: CategoryInput) => api.post<Category>(CATEGORIES_PATH, body);
-export const updateCategory = ({ id, ...body }: Partial<CategoryInput> & { id: string }) => api.patch<Category>(`${CATEGORIES_PATH}/${id}`, body);
+export const updateCategory = ({ id, ...body }: CategoryChanges & { id: string }) => api.patch<Category>(`${CATEGORIES_PATH}/${id}`, body);
 export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
 
 /* Every category (a short list), for filters and pickers */
