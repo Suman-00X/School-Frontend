@@ -14,7 +14,8 @@ import {
   type AccessModule
 } from "../api/access";
 import { usePeopleFrom, type Person } from "../api/people";
-import { PersonPicker, usePersonById } from "./PersonPicker";
+import { PersonPicker } from "./PersonPicker";
+import { usePersonById } from "../hooks/usePersonById";
 
 export type AssignmentPrefill = { module?: string; operatorRoleId?: string; userId?: string };
 

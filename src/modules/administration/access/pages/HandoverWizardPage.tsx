@@ -23,7 +23,8 @@ import { errorMessage } from "@/common/api";
 import { formatDate } from "@/common/utils/format";
 import { accessName, useAssignments, useHandover, useManagedModules, type AccessModule, type Assignment, type HandoverResult } from "../api/access";
 import { usePeopleFrom, type Person } from "../api/people";
-import { PersonPicker, usePersonById } from "../components/PersonPicker";
+import { PersonPicker } from "../components/PersonPicker";
+import { usePersonById } from "../hooks/usePersonById";
 import { ASSIGNMENTS_PATH, OWNERS_PATH } from "../utils/paths";
 import "../access.css";
 

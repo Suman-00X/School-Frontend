@@ -17,8 +17,7 @@ import {
 } from "@/common/ui";
 import { formatDate, formatDateTime, fullName, todayIso } from "@/common/utils/format";
 import { accessName, useAssignment, useUpdateAssignment, type Assignment } from "../api/access";
-
-export const isLive = (a: Assignment) => a.status === "ACTIVE" || a.status === "SCHEDULED";
+import { isLive } from "../utils/assignmentStatus";
 
 /* One assignment, with who made and who ended it */
 export function AssignmentDetailDrawer({

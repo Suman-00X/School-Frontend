@@ -6,15 +6,6 @@ import "../access.css";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_SHOWN = 8;
 
-/* The person a resolved id stands for (from the employee lists or known people) */
-export function usePersonById(id: string | null | undefined, known: Person[] = []) {
-  const { people } = useEmployees();
-  return useMemo<Person | null>(() => {
-    if (!id) return null;
-    return people.find(p => p.id === id) ?? known.find(p => p.id === id) ?? { id, name: `User ${id.slice(0, 8)}…` };
-  }, [id, people, known]);
-}
-
 /* Pick an employee. Search runs on the client over GET /users/staff and /users/teachers.
    Someone who can't list them (module owners) picks from `known` people or pastes a user id.
    Layout: the search box and the chosen person take the same one-line slot, and the matches

@@ -36,7 +36,8 @@ import {
 } from "../api/access";
 import { useEmployees } from "../api/people";
 import { AssignmentFormDrawer } from "../components/AssignmentFormDrawer";
-import { AssignmentDetailDrawer, EditDatesDrawer, isLive } from "../components/AssignmentDrawers";
+import { AssignmentDetailDrawer, EditDatesDrawer } from "../components/AssignmentDrawers";
+import { isLive } from "../utils/assignmentStatus";
 import { OWNERS_PATH } from "../utils/paths";
 
 const ANY = "ANY";
