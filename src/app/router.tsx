@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { createBrowserRouter, Outlet, type RouteObject } from "react-router-dom";
 import { PublicOnly, RequireAuth, RequireModule } from "@/common/auth";
 import { RootRouteError, RouteError } from "@/common/errors";
-import { AppShell } from "@/common/layout/AppShell";
+import { AppShell } from "./shell/AppShell";
 import { NotFound, Page, PageLoader } from "@/common/ui";
 import { linkRoutes as authLinkRoutes, publicRoutes as authPublicRoutes, routes as authRoutes } from "@/modules/auth/routes";
 import { routes as homeRoutes } from "@/modules/home/routes";
