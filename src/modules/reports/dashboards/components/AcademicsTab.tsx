@@ -2,8 +2,8 @@ import { ClipboardList, Trophy } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useListParams } from "@/common/hooks";
 import { Badge, BarList, Card, DataTable, EmptyState, Select, StatTile, StatTiles } from "@/common/ui";
-import { enumLabel } from "@/common/utils/format";
-import { DASHBOARDS_PATH, pct, type AcademicsReport } from "../api/dashboards";
+import { enumLabel, pct } from "@/common/utils/format";
+import { DASHBOARDS_PATH, type AcademicsReport } from "../api/dashboards";
 import { examOption, useExams } from "../../shared/api/exams";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 

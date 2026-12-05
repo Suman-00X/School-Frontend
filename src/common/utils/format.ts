@@ -16,6 +16,9 @@ export const initials = (name: string) =>
 /* 1 → "1 lesson", 3 → "3 lessons"; `many` for other plurals ("2 classes") */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/* 82.5 → "82.5%"; `empty` when there is no figure */
+export const pct = (n: number | null | undefined, empty = "—") => (n === null || n === undefined ? empty : `${n}%`);
+
 /* "FULL_TIME" → "Full time" */
 export const enumLabel = (value: string | null | undefined) =>
   value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, " ") : "";

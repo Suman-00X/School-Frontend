@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { Card, DataTable, Kpi, SkeletonBlock, TextInput } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, pct, todayIso } from "@/common/utils/format";
 import { useStudentAttendance } from "../api/records";
 import { TabError } from "./TabError";
-
-const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
 
 /* Summary for a date range (default: start of the year to today) */
 export function AttendanceTab({ studentId }: { studentId: string }) {

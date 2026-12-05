@@ -1,7 +1,8 @@
 import { FileSpreadsheet } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, ErrorState, StatTile, StatTiles, type Column } from "@/common/ui";
-import { pct, sourcePaths, studentFullName, type ResultSheet, type SheetStudent, type Source, type SubjectRef } from "../api/reportCards";
+import { pct } from "@/common/utils/format";
+import { sourcePaths, studentFullName, type ResultSheet, type SheetStudent, type Source, type SubjectRef } from "../api/reportCards";
 import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* AC-15 Class sheet: the section's live results under the policy that applies */
@@ -65,7 +66,7 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
         ]
       : []),
     ...(d?.percentage
-      ? [{ key: "pct", header: "%", align: "right" as const, render: (s: SheetStudent) => pct(s.percentage) || <span className="muted">—</span> }]
+      ? [{ key: "pct", header: "%", align: "right" as const, render: (s: SheetStudent) => pct(s.percentage, "") || <span className="muted">—</span> }]
       : []),
     ...(d?.grades ? [{ key: "grade", header: "Grade", render: (s: SheetStudent) => <strong>{s.grade ?? "—"}</strong> }] : []),
     ...(d?.gradePoints
@@ -110,8 +111,8 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
         <StatTile
           label={d?.gradePoints ? "Average GPA" : "Average"}
           loading={loading}
-          value={st ? (d?.gradePoints ? (st.averageGpa ?? "—") : pct(st.averagePercentage) || "—") : undefined}
-          hint={st ? `Highest ${pct(st.highestPercentage) || "—"}` : undefined}
+          value={st ? (d?.gradePoints ? (st.averageGpa ?? "—") : pct(st.averagePercentage)) : undefined}
+          hint={st ? `Highest ${pct(st.highestPercentage)}` : undefined}
         />
         <StatTile
           label="Incomplete"

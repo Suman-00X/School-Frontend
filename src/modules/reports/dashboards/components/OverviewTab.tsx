@@ -1,7 +1,7 @@
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, StatTile, StatTiles, formatCompact } from "@/common/ui";
-import { formatDate, formatMoney } from "@/common/utils/format";
-import { DASHBOARDS_PATH, monthLabel, pct, type Overview } from "../api/dashboards";
+import { formatDate, formatMoney, pct } from "@/common/utils/format";
+import { DASHBOARDS_PATH, monthLabel, type Overview } from "../api/dashboards";
 import { DashboardError } from "./ChartCard";
 
 /* RP-01 Overview: headcounts, today's attendance, the fee position and upcoming exam papers */

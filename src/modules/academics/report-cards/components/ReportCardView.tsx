@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Card, DataTable, DescriptionList, type Column } from "@/common/ui";
+import { pct } from "@/common/utils/format";
 import { componentLabel, type PaperComponent } from "../../exams/api/exams";
-import { lineStatusLabel, pct, type StudentReport, type SubjectLine } from "../api/reportCards";
+import { lineStatusLabel, type StudentReport, type SubjectLine } from "../api/reportCards";
 import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* One report card (AC-15 Student tab, and a published snapshot): the result, then the subjects.
@@ -46,7 +47,7 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
             if (part.status === "ABSENT") return "AB";
             if (part.status === "EXEMPT") return "EX";
             if (part.status === "NOT_RECORDED") return <span className="muted">–</span>;
-            return d.percentage ? pct(part.percentage) : (part.grade ?? "—");
+            return d.percentage ? pct(part.percentage, "") : (part.grade ?? "—");
           }
         }))
       : []),
@@ -57,7 +58,7 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
         ]
       : []),
     ...(d.percentage
-      ? [{ key: "pct", header: "%", align: "right" as const, render: (l: SubjectLine) => pct(l.percentage) || <span className="muted">—</span> }]
+      ? [{ key: "pct", header: "%", align: "right" as const, render: (l: SubjectLine) => pct(l.percentage, "") || <span className="muted">—</span> }]
       : []),
     ...(d.grades ? [{ key: "grade", header: "Grade", render: (l: SubjectLine) => <strong>{l.grade ?? "—"}</strong> }] : []),
     ...(d.gradePoints ? [{ key: "gp", header: "Grade point", align: "right" as const, render: (l: SubjectLine) => l.gradePoint ?? "—" }] : []),
@@ -82,14 +83,14 @@ export function ReportCardView({ report, actions, title }: { report: StudentRepo
                 value: report.totalObtained !== null && report.totalMax ? `${report.totalObtained} / ${report.totalMax}` : null,
                 hidden: !d.marks
               },
-              { label: "Percentage", value: pct(report.percentage), hidden: !d.percentage },
+              { label: "Percentage", value: pct(report.percentage, ""), hidden: !d.percentage },
               { label: "Grade", value: report.grade, hidden: !d.grades },
               { label: "GPA", value: report.gpa, hidden: !d.gradePoints },
               { label: "CGPA", value: report.cgpa, hidden: !d.gradePoints || !scheme },
               { label: "Rank in section", value: rank(report.rank, report.sectionSize), hidden: !d.sectionRank },
               { label: "Rank in class", value: rank(report.classRank, report.classSize), hidden: !d.classRank },
               { label: "Grace marks", value: report.graceTotal, hidden: !report.graceTotal },
-              { label: "Section average", value: pct(report.sectionAverage), hidden: !d.percentage },
+              { label: "Section average", value: pct(report.sectionAverage, ""), hidden: !d.percentage },
               {
                 label: "Failed in",
                 value: report.failedSubjects.map(s => s.subjectName).join(", "),

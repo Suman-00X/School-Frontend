@@ -96,8 +96,6 @@ export const DASHBOARD_TABS = [
   { id: "academics", label: "Academics", permission: "reports.dashboards.academics" }
 ] as const;
 
-export const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
-
 /* "2026-06" -> "Jun 2026" */
 export const monthLabel = (m: string) => {
   const [y, mo] = m.split("-").map(Number);

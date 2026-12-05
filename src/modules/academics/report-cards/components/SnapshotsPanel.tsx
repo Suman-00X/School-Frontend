@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Archive, FileDown, ShieldAlert } from "lucide-react";
 import { useApiGet, useApiList, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Drawer, EmptyState, Select, useToast, type Column } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { formatDateTime, pct } from "@/common/utils/format";
 import {
   downloadSnapshotPdf,
-  pct,
   SNAPSHOTS_PATH,
   sourcePaths,
   studentFullName,
@@ -67,7 +66,7 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
       key: "pct",
       header: "%",
       align: "right",
-      render: s => (s.report.display?.percentage ? pct(s.report.percentage) : "") || <span className="muted">—</span>
+      render: s => (s.report.display?.percentage ? pct(s.report.percentage, "") : "") || <span className="muted">—</span>
     },
     {
       key: "status",

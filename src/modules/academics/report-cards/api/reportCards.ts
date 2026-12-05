@@ -349,8 +349,6 @@ export const POLICY_SETTING_KEYS: (keyof PolicySettings)[] = [
   "subjects"
 ];
 
-/* "56", "56.5" -> "56.5%"; null -> "" */
-export const pct = (n: number | null | undefined) => (n === null || n === undefined ? "" : `${n}%`);
 export const studentFullName = (s: { firstName?: string | null; lastName?: string | null }) => [s.firstName, s.lastName].filter(Boolean).join(" ");
 
 const LINE_LABELS: Partial<Record<LineStatus, string>> = { NOT_RECORDED: "Not entered", ABSENT: "Absent", EXEMPT: "Exempt" };

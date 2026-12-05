@@ -2,8 +2,8 @@ import { UserCheck } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useDebounce, useListParams } from "@/common/hooks";
 import { BarList, Card, ColumnChart, DataTable, EmptyState, LineChart, TextInput, Badge } from "@/common/ui";
-import { enumLabel, formatDate } from "@/common/utils/format";
-import { DASHBOARDS_PATH, pct, shortDate, type AttendanceReport } from "../api/dashboards";
+import { enumLabel, formatDate, pct } from "@/common/utils/format";
+import { DASHBOARDS_PATH, shortDate, type AttendanceReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 
 const daysBetween = (a: string, b: string) => Math.round((new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) / 86_400_000) + 1;

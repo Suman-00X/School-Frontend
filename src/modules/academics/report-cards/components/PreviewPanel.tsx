@@ -17,6 +17,7 @@ import {
   TextInput,
   type Column
 } from "@/common/ui";
+import { pct } from "@/common/utils/format";
 import {
   GRADING_MODE_LABELS,
   POLICY_SOURCE_LABELS,
@@ -26,7 +27,6 @@ import {
   type PolicySettings
 } from "../../exams/api/grading";
 import {
-  pct,
   POLICY_SETTING_KEYS,
   RESULT_LABELS,
   runPreview,
@@ -156,7 +156,7 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
     }
   };
 
-  const fig = (f: PreviewFigures) => [pct(f.percentage), f.grade, f.gpa !== null ? `GPA ${f.gpa}` : null].filter(Boolean).join(" · ") || "—";
+  const fig = (f: PreviewFigures) => [pct(f.percentage, ""), f.grade, f.gpa !== null ? `GPA ${f.gpa}` : null].filter(Boolean).join(" · ") || "—";
   const columns: Column<Preview["changes"][number]>[] = [
     { key: "name", header: "Student", render: c => <span className="nowrap">{studentFullName(c)}</span> },
     { key: "section", header: "Section", render: c => <span className="nowrap">{c.section}</span> },

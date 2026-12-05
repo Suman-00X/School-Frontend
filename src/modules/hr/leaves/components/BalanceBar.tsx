@@ -1,7 +1,7 @@
 import type { LeaveBalance } from "../api/leaves";
 import "../../shared/hr.css";
 
-const pct = (part: number, whole: number) => `${whole > 0 ? Math.min(100, (part / whole) * 100) : 0}%`;
+const widthPct = (part: number, whole: number) => `${whole > 0 ? Math.min(100, (part / whole) * 100) : 0}%`;
 
 /* Used (approved) and pending days against the year's quota */
 export function BalanceBar({ balance, legend = true }: { balance: LeaveBalance; legend?: boolean }) {
@@ -15,8 +15,8 @@ export function BalanceBar({ balance, legend = true }: { balance: LeaveBalance; 
         aria-label={`${used} used and ${pending} pending of ${quota} days; ${remaining} remaining`}
         title={`${used} used · ${pending} pending · ${remaining} left of ${quota}`}
       >
-        <span className={over ? "is-over" : "is-used"} style={{ width: pct(used, quota) }} />
-        <span className="is-pending" style={{ width: pct(pending, quota) }} />
+        <span className={over ? "is-over" : "is-used"} style={{ width: widthPct(used, quota) }} />
+        <span className="is-pending" style={{ width: widthPct(pending, quota) }} />
       </div>
       {legend && (
         <div className="hr-bar-legend">

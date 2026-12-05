@@ -19,7 +19,7 @@ import {
   monthRange,
   type CalendarItem
 } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, pct, todayIso } from "@/common/utils/format";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
 import { studentFullName } from "../../shared/api/students";
@@ -38,8 +38,6 @@ const RANGES = [
   { value: "month", label: "Month shown" },
   { value: "custom", label: "Dates…" }
 ];
-
-const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
 
 /* PO-03 · Attendance: totals for a range, a month calendar coloured by the day's mark, and
    per-subject attendance in period-wise schools. Clicking a day shows its sessions or periods.

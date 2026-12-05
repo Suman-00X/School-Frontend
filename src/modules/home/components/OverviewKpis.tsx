@@ -2,11 +2,9 @@ import { Link } from "react-router-dom";
 import { isApiError } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { Button, Kpi } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
+import { formatMoney, pct } from "@/common/utils/format";
 import { OVERVIEW_PATH, type Overview } from "../api/overview";
 import "./home.css";
-
-const pct = (n: number | null) => (n === null ? "—" : `${n}%`);
 
 const LABELS = ["Students", "Teachers", "Attendance today", "Fee collection rate", "Net collected this year"];
 
