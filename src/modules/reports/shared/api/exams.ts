@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { formatDate } from "@/common/utils/format";
 
@@ -12,15 +12,7 @@ export function useExams() {
     queryKey: ["/academics/exams", "all"],
     enabled: can("academics.exams.read"),
     staleTime: 60_000,
-    queryFn: async () => {
-      const rows: Exam[] = [];
-      for (let page = 1; page <= 10; page++) {
-        const res = await api.get<Exam[]>("/academics/exams", { page, limit: 100 });
-        rows.push(...res.data);
-        if (!res.meta || page >= res.meta.totalPages) break;
-      }
-      return rows.sort((a, b) => b.startDate.localeCompare(a.startDate));
-    }
+    queryFn: async () => (await fetchAll<Exam>("/academics/exams", {}, { maxPages: 10 })).sort((a, b) => b.startDate.localeCompare(a.startDate))
   });
 }
 
