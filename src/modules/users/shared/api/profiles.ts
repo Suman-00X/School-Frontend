@@ -1,18 +1,9 @@
 import { api, type Query } from "@/common/api";
+import type { Schemas } from "@/common/api/contract";
 
 /* The account summary embedded in every profile (student, parent, teacher, staff). A student's
-   email and phone are left out for those who may not read them (users.students.readContact). */
-export type UserSummary = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  /* null: a student or parent without email (AUD-013) */
-  email?: string | null;
-  phone?: string | null;
-  /* A school-issued sign-in name (families) */
-  username?: string | null;
-  role: string;
-};
+   email, phone and username are left out for those who may not read them (users.students.readContact). */
+export type UserSummary = Schemas["UserSummary"];
 
 /* For short lists a screen needs whole (fee heads, vendors, salary components): up to `max` rows,
    100 a page; `total` says how many there are. Not for people: student, parent, staff and

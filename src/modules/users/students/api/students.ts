@@ -1,40 +1,21 @@
-import { api, type Query } from "@/common/api";
+import { api } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
-import type { PersonValues, UserSummary } from "@/modules/users/shared";
-import type { ParentProfileBody } from "@/modules/users/parents";
-import type { Enrollment } from "./placement";
+import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
 export const STUDENTS_PATH = "/users/students";
 
-/* The directory fields come to everyone who may read students. The sensitive ones (blood group to
-   notes) come only on a single record and only with users.students.readSensitive; the account's
-   email and phone only with users.students.readContact (the keys are absent otherwise). */
-export type Student = {
-  id: string;
-  userId: string;
-  studentCode: string;
-  admissionNumber: string;
-  admissionDate: string | null;
-  bloodGroup?: string | null;
-  category?: string | null;
-  religion?: string | null;
-  /* National ids (NEP 2020): UDISE+ PEN (11 digits), APAAR id (12 digits), the parents' consent date */
-  pen?: string | null;
-  apaarId?: string | null;
-  apaarConsentOn?: string | null;
-  motherTongue?: string | null;
-  description?: string | null;
-  /* Own sign-in (AUD-013): CLASS follows the class's switch; ALLOWED or NONE decide for this student */
-  studentLogin?: StudentLoginMode;
-  createdAt: string;
-  /* The record's version: sent back when editing it (If-Match) */
-  updatedAt: string;
-  user: UserSummary;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types). The directory fields come
+   to everyone who may read students. The sensitive ones (blood group to notes) come only on a
+   single record and only with users.students.readSensitive; the account's email and phone only
+   with users.students.readContact (the keys are absent otherwise). */
+export type Student = Schemas["Student"];
+/* What an edit answers: the profile without `user` (callers refetch) */
+export type StudentProfile = Schemas["StudentProfile"];
+export type StudentFilters = ApiQuery<"/users/students">;
 
-export type ParentRelation = "FATHER" | "MOTHER" | "GUARDIAN";
+export type ParentRelation = Schemas["StudentParentLink"]["relation"];
 
-export type StudentLoginMode = "CLASS" | "ALLOWED" | "NONE";
+export type StudentLoginMode = Student["studentLogin"];
 export const STUDENT_LOGIN_OPTIONS: { value: StudentLoginMode; label: string; description: string }[] = [
   { value: "CLASS", label: "Follow the class", description: "As the class is set (Academics › Classes)" },
   { value: "ALLOWED", label: "Allowed", description: "The student has their own sign-in" },
@@ -43,18 +24,10 @@ export const STUDENT_LOGIN_OPTIONS: { value: StudentLoginMode; label: string; de
 export const studentLoginLabel = (mode: StudentLoginMode | undefined) => STUDENT_LOGIN_OPTIONS.find(o => o.value === (mode ?? "CLASS"))!.label;
 
 /* A student ↔ parent link */
-export type ParentLink = {
-  id: string;
-  studentId: string;
-  parentId: string;
-  relation: ParentRelation;
-  isPrimaryContact: boolean;
-};
+export type ParentLink = Schemas["StudentParentLink"];
 
 /* GET /users/students/:id/parents rows (the parent's occupation and income are on the parent's own record) */
-export type StudentParent = ParentLink & {
-  parent: { id: string; parentCode: string; user: UserSummary };
-};
+export type StudentParent = Schemas["StudentParent"];
 
 /* Profile form values ("" = not set). The admission number is not one: the server generates
    it on admission (ADM26-0001) and it never changes */
@@ -91,22 +64,18 @@ export const STUDENT_PROFILE_NULLABLE_KEYS = ["pen", "apaarId", "apaarConsentOn"
 
 export const ADMISSION_TYPES = ["NEW", "PROMOTED", "REPEAT"] as const;
 
-export type AdmissionParent =
-  | { parentId: string; relation: ParentRelation; isPrimaryContact: boolean }
-  | { user: Partial<PersonValues>; profile: ParentProfileBody; relation: ParentRelation; isPrimaryContact: boolean };
+/* POST /users/students; consents: what the parents decided on the form (privacy, AUD-034), a
+   parent by position in `parents` */
+export type AdmissionBody = ApiBody<"/users/students", "post">;
+export type AdmissionParent = NonNullable<AdmissionBody["parents"]>[number];
 
-export type AdmissionBody = {
-  user: Partial<PersonValues>;
-  profile: Partial<StudentProfileValues>;
-  parents: AdmissionParent[];
-  enrollment: { academicYearId: string; sectionId: string; admissionType: string };
-  /* What the parents decided on the form (privacy, AUD-034); a parent by position in `parents` */
-  consents?: { purpose: string; status: "GIVEN" | "REFUSED"; givenByParentIndex?: number }[];
-};
+/* The student with the parent links and the enrollment created */
+export type AdmissionResult = Schemas["StudentAdmission"];
 
-export type AdmissionResult = Student & { parents: ParentLink[]; enrollment: Enrollment };
+export type StudentProfileBody = ApiBody<"/users/students/{studentId}", "patch">;
+export type LinkParentBody = ApiBody<"/users/students/{studentId}/parents", "post">;
 
-export const useStudents = (query: Query, enabled = true) => useApiList<Student>(STUDENTS_PATH, query, { enabled });
+export const useStudents = (query: StudentFilters, enabled = true) => useApiList<Student>(STUDENTS_PATH, query, { enabled });
 export const useStudent = (studentId: string | undefined) => useApiGet<Student>(studentId ? `${STUDENTS_PATH}/${studentId}` : null);
 
 export const useStudentParents = (studentId: string | null | undefined, enabled = true) =>
@@ -114,15 +83,10 @@ export const useStudentParents = (studentId: string | null | undefined, enabled 
 
 export const admitStudent = (body: AdmissionBody) => api.post<AdmissionResult>(STUDENTS_PATH, body);
 
-/* The row comes back without `user`; callers refetch */
-export const updateStudent = ({
-  studentId,
-  version,
-  ...body
-}: Partial<Record<keyof StudentProfileValues, string | null>> & { studentId: string; version?: string }) =>
-  api.patch<Student>(`${STUDENTS_PATH}/${studentId}`, body, { version });
+export const updateStudent = ({ studentId, version, ...body }: StudentProfileBody & { studentId: string; version?: string }) =>
+  api.patch<StudentProfile>(`${STUDENTS_PATH}/${studentId}`, body, { version });
 
-export const linkParent = ({ studentId, ...body }: { studentId: string; parentId: string; relation: ParentRelation; isPrimaryContact: boolean }) =>
+export const linkParent = ({ studentId, ...body }: LinkParentBody & { studentId: string }) =>
   api.post<ParentLink>(`${STUDENTS_PATH}/${studentId}/parents`, body);
 
 export const unlinkParent = ({ studentId, parentId }: { studentId: string; parentId: string }) =>

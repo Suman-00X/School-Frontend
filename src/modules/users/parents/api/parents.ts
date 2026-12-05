@@ -1,33 +1,24 @@
-import { api, type Query } from "@/common/api";
+import { api } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
-import type { PersonValues, UserSummary } from "@/modules/users/shared";
+import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
 export const PARENTS_PATH = "/users/parents";
 
-/* Occupation, income and notes come only on a single record and only with
-   users.parents.readSensitive (absent otherwise, and never in the list) */
-export type Parent = {
-  id: string;
-  userId: string;
-  parentCode: string;
-  occupation?: string | null;
-  /* numeric column: comes back as a string ("1200000.00") */
-  annualIncome?: string | null;
-  description?: string | null;
-  createdAt: string;
-  /* The record's version: sent back when editing it (If-Match) */
-  updatedAt: string;
-  user: UserSummary;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types). Occupation, income and
+   notes come only on a single record and only with users.parents.readSensitive (absent
+   otherwise, and never in the list) */
+export type Parent = Schemas["Parent"];
+/* What an edit answers: the profile without `user` (callers refetch) */
+export type ParentProfile = Schemas["ParentProfile"];
 
-export type ParentProfileBody = { occupation?: string; annualIncome?: number; description?: string };
-export type NewParentBody = { user: Partial<PersonValues>; profile: ParentProfileBody };
+export type ParentProfileBody = ApiBody<"/users/parents/{parentId}", "patch">;
+export type NewParentBody = ApiBody<"/users/parents", "post">;
+export type ParentFilters = ApiQuery<"/users/parents">;
 
-export const useParents = (query: Query) => useApiList<Parent>(PARENTS_PATH, query);
+export const useParents = (query: ParentFilters) => useApiList<Parent>(PARENTS_PATH, query);
 export const useParent = (parentId: string | null) => useApiGet<Parent>(parentId ? `${PARENTS_PATH}/${parentId}` : null);
 
 export const createParent = (body: NewParentBody) => api.post<Parent>(PARENTS_PATH, body);
 
-/* The row comes back without `user`; callers refetch */
 export const updateParent = ({ parentId, version, ...body }: ParentProfileBody & { parentId: string; version?: string }) =>
-  api.patch<Parent>(`${PARENTS_PATH}/${parentId}`, body, { version });
+  api.patch<ParentProfile>(`${PARENTS_PATH}/${parentId}`, body, { version });

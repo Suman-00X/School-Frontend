@@ -2,16 +2,10 @@ import { useMemo } from "react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useServerSearch } from "@/common/hooks";
 import type { Option } from "@/common/ui";
-import type { UserSummary } from "./profiles";
+import type { Schemas } from "@/common/api/contract";
 
 /* The fields every module needs to name a student */
-export type StudentRef = {
-  id: string;
-  userId: string;
-  studentCode: string;
-  admissionNumber: string;
-  user: UserSummary;
-};
+export type StudentRef = Pick<Schemas["Student"], "id" | "userId" | "studentCode" | "admissionNumber" | "user">;
 
 export const studentName = (s: Pick<StudentRef, "user">) => `${s.user.firstName} ${s.user.lastName}`.trim();
 

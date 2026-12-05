@@ -1,4 +1,5 @@
 import type { Account } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 import { compact } from "@/common/hooks";
 import { todayIso } from "@/common/utils/format";
 
@@ -81,9 +82,17 @@ export const employmentFrom = (p: Partial<Record<keyof EmploymentValues, unknown
   description: (p.description as string) ?? ""
 });
 
-/* POST bodies leave unset optional fields out (the API rejects "" for phone, dates, enums) */
-export const personPayload = (v: PersonValues) => compact({ ...v, email: v.email.trim() });
-export const employmentPayload = (v: EmploymentValues) => compact(v);
+/* The person and employment fields of the create bodies (staff and teachers also need the email) */
+export type PersonBody = ApiBody<"/users/students", "post">["user"];
+export type EmploymentBody = Pick<
+  ApiBody<"/users/teachers/{teacherId}", "patch">,
+  "qualification" | "joiningDate" | "employmentType" | "bloodGroup" | "description"
+>;
+
+/* POST bodies leave unset optional fields out (the API rejects "" for phone, dates, enums).
+   validatePerson has checked the names; gender and employment type come from fixed choices. */
+export const personPayload = (v: PersonValues) => compact({ ...v, email: v.email.trim() }) as PersonBody;
+export const employmentPayload = (v: EmploymentValues) => compact(v) as EmploymentBody;
 
 /* Validation errors on a nested body ("user.email") back onto flat form fields ("email") */
 export const nestedFieldMap = (prefix: string, keys: string[]) =>

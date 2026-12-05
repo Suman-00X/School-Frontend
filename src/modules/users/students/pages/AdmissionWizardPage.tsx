@@ -9,7 +9,7 @@ import { Button, ButtonLink, Card, EmptyState, FormActions, Page, PageHeader, Pa
 import { todayIso } from "@/common/utils/format";
 import { PersonFields, emptyPerson, personPayload, validatePerson } from "@/modules/users/shared";
 import type { Parent } from "@/modules/users/parents";
-import { STUDENTS_PATH, admitStudent, emptyStudentProfile, validateStudentProfile, type AdmissionResult, type Student } from "../api/students";
+import { ADMISSION_TYPES, STUDENTS_PATH, admitStudent, emptyStudentProfile, validateStudentProfile, type AdmissionResult, type Student } from "../api/students";
 import { useSections } from "../api/placement";
 import { StudentProfileFields } from "../components/StudentProfileFields";
 import { ParentsStep } from "../components/admission/ParentsStep";
@@ -149,7 +149,7 @@ function Wizard({ years, defaultYearId, onAnother }: { years: AcademicYear[]; de
         enrollment: {
           academicYearId: enrollment.academicYearId,
           sectionId: enrollment.sectionId,
-          admissionType: enrollment.admissionType,
+          admissionType: enrollment.admissionType as (typeof ADMISSION_TYPES)[number],
           ...(capacityOverrideReason && { capacityOverrideReason })
         },
         ...(admissionConsentsPayload(consents).length ? { consents: admissionConsentsPayload(consents) } : {})
