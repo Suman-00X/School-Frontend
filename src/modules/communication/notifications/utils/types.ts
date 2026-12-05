@@ -16,6 +16,7 @@ export const TYPE_META: Record<NotificationType, { label: string; icon: LucideIc
   REFUND_REQUESTED: { label: "Refund to approve", icon: RotateCcw },
   REFUND_APPROVED: { label: "Refund approved", icon: RotateCcw },
   REFUND_REJECTED: { label: "Refund rejected", icon: RotateCcw },
+  PAYMENT_REVIEW: { label: "Payment to review", icon: Banknote },
   FEE_REMINDER: { label: "Fee reminder", icon: BellRing },
   IMPORT_COMPLETED: { label: "Import finished", icon: FileUp },
   SUBSTITUTION: { label: "Lesson to cover", icon: CalendarClock },
@@ -37,7 +38,7 @@ const FAMILY: NotificationType[] = [
   "HELPDESK"
 ];
 const TEACHER: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "ATTENDANCE_LOW", "SUBSTITUTION", "HELPDESK"];
-const STAFF: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUND_REJECTED", "IMPORT_COMPLETED", "HELPDESK", "MESSAGING_LIMIT"];
+const STAFF: NotificationType[] = ["ANNOUNCEMENT", "MESSAGE", "ATTENDANCE_MISSED", "REFUND_REQUESTED", "REFUND_APPROVED", "REFUND_REJECTED", "PAYMENT_REVIEW", "IMPORT_COMPLETED", "HELPDESK", "MESSAGING_LIMIT"];
 
 /* The types a person of this role can receive (for the type filter) */
 export const typesForRole = (role: string | undefined): NotificationType[] =>
@@ -49,10 +50,12 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : null);
    Staff go to the finance record, else the student's profile. Families go to the child's portal page
    (/me/school/… opens the child last viewed when the notification names none). */
 export function notificationTarget(n: Notification, can: (key: string) => boolean): string | null {
-  const studentId = str(n.data.studentId);
-  const invoiceId = str(n.data.invoiceId);
-  const paymentId = str(n.data.paymentId);
-  const refundId = str(n.data.refundId);
+  /* The API leaves data out when a notification links nothing */
+  const data = n.data ?? {};
+  const studentId = str(data.studentId);
+  const invoiceId = str(data.invoiceId);
+  const paymentId = str(data.paymentId);
+  const refundId = str(data.refundId);
   const portal = (page: string, permission = "portal.learning.students") =>
     can(permission) ? (studentId ? `/me/students/${studentId}/${page}` : `/me/school/${page}`) : null;
   const familyFees =
@@ -61,7 +64,7 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
     studentId && can("users.students.read") && can("finance.invoices.read") ? `/users/students/${studentId}?tab=fees` : familyFees;
   switch (n.type) {
     case "IMPORT_COMPLETED": {
-      const importId = str(n.data.importId);
+      const importId = str(data.importId);
       return importId && can("administration.imports.read") ? `/administration/imports/${importId}` : null;
     }
     case "ATTENDANCE_MISSED":
@@ -70,6 +73,7 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
     case "FEE_REMINDER":
       return invoiceId && can("finance.invoices.read") ? `/finance/invoices/${invoiceId}` : studentFees;
     case "PAYMENT_RECEIVED":
+    case "PAYMENT_REVIEW":
       return paymentId && can("finance.payments.read") ? `/finance/payments/${paymentId}` : studentFees;
     case "REFUND_PROCESSED":
     case "REFUND_REQUESTED":
@@ -92,9 +96,9 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
       return "/";
     /* The raiser's own ticket (portal or My tickets), else the handler's ticket page */
     case "HELPDESK": {
-      const ticketId = str(n.data.ticketId);
+      const ticketId = str(data.ticketId);
       if (!ticketId) return null;
-      if (n.data.raisedByMe) return can("portal.helpdesk.raise") ? `/me/school/helpdesk/${ticketId}` : can("helpdesk.tickets.raise") ? `/helpdesk/my-tickets/${ticketId}` : null;
+      if (data.raisedByMe) return can("portal.helpdesk.raise") ? `/me/school/helpdesk/${ticketId}` : can("helpdesk.tickets.raise") ? `/helpdesk/my-tickets/${ticketId}` : null;
       return can("helpdesk.tickets.handle") ? `/helpdesk/tickets/${ticketId}` : null;
     }
     /* The month's usage against the platform's limits */
@@ -102,7 +106,7 @@ export function notificationTarget(n: Notification, can: (key: string) => boolea
       return can("communication.messaging.read") ? "/communication/messaging/usage" : null;
     /* Behaviour remarks come as messages naming the remark */
     case "MESSAGE":
-      return str(n.data.remarkId) ? portal("behaviour", "portal.behaviour.read") : null;
+      return str(data.remarkId) ? portal("behaviour", "portal.behaviour.read") : null;
     default:
       return null;
   }

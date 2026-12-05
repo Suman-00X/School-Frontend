@@ -12,6 +12,7 @@ import {
   isEditable,
   updateAnnouncement,
   type Announcement,
+  type AnnouncementDetail,
   type AnnouncementInput
 } from "../api/announcements";
 import { AnnouncementStatusBadge, audienceScope, useAudienceOptions, useAuthorName } from "./audience";
@@ -77,7 +78,7 @@ export function AnnouncementDrawer({
 }) {
   const { can } = useAuth();
   const canManage = can("communication.announcements.manage");
-  const detail = useApiGet<Announcement>(id ? `${ANNOUNCEMENTS_PATH}/${id}` : null);
+  const detail = useApiGet<AnnouncementDetail>(id ? `${ANNOUNCEMENTS_PATH}/${id}` : null);
   const open = creating || !!id;
   if (!open) return null;
   if (creating) return <Editor announcement={null} onClose={onClose} onPublish={onPublish} />;
@@ -269,7 +270,7 @@ const deliverySegments = (counts: Partial<Record<DeliveryStatus, number>>) =>
   }));
 
 /* Read-only: published announcements, and readers without manage */
-function AnnouncementView({ a, onClose }: { a: Announcement; onClose: () => void }) {
+function AnnouncementView({ a, onClose }: { a: AnnouncementDetail; onClose: () => void }) {
   const names = useAudienceOptions();
   const author = useAuthorName()(a.createdBy);
   const scope = audienceScope(a, names);
