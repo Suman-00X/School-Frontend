@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { useApiGet, useApiList, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, DescriptionList, Drawer, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock, useToast } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
+import { formatMoney, monthLabel } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
-import { monthName } from "../../shared/utils/time";
 import { MY_PAYSLIPS_PATH, downloadPayslip, type PayLine, type Payslip } from "../api/hr";
 import "../../shared/portal.css";
 
@@ -31,7 +30,7 @@ export default function MyPayslipsPage() {
           onRowClick={p => setOpenId(p.id)}
           empty={<EmptyState icon={<FileText />} title="No payslips yet" />}
           columns={[
-            { key: "month", header: "Month", render: p => <strong style={{ fontWeight: 550 }}>{monthName(p.month)}</strong> },
+            { key: "month", header: "Month", render: p => <strong style={{ fontWeight: 550 }}>{monthLabel(p.month)}</strong> },
             { key: "payslipNumber", header: "Payslip", render: p => <span className="mono">{p.payslipNumber}</span> },
             { key: "grossPay", header: "Gross", align: "right", render: p => <span className="po-num">{money(p.grossPay)}</span> },
             { key: "totalDeductions", header: "Deductions", align: "right", render: p => <span className="po-num">{money(p.totalDeductions)}</span> },
@@ -86,7 +85,7 @@ function PayslipDrawer({ id, preview, onClose }: { id: string | null; preview?: 
     <Drawer
       open={!!id}
       onClose={onClose}
-      title={p ? `Payslip for ${monthName(p.month)}` : "Payslip"}
+      title={p ? `Payslip for ${monthLabel(p.month)}` : "Payslip"}
       subtitle={p?.payslipNumber}
       footer={
         <>

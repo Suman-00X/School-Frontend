@@ -21,7 +21,3 @@ export type HelpdeskSummary = {
   byPriority: { key: string; raised: number }[];
   monthly: { month: string; raised: number; resolved: number }[];
 };
-
-/* "2026-07" -> "Jul 2026" */
-export const monthLabel = (month: string) =>
-  new Date(`${month}-01T00:00:00`).toLocaleDateString(undefined, { month: "short", year: "numeric" });

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { todayIso as deviceToday } from "@/common/utils/format";
 import type { Tone } from "./Badge";
 import { Button } from "./Button";
+import { monthLabel } from "../utils/format";
 import "./MonthCalendar.css";
 
 /* A month grid (always six weeks, so it never changes height) with event chips and shaded
@@ -80,8 +81,6 @@ export function monthRange(month: string) {
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
   return { from: iso(first), to: iso(last) };
 }
-
-export const monthLabel = (month: string) => parseMonth(month).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
 const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2026, 1, 1 + i).toLocaleDateString(undefined, { weekday: "short" }));
 

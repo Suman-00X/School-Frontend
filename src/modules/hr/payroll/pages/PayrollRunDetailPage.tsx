@@ -22,10 +22,9 @@ import {
   useToast,
   type Column
 } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { formatDateTime, monthLabel } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
 import { useMoney } from "../../shared/hooks/useMoney";
-import { monthLabel } from "../../shared/utils/format";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import { deleteRun, downloadPayslip, finalizeRun, recalculateRun, RUNS_PATH, useRunPayslips, type PayrollRun, type Payslip } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";

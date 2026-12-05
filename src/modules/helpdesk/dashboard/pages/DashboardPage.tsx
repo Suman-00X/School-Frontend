@@ -1,10 +1,10 @@
 import { useApiGet, useListParams } from "@/common/hooks";
 import { BarList, Card, ColumnChart, ErrorState, Legend, Page, StackedBar, StatTile, StatTiles, TextInput, seriesColor } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, monthLabel } from "@/common/utils/format";
 import { priorityLabel, typeLabel } from "../../shared/api/helpdesk";
 import "../../shared/components/helpdesk.css";
 import { ChartCard, MiniTable } from "../components/ChartCard";
-import { SUMMARY_PATH, monthLabel, type HelpdeskSummary } from "../api/reports";
+import { SUMMARY_PATH, type HelpdeskSummary } from "../api/reports";
 
 const MONTH_SERIES = [
   { key: "raised", label: "Raised" },
@@ -74,11 +74,11 @@ export default function DashboardPage() {
                     <ColumnChart
                       ariaLabel="Tickets raised and resolved by month"
                       series={MONTH_SERIES}
-                      data={(d?.monthly ?? []).map(m => ({ label: monthLabel(m.month), values: { raised: m.raised, resolved: m.resolved } }))}
+                      data={(d?.monthly ?? []).map(m => ({ label: monthLabel(m.month, "short"), values: { raised: m.raised, resolved: m.resolved } }))}
                       empty="No tickets in this range"
                     />
                   }
-                  table={<MiniTable head={["Month", "Raised", "Resolved"]} rows={(d?.monthly ?? []).map(m => [monthLabel(m.month), m.raised, m.resolved])} />}
+                  table={<MiniTable head={["Month", "Raised", "Resolved"]} rows={(d?.monthly ?? []).map(m => [monthLabel(m.month, "short"), m.raised, m.resolved])} />}
                 />
               </div>
               <ChartCard

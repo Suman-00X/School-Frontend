@@ -96,11 +96,5 @@ export const DASHBOARD_TABS = [
   { id: "academics", label: "Academics", permission: "reports.dashboards.academics" }
 ] as const;
 
-/* "2026-06" -> "Jun 2026" */
-export const monthLabel = (m: string) => {
-  const [y, mo] = m.split("-").map(Number);
-  return new Date(y!, (mo ?? 1) - 1, 1).toLocaleDateString(undefined, { month: "short", year: "numeric" });
-};
-
 /* "2026-06-01" -> "1 Jun" */
 export const shortDate = (d: string) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });

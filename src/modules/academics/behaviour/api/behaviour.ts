@@ -176,7 +176,7 @@ export const formatPoints = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math
 
 /* "2026-07" -> "Jul" */
 const MONTH = new Intl.DateTimeFormat(undefined, { month: "short" });
-export const monthLabel = (month: string) => MONTH.format(new Date(`${month}-01T00:00:00`));
+export const monthShort = (month: string) => MONTH.format(new Date(`${month}-01T00:00:00`));
 
 export const FOLLOW_UP_STATUSES: { value: FollowUpStatus; label: string; tone: Tone }[] = [
   { value: "OPEN", label: "Open", tone: "warning" },

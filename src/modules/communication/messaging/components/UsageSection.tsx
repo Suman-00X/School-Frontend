@@ -1,4 +1,5 @@
 import { Alert, Card, DataTable, ErrorState, StatTile, StatTiles, type Column } from "@/common/ui";
+import { monthLabel } from "@/common/utils/format";
 import { CHANNEL_META, OUTBOUND_CHANNELS, type OutboundChannel } from "../../shared/utils/channels";
 import { useMessagingUsage, type MessagingUsage } from "../api/messaging";
 
@@ -6,10 +7,6 @@ import { useMessagingUsage, type MessagingUsage } from "../api/messaging";
 const NEAR = 0.8;
 
 const count = (n: number) => n.toLocaleString();
-const monthLabel = (month: string) => {
-  const [y, m] = month.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-};
 
 type Row = MessagingUsage["months"][number];
 

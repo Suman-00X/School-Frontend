@@ -4,9 +4,9 @@ import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useDebounce, useListParams } from "@/common/hooks";
 import { BarList, Button, Card, ColumnChart, DataTable, EmptyState, Legend, seriesColor, TextInput, useToast } from "@/common/ui";
-import { enumLabel, formatDate, formatMoney } from "@/common/utils/format";
+import { enumLabel, formatDate, formatMoney, monthLabel } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/modules/users/shared";
-import { DASHBOARDS_PATH, monthLabel, type FeesReport } from "../api/dashboards";
+import { DASHBOARDS_PATH, type FeesReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 
 const CLASS_SERIES = [
@@ -90,7 +90,7 @@ export function FeesTab() {
               formatValue={money}
               formatTick={compactMoney}
               data={(d?.collections.byMonth ?? []).map(m => ({
-                label: monthLabel(m.month),
+                label: monthLabel(m.month, "short"),
                 values: { received: m.received, refunded: m.refunded },
                 note: `${m.payments} payment${m.payments === 1 ? "" : "s"} · net ${money(m.net)}`
               }))}
@@ -100,7 +100,7 @@ export function FeesTab() {
           table={
             <MiniTable
               head={["Month", "Received", "Refunded", "Net of refunds", "Payments"]}
-              rows={(d?.collections.byMonth ?? []).map(m => [monthLabel(m.month), money(m.received), money(m.refunded), money(m.net), m.payments])}
+              rows={(d?.collections.byMonth ?? []).map(m => [monthLabel(m.month, "short"), money(m.received), money(m.refunded), money(m.net), m.payments])}
             />
           }
         />

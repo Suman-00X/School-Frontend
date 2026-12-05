@@ -45,6 +45,14 @@ export function formatDate(value: string | null | undefined) {
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
+/* "2026-10" → "October 2026", or "Oct 2026" with style "short"; "" without a month */
+export function monthLabel(month: string | null | undefined, style: "long" | "short" = "long") {
+  if (!month) return "";
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, (m || 1) - 1, 1);
+  return Number.isNaN(d.getTime()) ? month : d.toLocaleDateString(undefined, { month: style, year: "numeric" });
+}
+
 export function formatDateTime(value: string | null | undefined) {
   if (!value) return "";
   const d = new Date(value);

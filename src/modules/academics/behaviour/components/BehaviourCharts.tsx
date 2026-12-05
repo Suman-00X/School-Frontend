@@ -1,5 +1,6 @@
 import { BarList, ColumnChart, Legend, LineChart, seriesColor, type ChartSeries } from "@/common/ui";
-import { REMARK_KINDS, SEVERITIES, formatPoints, monthLabel, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
+import { monthLabel } from "@/common/utils/format";
+import { REMARK_KINDS, SEVERITIES, formatPoints, monthShort, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
 
 /* Charts of the behaviour trends (AC-18 Trends, the student profile, PO-12), drawn with the
    shared chart kit. Kinds keep one series colour each. */
@@ -8,9 +9,6 @@ import { REMARK_KINDS, SEVERITIES, formatPoints, monthLabel, type BehaviourTrend
    incident orange (seriesColor 2, 0, 3, 1) */
 const KIND_SLOT = { APPRECIATION: 2, NOTE: 0, CONCERN: 3, INCIDENT: 1 } as const;
 const KIND_SERIES: ChartSeries[] = REMARK_KINDS.map(k => ({ key: k.value, label: k.label, color: seriesColor(KIND_SLOT[k.value]) }));
-
-const MONTH_YEAR = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
-const monthDate = (month: string) => new Date(`${month}-01T00:00:00`);
 
 const wholeTick = (v: number) => (Number.isInteger(v) ? String(v) : "");
 
@@ -23,7 +21,7 @@ export function MonthlyKindsChart({ monthly, height = 220 }: { monthly: MonthPoi
         height={height}
         series={KIND_SERIES}
         formatTick={wholeTick}
-        data={monthly.map(m => ({ label: monthLabel(m.month), values: m.counts, note: MONTH_YEAR.format(monthDate(m.month)) }))}
+        data={monthly.map(m => ({ label: monthShort(m.month), values: m.counts, note: monthLabel(m.month) }))}
         empty="No entries in this range"
       />
       <Legend items={KIND_SERIES.map(s => ({ label: s.label, color: s.color! }))} />
@@ -54,9 +52,9 @@ export function MonthlyPointsChart({ monthly, height = 200 }: { monthly: MonthPo
       formatValue={formatPoints}
       data={monthly.map(m => ({
         x: m.month,
-        label: monthLabel(m.month),
+        label: monthShort(m.month),
         values: { net: m.net },
-        note: `${MONTH_YEAR.format(monthDate(m.month))}: ${m.earned} earned, ${m.lost} lost`
+        note: `${monthLabel(m.month)}: ${m.earned} earned, ${m.lost} lost`
       }))}
       empty="No points in this range"
     />

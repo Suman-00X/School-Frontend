@@ -16,11 +16,10 @@ import {
   Tabs,
   addMonths,
   monthGridRange,
-  monthLabel,
   monthOf,
   monthRange
 } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, monthLabel, todayIso } from "@/common/utils/format";
 import { CALENDAR_PATH, EVENT_LABELS, EVENT_TONES, EVENT_TYPES, type CalendarEvent, type EventType } from "../api/learning";
 import "../../shared/portal.css";
 

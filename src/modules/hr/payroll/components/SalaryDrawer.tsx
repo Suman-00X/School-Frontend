@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { Badge, Button, DescriptionList, Drawer, EmptyState } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, monthLabel } from "@/common/utils/format";
 import { useMoney } from "../../shared/hooks/useMoney";
-import { monthLabel, monthOf } from "../../shared/utils/format";
+import { monthOf } from "../../shared/utils/format";
 import { lineAmount, revisionTotals, type SalaryRevision } from "../api/payroll";
 import { KindBadge } from "./SalaryBits";
 import "../../shared/hr.css";

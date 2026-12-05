@@ -1,7 +1,7 @@
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, StatTile, StatTiles, formatCompact } from "@/common/ui";
-import { formatDate, formatMoney, pct } from "@/common/utils/format";
-import { DASHBOARDS_PATH, monthLabel, type Overview } from "../api/dashboards";
+import { formatDate, formatMoney, monthLabel, pct } from "@/common/utils/format";
+import { DASHBOARDS_PATH, type Overview } from "../api/dashboards";
 import { DashboardError } from "./ChartCard";
 
 /* RP-01 Overview: headcounts, today's attendance, the fee position and upcoming exam papers */
@@ -70,7 +70,7 @@ export function OverviewTab() {
           loading={loading}
           label="Received this month"
           value={money(f?.receivedThisMonth)}
-          hint={d && f && (f.refundedThisMonth ? `${monthLabel(d.today.slice(0, 7))} · ${money(f.refundedThisMonth)} refunded, net ${money(f.netCollectedThisMonth)}` : monthLabel(d.today.slice(0, 7)))}
+          hint={d && f && (f.refundedThisMonth ? `${monthLabel(d.today.slice(0, 7), "short")} · ${money(f.refundedThisMonth)} refunded, net ${money(f.netCollectedThisMonth)}` : monthLabel(d.today.slice(0, 7), "short"))}
         />
         <StatTile loading={loading} label="Outstanding" value={money(f?.outstanding)} hint={f && `Of ${money(f.billed)} billed`} />
         <StatTile

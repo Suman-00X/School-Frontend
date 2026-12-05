@@ -2,15 +2,6 @@ import { formatDate, plural } from "@/common/utils/format";
 
 /* HR display helpers: months ("2026-09"), day counts, attendance statuses */
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-/* "2026-09" -> "September 2026" */
-export const monthLabel = (month: string | null | undefined) => {
-  if (!month) return "";
-  const [y, m] = month.split("-").map(Number);
-  return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${y}` : month;
-};
-
 /* "2026-09-01" -> "2026-09" */
 export const monthOf = (date: string) => date.slice(0, 7);
 

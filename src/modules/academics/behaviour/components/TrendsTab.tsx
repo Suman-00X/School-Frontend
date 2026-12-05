@@ -7,7 +7,7 @@ import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { useMyTeaching } from "../../shared/api/teaching";
 import { useSectionOptions } from "../../shared/components/SectionSelect";
-import { TRENDS_PATH, formatPoints, monthLabel, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
+import { TRENDS_PATH, formatPoints, monthShort, type BehaviourTrends, type MonthPoint } from "../api/behaviour";
 import { CategoryBars, MonthlyKindsChart, MonthlyPointsChart, SeverityBars } from "./BehaviourCharts";
 
 type WatchRow = NonNullable<BehaviourTrends["studentsToWatch"]>["students"][number];
@@ -57,7 +57,7 @@ export function TrendsTab() {
   ];
 
   const monthColumns: Column<MonthPoint>[] = [
-    { key: "month", header: "Month", render: m => monthLabel(m.month) },
+    { key: "month", header: "Month", render: m => monthShort(m.month) },
     { key: "a", header: "Appreciation", align: "right", render: m => m.counts.APPRECIATION },
     { key: "n", header: "Notes", align: "right", render: m => m.counts.NOTE },
     { key: "c", header: "Concerns", align: "right", render: m => m.counts.CONCERN },
