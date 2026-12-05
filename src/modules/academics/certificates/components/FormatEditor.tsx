@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { FileText, History, RotateCcw, Save } from "lucide-react";
-import { errorMessage, isApiError } from "@/common/api";
+import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiMutation, useDebounce } from "@/common/hooks";
-import { Alert, Badge, Button, Card, Dialog, Drawer, Select, Spinner, Tabs, TextInput, Textarea, useConfirm, useToast, useUnsavedGuard } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { useDebounce } from "@/common/hooks";
+import { Alert, Badge, Button, Card, Select, Spinner, Tabs, useToast, useUnsavedGuard } from "@/common/ui";
+import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import {
   FORMATS_PATH,
@@ -14,17 +14,16 @@ import {
   openPdf,
   previewFormat,
   previewFormatPdf,
-  restoreFormat,
-  saveFormat,
   FORMAT_ORDER,
   FORMAT_SHORT,
   useFormat,
-  useFormatVersions,
   type FormatDraft,
   type FormatType,
   type FormatVersion
 } from "../api/certificates";
 import { CertificatePreview } from "./CertificatePreview";
+import { SaveDialog } from "./format-editor/SaveDialog";
+import { VersionsDrawer } from "./format-editor/VersionsDrawer";
 
 /* The formats tab: each certificate's HTML and CSS, and the report card's, edited with a
    live preview. Saving makes a new version (the one new certificates and report cards
@@ -76,14 +75,15 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
     setOpenedFrom(null);
   };
 
-  /* First load, and after a save: the editor shows the version in use */
-  useEffect(() => {
-    if (format.data && (!base || format.data.version > base.version) && !isDirty()) load(format.data);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [format.data]);
+  const dirty = !!draft && !!base && (draft.html !== base.html || draft.css !== base.css || draft.name !== base.name);
 
-  const isDirty = () => !!draft && !!base && (draft.html !== base.html || draft.css !== base.css || draft.name !== base.name);
-  const dirty = isDirty();
+  /* First load, and after a save: the editor shows the version in use (checked while rendering,
+     each time the loaded format changes) */
+  const [seen, setSeen] = useState<FormatVersion | undefined>(undefined);
+  if (format.data !== seen) {
+    setSeen(format.data);
+    if (format.data && (!base || format.data.version > base.version) && !dirty) load(format.data);
+  }
 
   /* Ask before showing another format, leaving the page or closing the tab with unsaved changes */
   useUnsavedGuard(dirty);
@@ -98,8 +98,8 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
   });
 
   /* While the format has an error, keep showing the last good render */
-  const lastGood = useRef<string | null>(null);
-  if (preview.data && !preview.error) lastGood.current = preview.data;
+  const [lastGood, setLastGood] = useState<string | null>(null);
+  if (preview.data && !preview.error && preview.data !== lastGood) setLastGood(preview.data);
 
   /* The text each field inserts: a list's field is {{field}}, used inside {{#each list}} */
   const insertText = useMemo(
@@ -252,7 +252,7 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
               <StudentSelect label={undefined} value={studentId} onChange={e => setStudentId(e.target.value)} placeholder="Sample details" className="select-sm" />
             </div>
             <CertificatePreview
-              html={preview.error ? lastGood.current : (preview.data ?? null)}
+              html={preview.error ? lastGood : (preview.data ?? null)}
               loading={preview.isFetching}
               error={preview.error ? errorMessage(preview.error) : null}
               empty="Write the format to see it here."
@@ -275,155 +275,5 @@ function TypeEditor({ type, canManage }: { type: FormatType; canManage: boolean 
       />
       <VersionsDrawer open={history} onClose={() => setHistory(false)} type={type} inUse={inUse.version} canManage={canManage} dirty={dirty} onOpen={openVersion} onRestored={load} />
     </>
-  );
-}
-
-function SaveDialog({
-  open,
-  onClose,
-  type,
-  draft,
-  base,
-  openedFrom,
-  onSaved
-}: {
-  open: boolean;
-  onClose: () => void;
-  type: FormatType;
-  draft: FormatDraft;
-  base: FormatVersion;
-  openedFrom: number | null;
-  onSaved: (saved: FormatVersion) => void;
-}) {
-  const toast = useToast();
-  const [note, setNote] = useState("");
-  const [name, setName] = useState(draft.name);
-  useEffect(() => {
-    if (!open) return;
-    setNote(openedFrom !== null ? `From version ${openedFrom}` : "");
-    setName(draft.name);
-  }, [open, openedFrom, draft.name]);
-
-  const save = useApiMutation(saveFormat, {
-    invalidate: [FORMATS_PATH],
-    onSuccess: res => {
-      toast.success(res.message);
-      onSaved(res.data);
-    }
-  });
-  const conflict = isApiError(save.error) && save.error.status === 409;
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={`Save version ${base.version + 1}`}
-      footerStatus={save.error && !conflict ? errorMessage(save.error) : null}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            icon={<Save />}
-            loading={save.isPending}
-            disabled={conflict || !name.trim()}
-            onClick={() => save.mutate({ type, ...draft, name: name.trim(), note: note.trim() || undefined, baseVersion: base.version })}
-          >
-            Save
-          </Button>
-        </>
-      }
-    >
-      <div className="stack">
-        {conflict && <Alert tone="warning" title="Someone saved this format meanwhile">{errorMessage(save.error)}. Copy your changes, then discard to load the newest version.</Alert>}
-        <TextInput label="Name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} hint={type === "REPORT_CARD" ? "Shown in the version history" : "Shown in the version history and on issued certificates' details"} />
-        <Textarea label="What changed" rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)} placeholder="For example: new principal's name, bigger logo" />
-        <p className="small muted">
-          {type === "REPORT_CARD"
-            ? "Report cards print with this version from now on. A published report card keeps the version that was in use when it was published."
-            : "New certificates use this version from now on. Certificates already issued keep the version they were issued with."}
-        </p>
-      </div>
-    </Dialog>
-  );
-}
-
-function VersionsDrawer({
-  open,
-  onClose,
-  type,
-  inUse,
-  canManage,
-  dirty,
-  onOpen,
-  onRestored
-}: {
-  open: boolean;
-  onClose: () => void;
-  type: FormatType;
-  inUse: number;
-  canManage: boolean;
-  dirty: boolean;
-  onOpen: (version: number) => void;
-  onRestored: (saved: FormatVersion) => void;
-}) {
-  const toast = useToast();
-  const confirm = useConfirm();
-  const versions = useFormatVersions(type, open);
-  const restore = useApiMutation(restoreFormat, {
-    invalidate: [FORMATS_PATH],
-    onSuccess: res => {
-      toast.success(res.message);
-      onRestored(res.data);
-    }
-  });
-
-  const ask = async (version: number) => {
-    const ok = await confirm({
-      title: `Restore version ${version}?`,
-      message: `It is saved again as version ${inUse + 1} and new ${type === "REPORT_CARD" ? "report cards" : "certificates"} use it.${dirty ? " Your unsaved changes are discarded." : ""}`,
-      confirmLabel: "Restore",
-      tone: "primary"
-    });
-    if (ok) restore.mutate({ type, version });
-  };
-
-  const openOld = async (version: number) => {
-    if (dirty && !(await confirm({ title: "Discard your changes?", message: `Version ${version} replaces what is in the editor.`, confirmLabel: "Open" }))) return;
-    onOpen(version);
-  };
-
-  return (
-    <Drawer open={open} onClose={onClose} title="Versions" subtitle={`${type === "REPORT_CARD" ? "Report card" : `${FORMAT_SHORT[type]} certificate`} format, newest first`}>
-      {versions.isLoading ? (
-        <Spinner />
-      ) : versions.error ? (
-        <Alert tone="danger">{errorMessage(versions.error)}</Alert>
-      ) : (
-        <ol className="cert-versions">
-          {(versions.data ?? []).map(v => (
-            <li key={v.id}>
-              <div className="row-between">
-                <strong>
-                  Version {v.version} {v.version === inUse && <Badge tone="success">In use</Badge>}
-                </strong>
-                <span className="small muted">{formatDateTime(v.createdAt)}</span>
-              </div>
-              <div className="small muted">{[v.note, v.createdByName && `by ${v.createdByName}`].filter(Boolean).join(" · ") || "No note"}</div>
-              <div className="row" style={{ gap: 6, marginTop: 6 }}>
-                <Button size="sm" onClick={() => openOld(v.version)}>
-                  Open in editor
-                </Button>
-                {canManage && v.version !== inUse && (
-                  <Button size="sm" icon={<RotateCcw />} loading={restore.isPending && restore.variables?.version === v.version} onClick={() => ask(v.version)}>
-                    Restore
-                  </Button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-    </Drawer>
   );
 }
