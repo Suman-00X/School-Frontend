@@ -1,18 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
-import { api, isApiError } from "@/common/api";
+import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Alert, Button, useToast } from "@/common/ui";
-
-type DeactivatedDetail = { reason?: string; userId?: string; role?: string };
-
-/* A 409 because the email belongs to a deactivated account (the API names it): its id, or null */
-export const deactivatedAccountOf = (error: unknown): string | null => {
-  if (!isApiError(error) || error.status !== 409) return null;
-  const detail = error.details.find(d => (d as DeactivatedDetail).reason === "DEACTIVATED_ACCOUNT") as DeactivatedDetail | undefined;
-  return detail?.userId ?? null;
-};
+import { deactivatedAccountOf } from "../utils/deactivatedAccount";
 
 /* Shown under a create form when the email is a deactivated account's: restore that account
    (same email, profile and history) instead of creating a second one */
