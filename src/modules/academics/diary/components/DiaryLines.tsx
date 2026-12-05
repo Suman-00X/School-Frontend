@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, ChevronLeft, ChevronRight, Laptop, Lock } from "lucide-react";
 import { Badge, Button, EmptyState, TextInput } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, fullName, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { DIARY_KIND_OF, dayLabel, type DiaryEntry, type DiaryHomework } from "../api/diary";
 import "./diary.css";
 
-const personName = (p: DiaryEntry["writer"]) => (p ? `${p.firstName} ${p.lastName}`.trim() : "A teacher");
+const personName = (p: DiaryEntry["writer"]) => (p ? fullName(p) : "A teacher");
 
 /* Classwork first, then homework, reminders and notes */
 const ORDER = { CLASSWORK: 0, HOMEWORK: 1, REMINDER: 2, NOTE: 3 } as const;

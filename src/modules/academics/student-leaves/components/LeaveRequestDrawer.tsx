@@ -2,7 +2,7 @@ import { useState } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
 import { Button, DescriptionList, Dialog, Drawer, StatusBadge, Textarea, useToast } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { formatDateTime, fullName } from "@/common/utils/format";
 import {
   ON_LEAVE_PATH,
   STUDENT_LEAVES_PATH,
@@ -15,7 +15,7 @@ import {
   type StudentLeave
 } from "../api/studentLeaves";
 
-const personName = (p: { firstName: string; lastName: string } | null) => (p ? `${p.firstName} ${p.lastName}`.trim() : "—");
+const personName = (p: { firstName: string; lastName: string } | null) => (p ? fullName(p) : "—");
 
 /* Approving changes absences already marked to excused, so the attendance pages refresh too */
 const INVALIDATE = [STUDENT_LEAVES_PATH, ON_LEAVE_PATH, "/academics/attendance"];

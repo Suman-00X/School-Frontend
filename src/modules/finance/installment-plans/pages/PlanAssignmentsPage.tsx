@@ -5,13 +5,13 @@ import { useAcademicYear } from "@/common/academic-year/AcademicYearProvider";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, PageHeader, PersonCell, Select, useConfirm, useToast } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, fullName } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { UserName } from "../../shared";
 import { ASSIGNMENTS_PATH, assignPlan, usePlanOptions, type PlanAssignment } from "../api/installmentPlans";
 import { AssignPlanDialog } from "../components/AssignPlanDialog";
 
-const nameOf = (a: PlanAssignment) => `${a.student.user.firstName} ${a.student.user.lastName}`.trim();
+const nameOf = (a: PlanAssignment) => fullName(a.student.user);
 
 export default function PlanAssignmentsPage() {
   const { can } = useAuth();

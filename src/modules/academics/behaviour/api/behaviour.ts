@@ -2,6 +2,7 @@ import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
+import { fullName } from "@/common/utils/format";
 
 /* GET /academics/behaviour-remarks (header's year) and the portal's /me/students/:id/behaviour-remarks */
 export type RemarkKind = "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
@@ -188,7 +189,7 @@ export const FOLLOW_UP_STATUS_OF = Object.fromEntries(FOLLOW_UP_STATUSES.map(s =
 /* Suggestions; the school may type its own */
 export const ACTION_TYPES = ["Parent call", "Parent meeting", "Counselling", "Detention", "Warning letter", "Suspension", "Other"].map(v => ({ value: v, label: v }));
 
-export const personName = (p: RemarkPerson | null | undefined) => (p ? `${p.firstName} ${p.lastName}`.trim() : "—");
+export const personName = (p: RemarkPerson | null | undefined) => (p ? fullName(p) : "—");
 
 export const useBehaviourSummary = (studentId: string | null) => useApiGet<BehaviourSummary>(studentId ? summaryPath(studentId) : null);
 

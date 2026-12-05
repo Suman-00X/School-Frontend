@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Option } from "@/common/ui";
+import { fullName } from "@/common/utils/format";
 import { fetchAll } from "../../shared/api/fetchAll";
 import { sectionTitle } from "../../shared/components/SectionSelect";
 import type { Section } from "../../classes/api/sections";
@@ -49,7 +50,7 @@ export const undoPromotion = (id: string) => api.delete<Schemas["PromotionUndone
 export const promoteSection = (body: BulkPromoteInput) =>
   api.post<BulkPromotionResult>(`${ENROLLMENTS_PATH}/promotions/bulk`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
-export const studentLabel = (e: Pick<Enrollment, "student">) => `${e.student.user.firstName} ${e.student.user.lastName}`.trim();
+export const studentLabel = (e: Pick<Enrollment, "student">) => fullName(e.student.user);
 
 export const ADMISSION_TYPES: { value: AdmissionType; label: string; description: string }[] = [
   { value: "NEW", label: "New", description: "Joined the school this year" },

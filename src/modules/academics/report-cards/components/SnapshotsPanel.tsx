@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Archive, FileDown, ShieldAlert } from "lucide-react";
 import { useApiGet, useApiList, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Drawer, EmptyState, Select, useToast, type Column } from "@/common/ui";
-import { formatDateTime, pct } from "@/common/utils/format";
+import { formatDateTime, fullName, pct } from "@/common/utils/format";
 import {
   downloadSnapshotPdf,
   SNAPSHOTS_PATH,
   sourcePaths,
-  studentFullName,
   type Publication,
   type ResultSheet,
   type Snapshot,
@@ -54,7 +53,7 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
       header: "Student",
       render: s => (
         <div>
-          <div className="nowrap">{studentFullName(s.student)}</div>
+          <div className="nowrap">{fullName(s.student)}</div>
           <div className="small muted nowrap">{[s.student.rollNumber, s.student.section.name].filter(Boolean).join(" · ")}</div>
         </div>
       )
@@ -107,7 +106,7 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
 
   const studentOptions = (sheet.data?.students ?? []).map(s => ({
     value: s.studentId,
-    label: studentFullName(s),
+    label: fullName(s),
     description: s.rollNumber ?? undefined
   }));
   const snap = opened.data;
@@ -155,7 +154,7 @@ export function SnapshotsPanel({ source, sectionId, versions }: { source: Source
         open={!!openId}
         onClose={() => setOpenId(null)}
         wide
-        title={snap ? studentFullName(snap.student) : "Published report card"}
+        title={snap ? fullName(snap.student) : "Published report card"}
         subtitle={snap ? `${snap.sourceName} · version ${snap.version} · published ${formatDateTime(snap.publishedAt)}` : undefined}
       >
         {snap?.integrity === "TAMPERED" ? (

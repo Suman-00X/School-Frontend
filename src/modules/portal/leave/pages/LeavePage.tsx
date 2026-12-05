@@ -4,7 +4,7 @@ import { errorMessage } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, Dialog, EmptyState, Page, PageHeader, StatusBadge, Tabs, Textarea, useToast, type Column } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, fullName } from "@/common/utils/format";
 import { ON_LEAVE_PATH, STUDENT_LEAVES_PATH, leaveDates, leaveDays, reasonLabel, type StudentLeave } from "@/modules/academics";
 import { usePortalStudent } from "../../shared/components/PortalLayout";
 import { PortalError } from "../../shared/components/PortalError";
@@ -20,15 +20,13 @@ const TABS = [
   { id: "CANCELLED", label: "Cancelled" }
 ];
 
-const personName = (p: { firstName: string; lastName: string } | null) => (p ? `${p.firstName} ${p.lastName}`.trim() : "");
-
 /* What the school said, or why it was withdrawn */
 const outcome = (r: StudentLeave) => {
   if (r.status === "PENDING") return <span className="muted">Waiting for the class teacher</span>;
   if (r.status === "CANCELLED") return <span className="muted">Cancelled on {formatDate(r.cancelledAt)}{r.cancelReason ? `: ${r.cancelReason}` : ""}</span>;
   return (
     <span>
-      {r.decider && <span className="muted">{personName(r.decider)}, {formatDate(r.decidedAt)}</span>}
+      {r.decider && <span className="muted">{fullName(r.decider)}, {formatDate(r.decidedAt)}</span>}
       {r.decisionNote && <span style={{ display: "block" }}>{r.decisionNote}</span>}
     </span>
   );

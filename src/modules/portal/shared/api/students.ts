@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
+import { fullName } from "@/common/utils/format";
 
 /* A year the child was enrolled in (any status): the years the portal's pages can show */
 export type PortalYear = {
@@ -50,7 +51,7 @@ export function useMyStudents() {
   });
 }
 
-export const studentFullName = (s: Pick<PortalStudent, "firstName" | "lastName">) => [s.firstName, s.lastName].filter(Boolean).join(" ");
+export const studentFullName = (s: Pick<PortalStudent, "firstName" | "lastName">) => fullName(s);
 
 /* "Class 6-A · roll 6A-001", or the notice for a child without a section this year */
 export const studentLine = (s: PortalStudent) =>

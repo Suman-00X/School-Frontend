@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Tone } from "@/common/ui";
+import { fullName } from "@/common/utils/format";
 
 /* The helpdesk (D-89): queries, requests, complaints, grievances and suggestions. Everyone raises
    tickets in a category; the category's handlers work them. Employees raise at /helpdesk/me,
@@ -131,7 +132,7 @@ export const uploadTo = (path: string, file: File, messageId?: string) => {
   return api.upload<TicketFile>(path, form);
 };
 
-export const personName = (p: Name | null | undefined) => (p ? `${p.firstName} ${p.lastName}`.trim() : "");
+export const personName = (p: Name | null | undefined) => fullName(p);
 export const studentLabel = (s: TicketStudent) => (s?.user ? `${personName(s.user)}${s.admissionNumber ? ` (${s.admissionNumber})` : ""}` : "");
 
 /* SLA disabled (D-89): hoursLabel() and the raise form's "first reply within…" hint are gone */

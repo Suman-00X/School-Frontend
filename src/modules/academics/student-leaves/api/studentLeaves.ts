@@ -1,6 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, fullName } from "@/common/utils/format";
 import type { ApiBody } from "@/common/api/contract";
 
 /* GET /academics/student-leaves (header's year) and the portal's /me/students/:id/leave-requests:
@@ -87,7 +87,7 @@ export const leaveDates = (l: Pick<StudentLeave, "fromDate" | "toDate" | "sessio
 /* "1 day", "½ day", "3 days" */
 export const leaveDays = (days: number) => (days === 0.5 ? "½ day" : `${days} day${days === 1 ? "" : "s"}`);
 
-export const studentName = (l: StudentLeave) => (l.student?.user ? `${l.student.user.firstName} ${l.student.user.lastName}`.trim() : "Student");
+export const studentName = (l: StudentLeave) => (l.student?.user ? fullName(l.student.user) : "Student");
 export const sectionName = (l: StudentLeave) => (l.section ? `${l.section.class?.className ?? ""}-${l.section.sectionName}` : "—");
 
 export const decideLeave = ({ id, decision, note }: ApiBody<"/academics/student-leaves/{requestId}/decision", "post"> & { id: string }) =>

@@ -3,11 +3,12 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useServerSearch } from "@/common/hooks";
 import type { Option } from "@/common/ui";
 import type { Schemas } from "@/common/api/contract";
+import { fullName } from "@/common/utils/format";
 
 /* The fields every module needs to name a student */
 export type StudentRef = Pick<Schemas["Student"], "id" | "userId" | "studentCode" | "admissionNumber" | "user">;
 
-export const studentName = (s: Pick<StudentRef, "user">) => `${s.user.firstName} ${s.user.lastName}`.trim();
+export const studentName = (s: Pick<StudentRef, "user">) => fullName(s.user);
 
 const STUDENTS_PATH = "/users/students";
 export const studentOption = (s: StudentRef): Option => ({ value: s.id, label: studentName(s), description: s.admissionNumber });

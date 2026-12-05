@@ -3,7 +3,8 @@ import { FileDown, History, Palette, UserRound } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, Select, SkeletonBlock, useToast } from "@/common/ui";
-import { downloadPdf, sourcePaths, studentFullName, type ResultSheet, type Source, type StudentCard } from "../api/reportCards";
+import { fullName } from "@/common/utils/format";
+import { downloadPdf, sourcePaths, type ResultSheet, type Source, type StudentCard } from "../api/reportCards";
 import { ReportCardView } from "./ReportCardView";
 
 /* AC-15 Student: one student's live report card for the source, with its PDF (printed from
@@ -33,7 +34,7 @@ export function StudentPanel({
 
   const options = (sheet.data?.students ?? []).map(s => ({
     value: s.studentId,
-    label: studentFullName(s),
+    label: fullName(s),
     description: [s.rollNumber, s.enrollmentStatus === "LEFT" ? "left" : null].filter(Boolean).join(" · ") || undefined
   }));
 
@@ -88,7 +89,7 @@ export function StudentPanel({
           report={report}
           title={
             <span>
-              {row ? studentFullName(row) : "Report card"}
+              {row ? fullName(row) : "Report card"}
               <span className="muted small" style={{ fontWeight: 400 }}>
                 {" "}
                 · {[card.data?.student.rollNumber, card.data?.student.section.name].filter(Boolean).join(" · ")} · live, as of now

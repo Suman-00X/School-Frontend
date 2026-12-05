@@ -2,7 +2,8 @@ import { useState } from "react";
 import { GitCompare } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Badge, Button, Card, DataTable, EmptyState, ErrorState, Select, StatTile, StatTiles, type Column } from "@/common/ui";
-import { RESULT_LABELS, sourcePaths, studentFullName, type ChangeStatus, type Comparison, type Publication, type Source } from "../api/reportCards";
+import { fullName } from "@/common/utils/format";
+import { RESULT_LABELS, sourcePaths, type ChangeStatus, type Comparison, type Publication, type Source } from "../api/reportCards";
 
 const STATUS_LABELS: Record<ChangeStatus, string> = {
   CHANGED: "Changed",
@@ -82,7 +83,7 @@ export function ChangesPanel({ source, sectionId, versions }: { source: Source; 
     });
 
   const columns: Column<Row>[] = [
-    { key: "name", header: "Student", render: s => <span className="nowrap">{studentFullName(s)}</span> },
+    { key: "name", header: "Student", render: s => <span className="nowrap">{fullName(s)}</span> },
     { key: "section", header: "Section", render: s => <span className="nowrap">{s.section}</span> },
     {
       key: "status",

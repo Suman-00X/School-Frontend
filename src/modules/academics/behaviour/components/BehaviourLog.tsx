@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CheckCheck, Clock, EyeOff, ListChecks } from "lucide-react";
 import type { ListMeta } from "@/common/api";
 import { Badge, EmptyState, Kpi, Pagination, SkeletonBlock, roleLabel } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, fullName } from "@/common/utils/format";
 import {
   FOLLOW_UP_STATUS_OF,
   KIND_OF,
@@ -15,7 +15,7 @@ import {
 } from "../api/behaviour";
 import "./behaviour.css";
 
-const personName = (p: RemarkPerson | null) => (p ? `${p.firstName} ${p.lastName}`.trim() : "Someone");
+const personName = (p: RemarkPerson | null) => (p ? fullName(p) : "Someone");
 
 /* The log book: one entry per remark, newest first, coloured by kind, with its severity and
    merit points. Shared by the student profile (staff: staff-only entries and open follow-ups

@@ -1,4 +1,5 @@
 import type { Schemas } from "@/common/api/contract";
+import { fullName } from "@/common/utils/format";
 
 /* Shapes embedded across the finance operations endpoints (invoices, payments, refunds, ledger) */
 
@@ -8,9 +9,9 @@ export type StudentBrief = Schemas["FinanceStudentBrief"];
 /* A staff member embedded as requester, approver, poster */
 export type ActorBrief = Schemas["FinanceActorBrief"];
 
-export const studentLabel = (s: StudentBrief | null | undefined) => (s ? `${s.user.firstName} ${s.user.lastName}`.trim() : "");
+export const studentLabel = (s: StudentBrief | null | undefined) => (s ? fullName(s.user) : "");
 
-export const actorName = (a: ActorBrief | null | undefined) => (a ? `${a.firstName} ${a.lastName}`.trim() : "");
+export const actorName = (a: ActorBrief | null | undefined) => fullName(a);
 
 /* The backend's enums (finance.constants.js) */
 export const INVOICE_STATUSES = ["ISSUED", "PARTIALLY_PAID", "PAID", "CANCELLED", "CARRIED_FORWARD"] as const;

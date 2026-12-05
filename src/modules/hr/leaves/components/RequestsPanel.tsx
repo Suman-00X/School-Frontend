@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { CalendarCheck2 } from "lucide-react";
 import { useApiList, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, PersonCell, RoleBadge, Select, StatusBadge, TextInput, type Column } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, fullName } from "@/common/utils/format";
 import { EmployeeSelect } from "../../shared/components/EmployeeSelect";
 import { dateSpan } from "../../shared/utils/format";
 import { LEAVE_REQUESTS_PATH, LEAVE_TYPES_PATH, type LeaveRequest, type LeaveType } from "../api/leaves";
@@ -27,7 +27,7 @@ const SORT_OPTIONS = [
   { value: "days", label: "Shortest leave first" }
 ];
 
-const nameOf = (r: LeaveRequest) => (r.user ? `${r.user.firstName} ${r.user.lastName}`.trim() : "—");
+const nameOf = (r: LeaveRequest) => (r.user ? fullName(r.user) : "—");
 
 /* HR-04 Requests tab: opens on pending requests, so it works as the approval queue */
 export function RequestsPanel() {

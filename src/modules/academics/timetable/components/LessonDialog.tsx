@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Dialog, Select, TextInput, useConfirm, useToast } from "@/common/ui";
-import { hhmm } from "@/common/utils/format";
+import { fullName, hhmm } from "@/common/utils/format";
 import { useTeacherOptions } from "../../classes/api/sections";
 import {
   createSlot,
@@ -23,7 +23,7 @@ type Values = { subjectId: string; teacherId: string; room: string; weekday: str
 
 export type LessonTarget = { day: GridDay; period: GridPeriod; slot: GridSlot | null };
 
-const teacherName = (t: { user: { firstName: string; lastName: string } } | null | undefined) => (t ? `${t.user.firstName} ${t.user.lastName}` : "");
+const teacherName = (t: { user: { firstName: string; lastName: string } } | null | undefined) => (t ? fullName(t.user) : "");
 
 /* AC-07 cell popover: place a lesson in an empty cell, or change / clear a placed one.
    The teacher defaults to the subject's assigned teacher; pick another only for an exception.

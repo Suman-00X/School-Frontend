@@ -1,8 +1,8 @@
 import { FileSpreadsheet } from "lucide-react";
 import { useApiGet } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, ErrorState, StatTile, StatTiles, type Column } from "@/common/ui";
-import { pct } from "@/common/utils/format";
-import { sourcePaths, studentFullName, type ResultSheet, type SheetStudent, type Source, type SubjectRef } from "../api/reportCards";
+import { fullName, pct } from "@/common/utils/format";
+import { sourcePaths, type ResultSheet, type SheetStudent, type Source, type SubjectRef } from "../api/reportCards";
 import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* AC-15 Class sheet: the section's live results under the policy that applies */
@@ -33,7 +33,7 @@ export function ClassSheet({ source, sectionId, onOpenStudent }: { source: Sourc
       header: "Student",
       render: s => (
         <span className="row nowrap" style={{ gap: 6 }}>
-          {studentFullName(s)}
+          {fullName(s)}
           {s.enrollmentStatus === "LEFT" && <Badge>Left</Badge>}
         </span>
       )

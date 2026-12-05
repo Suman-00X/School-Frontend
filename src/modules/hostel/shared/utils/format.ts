@@ -1,4 +1,5 @@
 import type { Tone } from "@/common/ui";
+import { fullName } from "@/common/utils/format";
 
 /* Labels and colours for the hostel module's enums */
 
@@ -50,7 +51,7 @@ export const RESOURCE_STATUS_LABELS: Record<ResourceStatus, string> = { AVAILABL
 export const resourceTypeLabel = (r: { resourceType: string; customType?: string | null }) =>
   r.resourceType === "CUSTOM" && r.customType ? r.customType : (RESOURCE_TYPE_LABELS[r.resourceType as ResourceType] ?? r.resourceType);
 
-export const studentName = (s: { user: { firstName: string; lastName: string } }) => `${s.user.firstName} ${s.user.lastName}`.trim();
+export const studentName = (s: { user: { firstName: string; lastName: string } }) => fullName(s.user);
 
 export const floorLabel = (floor: number | null | undefined) =>
   floor === null || floor === undefined ? "No floor" : floor === 0 ? "Ground floor" : floor < 0 ? `Basement ${-floor}` : `Floor ${floor}`;

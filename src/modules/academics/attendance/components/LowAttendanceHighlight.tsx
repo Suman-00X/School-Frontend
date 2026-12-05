@@ -4,16 +4,14 @@ import { ChevronRight, TrendingDown } from "lucide-react";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Badge, ButtonLink, Dialog } from "@/common/ui";
-import { formatDate, plural } from "@/common/utils/format";
-import { LOW_ATTENDANCE_PATH, recoverText, type LowAttendance, type LowAttendanceStudent } from "../api/attendance";
+import { formatDate, fullName, plural } from "@/common/utils/format";
+import { LOW_ATTENDANCE_PATH, recoverText, type LowAttendance } from "../api/attendance";
 import { ATTENDANCE_PAGES } from "../api/paths";
 import { Percent } from "./Percent";
 import { StudentAttendanceDrawer } from "./StudentAttendanceDrawer";
 import "./attendance.css";
 
 const ROLE_LABELS = { CLASS_TEACHER: "Class teacher", DEPUTY: "Deputy class teacher", SUBJECT: "Subject teacher" } as const;
-
-const nameOf = (s: Pick<LowAttendanceStudent, "firstName" | "lastName">) => [s.firstName, s.lastName].filter(Boolean).join(" ");
 
 /* Home, for teachers: students of their sections whose attendance for the year is under the
    school's threshold, highlighted; it goes away when nobody is. Opens the list by section. */
@@ -75,9 +73,9 @@ function LowAttendanceDialog({ data, onClose }: { data: LowAttendance; onClose: 
             <ul className="low-att-list">
               {entry.students.map(s => (
                 <li key={s.studentId}>
-                  <button type="button" onClick={() => setStudent({ studentId: s.studentId, name: nameOf(s), rollNumber: s.rollNumber })}>
+                  <button type="button" onClick={() => setStudent({ studentId: s.studentId, name: fullName(s), rollNumber: s.rollNumber })}>
                     <span className="low-att-roll small muted">{s.rollNumber ?? "—"}</span>
-                    <span className="low-att-name">{nameOf(s)}</span>
+                    <span className="low-att-name">{fullName(s)}</span>
                     <Percent value={s.percentage} bar />
                     <span className="small muted low-att-recover">
                       {recoverText(s.toRecover) ? `${recoverText(s.toRecover)} in a row to reach ${data.threshold}%` : ""}

@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
+import { fullName } from "@/common/utils/format";
 
 /* Who teaches a subject in a section, in one year (the header's year). No edit: remove and add again. */
 export type TeacherAssignment = {
@@ -35,7 +36,7 @@ export async function changeTeacher({ assignment, teacherId }: { assignment: Tea
   }
 }
 
-export const teacherName = (t: TeacherAssignment["teacher"]) => `${t.user.firstName} ${t.user.lastName}`.trim();
+export const teacherName = (t: TeacherAssignment["teacher"]) => fullName(t.user);
 
 /* Lessons a week from the teacher's timetable (GET /academics/timetable/teachers/:teacherId) */
 export type TeacherTimetableSummary = { teacherId: string; academicYearId: string; weeklyLessons: number };

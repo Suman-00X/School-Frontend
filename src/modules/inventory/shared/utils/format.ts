@@ -1,3 +1,4 @@
+import { fullName } from "@/common/utils/format";
 /* Inventory display helpers: units, quantities, movement types */
 
 export const UNITS = ["PCS", "BOX", "PACK", "KG", "G", "LITRE", "ML", "METRE", "SET", "REAM"] as const;
@@ -51,4 +52,4 @@ export const round2 = (n: number) => Math.round(n * 100) / 100;
 export const weightedAverage = (stock: number, average: number, q: number, cost: number) =>
   stock <= 0 ? round2(cost) : round2((stock * average + q * cost) / (stock + q));
 
-export const personName = (p: { firstName?: string; lastName?: string } | null | undefined) => (p ? `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() : "");
+export const personName = (p: { firstName?: string; lastName?: string } | null | undefined) => fullName(p);
