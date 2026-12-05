@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Ban, Download, ExternalLink } from "lucide-react";
 import { errorMessage } from "@/common/api";
@@ -33,11 +33,14 @@ export function CertificateDialog({ certificate, onClose }: { certificate: Certi
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  /* Another certificate opened: show it afresh (adjusted while rendering, not in an effect) */
+  const [seen, setSeen] = useState(certificate);
+  if (certificate !== seen) {
+    setSeen(certificate);
     setCurrent(certificate);
     setCancelling(false);
     setReason("");
-  }, [certificate]);
+  }
 
   const c = current;
   const doc = useQuery({

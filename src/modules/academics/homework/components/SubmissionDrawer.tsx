@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
@@ -41,11 +41,14 @@ export function SubmissionDrawer({
   const grade = useApiMutation(gradeSubmission, { invalidate: [HOMEWORK_PATH] });
   const s = student?.submission ?? null;
 
-  useEffect(() => {
+  /* Another submission, or this one graded: show its marks and feedback (adjusted while rendering) */
+  const [seen, setSeen] = useState<{ id?: string; marks?: number | null; feedback?: string | null } | null>(null);
+  if (!seen || seen.id !== s?.id || seen.marks !== s?.marksAwarded || seen.feedback !== s?.feedback) {
+    setSeen({ id: s?.id, marks: s?.marksAwarded, feedback: s?.feedback });
     setMarks(s?.marksAwarded === null || s?.marksAwarded === undefined ? "" : String(s.marksAwarded));
     setFeedback(s?.feedback ?? "");
     setErrors({});
-  }, [s?.id, s?.marksAwarded, s?.feedback]);
+  }
 
   if (!student) return null;
   const name = [student.firstName, student.lastName].filter(Boolean).join(" ") || "Student";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FlaskConical, Play } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
@@ -100,14 +100,19 @@ export function PreviewPanel({ source, sectionId, initialPolicyId }: { source: S
   const resolution = usePolicyResolution(mode === "adjust" && !sectionId && source.kind === "exam" ? source.id : undefined, undefined);
   const base = sheet.data?.policy ?? (resolution.data ? { ...resolution.data.policy, source: resolution.data.source } : null);
 
-  useEffect(() => {
+  /* Adjusted while rendering, not in effects: the rules in force arrive (or change), and another
+     exam or section clears the last preview */
+  const [seenBase, setSeenBase] = useState<{ id?: string | null; name?: string | null } | null>(null);
+  if (!seenBase || seenBase.id !== base?.id || seenBase.name !== base?.name) {
+    setSeenBase({ id: base?.id, name: base?.name });
     if (base && !adjust) setAdjust(adjustFrom(base));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base?.id, base?.name]);
-  useEffect(() => {
+  }
+  const [seenFor, setSeenFor] = useState({ sourceId: source.id, sectionId });
+  if (seenFor.sourceId !== source.id || seenFor.sectionId !== sectionId) {
+    setSeenFor({ sourceId: source.id, sectionId });
     setResult(null);
     setError(null);
-  }, [source.id, sectionId]);
+  }
 
   const set = <K extends keyof Adjust>(k: K, v: Adjust[K]) => setAdjust(a => (a ? { ...a, [k]: v } : a));
 

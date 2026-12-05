@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FileBadge } from "lucide-react";
 import { errorMessage } from "@/common/api";
@@ -29,13 +29,16 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [markLeft, setMarkLeft] = useState(true);
 
-  useEffect(() => {
+  /* Closing starts the next issue afresh (adjusted while rendering, not in an effect) */
+  const [seenOpen, setSeenOpen] = useState(open);
+  if (open !== seenOpen) {
+    setSeenOpen(open);
     if (!open) {
       setType("");
       setStudentId("");
       setInputs({});
     }
-  }, [open]);
+  }
 
   const info = types.data?.find(t => t.type === type);
   const draft = useQuery({
@@ -44,13 +47,15 @@ export function IssueCertificateDialog({ open, onClose, onIssued }: { open: bool
     queryFn: async () => (await getDraft(type as CertificateType, studentId)).data
   });
 
-  /* A new type or student starts from the server's values */
-  useEffect(() => {
+  /* A new type or student starts from the server's values (adjusted while rendering) */
+  const [seenDraft, setSeenDraft] = useState<typeof draft.data>(undefined);
+  if (draft.data !== seenDraft) {
+    setSeenDraft(draft.data);
     if (draft.data) {
       setInputs(draft.data.inputs);
       setMarkLeft(draft.data.enrollmentStatus === "ACTIVE");
     }
-  }, [draft.data]);
+  }
 
   const ready = !!draft.data && draft.data.type === type && draft.data.studentId === studentId;
   const missing = (info?.inputs ?? []).filter(i => i.required && !inputs[i.key]?.trim());
