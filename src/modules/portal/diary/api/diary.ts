@@ -1,5 +1,6 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
+import type { ApiBody } from "@/common/api/contract";
 import type { DiaryEntry, DiaryHomework, DiarySignature } from "@/modules/academics";
 import { studentPath } from "../../shared/api/students";
 
@@ -25,5 +26,5 @@ export const useFamilyDiaryDay = (studentId: string, date: string, academicYearI
 export const useFamilyDiaryDays = (studentId: string, from: string, to: string, academicYearId?: string) =>
   useApiGet<FamilyDiarySummary[]>(`${diaryPath(studentId)}/days`, { from, to }, { academicYearId });
 
-export const signDiary = ({ studentId, date, note }: { studentId: string; date: string; note?: string }) =>
+export const signDiary = ({ studentId, date, note }: ApiBody<"/me/students/{studentId}/diary/signature", "put"> & { studentId: string }) =>
   api.put<DiarySignature>(`${diaryPath(studentId)}/signature`, note ? { date, note } : { date });

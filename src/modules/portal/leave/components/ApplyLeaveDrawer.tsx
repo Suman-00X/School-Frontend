@@ -2,7 +2,7 @@ import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Field, RadioGroup, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { LEAVE_REASONS, ON_LEAVE_PATH, STUDENT_LEAVES_PATH, type StudentLeaveSession } from "@/modules/academics";
-import { applyLeave, leavePath } from "../api/leave";
+import { applyLeave, leavePath, type LeaveApplication } from "../api/leave";
 
 const LENGTHS: { value: "DAYS" | "HALF"; label: string; description: string }[] = [
   { value: "DAYS", label: "One or more days", description: "From the first day to the last" },
@@ -43,7 +43,7 @@ export function ApplyLeaveDrawer({ studentId, childName, open, onClose }: { stud
         fromDate: v.fromDate,
         toDate: half ? v.fromDate : v.toDate,
         session: half ? v.half : "FULL_DAY",
-        reasonCategory: v.reasonCategory,
+        reasonCategory: v.reasonCategory as LeaveApplication["reasonCategory"],
         reason: v.reason.trim()
       },
       {

@@ -1,4 +1,5 @@
 import { api } from "@/common/api";
+import type { ApiBody } from "@/common/api/contract";
 
 export type StaffAttendanceStatus = "PRESENT" | "ABSENT" | "HALF_DAY" | "LEAVE" | "ON_DUTY";
 
@@ -64,9 +65,9 @@ export const MY_LEAVE_PATH = "/hr/me/leave-requests";
 export const LEAVE_TYPES_PATH = "/hr/leave-types";
 export const MY_PAYSLIPS_PATH = "/hr/me/payslips";
 
-export type LeaveInput = { leaveTypeId: string; fromDate: string; toDate: string; halfDay: boolean; reason: string };
+export type LeaveInput = ApiBody<"/hr/leave-requests", "post">;
 export const applyLeave = (body: LeaveInput) => api.post<LeaveRequest>("/hr/leave-requests", body);
-export const cancelLeave = ({ id, reason }: { id: string; reason?: string }) => api.post<LeaveRequest>(`/hr/leave-requests/${id}/cancellation`, reason ? { reason } : {});
+export const cancelLeave = ({ id, reason }: ApiBody<"/hr/leave-requests/{requestId}/cancellation", "post"> & { id: string }) => api.post<LeaveRequest>(`/hr/leave-requests/${id}/cancellation`, reason ? { reason } : {});
 
 export const downloadPayslip = (id: string) => api.download(`${MY_PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");
 
