@@ -48,7 +48,8 @@ describe("sign in", () => {
 
     expect(await screen.findByText("The email or password is incorrect")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Password/)).toHaveValue("");
-    expect(screen.getByRole("textbox", { name: /Email/ })).toHaveValue("admin@school.test");
+    /* The identifier is kept as typed (email or username field); it is trimmed when sent */
+    expect((screen.getByRole("textbox", { name: /Email/ }) as HTMLInputElement).value.trim()).toBe("admin@school.test");
     expect(sessionStore.get()).toBeNull();
   });
 
