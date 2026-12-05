@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { MessageSquare, UserPlus } from "lucide-react";
-import { api } from "@/common/api";
+import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm } from "@/common/hooks";
 import { Button, Card, Field, FormActions, MultiSelect, Page, PageIntro, Select, Switch, TextInput, Textarea, useConfirm, useToast, type Option } from "@/common/ui";
@@ -23,13 +23,8 @@ const sendMessage = (body: { userIds: string[]; studentIds: string[]; includePar
 
 /* Every active student enrolled in a section (the roster), for "Add a whole section" */
 async function sectionStudentIds(sectionId: string) {
-  const ids: string[] = [];
-  for (let page = 1; page <= 20; page++) {
-    const res = await api.get<{ studentId: string; status: string }[]>("/academics/enrollments", { sectionId, page, limit: 100 });
-    for (const e of res.data) if (e.status === "ACTIVE") ids.push(e.studentId);
-    if (!res.meta || page >= res.meta.totalPages) break;
-  }
-  return ids;
+  const rows = await fetchAll<{ studentId: string; status: string }>("/academics/enrollments", { sectionId }, { maxPages: 20 });
+  return rows.filter(e => e.status === "ACTIVE").map(e => e.studentId);
 }
 
 /* CO-02 · Send message: a direct message to chosen students (and their parents) and staff.
