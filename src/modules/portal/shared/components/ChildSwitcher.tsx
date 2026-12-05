@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Avatar, Select, Skeleton } from "@/common/ui";
 import { studentFullName, studentLine, type PortalStudent } from "../api/students";
 
@@ -46,8 +46,8 @@ export function ChildSwitcher({ students, studentId, loading }: { students: Port
     );
 
   const only = students[0];
-  return (
-    <div className="portal-child">
+  const card = (
+    <>
       <Avatar name={only ? studentFullName(only) : ""} />
       <div className="portal-child-text">
         <div className="portal-child-name" title={only ? studentFullName(only) : undefined}>
@@ -55,6 +55,14 @@ export function ChildSwitcher({ students, studentId, loading }: { students: Port
         </div>
         <div className="small muted">{only ? studentLine(only) : ""}</div>
       </div>
-    </div>
+    </>
   );
+  /* The page is someone else's (a stale link): the only child's card takes you to their pages */
+  if (only && !current)
+    return (
+      <Link className="portal-child portal-child-link" to={`/me/students/${only.id}`}>
+        {card}
+      </Link>
+    );
+  return <div className="portal-child">{card}</div>;
 }

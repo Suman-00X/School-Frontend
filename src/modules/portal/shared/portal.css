@@ -22,6 +22,14 @@
   background: var(--surface);
   min-width: 0;
 }
+/* The only child's card on a page that is not theirs: opens their pages */
+.portal-child-link {
+  color: inherit;
+  text-decoration: none;
+}
+.portal-child-link:hover {
+  background: var(--surface-hover);
+}
 .portal-child-pick {
   flex-direction: column;
   align-items: stretch;
