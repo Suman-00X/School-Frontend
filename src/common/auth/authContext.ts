@@ -1,7 +1,14 @@
 import { createContext } from "react";
 import type { Account, AccessView, Session } from "@/common/api";
+import type { SchoolFormats } from "@/common/utils/format";
 
-export type Me = { role: string; account: Account; profile: Record<string, unknown> | null };
+/* formats: how the school writes dates, times and amounts (D-90) */
+export type Me = {
+  role: string;
+  account: Account;
+  profile: Record<string, unknown> | null;
+  formats?: SchoolFormats;
+};
 
 /* The body of POST /auth/login */
 export type LoginResult = {

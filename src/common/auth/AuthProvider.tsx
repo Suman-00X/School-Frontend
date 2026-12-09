@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, endSession, isApiError, onClientEvent, sessionStore, type AccessView, type Session } from "@/common/api";
+import { setSchoolFormats } from "@/common/utils/format";
 import { AuthContext, type AuthContextValue, type LoginResult, type Me, type Status } from "./authContext";
 
 const ACCESS_REFETCH_MS = 2 * 60_000;
@@ -36,7 +37,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return api.get<AccessView>("/administration/access/me/access").then(res => setAccess(res.data));
   }, []);
 
-  const loadMe = useCallback(() => api.get<Me>("/me").then(res => setMe(res.data)), []);
+  /* The profile carries the school's formats: every date, time and amount follows them */
+  const loadMe = useCallback(
+    () =>
+      api.get<Me>("/me").then(res => {
+        setSchoolFormats(res.data.formats);
+        setMe(res.data);
+      }),
+    []
+  );
 
   /* Load the profile and access; the status says "loading" meanwhile (boot sets it) */
   const load = useCallback(
