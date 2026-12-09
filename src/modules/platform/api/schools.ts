@@ -74,7 +74,14 @@ export type SchoolFilters = ApiQuery<"/platform/schools">;
 export type SchoolList = { rows: SchoolSummary[]; meta: ListMeta & { statusCounts: Record<SchoolStatus, number> } };
 
 /* The link goes to the administrator's own email and phone: the console only learns where */
-export type Invitation = { userId: string; expiresAt: string; sentTo: { email: boolean; sms: boolean }; sent: boolean };
+export type Invitation = {
+  userId: string;
+  expiresAt: string;
+  sentTo: { email: boolean; sms: boolean };
+  sent: boolean;
+  /* Why the email did not go: the platform's email set-up, or this address */
+  emailProblem?: "NOT_SET_UP" | "NOT_DELIVERED" | null;
+};
 
 export type ExportStatus = "QUEUED" | "RUNNING" | "READY" | "FAILED" | "EXPIRED";
 

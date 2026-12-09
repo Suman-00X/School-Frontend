@@ -29,7 +29,9 @@ export function InvitationPanel({ invitation, email }: { invitation: Invitation;
         </span>
       }
     >
-      Check the administrator's email address, then send a new link.
+      {invitation.emailProblem === "NOT_SET_UP"
+        ? "Email is not set up on the platform yet, so no email can go out. Send a new link once it is."
+        : "Check the administrator's email address, then send a new link."}
     </Alert>
   );
 }
