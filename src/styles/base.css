@@ -163,6 +163,11 @@ main:focus-visible,
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* The shell's stand-in page heading (PageHeading) goes the moment the page's own h1 is there,
+   so a page never has two h1s, not even for the frame before the shell notices */
+.shell:has(.content h1:not([data-shell-h1]), .header h1) [data-shell-h1] {
+  display: none;
+}
 /* "Skip to content": the first Tab stop, shown only while focused */
 .skip-link {
   position: fixed;

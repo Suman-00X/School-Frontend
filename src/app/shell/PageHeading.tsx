@@ -35,7 +35,8 @@ export function PageHeading({ fallback, mainRef }: { fallback: string; mainRef: 
           focused !== target &&
           (wantFocus.current
             ? focused === main || focused === document.body || focused === stand
-            : own && focused === stand)
+            : /* The stand-in had focus; CSS hides it as soon as the page's h1 is there (focus falls to the body) */
+              own && !!stand && (focused === stand || focused === document.body))
         ) {
           if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
           target.focus({ preventScroll: true });
