@@ -294,7 +294,8 @@ export function RaiseTicketDrawer({
                 }}
               />
               <span className="small muted">
-                The people handling it never see who raised it. You still follow and answer it here.
+                Your name is hidden from school staff, including the people handling it. You still follow and answer it
+                here.
               </span>
             </div>
           ) : (
