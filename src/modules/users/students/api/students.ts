@@ -24,6 +24,30 @@ export const STUDENT_LOGIN_OPTIONS: { value: StudentLoginMode; label: string; de
 export const studentLoginLabel = (mode: StudentLoginMode | undefined) =>
   STUDENT_LOGIN_OPTIONS.find(o => o.value === (mode ?? "CLASS"))!.label;
 
+/* Social category and religion are codes of fixed lists (the API's SOCIAL_CATEGORIES and
+   RELIGIONS, AUD-143; they follow UDISE+). A student saved before the lists may hold free text:
+   it is shown as it is, and the edit form offers it until a code is picked. */
+export const SOCIAL_CATEGORY_OPTIONS = [
+  { value: "GENERAL", label: "General" },
+  { value: "SC", label: "SC" },
+  { value: "ST", label: "ST" },
+  { value: "OBC", label: "OBC" }
+];
+export const RELIGION_OPTIONS = [
+  { value: "HINDU", label: "Hindu" },
+  { value: "MUSLIM", label: "Muslim" },
+  { value: "CHRISTIAN", label: "Christian" },
+  { value: "SIKH", label: "Sikh" },
+  { value: "BUDDHIST", label: "Buddhist" },
+  { value: "PARSI", label: "Parsi" },
+  { value: "JAIN", label: "Jain" },
+  { value: "OTHER", label: "Other" }
+];
+const labelIn = (options: { value: string; label: string }[], value: string | null | undefined) =>
+  value ? (options.find(o => o.value === value)?.label ?? value) : value;
+export const socialCategoryLabel = (value: string | null | undefined) => labelIn(SOCIAL_CATEGORY_OPTIONS, value);
+export const religionLabel = (value: string | null | undefined) => labelIn(RELIGION_OPTIONS, value);
+
 /* A student ↔ parent link */
 export type ParentLink = Schemas["StudentParentLink"];
 

@@ -1,5 +1,17 @@
-import { Field, RadioGroup, TextInput, Textarea } from "@/common/ui";
-import { STUDENT_LOGIN_OPTIONS, type StudentLoginMode, type StudentProfileValues } from "../api/students";
+import { Field, RadioGroup, Select, TextInput, Textarea, type Option } from "@/common/ui";
+import {
+  RELIGION_OPTIONS,
+  SOCIAL_CATEGORY_OPTIONS,
+  STUDENT_LOGIN_OPTIONS,
+  type StudentLoginMode,
+  type StudentProfileValues
+} from "../api/students";
+
+/* A value saved before the coded lists (AUD-143) stays on offer, marked, until a code is picked */
+const withOld = (options: Option[], value: string): Option[] =>
+  !value || options.some(o => o.value === value)
+    ? options
+    : [...options, { value, label: value, description: "Old entry: pick one from the list" }];
 
 type Bind = {
   values: StudentProfileValues;
@@ -43,8 +55,18 @@ export function StudentProfileFields({
       {sensitive && (
         <>
           <TextInput label="Blood group" maxLength={10} placeholder="e.g. O+" {...f("bloodGroup")} />
-          <TextInput label="Category" maxLength={50} placeholder="e.g. General" {...f("category")} />
-          <TextInput label="Religion" maxLength={50} {...f("religion")} />
+          <Select
+            label="Category"
+            placeholder="Not given"
+            options={withOld(SOCIAL_CATEGORY_OPTIONS, form.values.category)}
+            {...f("category")}
+          />
+          <Select
+            label="Religion"
+            placeholder="Not given"
+            options={withOld(RELIGION_OPTIONS, form.values.religion)}
+            {...f("religion")}
+          />
           <TextInput label="Mother tongue" maxLength={50} {...f("motherTongue")} />
           <TextInput
             label="PEN (UDISE+)"

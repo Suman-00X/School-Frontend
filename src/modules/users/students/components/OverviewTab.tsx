@@ -5,7 +5,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, Skeleton, StatusBadge } from "@/common/ui";
 import { enumLabel, formatDate, formatDateTime } from "@/common/utils/format";
-import { studentLoginLabel, type Student } from "../api/students";
+import { religionLabel, socialCategoryLabel, studentLoginLabel, type Student } from "../api/students";
 import { passwordSetText } from "@/modules/users/shared";
 import { useReportCards } from "../api/records";
 
@@ -31,8 +31,8 @@ export function OverviewTab({ student: s }: { student: Student }) {
             ...(sensitive
               ? [
                   { label: "Blood group", value: s.bloodGroup },
-                  { label: "Category", value: s.category },
-                  { label: "Religion", value: s.religion },
+                  { label: "Category", value: socialCategoryLabel(s.category) },
+                  { label: "Religion", value: religionLabel(s.religion) },
                   { label: "Mother tongue", value: s.motherTongue },
                   { label: "PEN (UDISE+)", value: s.pen && <span className="mono">{s.pen}</span> },
                   { label: "APAAR id", value: s.apaarId && <span className="mono">{s.apaarId}</span> },

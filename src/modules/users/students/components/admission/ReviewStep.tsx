@@ -3,7 +3,7 @@ import type { AcademicYear } from "@/common/api";
 import { Badge, Button, Card, DescriptionList, EmptyState } from "@/common/ui";
 import { enumLabel, formatDate, fullName } from "@/common/utils/format";
 import type { PersonValues } from "@/modules/users/shared";
-import type { StudentProfileValues } from "../../api/students";
+import { religionLabel, socialCategoryLabel, type StudentProfileValues } from "../../api/students";
 import { sectionLabel, useClasses, useSections } from "../../api/placement";
 import { cardName, type EnrollmentValues, type ParentCard } from "./state";
 
@@ -48,8 +48,8 @@ export function ReviewStep({
             { label: "Admission number", value: <span className="muted">Generated on admission</span> },
             { label: "Admission date", value: formatDate(profile.admissionDate) },
             { label: "Blood group", value: profile.bloodGroup },
-            { label: "Category", value: profile.category },
-            { label: "Religion", value: profile.religion },
+            { label: "Category", value: socialCategoryLabel(profile.category) },
+            { label: "Religion", value: religionLabel(profile.religion) },
             { label: "Mother tongue", value: profile.motherTongue, hidden: !profile.motherTongue },
             { label: "PEN (UDISE+)", value: profile.pen, hidden: !profile.pen },
             { label: "APAAR id", value: profile.apaarId, hidden: !profile.apaarId },
