@@ -5,7 +5,7 @@ import { useApiGet, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, PersonCell, TextInput, type Column } from "@/common/ui";
 import { todayIso } from "@/common/utils/format";
 import { EmployeeSelect } from "../../shared/components/EmployeeSelect";
-import { firstOfMonth } from "../../shared/utils/format";
+import { employeeLine, firstOfMonth } from "../../shared/utils/format";
 import { STAFF_ATTENDANCE_PATH, type Summary, type SummaryRow } from "../api/staffAttendance";
 import "../../shared/hr.css";
 
@@ -84,7 +84,7 @@ export function SummaryPanel() {
     {
       key: "name",
       header: "Employee",
-      render: e => <PersonCell name={e.name} sub={[e.employeeCode, e.designation].filter(Boolean).join(" · ")} />
+      render: e => <PersonCell name={e.name} sub={employeeLine(e.employeeCode, e.designation)} />
     },
     { key: "present", header: "Present", align: "right", render: e => n(e.counts.PRESENT) },
     { key: "duty", header: "On duty", align: "right", render: e => n(e.counts.ON_DUTY) },

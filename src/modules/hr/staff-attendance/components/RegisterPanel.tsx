@@ -32,6 +32,7 @@ import {
   ATTENDANCE_SHORT,
   ATTENDANCE_STATUSES,
   CLOSURE_LABELS,
+  employeeLine,
   TIMED_STATUSES,
   type AttendanceStatus
 } from "../../shared/utils/format";
@@ -255,7 +256,7 @@ export function RegisterPanel() {
         {r.leaveRequestId && <Badge tone="info">From leave</Badge>}
       </span>
     ),
-    sub: [r.employeeCode, r.designation, r.department].filter(Boolean).join(" · "),
+    sub: employeeLine(r.employeeCode, r.designation, r.department),
     error: rowErrors[r.userId]
   }));
 

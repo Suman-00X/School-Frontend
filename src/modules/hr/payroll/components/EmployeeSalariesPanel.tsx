@@ -19,6 +19,7 @@ import { monthOf } from "@/common/utils/dates";
 import { useMoney } from "@/common/hooks";
 import { matchesSearch } from "@/modules/users/shared";
 import { useHrEmployees } from "../../shared/api/employees";
+import { employeeLine } from "../../shared/utils/format";
 import { revisionTotals, useAllSalaries, type SalaryRevision } from "../api/payroll";
 import { RevisionFormDrawer } from "./RevisionFormDrawer";
 import { SalaryDrawer } from "./SalaryDrawer";
@@ -48,7 +49,9 @@ export function EmployeeSalariesPanel() {
   const money = useMoney({ missingAsZero: true });
   const canManage = can("hr.employeeSalaries.manage");
   const salaries = useAllSalaries();
-  const { employees, complete } = useHrEmployees();
+  const { employees, complete, isLoading: employeesLoading } = useHrEmployees();
+  /* Codes come from the employee directory: without it nobody's code is known */
+  const knowsCodes = complete && !employeesLoading;
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [show, setShow] = useState("");
@@ -155,7 +158,7 @@ export function EmployeeSalariesPanel() {
     {
       key: "name",
       header: "Employee",
-      render: r => <PersonCell name={r.name} sub={r.code ?? undefined} extra={<RoleBadge role={r.role} />} />
+      render: r => <PersonCell name={r.name} sub={knowsCodes ? employeeLine(r.code) : (r.code ?? undefined)} extra={<RoleBadge role={r.role} />} />
     },
     {
       key: "from",

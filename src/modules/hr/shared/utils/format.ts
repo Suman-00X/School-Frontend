@@ -13,6 +13,12 @@ export const monthRange = (from: string, to: string) => {
 /* 1 -> "1 day", 2.5 -> "2.5 days" */
 export const dayCount = (days: number | null | undefined) => plural(Number(days ?? 0), "day");
 
+/* An employee's line under their name: "EMP26-0004 · Librarian". U32: an account with no teacher
+   or staff profile (the school's first administrator) has no employee code, so it says so
+   instead of showing nothing. */
+export const employeeLine = (code: string | null | undefined, ...rest: (string | null | undefined)[]) =>
+  [code || "No employee code", ...rest].filter(Boolean).join(" · ");
+
 export const firstOfMonth = (date: string) => `${date.slice(0, 7)}-01`;
 
 export const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "HALF_DAY", "LEAVE", "ON_DUTY"] as const;
