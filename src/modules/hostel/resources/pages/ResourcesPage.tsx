@@ -94,13 +94,19 @@ export default function ResourcesPage() {
       header: "Room",
       render: r => (r.room ? r.room.roomNumber : <span className="muted">Hostel-wide</span>)
     },
-    { key: "capacity", header: "Capacity", align: "right", render: r => r.capacity },
+    {
+      key: "capacity",
+      header: "Capacity",
+      align: "right",
+      render: r => r.capacity ?? <span className="muted">No cap</span>
+    },
     { key: "inUse", header: "In use today", align: "right", render: r => r.inUse },
     {
       key: "available",
       header: "Free",
       align: "right",
-      render: r => (r.available ? r.available : <span className="muted">0</span>)
+      render: r =>
+        r.available === null ? <span className="muted">—</span> : r.available || <span className="muted">0</span>
     },
     {
       key: "fee",

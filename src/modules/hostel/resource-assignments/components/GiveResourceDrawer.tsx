@@ -115,12 +115,12 @@ export function GiveResourceDrawer({
         .map(r => ({
           value: r.id,
           label: r.name,
-          /* Full on the first day held: the server would refuse it (U23) */
-          disabled: !r.available,
+          /* Full on the first day held: the server would refuse it (U23); no cap is never full (U34) */
+          disabled: r.available === 0,
           description: [
             resourceTypeLabel(r),
             r.room ? `Room ${r.room.roomNumber}` : bed ? "Hostel-wide" : `${r.hostel.code}, hostel-wide`,
-            r.available ? `${r.available} of ${r.capacity} free ${onDay}` : `Full ${onDay}`
+            r.available === null ? "No cap" : r.available ? `${r.available} of ${r.capacity} free ${onDay}` : `Full ${onDay}`
           ].join(" · ")
         })),
     [resources.rows, bed, onDay]

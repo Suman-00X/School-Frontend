@@ -64,6 +64,8 @@ export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
 /* Plans are hostel-wide; room items default to one holder */
 export const PLAN_TYPES: ResourceType[] = ["MESS_PLAN", "LAUNDRY_PLAN"];
 export const ROOM_ITEM_TYPES: ResourceType[] = ["LOCKER", "CUPBOARD", "STUDY_TABLE"];
+/* Types that may have no cap (capacity null, U34) */
+export const UNCAPPED_TYPES: ResourceType[] = [...PLAN_TYPES, "CUSTOM"];
 
 export const RESOURCE_STATUSES = ["AVAILABLE", "OUT_OF_SERVICE"] as const;
 export type ResourceStatus = (typeof RESOURCE_STATUSES)[number];

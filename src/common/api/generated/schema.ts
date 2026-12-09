@@ -15218,7 +15218,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            capacity?: number;
+            capacity?: number | null;
             monthlyFee?: number;
             status?: "AVAILABLE" | "OUT_OF_SERVICE";
             customType?: string;
@@ -15300,7 +15300,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            capacity?: number;
+            capacity?: number | null;
             monthlyFee?: number;
             status?: "AVAILABLE" | "OUT_OF_SERVICE";
             customType?: string;
@@ -23802,7 +23802,7 @@ export interface components {
       resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
       customType: string | null;
       name: string;
-      capacity: number;
+      capacity: number | null;
       monthlyFee: number;
       status: "AVAILABLE" | "OUT_OF_SERVICE";
       description: string | null;
@@ -23816,7 +23816,7 @@ export interface components {
         roomNumber: string;
       } | null;
       inUse: number;
-      available: number;
+      available: number | null;
     };
     HostelResourceAssignment: {
       id: string;
@@ -23845,7 +23845,7 @@ export interface components {
         name: string;
         resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
         customType: string | null;
-        capacity: number;
+        capacity: number | null;
         monthlyFee: number;
         room: ({
           id: string;
