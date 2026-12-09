@@ -145,6 +145,28 @@ export default function ResultsPage() {
           />
         </Card>
       );
+    /* A link to a section the teacher isn't class teacher of (U27): keep the pickers, say why */
+    if (teaching.teacher && !teaching.isLoading && sectionId && !teaching.isClassTeacher(sectionId))
+      return (
+        <Card>
+          <EmptyState
+            icon={<Users />}
+            title={`You aren't the class teacher of ${
+              sectionsById.get(sectionId) ? sectionTitle(sectionsById.get(sectionId)!) : "this section"
+            }`}
+            message={
+              sectionOptions.length
+                ? "Report cards are for class teachers. Pick one of your sections."
+                : "Report cards are for class teachers."
+            }
+            actions={
+              <Button size="sm" onClick={() => setQuery({ sectionId: "", studentId: "" })}>
+                Clear the section
+              </Button>
+            }
+          />
+        </Card>
+      );
     /* The files need no exam; with one picked, the UDISE+ file can carry its result */
     if (tab === "government")
       return (
