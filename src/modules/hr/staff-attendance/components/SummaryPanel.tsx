@@ -3,16 +3,12 @@ import { Download, Users } from "lucide-react";
 import { saveBlob } from "@/common/api";
 import { useApiGet, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, PersonCell, TextInput, type Column } from "@/common/ui";
+import { toCsv } from "@/common/utils/csv";
 import { todayIso } from "@/common/utils/format";
 import { EmployeeSelect } from "../../shared/components/EmployeeSelect";
 import { employeeLine, firstOfMonth } from "../../shared/utils/format";
 import { STAFF_ATTENDANCE_PATH, type Summary, type SummaryRow } from "../api/staffAttendance";
 import "../../shared/hr.css";
-
-const csvCell = (v: string | number | null | undefined) => {
-  const s = v === null || v === undefined ? "" : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 /* HR-03 Summary: per-employee totals over a range (default: this month up to today) */
 export function SummaryPanel() {
@@ -55,26 +51,22 @@ export function SummaryPanel() {
       "Days present",
       "Working days"
     ];
-    const lines = data.employees.map(e =>
-      [
-        e.name,
-        e.employeeCode,
-        e.designation,
-        e.department,
-        e.counts.PRESENT,
-        e.counts.ON_DUTY,
-        e.counts.HALF_DAY,
-        e.counts.LEAVE,
-        e.counts.ABSENT,
-        e.marked,
-        e.daysPresent,
-        data.workingDays
-      ]
-        .map(csvCell)
-        .join(",")
-    );
+    const rows = data.employees.map(e => [
+      e.name,
+      e.employeeCode,
+      e.designation,
+      e.department,
+      e.counts.PRESENT,
+      e.counts.ON_DUTY,
+      e.counts.HALF_DAY,
+      e.counts.LEAVE,
+      e.counts.ABSENT,
+      e.marked,
+      e.daysPresent,
+      data.workingDays
+    ]);
     saveBlob(
-      new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv" }),
+      new Blob([toCsv([head, ...rows])], { type: "text/csv;charset=utf-8" }),
       `staff-attendance-${data.from}-to-${data.to}.csv`
     );
   };

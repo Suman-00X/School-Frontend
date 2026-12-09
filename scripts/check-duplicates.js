@@ -15,6 +15,9 @@ const HOMES = {
   hhmm: "common/utils/format.ts",
   monthLabel: "common/utils/format.ts",
   addDays: "common/utils/dates.ts",
+  /* CSV built in the browser neutralises spreadsheet formulas (AUD-126) */
+  csvCell: "common/utils/csv.ts",
+  toCsv: "common/utils/csv.ts",
   PageIntro: "common/ui/PageIntro.tsx",
   useMoney: "common/hooks/useMoney.ts"
 };

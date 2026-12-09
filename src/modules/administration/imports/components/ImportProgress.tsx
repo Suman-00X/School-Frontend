@@ -15,7 +15,8 @@ import {
   useConfirm,
   useToast
 } from "@/common/ui";
-import { formatDate, formatDateTime, formatMoney } from "@/common/utils/format";
+import { toCsv } from "@/common/utils/csv";
+import { formatDate, formatDateTime, formatMoney, plural } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";
 import { useSendInvitations, type ImportType, type ImportView, type RowError } from "../api/imports";
 
@@ -48,15 +49,10 @@ export function ImportingStep({ job }: { job: ImportView }) {
 
 const PAGE = 50;
 
-const csvCell = (v: string | number) => {
-  const s = String(v);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
 function downloadErrors(job: ImportView) {
-  const lines = ["row,message", ...job.rowErrors.map(e => `${csvCell(e.row)},${csvCell(e.message)}`)];
+  const rows = [["row", "message"], ...job.rowErrors.map(e => [e.row, e.message])];
   const base = job.fileName.replace(/\.csv$/i, "");
-  saveBlob(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }), `${base}-errors.csv`);
+  saveBlob(new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" }), `${base}-errors.csv`);
 }
 
 /* What the imported rows became, by kind */
