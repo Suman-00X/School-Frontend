@@ -1,6 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
+import type { NumberGrouping, TimeFormat } from "@/common/utils/format";
 
 /* GET /administration/settings */
 export type SchoolSettings = {
@@ -14,6 +15,9 @@ export type SchoolSettings = {
   timezone: string;
   currency: string;
   country: string;
+  /* How times and amounts read across the app (D-90) */
+  timeFormat: TimeFormat;
+  numberGrouping: NumberGrouping;
   updatedAt: string;
   /* Signed link, valid for an hour */
   logoUrl: string | null;

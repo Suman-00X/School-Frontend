@@ -7,18 +7,20 @@ import {
   Card,
   ErrorState,
   FormActions,
+  Field,
   Page,
   PageIntro,
+  RadioGroup,
   Select,
   TextInput,
   Textarea,
   useToast,
   useUnsavedGuard
 } from "@/common/ui";
-import { relativeTime } from "@/common/utils/format";
+import { relativeTime, setSchoolFormats, type NumberGrouping, type TimeFormat } from "@/common/utils/format";
 import { useSettings, useUpdateSettings, type SchoolSettings, type SettingsChanges } from "../api/settings";
 import { LogoCard } from "../components/LogoCard";
-import { countryOptions, currencyOptions, timeZoneOptions } from "../utils/regions";
+import { TIME_FORMATS, countryOptions, currencyOptions, groupingOptions, timeZoneOptions } from "../utils/regions";
 import "../settings.css";
 
 type Values = {
@@ -30,6 +32,8 @@ type Values = {
   timezone: string;
   currency: string;
   country: string;
+  timeFormat: TimeFormat | "";
+  numberGrouping: NumberGrouping | "";
 };
 
 const toValues = (s: SchoolSettings): Values => ({
@@ -40,7 +44,9 @@ const toValues = (s: SchoolSettings): Values => ({
   description: s.description ?? "",
   timezone: s.timezone ?? "",
   currency: s.currency ?? "",
-  country: s.country ?? ""
+  country: s.country ?? "",
+  timeFormat: s.timeFormat ?? "",
+  numberGrouping: s.numberGrouping ?? ""
 });
 
 /* Shown (disabled, empty) until the settings arrive: the same form, so nothing moves when they do */
@@ -55,6 +61,8 @@ const LOADING: SchoolSettings = {
   timezone: "",
   currency: "",
   country: "",
+  timeFormat: "12_HOUR",
+  numberGrouping: "INDIAN",
   updatedAt: "",
   logoUrl: null
 };
@@ -105,6 +113,7 @@ function SettingsForm({
   loading: boolean;
 }) {
   const toast = useToast();
+  const { reloadMe } = useAuth();
   const update = useUpdateSettings();
   const original = useMemo(() => toValues(settings), [settings]);
   const form = useForm<Values>(original);
@@ -141,12 +150,18 @@ function SettingsForm({
     /* changedFields turns a cleared field into null; the API wants "" for the free-text ones */
     const body = Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v ?? ""])) as SettingsChanges;
     update.mutate(body, {
-      onSuccess: res => toast.success(res.message),
+      onSuccess: res => {
+        /* Dates, times and amounts everywhere follow the new settings at once */
+        setSchoolFormats(res.data);
+        void reloadMe().catch(() => undefined);
+        toast.success(res.message);
+      },
       onError: err => form.setServerErrors(err)
     });
   };
 
-  const field = (key: keyof Values) => ({ ...form.text(key), disabled: !canEdit || loading || update.isPending });
+  const disabled = !canEdit || loading || update.isPending;
+  const field = (key: keyof Values) => ({ ...form.text(key), disabled });
 
   return (
     <form className="stack" onSubmit={submit} noValidate>
@@ -166,7 +181,7 @@ function SettingsForm({
           <Textarea label="Description" rows={3} maxLength={1000} fieldClassName="span-2" {...field("description")} />
         </div>
       </Card>
-      <Card title="Region" subtitle="Dates and money across the app follow these">
+      <Card title="Region" subtitle="Dates, times and money across the app follow these">
         <div className="form-grid">
           <Select
             label="Time zone"
@@ -177,7 +192,26 @@ function SettingsForm({
           />
           <Select label="Currency" options={currencyOptions(values.currency)} {...field("currency")} />
           <Select label="Country" options={countryOptions(values.country)} {...field("country")} />
+          <Field label="Time format" error={form.errors.timeFormat}>
+            <RadioGroup
+              aria-label="Time format"
+              options={TIME_FORMATS}
+              value={values.timeFormat}
+              onChange={v => form.set("timeFormat", v)}
+              disabled={disabled}
+            />
+          </Field>
+          <Field label="Number grouping" error={form.errors.numberGrouping}>
+            <RadioGroup
+              aria-label="Number grouping"
+              options={groupingOptions(values.currency)}
+              value={values.numberGrouping}
+              onChange={v => form.set("numberGrouping", v)}
+              disabled={disabled}
+            />
+          </Field>
         </div>
+        <p className="small muted">Dates always read day first, as 9 Dec 2026, in the school's time zone.</p>
       </Card>
       {canEdit && (
         <FormActions error={form.formError}>

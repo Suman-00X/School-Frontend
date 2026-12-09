@@ -1,3 +1,4 @@
+import { formatNumber, type NumberGrouping, type TimeFormat } from "@/common/utils/format";
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, CircleAlert } from "lucide-react";
@@ -7,16 +8,25 @@ import {
   ButtonLink,
   Card,
   ErrorState,
+  Field,
   FormActions,
   Page,
   PageHeader,
+  RadioGroup,
   Select,
   SkeletonBlock,
   TextInput,
   Textarea,
   useToast
 } from "@/common/ui";
-import { countryOptions, currencyOptions, timeZoneOptions } from "@/modules/administration";
+import {
+  TIME_FORMATS,
+  countryOptions,
+  currencyOptions,
+  defaultFormats,
+  groupingOptions,
+  timeZoneOptions
+} from "@/modules/administration";
 import {
   checkCode,
   useModuleCatalogue,
@@ -40,6 +50,9 @@ type Values = {
   timezone: string;
   currency: string;
   country: string;
+  /* "" until chosen: then the country's usual ones */
+  timeFormat: TimeFormat | "";
+  numberGrouping: NumberGrouping | "";
   /* Its first administrator */
   firstName: string;
   middleName: string;
@@ -59,6 +72,8 @@ const INITIAL: Values = {
   timezone: "Asia/Kolkata",
   currency: "INR",
   country: "IN",
+  timeFormat: "",
+  numberGrouping: "",
   firstName: "",
   middleName: "",
   lastName: "",
@@ -93,7 +108,9 @@ const FIELD_MAP: Record<string, string> = Object.fromEntries([
     "description",
     "timezone",
     "currency",
-    "country"
+    "country",
+    "timeFormat",
+    "numberGrouping"
   ].map(k => [`school.${k}`, k]),
   ...["firstName", "middleName", "lastName", "email", "phone"].map(k => [`admin.${k}`, k])
 ]);
@@ -168,7 +185,9 @@ export default function OnboardSchoolPage() {
           contactPhone: v.contactPhone,
           timezone: v.timezone,
           currency: v.currency,
-          country: v.country
+          country: v.country,
+          ...(v.timeFormat ? { timeFormat: v.timeFormat } : {}),
+          ...(v.numberGrouping ? { numberGrouping: v.numberGrouping } : {})
         },
         admin: {
           ...compact({ middleName: v.middleName, phone: v.phone }),
@@ -190,6 +209,7 @@ export default function OnboardSchoolPage() {
   };
 
   const busy = onboard.isPending;
+  const usual = defaultFormats(values.country);
   const field = (key: keyof Values) => ({ ...form.text(key), disabled: busy });
 
   return (
@@ -276,6 +296,24 @@ export default function OnboardSchoolPage() {
               <Select label="Time zone" required options={timeZoneOptions(values.timezone)} {...field("timezone")} />
               <Select label="Currency" required options={currencyOptions(values.currency)} {...field("currency")} />
               <Select label="Country" required options={countryOptions(values.country)} {...field("country")} />
+              <Field label="Time format" error={form.errors.timeFormat}>
+                <RadioGroup
+                  aria-label="Time format"
+                  options={TIME_FORMATS}
+                  value={values.timeFormat || usual.timeFormat}
+                  onChange={v => form.set("timeFormat", v)}
+                  disabled={busy}
+                />
+              </Field>
+              <Field label="Number grouping" error={form.errors.numberGrouping} className="span-2">
+                <RadioGroup
+                  aria-label="Number grouping"
+                  options={groupingOptions(values.currency)}
+                  value={values.numberGrouping || usual.numberGrouping}
+                  onChange={v => form.set("numberGrouping", v)}
+                  disabled={busy}
+                />
+              </Field>
             </div>
           </Card>
           <Card title="Administrator" subtitle="The first account of the school. They add everyone else.">
@@ -391,7 +429,7 @@ function Onboarded({
         </Card>
         <Card title="Plan">
           <p className="muted">
-            {school.studentCount?.toLocaleString()} students ·{" "}
+            {formatNumber(school.studentCount)} students ·{" "}
             {addOns.length ? addOns.map(m => m.label).join(", ") : "No add-on modules"}, plus the core modules.
           </p>
         </Card>

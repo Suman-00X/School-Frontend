@@ -1,4 +1,5 @@
 import type { Option } from "@/common/ui";
+import { formatMoney, type NumberGrouping, type TimeFormat } from "@/common/utils/format";
 
 /* Choices for the Region card. The current value is always kept, even when it is not listed. */
 
@@ -147,3 +148,29 @@ export function timeZoneOptions(current?: string | null): Option[] {
     });
   return current && !timeZones().includes(current) ? [{ value: current, label: current }, ...zoneChoices] : zoneChoices;
 }
+
+/* The school's time format and number grouping */
+export const TIME_FORMATS: { value: TimeFormat; label: string; description: string }[] = [
+  { value: "12_HOUR", label: "12-hour", description: "2:30 PM" },
+  { value: "24_HOUR", label: "24-hour", description: "14:30" }
+];
+
+/* Shown in the school's currency as it is being chosen */
+export const groupingOptions = (currency: string): { value: NumberGrouping; label: string; description: string }[] => [
+  { value: "INDIAN", label: "Indian", description: example(currency, "en-IN") },
+  { value: "INTERNATIONAL", label: "International", description: example(currency, "en-US") }
+];
+const example = (currency: string, locale: string) => {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency: currency || "INR" }).format(174840.64);
+  } catch {
+    return formatMoney(174840.64);
+  }
+};
+
+/* What a new school in the country starts with (the API applies the same rule) */
+const TWELVE_HOUR = ["IN", "US", "CA", "AU", "NZ", "PH", "PK", "BD", "NP", "LK", "EG", "SA", "AE", "MY"];
+export const defaultFormats = (country: string): { timeFormat: TimeFormat; numberGrouping: NumberGrouping } => ({
+  timeFormat: TWELVE_HOUR.includes(country) ? "12_HOUR" : "24_HOUR",
+  numberGrouping: country === "IN" ? "INDIAN" : "INTERNATIONAL"
+});
