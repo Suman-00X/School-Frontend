@@ -3,7 +3,7 @@ import { Card, DataTable, DescriptionList, type Column } from "@/common/ui";
 import { pct } from "@/common/utils/format";
 import { componentLabel, type PaperComponent } from "../../exams/api/exams";
 import { lineStatusLabel, type StudentReport, type SubjectLine } from "../api/reportCards";
-import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
+import { LineValue, Pending, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* One report card (AC-15 Student tab, and a published snapshot): the result, then the subjects.
    Columns follow the policy's display flags (no marks for pass/fail, grades only when used). */
@@ -98,7 +98,12 @@ export function ReportCardView({
     }
   ];
 
-  const rank = (n: number | null, of: number | null) => (n === null ? null : of ? `${n} of ${of}` : String(n));
+  /* A rank is out of the students ranked (U18): those with marks pending have none */
+  const rank = (n: number | null, of: number | null | undefined) =>
+    n === null ? null : of ? `${n} of ${of}` : String(n);
+  /* Marks still to enter: no overall figure yet */
+  const pending = report.result === "INCOMPLETE";
+  const final = (value: ReactNode) => (pending ? <Pending /> : value);
 
   return (
     <div className="stack">
@@ -119,12 +124,20 @@ export function ReportCardView({
                     : null,
                 hidden: !d.marks
               },
-              { label: "Percentage", value: pct(report.percentage, ""), hidden: !d.percentage },
-              { label: "Grade", value: report.grade, hidden: !d.grades },
-              { label: "GPA", value: report.gpa, hidden: !d.gradePoints },
-              { label: "CGPA", value: report.cgpa, hidden: !d.gradePoints || !scheme },
-              { label: "Rank in section", value: rank(report.rank, report.sectionSize), hidden: !d.sectionRank },
-              { label: "Rank in class", value: rank(report.classRank, report.classSize), hidden: !d.classRank },
+              { label: "Percentage", value: final(pct(report.percentage, "")), hidden: !d.percentage },
+              { label: "Grade", value: final(report.grade), hidden: !d.grades },
+              { label: "GPA", value: final(report.gpa), hidden: !d.gradePoints },
+              { label: "CGPA", value: final(report.cgpa), hidden: !d.gradePoints || !scheme },
+              {
+                label: "Rank in section",
+                value: rank(report.rank, report.sectionRanked ?? report.sectionSize),
+                hidden: !d.sectionRank
+              },
+              {
+                label: "Rank in class",
+                value: rank(report.classRank, report.classRanked ?? report.classSize),
+                hidden: !d.classRank
+              },
               { label: "Grace marks", value: report.graceTotal, hidden: !report.graceTotal },
               { label: "Section average", value: pct(report.sectionAverage, ""), hidden: !d.percentage },
               {

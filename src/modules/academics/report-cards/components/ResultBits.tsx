@@ -34,13 +34,23 @@ export function LineValue({ line, showMarks }: { line: SubjectLine | undefined; 
     );
   if (!showMarks || line.category === "CO_SCHOLASTIC" || line.marksAwarded === undefined || line.marksAwarded === null)
     return line.grade ?? <span className="muted">—</span>;
+  /* With grace: the marks obtained and the grace beside them, "25 (+2)", as the PDF writes it */
+  const grace = line.graceMarks ? line.graceMarks : 0;
   return (
     <span
       className={line.passed === false ? "rc-failed" : undefined}
       title={line.passed === false ? "Below the pass mark" : undefined}
     >
-      {line.marksAwarded}
-      {line.graceMarks ? <sup title={`Includes ${line.graceMarks} grace`}>+{line.graceMarks}</sup> : null}
+      {grace ? `${line.marksObtained ?? line.marksAwarded} (+${grace})` : line.marksAwarded}
+    </span>
+  );
+}
+
+/* An overall figure of a card with marks pending is not final, so it isn't shown (U18) */
+export function Pending() {
+  return (
+    <span className="muted" title="Shown once every mark is in">
+      —<span className="sr-only"> (marks still to enter)</span>
     </span>
   );
 }

@@ -197,12 +197,12 @@ function ReportItem({
               { label: "CGPA", value: r.cgpa, hidden: r.cgpa === null || r.cgpa === undefined },
               {
                 label: "Rank in section",
-                value: r.rank ? `${ordinal(r.rank)} of ${r.sectionSize}` : null,
+                value: r.rank ? `${ordinal(r.rank)} of ${r.sectionRanked ?? r.sectionSize}` : null,
                 hidden: !r.rank
               },
               {
                 label: "Rank in class",
-                value: r.classRank ? `${ordinal(r.classRank)} of ${r.classSize}` : null,
+                value: r.classRank ? `${ordinal(r.classRank)} of ${r.classRanked ?? r.classSize}` : null,
                 hidden: !r.classRank
               },
               {

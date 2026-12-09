@@ -89,12 +89,19 @@ export function ClassSheet({
             key: "pct",
             header: "%",
             align: "right" as const,
-            render: (s: SheetStudent) => pct(s.percentage, "") || <span className="muted">—</span>
+            render: (s: SheetStudent) =>
+              s.result === "INCOMPLETE" ? <Pending /> : pct(s.percentage, "") || <span className="muted">—</span>
           }
         ]
       : []),
     ...(d?.grades
-      ? [{ key: "grade", header: "Grade", render: (s: SheetStudent) => <strong>{s.grade ?? "—"}</strong> }]
+      ? [
+          {
+            key: "grade",
+            header: "Grade",
+            render: (s: SheetStudent) => (s.result === "INCOMPLETE" ? <Pending /> : <strong>{s.grade ?? "—"}</strong>)
+          }
+        ]
       : []),
     ...(d?.gradePoints
       ? [
@@ -102,7 +109,8 @@ export function ClassSheet({
             key: "gpa",
             header: source.kind === "scheme" ? "CGPA" : "GPA",
             align: "right" as const,
-            render: (s: SheetStudent) => (source.kind === "scheme" ? s.cgpa : s.gpa) ?? "—"
+            render: (s: SheetStudent) =>
+              s.result === "INCOMPLETE" ? <Pending /> : ((source.kind === "scheme" ? s.cgpa : s.gpa) ?? "—")
           }
         ]
       : []),

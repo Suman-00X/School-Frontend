@@ -176,6 +176,9 @@ export type StudentReport = Figures & {
   coScholastic: SubjectLine[];
   sectionSize: number | null;
   classSize: number | null;
+  /* How many a rank is out of (students ranked); missing on cards published before it existed */
+  sectionRanked?: number | null;
+  classRanked?: number | null;
   sectionAverage: number | null;
 };
 

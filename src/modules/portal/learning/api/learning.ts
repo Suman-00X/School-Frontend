@@ -161,6 +161,9 @@ export type ReportCard = {
   classRank: number | null;
   sectionSize: number | null;
   classSize: number | null;
+  /* How many a rank is out of (students ranked); missing on cards published before it existed */
+  sectionRanked?: number | null;
+  classRanked?: number | null;
   sectionAverage: number | null;
   snapshotId: string;
   version: number;
