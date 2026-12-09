@@ -6,6 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { Button, Drawer, ErrorState, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
 import { formatDateTime, plural } from "@/common/utils/format";
+import { useAdmitCardsIssued } from "../../admit-cards";
 import { EXAMS_PATH, useExamPapers, type Exam, type ExamPaper } from "../../exams/api/exams";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
@@ -269,9 +270,16 @@ export function GenerateExamTimetableButton({ exam }: { exam: Exam }) {
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const papers = useExamPapers(exam.id);
+  const carded = useAdmitCardsIssued(exam.id);
   const [open, setOpen] = useState(false);
   if (!can("academics.scheduling.generate") || readOnly) return null;
   const none = !!papers.data && papers.data.length === 0;
+  /* Families hold printed cards with these dates: a new timetable would move them (U25) */
+  const reason = carded
+    ? "Admit cards are issued with these dates. Change a paper's date on its own instead."
+    : none
+      ? "Add the exam's papers first"
+      : null;
   return (
     <>
       <Button
