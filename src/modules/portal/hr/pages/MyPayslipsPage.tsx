@@ -97,8 +97,8 @@ function PayslipDrawer({ id, preview, onClose }: { id: string | null; preview?: 
     <div className="stack-sm">
       <div className="section-title">{label}</div>
       <ul className="po-lines">
-        {rows.map(l => (
-          <li key={l.code}>
+        {rows.map((l, i) => (
+          <li key={`${l.code}-${i}`}>
             <span>{l.name}</span>
             <span className="po-num">{money(l.amount)}</span>
           </li>
