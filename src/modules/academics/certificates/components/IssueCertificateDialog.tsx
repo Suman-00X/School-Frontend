@@ -46,7 +46,8 @@ export function IssueCertificateDialog({
   const [type, setType] = useState<CertificateType | "">("");
   const [studentId, setStudentId] = useState("");
   const [inputs, setInputs] = useState<Record<string, string>>({});
-  const [markLeft, setMarkLeft] = useState(true);
+  /* A TC can be issued ahead of the last day: marking the student as left is a choice (U25) */
+  const [markLeft, setMarkLeft] = useState(false);
 
   /* Closing starts the next issue afresh (adjusted while rendering, not in an effect) */
   const [seenOpen, setSeenOpen] = useState(open);
@@ -72,7 +73,7 @@ export function IssueCertificateDialog({
     setSeenDraft(draft.data);
     if (draft.data) {
       setInputs(draft.data.inputs);
-      setMarkLeft(draft.data.enrollmentStatus === "ACTIVE");
+      setMarkLeft(false);
     }
   }
 
