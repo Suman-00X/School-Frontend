@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Ellipsis } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { focusFirstMenuItem, menuKeyDown } from "@/common/ui/focus";
-import { BRAND_ICON, tabTarget, type NavModule } from "../navigation";
+import { activeLocation, BRAND_ICON, tabTarget, type NavModule } from "../navigation";
 import { useSchoolBrand } from "./useSchoolBrand";
 import { YearSwitcher } from "./YearSwitcher";
 
@@ -16,14 +16,18 @@ export function Rail({
   activeId,
   narrow,
   railRef,
-  inert
+  inert,
+  withTabs = false
 }: {
   modules: NavModule[];
   activeId?: string;
   narrow: boolean;
   railRef: RefObject<HTMLElement | null>;
   inert: boolean;
+  /* The header shows no tab row: the active module's tabs are listed under it */
+  withTabs?: boolean;
 }) {
+  const location = useLocation();
   const brand = useSchoolBrand();
   const { can } = useAuth();
   const Brand = BRAND_ICON;
@@ -70,17 +74,37 @@ export function Rail({
       {narrow && <YearSwitcher />}
       <div className="rail-items" ref={itemsRef}>
         {shown.map(m => (
-          <NavLink
-            key={m.id}
-            to={tabTarget(m.tabs[0]!, can)}
-            className={() => `rail-item${m.id === activeId ? " active" : ""}`}
-            aria-current={m.id === activeId ? "page" : undefined}
-          >
-            <span className="rail-icon">
-              <m.icon />
-            </span>
-            <span className="rail-label">{m.label}</span>
-          </NavLink>
+          <Fragment key={m.id}>
+            {/* Named in full: on a narrow rail only the icon may show */}
+            <NavLink
+              to={tabTarget(m.tabs[0]!, can)}
+              className={() => `rail-item${m.id === activeId ? " active" : ""}`}
+              aria-current={m.id === activeId ? "page" : undefined}
+              aria-label={m.label}
+            >
+              <span className="rail-icon">
+                <m.icon />
+              </span>
+              <span className="rail-label">{m.label}</span>
+            </NavLink>
+            {withTabs && m.id === activeId && (
+              <div className="rail-subitems">
+                {m.tabs.map(t => {
+                  const current = activeLocation(location.pathname, [m])?.tab.to === t.to;
+                  return (
+                    <Link
+                      key={t.to}
+                      to={tabTarget(t, can)}
+                      className={`rail-subitem${current ? " active" : ""}`}
+                      aria-current={current ? "page" : undefined}
+                    >
+                      {t.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </Fragment>
         ))}
         {rest.length > 0 && <RailMore modules={rest} activeId={activeId} />}
       </div>

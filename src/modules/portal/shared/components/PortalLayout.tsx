@@ -3,6 +3,8 @@ import { Outlet, useParams } from "react-router-dom";
 import { Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { SideNav } from "@/common/layout/SideNav";
+import { useHideModuleTabs } from "@/common/layout/shellHeaderSlot";
+import { useNarrowScreen } from "@/common/hooks/useMediaQuery";
 import { Badge, EmptyState, ErrorState, Page, Select, SkeletonBlock } from "@/common/ui";
 import { studentPath, useMyStudents, type PortalYear } from "../api/students";
 import { useRememberedStudent } from "../hooks/useRememberedStudent";
@@ -28,6 +30,10 @@ export function PortalLayout() {
   const years = student?.years ?? [];
   const year = years.find(y => y.academicYearId === pickedId) ?? years.find(y => y.isCurrent) ?? null;
   const readOnly = !!year && !year.isCurrent;
+  /* On a phone the child's pages are one sideways row under the child: the module's tab row
+     above it goes (its tabs are in the menu drawer), so the content starts higher (U4) */
+  const narrow = useNarrowScreen();
+  useHideModuleTabs(narrow);
 
   useEffect(() => {
     if (student) remember(student.id);

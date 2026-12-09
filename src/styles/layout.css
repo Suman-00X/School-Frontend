@@ -669,6 +669,38 @@ html[data-text-size="large"] .dialog {
     padding: 0 12px;
     font-size: 14px;
   }
+  /* No tab row (a child's pages in the portal): the header is one row */
+  .shell.no-tabs-row {
+    --header-height: var(--header-row);
+  }
+  .shell.no-tabs-row .header {
+    grid-template-rows: var(--header-row);
+  }
+  /* The drawer then lists the active module's tabs under it */
+  .rail-subitems {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0 6px 58px;
+  }
+  .rail-subitem {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: var(--sidebar-text);
+    font-size: 14px;
+  }
+  .rail-subitem:hover {
+    color: #fff;
+    text-decoration: none;
+  }
+  .rail-subitem.active {
+    color: #fff;
+    font-weight: 600;
+    background: rgb(255 255 255 / 0.07);
+  }
   .header-quick-add {
     display: grid;
     place-items: center;

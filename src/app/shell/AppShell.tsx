@@ -33,7 +33,7 @@ export function AppShell() {
     setSeenPath(location.pathname);
     setNavOpen(false);
   }
-  const { slot, setNode, drilled } = useShellHeaderSlot();
+  const { slot, setNode, drilled, tabsHidden } = useShellHeaderSlot();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const railRef = useRef<HTMLElement>(null);
   /* The drawer is open only on a narrow screen (widening the window closes it) */
@@ -67,10 +67,13 @@ export function AppShell() {
   })).filter(m => m.tabs.length > 0);
   const active = activeLocation(location.pathname, modules);
   const mainRef = useRef<HTMLElement>(null);
+  /* A page with its own row of sections on a phone (a child's pages) drops the module's tab row:
+     the header is then one row, and the drawer lists the module's tabs */
+  const noTabsRow = narrow && tabsHidden && !drilled;
 
   return (
     <ShellHeaderContext.Provider value={slot}>
-      <div className={`shell${navOpen ? " nav-open" : ""}`}>
+      <div className={`shell${navOpen ? " nav-open" : ""}${noTabsRow ? " no-tabs-row" : ""}`}>
         {/* First stop for Tab: past the rail and header straight to the page */}
         <a
           href="#main-content"
@@ -89,6 +92,7 @@ export function AppShell() {
           narrow={narrow}
           railRef={railRef}
           inert={narrow && !navOpen}
+          withTabs={noTabsRow}
         />
         <div className="rail-backdrop" onClick={() => closeDrawer(true)} />
         <header className="header" inert={drawerOpen}>
@@ -109,7 +113,7 @@ export function AppShell() {
             </span>
           )}
           <div className="header-main" ref={setNode}>
-            {!drilled && active && <ModuleTabs module={active.module} />}
+            {!drilled && !noTabsRow && active && <ModuleTabs module={active.module} />}
           </div>
           <div className="header-end">
             {narrow ? <QuickAdd placement="header" /> : <YearSwitcher />}
