@@ -301,6 +301,7 @@ export function SectionDrawer({
                 what={`section ${label}`}
                 message={`Only a section nothing uses yet (no students, papers, timetable, registers or teachers) can be deleted; its subjects go with it. This cannot be undone.`}
                 remove={() => deleteSection(section.id)}
+                path={`${SECTIONS_PATH}/${section.id}`}
                 invalidate={[SECTIONS_PATH]}
                 onDeleted={onClose}
               />

@@ -243,6 +243,7 @@ export function AcademicYearDrawer({
               what={`academic year ${year.yearName}`}
               message="Only a year nothing belongs to yet (no sections, exams, fees or calendar) can be deleted. This cannot be undone."
               remove={() => deleteAcademicYear(year.id)}
+              path={`${ACADEMIC_YEARS_PATH}/${year.id}`}
               invalidate={[ACADEMIC_YEARS_PATH]}
               onDeleted={onClose}
             />

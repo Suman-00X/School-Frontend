@@ -45,7 +45,10 @@ export default function ItemDetailPage() {
   const item = useApiGet<Item>(`${ITEMS_PATH}/${itemId}`);
   const [moving, setMoving] = useState<MovementType | null>(null);
   const [editing, setEditing] = useState(false);
-  const remove = useApiMutation(removeItem, { invalidate: [ITEMS_PATH, "/inventory/reports"] });
+  const remove = useApiMutation(removeItem, {
+    invalidate: [ITEMS_PATH, "/inventory/reports"],
+    removes: id => [`${ITEMS_PATH}/${id}`]
+  });
 
   const tabs: TabItem[] = [
     { id: "ledger", label: "Ledger", hidden: !can("inventory.stock.read") },

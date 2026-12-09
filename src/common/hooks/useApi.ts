@@ -44,31 +44,72 @@ export function useApiGet<T>(path: string | null, query?: Query, opts: ReadOptio
   return { ...q, isLoading: loadingOf(q) };
 }
 
-/* A write that refreshes every query whose key starts with one of `invalidate` (path prefixes) */
+/* A query whose path is `path` or a path under it ("/hr/payroll-runs/r1", ".../r1/payslips") */
+const isUnder = (query: { queryKey: QueryKey }, paths: string[]) => {
+  const first = query.queryKey[0];
+  return typeof first === "string" && paths.some(p => first === p || first.startsWith(`${p}/`));
+};
+
+/* A write that refreshes every query whose key starts with one of `invalidate` (path prefixes).
+   `removes`: the API paths of records the write deleted (B11). Their reads are never refetched
+   (that only fetched a 404 and put "Not found" on the screen), `onSuccess` runs before the refresh
+   so the caller can leave the record's screen first, and each read leaves the cache once nothing
+   shows it any more. */
 export function useApiMutation<TVars, TData = unknown>(
   fn: (vars: TVars) => Promise<{ data: TData; message: string }>,
-  opts: { invalidate?: string[]; onSuccess?: (res: { data: TData; message: string }, vars: TVars) => void } = {}
+  opts: {
+    invalidate?: string[];
+    removes?: (vars: TVars) => string[];
+    onSuccess?: (res: { data: TData; message: string }, vars: TVars) => void;
+  } = {}
 ) {
   const qc = useQueryClient();
-  const refresh = () =>
+  const refresh = (removed: string[] = []) =>
     opts.invalidate?.length
       ? qc.invalidateQueries({
           predicate: query => {
             const first = query.queryKey[0];
-            return typeof first === "string" && opts.invalidate!.some(p => first.startsWith(p));
+            return (
+              typeof first === "string" &&
+              opts.invalidate!.some(p => first.startsWith(p)) &&
+              !isUnder(query, removed)
+            );
           }
         })
       : Promise.resolve();
   return useMutation({
     mutationFn: fn,
     onSuccess: async (res, vars) => {
-      await refresh();
+      const removed = opts.removes?.(vars) ?? [];
+      if (!removed.length) {
+        await refresh();
+        opts.onSuccess?.(res, vars);
+        return;
+      }
       opts.onSuccess?.(res, vars);
+      forget(qc, removed);
+      await refresh(removed);
     },
     /* Someone else saved the record first (409 VERSION_CONFLICT): reload it behind the form,
        which keeps what was typed, so saving again applies the edits over the latest version */
     onError: async err => {
       if (isVersionConflict(err)) await refresh();
     }
+  });
+}
+
+/* Drop the deleted records' reads from the cache: now if nothing shows them, else as soon as the
+   last screen showing one goes (removing a read a mounted screen still uses would make it fetch
+   the record again) */
+function forget(qc: ReturnType<typeof useQueryClient>, paths: string[]) {
+  const cache = qc.getQueryCache();
+  const drop = () => {
+    for (const query of cache.findAll({ predicate: q => isUnder(q, paths) }))
+      if (!query.getObserversCount()) cache.remove(query);
+    return cache.findAll({ predicate: q => isUnder(q, paths) }).length > 0;
+  };
+  if (!drop()) return;
+  const stop = cache.subscribe(event => {
+    if (event.type === "observerRemoved" && isUnder(event.query, paths) && !drop()) stop();
   });
 }

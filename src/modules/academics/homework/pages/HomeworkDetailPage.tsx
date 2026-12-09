@@ -103,7 +103,10 @@ function Details({ homework: h, canManage }: { homework: Homework; canManage: bo
   const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busyFile, setBusyFile] = useState<string | null>(null);
-  const remove = useApiMutation(deleteHomework, { invalidate: [HOMEWORK_PATH] });
+  const remove = useApiMutation(deleteHomework, {
+    invalidate: [HOMEWORK_PATH],
+    removes: id => [homeworkPath(id)]
+  });
   const removeFile = useApiMutation(removeAttachment, { invalidate: [HOMEWORK_PATH] });
   const section = sections.byId.get(h.sectionId);
   const files = h.attachments ?? [];

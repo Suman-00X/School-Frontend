@@ -36,7 +36,10 @@ export default function HostelDetailPage() {
   const navigate = useNavigate();
   const q = useApiGet<Hostel>(`${HOSTELS_PATH}/${hostelId}`);
   const occ = useOccupancy(hostelId);
-  const remove = useApiMutation(removeHostel, { invalidate: ["/hostel"] });
+  const remove = useApiMutation(removeHostel, {
+    invalidate: ["/hostel"],
+    removes: id => [`${HOSTELS_PATH}/${id}`]
+  });
   const [editing, setEditing] = useState(false);
 
   const tabs: TabItem[] = [

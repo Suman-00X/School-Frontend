@@ -110,6 +110,7 @@ export function ClassDrawer({
               what={klass.className}
               message="Only a class nothing uses yet (no sections in any year, subjects or fee structures) can be deleted. This cannot be undone."
               remove={() => deleteClass(klass.id)}
+              path={`${CLASSES_PATH}/${klass.id}`}
               invalidate={[CLASSES_PATH]}
               onDeleted={onClose}
             />

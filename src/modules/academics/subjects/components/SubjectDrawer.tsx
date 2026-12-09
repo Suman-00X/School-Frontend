@@ -177,6 +177,7 @@ export function SubjectDrawer({
               what={`${subject.subjectName} (${subject.subjectCode})`}
               message="Only a subject nothing uses yet (no classes, sections, papers or teachers) can be deleted. This cannot be undone."
               remove={() => deleteSubject(subject.id)}
+              path={`${SUBJECTS_PATH}/${subject.id}`}
               invalidate={[SUBJECTS_PATH]}
               onDeleted={onClose}
             />

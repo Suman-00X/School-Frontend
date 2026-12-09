@@ -60,7 +60,10 @@ export default function AssessmentMarksPage() {
   const q = useItemMarks(assessmentId);
   const sections = useSectionOptions();
   const save = useApiMutation(recordItemMarks, { invalidate: [ASSESSMENTS_PATH] });
-  const remove = useApiMutation(deleteAssessment, { invalidate: [ASSESSMENTS_PATH] });
+  const remove = useApiMutation(deleteAssessment, {
+    invalidate: [ASSESSMENTS_PATH],
+    removes: id => [`${ASSESSMENTS_PATH}/${id}`]
+  });
   const [editing, setEditing] = useState(false);
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
