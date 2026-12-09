@@ -179,11 +179,11 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
         <table className="table subject-codes-table">
           <thead>
             <tr>
-              <th>Class</th>
-              <th>Stage</th>
-              <th>Position</th>
-              <th>Code digits</th>
-              <th />
+              <th scope="col">Class</th>
+              <th scope="col">Stage</th>
+              <th scope="col">Position</th>
+              <th scope="col">Code digits</th>
+              <th scope="col" />
             </tr>
           </thead>
           <tbody>

@@ -32,11 +32,13 @@ export function CounterOpenInvoices({
             <table className="table">
               <thead>
                 <tr>
-                  <th>Invoice</th>
-                  <th>Installment</th>
-                  <th>Due</th>
-                  <th className="align-right">Balance</th>
-                  <th>Status</th>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Installment</th>
+                  <th scope="col">Due</th>
+                  <th scope="col" className="align-right">
+                    Balance
+                  </th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>

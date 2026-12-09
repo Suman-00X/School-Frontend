@@ -280,9 +280,13 @@ function TimetablePanel({ teacherId }: { teacherId: string }) {
           <table className="table">
             <thead>
               <tr>
-                <th style={{ width: 130 }}>Period</th>
+                <th scope="col" style={{ width: 130 }}>
+                  Period
+                </th>
                 {g.days.map(d => (
-                  <th key={d.weekday}>{d.name}</th>
+                  <th scope="col" key={d.weekday}>
+                    {d.name}
+                  </th>
                 ))}
               </tr>
             </thead>

@@ -50,9 +50,11 @@ export function TimetableGrid({
       <table className="table tt-grid" aria-label={ariaLabel}>
         <thead>
           <tr>
-            <th className="tt-period-col">Period</th>
+            <th scope="col" className="tt-period-col">
+              Period
+            </th>
             {grid.days.map(d => (
-              <th key={d.weekday} className={now?.weekday === d.weekday ? "tt-today" : undefined}>
+              <th scope="col" key={d.weekday} className={now?.weekday === d.weekday ? "tt-today" : undefined}>
                 {d.name}
                 {now?.weekday === d.weekday && <span className="tt-today-tag">Today</span>}
               </th>

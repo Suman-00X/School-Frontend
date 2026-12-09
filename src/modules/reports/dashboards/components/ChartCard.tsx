@@ -90,7 +90,7 @@ export function MiniTable({ head, rows }: { head: ReactNode[]; rows: ReactNode[]
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th key={i} className={i > 0 ? "align-right" : undefined}>
+              <th scope="col" key={i} className={i > 0 ? "align-right" : undefined}>
                 {h}
               </th>
             ))}

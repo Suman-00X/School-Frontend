@@ -320,10 +320,14 @@ export function RevisionFormDrawer({
               <table className="hr-lines-editor">
                 <thead>
                   <tr>
-                    <th>Component</th>
-                    <th style={{ width: 140 }}>Value</th>
-                    <th style={{ width: 120, textAlign: "right" }}>Amount</th>
-                    <th style={{ width: 36 }} />
+                    <th scope="col">Component</th>
+                    <th scope="col" style={{ width: 140 }}>
+                      Value
+                    </th>
+                    <th scope="col" style={{ width: 120, textAlign: "right" }}>
+                      Amount
+                    </th>
+                    <th scope="col" style={{ width: 36 }} />
                   </tr>
                 </thead>
                 <tbody>

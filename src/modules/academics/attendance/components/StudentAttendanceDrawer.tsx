@@ -84,11 +84,17 @@ export function StudentAttendanceDrawer({
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Subject</th>
-                    <th className="align-right">Held</th>
-                    <th className="align-right">Attended</th>
-                    <th className="align-right">Excused</th>
-                    <th>%</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col" className="align-right">
+                      Held
+                    </th>
+                    <th scope="col" className="align-right">
+                      Attended
+                    </th>
+                    <th scope="col" className="align-right">
+                      Excused
+                    </th>
+                    <th scope="col">%</th>
                   </tr>
                 </thead>
                 <tbody>

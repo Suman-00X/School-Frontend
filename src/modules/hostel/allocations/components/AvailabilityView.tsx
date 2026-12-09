@@ -116,11 +116,17 @@ export function AvailabilityView({ onBook }: { onBook: (p: AllocatePrefill) => v
                 <table className="table">
                   <thead>
                     <tr>
-                      <th style={{ width: 36 }} />
-                      <th>Room type</th>
-                      <th className="align-right">Rooms</th>
-                      <th className="align-right">Beds</th>
-                      <th className="align-right">Free</th>
+                      <th scope="col" style={{ width: 36 }} />
+                      <th scope="col">Room type</th>
+                      <th scope="col" className="align-right">
+                        Rooms
+                      </th>
+                      <th scope="col" className="align-right">
+                        Beds
+                      </th>
+                      <th scope="col" className="align-right">
+                        Free
+                      </th>
                     </tr>
                   </thead>
                   <tbody>

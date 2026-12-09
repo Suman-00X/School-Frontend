@@ -127,8 +127,12 @@ export function MarksGrid({
       <table ref={ref} className={`table marks-grid${detail ? " is-detail" : ""}`}>
         <thead>
           <tr>
-            <th className="mg-roll">Roll</th>
-            <th className="mg-name">Student</th>
+            <th scope="col" className="mg-roll">
+              Roll
+            </th>
+            <th scope="col" className="mg-name">
+              Student
+            </th>
             {papers.map(({ paper: p }) => (
               <th scope="col" key={p.id} className="mg-paper" title={`${p.subject.subjectName} · ${p.displayCode}`}>
                 <div className="mg-paper-name">
@@ -151,8 +155,16 @@ export function MarksGrid({
                 <div className="mg-paper-max">{p.gradingType === "GRADE" ? "graded" : `out of ${p.maxMarks}`}</div>
               </th>
             ))}
-            {detail && <th className="mg-attendance">Attendance</th>}
-            {detail && <th className="mg-remarks">Remarks</th>}
+            {detail && (
+              <th scope="col" className="mg-attendance">
+                Attendance
+              </th>
+            )}
+            {detail && (
+              <th scope="col" className="mg-remarks">
+                Remarks
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>

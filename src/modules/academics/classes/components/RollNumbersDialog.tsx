@@ -95,12 +95,18 @@ export function RollNumbersDialog({
           <table className="table roll-table">
             <thead>
               <tr>
-                <th style={{ width: 110 }}>New roll no.</th>
-                <th>Name</th>
-                <th style={{ width: 130 }}>Admission no.</th>
-                <th style={{ width: 120 }}>Current</th>
+                <th scope="col" style={{ width: 110 }}>
+                  New roll no.
+                </th>
+                <th scope="col">Name</th>
+                <th scope="col" style={{ width: 130 }}>
+                  Admission no.
+                </th>
+                <th scope="col" style={{ width: 120 }}>
+                  Current
+                </th>
                 {ranked && (
-                  <th className="align-right" style={{ width: 120 }}>
+                  <th scope="col" className="align-right" style={{ width: 120 }}>
                     {p?.previousAcademicYear?.yearName ?? "Last year"} %
                   </th>
                 )}

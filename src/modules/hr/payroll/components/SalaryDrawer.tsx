@@ -127,10 +127,14 @@ export function SalaryDrawer({
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Effective from</th>
-                      <th className="align-right">Basic</th>
-                      <th className="align-right">Net</th>
-                      <th />
+                      <th scope="col">Effective from</th>
+                      <th scope="col" className="align-right">
+                        Basic
+                      </th>
+                      <th scope="col" className="align-right">
+                        Net
+                      </th>
+                      <th scope="col" />
                     </tr>
                   </thead>
                   <tbody>

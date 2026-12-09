@@ -59,10 +59,16 @@ export function DateSheetTab({ exam }: { exam: Exam }) {
         <table className="table datesheet">
           <thead>
             <tr>
-              <th className="datesheet-day">Date</th>
+              <th scope="col" className="datesheet-day">
+                Date
+              </th>
               {sections.map(sid => {
                 const s = sectionsById.get(sid);
-                return <th key={sid}>{s ? sectionTitle(s) : "Section"}</th>;
+                return (
+                  <th scope="col" key={sid}>
+                    {s ? sectionTitle(s) : "Section"}
+                  </th>
+                );
               })}
             </tr>
           </thead>

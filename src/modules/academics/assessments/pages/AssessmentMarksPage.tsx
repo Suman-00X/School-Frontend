@@ -261,15 +261,25 @@ export default function AssessmentMarksPage() {
             <table className="table marks-grid is-detail">
               <thead>
                 <tr>
-                  <th className="mg-roll">Roll</th>
-                  <th className="mg-name">Student</th>
-                  <th className="mg-paper">
+                  <th scope="col" className="mg-roll">
+                    Roll
+                  </th>
+                  <th scope="col" className="mg-name">
+                    Student
+                  </th>
+                  <th scope="col" className="mg-paper">
                     <div className="mg-paper-name">Marks</div>
                     <div className="mg-paper-max">{homework ? "from grading" : `out of ${item.maxMarks}`}</div>
                   </th>
-                  <th className="mg-attendance">Status</th>
-                  <th className="mg-remarks">Remarks</th>
-                  <th className="align-right">%</th>
+                  <th scope="col" className="mg-attendance">
+                    Status
+                  </th>
+                  <th scope="col" className="mg-remarks">
+                    Remarks
+                  </th>
+                  <th scope="col" className="align-right">
+                    %
+                  </th>
                 </tr>
               </thead>
               <tbody>
