@@ -137,7 +137,9 @@ export function ResourceDrawer({
     const cap = values.capacity.trim();
     if (!cap) {
       if (resource || (type && !ROOM_ITEM_TYPES.includes(type)))
-        e.capacity = "How many students may hold it on one day";
+        e.capacity = isPlan
+          ? "Required: how many students the plan takes, e.g. the hostel's beds"
+          : "Required: how many students may hold it on one day";
     } else if (!Number.isInteger(Number(cap)) || Number(cap) < 1 || Number(cap) > 10000)
       e.capacity = "A whole number from 1 to 10,000";
     if (values.monthlyFee.trim()) {
@@ -326,7 +328,11 @@ export function ResourceDrawer({
             min={1}
             required={!!type && !ROOM_ITEM_TYPES.includes(type)}
             hint={
-              type && ROOM_ITEM_TYPES.includes(type) ? "Blank: one student" : "How many students may hold it on one day"
+              type && ROOM_ITEM_TYPES.includes(type)
+                ? "Blank: one student"
+                : isPlan
+                  ? "How many students the plan takes; for no real limit, the hostel's beds"
+                  : "How many students may hold it on one day"
             }
             {...form.text("capacity")}
           />
