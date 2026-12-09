@@ -2,9 +2,11 @@
 
 Web app for the School backend (`../School-Backend`, REST `/api/v1`). React 19, TypeScript, Vite, React Router 7, TanStack Query 5. No UI library: the components in `src/common/ui` and the CSS in `src/styles` are the design system.
 
-The page specs are in `../School-Backend/docs/FRONTEND_PAGES.md` (page ids such as AD-06 and PE-03 are used in code comments).
+The page specs are in `../School-Backend/docs/FRONTEND_PAGES.md` (page ids such as AD-06 and PE-03 are used in code comments). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Run it
+
+Requires Node 22.12+ (CI uses the version in `.nvmrc`).
 
 ```sh
 # 1. Backend with throwaway databases and a demo school (in ../School-Backend)
@@ -18,7 +20,9 @@ npm run dev                 # http://localhost:5173 (proxies /api to :3000)
 
 `APP_URL` makes the backend's signed file links (logo, documents) point at this dev server, which proxies `/files/signed` to the backend. Without it, the browser refuses to show uploaded images, because the backend sends `Cross-Origin-Resource-Policy: same-origin`. Production with S3 storage is not affected.
 
-`npm run build` type-checks and builds. Set `VITE_API_PROXY` to point the dev proxy at another backend.
+`npm run build` type-checks and builds. Settings (`.env.example`): `VITE_API_PROXY` points the dev proxy at another backend; `VITE_API_TIMEOUT_MS` (30000) and `VITE_API_LONG_TIMEOUT_MS` (120000, uploads, generated files and heavy jobs) are how long a call waits before it fails with "took too long"; `VITE_API_BASE` (`/api/v1`) is the API's base path, fixed at build time.
+
+The web app signs a person out after the backend's inactivity limit without a click, key press, scroll or touch in any tab (`SESSION_IDLE_MINUTES_STAFF`, 30, for employees; `SESSION_IDLE_MINUTES_FAMILY`, off by default, for students and parents; set in School-Backend). The admin console (`/adminConsole`) has its own session: `PLATFORM_SESSION_IDLE_MINUTES` (30) and `PLATFORM_SESSION_HOURS` (8).
 
 `npm test` runs the tests with Vitest (CI runs it on every pull request); `npx vitest` keeps them running while you work, and `npx vitest run --project journeys` runs one group:
 
@@ -52,20 +56,42 @@ Same shape as the backend: modules → submodules → folders per file type, wit
 src/
   app/                 App providers, router, navigation (navigation/: one file per area), the app shell (shell/: rail, header tabs, menus)
   common/              Framework only, no business logic
-    api/               Client: base URL, bearer token, refresh rotation, academic-year header, ApiError;
-                       generated/ (OpenAPI copy + types, npm run api:types), contract.ts (type helpers)
-    auth/              Session, me + access, can(), route guards
+    api/               Client: base URL, bearer token, refresh rotation, academic-year header, time limits, ApiError,
+                       safe paths; generated/ (OpenAPI copy + types, npm run api:types), contract.ts (type helpers)
+    auth/              Session, me + access, can(), route guards, inactivity sign-out (useIdleSignOut)
     academic-year/     Header year switcher (X-Academic-Year-Id)
-    hooks/             useApiList / useApiGet / useApiMutation, useListParams (filters in the URL), useForm
-    ui/                Buttons, form fields, DataTable, Drawer, Dialog, confirm(), toasts, tabs, badges…
-    components/        Shared feature components (ActivityLog = MA-01)
-    layout/            Shell slots pages use (ShellHeader, SideNav)
+    hooks/             useApiList / useApiGet / useApiMutation, useListParams (filters in the URL), useForm,
+                       useServerSearch, useMoney, useIdempotencyKey…
+    ui/                Buttons, form fields, Select, RadioGroup, DataTable, Drawer, Dialog, confirm(), toasts, tabs, badges, charts…
+    components/        Shared feature components (activity-log = MA-01, capacity-override, delete-record)
+    layout/            Shell slots pages use (ShellHeader, DrillHeader, SideNav)
+    errors/            Error boundary, chunk reloads after a release, error reports
+    theme/             Text size and day/night preferences
+    utils/             format.ts, dates.ts, csv.ts
   modules/
-    auth/              sessions (sign-in), credentials (password links, invitations), my-account
-    home/
+    auth/              sessions (sign-in), credentials (password links, invitations), slips (first sign-in), my-account
+    home/              Home page (overview figures, today's work, quick links)
     administration/    settings, imports, audit-logs, access
-    users/             accounts, students, parents, teachers, staff, shared
-    academics/         academic-years, classes (only the setup that admission needs, so far)
+    users/             accounts, students, parents, teachers, staff, activity, shared
+    academics/         academic-years, classes, sections and subjects setup, enrollments, calendar, attendance
+                       (+ policy), timetable, scheduling (generator), substitutions, grading, assessments, exams,
+                       marks, exam-eligibility, admit-cards, report-cards, certificates, homework, diary,
+                       behaviour, student-leaves, nep-policy, holistic-progress, activity
+    finance/           fee setup (heads, plans, late-fee rules, structures, concessions), invoices, payments,
+                       credits, payment-settings, settlements, ledger, settings, activity
+    communication/     announcements, notifications, messaging (SMS/WhatsApp), activity
+    reports/           dashboards, exports, government-exports (UDISE+, APAAR)
+    files/             documents, activity
+    library/           policy, circulation-rules, closures, books, copies, loans, holds, stock-checks, reports
+    transport/         vehicles, routes, assignments, fee-slabs, roster
+    hostel/            hostels, rooms, allocations, resources, resource-assignments, my-wardenship
+    hr/                staff-attendance, leaves, payroll
+    inventory/         categories, vendors, items, stock, reports
+    helpdesk/          my-tickets, queue, dashboard, categories, faqs
+    privacy/           consent overview, erasures, privacy notice and settings; families' own privacy pages
+    portal/            /me for students and parents: learning, homework, diary, behaviour, fees, leave,
+                       certificates, library, transport-hostel, helpdesk; hr: staff's own attendance, leave, payslips
+    platform/          the admin console (/adminConsole): sign-in, schools (onboard, detail, deleted), security, audit
   styles/              tokens.css (light + dark), base, components, layout
 ```
 
