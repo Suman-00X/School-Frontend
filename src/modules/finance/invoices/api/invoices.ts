@@ -52,6 +52,24 @@ export const generateInvoices = (body: GenerationInput) =>
     timeoutMs: LONG_REQUEST_TIMEOUT_MS
   });
 
+/* 200 with dryRun (U7): how many students and invoices, and the total, nothing written */
+export type GenerationPreview = Schemas["InvoiceGenerationPreview"];
+export type GenerationPreviewInput = Omit<GenerationInput, "dryRun" | "background" | "issueDate" | "notes">;
+export const useGenerationPreview = (body: GenerationPreviewInput | null) =>
+  useQuery({
+    queryKey: [`${INVOICES_PATH}/generation`, "preview", body],
+    enabled: !!body,
+    staleTime: 0,
+    queryFn: async ({ signal }) =>
+      (
+        await api.post<GenerationPreview>(
+          `${INVOICES_PATH}/generation`,
+          { ...body!, dryRun: true },
+          { signal, timeoutMs: LONG_REQUEST_TIMEOUT_MS }
+        )
+      ).data
+  });
+
 /* Polls every 2 s while the run is queued or running */
 export const useGenerationRun = (runId: string | null) =>
   useQuery({

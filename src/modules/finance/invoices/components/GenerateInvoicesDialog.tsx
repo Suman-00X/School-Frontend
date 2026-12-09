@@ -34,6 +34,7 @@ import {
   type GenerationResult
 } from "../api/invoices";
 import { useSectionRoster, useStructureOptions } from "../api/pickers";
+import { GenerationPreview } from "./GenerationPreview";
 
 type Scope = "CLASS" | "SECTION" | "STUDENTS";
 
@@ -398,16 +399,27 @@ export function GenerateInvoicesDialog({
             </div>
           )}
           {step === 3 && (
-            <DescriptionList
-              columns={1}
-              items={[
-                { label: "Fee structure", value: structure?.name },
-                { label: "Who", value: scopeLabel },
-                { label: "Installments due up to", value: throughDate ? formatDate(throughDate) : "The whole year" },
-                { label: "Issue date", value: formatDate(issueDate) || "Today" },
-                { label: "Notes", value: notes.trim(), hidden: !notes.trim() }
-              ]}
-            />
+            <>
+              <DescriptionList
+                columns={1}
+                items={[
+                  { label: "Fee structure", value: structure?.name },
+                  { label: "Who", value: scopeLabel },
+                  { label: "Installments due up to", value: throughDate ? formatDate(throughDate) : "The whole year" },
+                  { label: "Issue date", value: formatDate(issueDate) || "Today" },
+                  { label: "Notes", value: notes.trim(), hidden: !notes.trim() }
+                ]}
+              />
+              {/* U7: what it would issue, counted by the server before anything is written */}
+              <GenerationPreview
+                body={{
+                  feeStructureId: structureId,
+                  sectionId: scope === "SECTION" ? sectionId : undefined,
+                  studentIds: scope === "STUDENTS" ? [...studentIds] : undefined,
+                  throughDate: throughDate || undefined
+                }}
+              />
+            </>
           )}
         </div>
       )}
