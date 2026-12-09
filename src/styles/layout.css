@@ -56,7 +56,7 @@
   gap: 5px;
   padding: 6px 4px;
   color: var(--sidebar-text);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--shell-text-scale, 1));
   font-weight: 500;
   text-align: center;
   line-height: 1.2;
@@ -118,7 +118,7 @@ button.rail-item {
   padding: 9px 10px;
   border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--shell-text-scale, 1));
 }
 .rail-more-item:hover {
   background: var(--surface-hover);
@@ -191,7 +191,7 @@ button.rail-item {
   background: none;
   color: var(--header-text-muted);
   font-weight: 550;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--shell-text-scale, 1));
   white-space: nowrap;
   cursor: pointer;
 }
@@ -217,7 +217,7 @@ button.rail-item {
   background: #3b82f6;
 }
 .header-tab-count {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--shell-text-scale, 1));
   padding: 0 6px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.12);
@@ -307,7 +307,7 @@ button.rail-item {
 }
 .drill-title {
   align-self: center;
-  font-size: 16px;
+  font-size: calc(16px * var(--shell-text-scale, 1));
   font-weight: 650;
   color: #fff;
   padding: 0 18px 0 10px;
@@ -480,11 +480,19 @@ button.rail-item {
   font-weight: 600;
 }
 
-/* Larger text (shortcut panel): scales the page content, not the shell */
+/* Larger text (account menu, AUD-159): the page content, drawers and dialogs a quarter larger,
+   and the shell's own labels (rail, header tabs, titles) a fifth larger, with a wider rail and
+   a taller header to hold them. Shell font sizes are written as
+   calc(<size> * var(--shell-text-scale, 1)) so one setting scales them on every screen width. */
+html[data-text-size="large"] {
+  --shell-text-scale: 1.2;
+  --rail-width: 96px;
+  --header-height: 62px;
+}
 html[data-text-size="large"] .content > *,
 html[data-text-size="large"] .drawer,
 html[data-text-size="large"] .dialog {
-  zoom: 1.12;
+  zoom: 1.25;
 }
 
 /* Side lists that scroll sideways (phones): the ends that hide more items fade out
@@ -516,10 +524,15 @@ html[data-text-size="large"] .dialog {
   display: none;
 }
 @media (max-width: 960px) {
-  :root {
+  :root,
+  html[data-text-size="large"] {
     --header-row: 52px;
     --tabs-row: 44px;
     --header-height: calc(var(--header-row) + var(--tabs-row));
+  }
+  html[data-text-size="large"] {
+    --header-row: 56px;
+    --tabs-row: 48px;
   }
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -574,7 +587,7 @@ html[data-text-size="large"] .dialog {
     min-width: 0;
     color: #fff;
     font-weight: 650;
-    font-size: 15px;
+    font-size: calc(15px * var(--shell-text-scale, 1));
     line-height: 1.25;
   }
   .rail .year-switch {
@@ -593,7 +606,7 @@ html[data-text-size="large"] .dialog {
     min-height: 48px;
     padding: 4px 6px;
     border-radius: 12px;
-    font-size: 14.5px;
+    font-size: calc(14.5px * var(--shell-text-scale, 1));
     text-align: left;
   }
   .rail-icon {
@@ -636,7 +649,7 @@ html[data-text-size="large"] .dialog {
     white-space: nowrap;
     color: #fff;
     font-weight: 650;
-    font-size: 16px;
+    font-size: calc(16px * var(--shell-text-scale, 1));
   }
   .drill-back {
     grid-area: back;
@@ -667,7 +680,7 @@ html[data-text-size="large"] .dialog {
   }
   .header-tab {
     padding: 0 12px;
-    font-size: 14px;
+    font-size: calc(14px * var(--shell-text-scale, 1));
   }
   /* No tab row (a child's pages in the portal): the header is one row */
   .shell.no-tabs-row {
@@ -690,7 +703,7 @@ html[data-text-size="large"] .dialog {
     padding: 0 10px;
     border-radius: 10px;
     color: var(--sidebar-text);
-    font-size: 14px;
+    font-size: calc(14px * var(--shell-text-scale, 1));
   }
   .rail-subitem:hover {
     color: #fff;
