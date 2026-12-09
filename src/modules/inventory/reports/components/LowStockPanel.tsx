@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownToLine, PackageCheck } from "lucide-react";
+import { PackageCheck, PackagePlus } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import type { Item } from "../../items/api/items";
 import { qty, type Unit } from "../../shared/utils/format";
 import { MovementDrawer } from "../../stock/components/MovementDrawer";
@@ -38,9 +38,7 @@ export function LowStockPanel() {
     <Card flush>
       <div className="filter-bar">
         <span className="small muted" style={{ alignSelf: "center" }}>
-          {report.data
-            ? `As of ${formatDate(report.data.asOf)} · ${rows.length} item${rows.length === 1 ? "" : "s"}`
-            : " "}
+          {report.data ? `As of ${formatDate(report.data.asOf)} · ${plural(rows.length, "item")}` : " "}
         </span>
         <div style={{ marginLeft: "auto" }}>
           <ExportButtons report="low-stock" />
@@ -83,24 +81,19 @@ export function LowStockPanel() {
             align: "right",
             render: r => <strong className="in-num">{qty(r.shortfall, r.unit)}</strong>
           },
-          { key: "vendor", header: "Last vendor", render: r => r.lastVendor ?? <span className="muted">—</span> },
-          {
-            key: "cost",
-            header: "Last unit cost",
-            align: "right",
-            render: r =>
-              r.lastUnitCost !== null ? (
-                <span className="in-num">{money(r.lastUnitCost)}</span>
-              ) : (
-                <span className="muted">—</span>
-              )
-          },
+          /* Vendor, cost and date of the last receipt in one column, so the row fits (U31) */
           {
             key: "received",
             header: "Last received",
             render: r =>
               r.lastReceivedOn ? (
-                <span className="nowrap">{formatDate(r.lastReceivedOn)}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div className="nowrap">
+                    {formatDate(r.lastReceivedOn)}
+                    {r.lastUnitCost !== null && <span className="in-num"> · {money(r.lastUnitCost)} each</span>}
+                  </div>
+                  {r.lastVendor && <div className="small muted in-cut">{r.lastVendor}</div>}
+                </div>
               ) : (
                 <span className="muted">Never</span>
               )
@@ -108,6 +101,7 @@ export function LowStockPanel() {
           {
             key: "location",
             header: "Location",
+            hideOnPhone: true,
             render: r =>
               r.location ? <span className="in-cut small">{r.location}</span> : <span className="muted">—</span>
           },
