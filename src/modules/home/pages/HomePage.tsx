@@ -24,7 +24,10 @@ const SETUP_PERMISSIONS = [
   "academics.sections.create",
   "users.teachers.create",
   "users.staff.create",
-  "users.students.admit"
+  "users.students.admit",
+  "academics.subjects.create",
+  "academics.gradeScales.manage",
+  "finance.feeStructures.manage"
 ];
 
 const longDate = (iso: string) => formatDayParts(iso, { weekday: "long", month: "long", year: true });

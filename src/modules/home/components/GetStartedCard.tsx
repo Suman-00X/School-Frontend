@@ -1,38 +1,66 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChevronRight, Circle } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
-import { useApiList } from "@/common/hooks";
-import { Card } from "@/common/ui";
+import { useApiGet } from "@/common/hooks";
+import { Button, Card } from "@/common/ui";
 import { plural } from "@/common/utils/format";
+import { useHomeCounts, type HomeCountKey } from "../api/counts";
 import "./home.css";
 
 type Status = "done" | "warn" | "todo" | "loading";
 type Step = { key: string; title: string; to: string; show: boolean; status: Status; note: ReactNode };
 
-/* How many rows a list has (meta.total), or null while unknown or refused */
-function useTotal(path: string, enabled: boolean) {
-  const q = useApiList<unknown>(path, { limit: 1 }, { enabled });
-  return {
-    total: enabled && !q.error ? (q.meta?.total ?? null) : null,
-    loading: enabled && q.isLoading,
-    error: q.error
-  };
-}
+/* Hidden for good on this device once the person says so (AUD-163), per school and person */
+const hiddenKey = (schoolId: string, userId: string) => `school.getStarted.hidden.${schoolId}.${userId}`;
+const readHidden = (key: string) => {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+};
 
-/* The setup steps before a school can admit students, each shown with its permission.
-   Which steps show depends on permissions only, never on the counts, so the card keeps its height. */
+type SchoolSettings = { address: string | null; contactEmail: string | null; contactPhone: string | null };
+
+/* The setup steps of a new school, each shown with its permission: settings, the year,
+   classes, subjects, grading, fees, people and the first admission. Every step completes
+   from the school's own records (AUD-163), and the card can be hidden, at any time or once
+   everything is done. Which steps show depends on permissions only, never on the counts, so
+   the card keeps its height. */
 export function GetStartedCard() {
-  const { can, canAny } = useAuth();
+  const { can, canAny, moduleOn, session } = useAuth();
+  const key = hiddenKey(session?.school.id ?? "", session?.user.id ?? "");
+  const [hidden, setHidden] = useState(() => readHidden(key));
+  const hide = () => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      /* storage blocked: hidden for this page only */
+    }
+    setHidden(true);
+  };
   const { years, current, selected, canSwitch, isLoading: yearsLoading } = useAcademicYear();
   const yearName = selected?.yearName ?? "this year";
 
-  const classes = useTotal("/academics/classes", can("academics.classes.read"));
-  const sections = useTotal("/academics/sections", can("academics.sections.read") && !!current);
-  const students = useTotal("/users/students", can("users.students.read"));
-  const teachers = useTotal("/users/teachers", can("users.teachers.read"));
-  const staff = useTotal("/users/staff", can("users.staff.read"));
+  /* Every count in one read (AUD-155); one the person may not see is not in it (null here) */
+  const counts = useHomeCounts();
+  const useTotal = (key: HomeCountKey, enabled: boolean) => ({
+    total: enabled && !counts.error ? (counts.data?.counts[key] ?? null) : null,
+    loading: enabled && counts.isLoading
+  });
+  const classes = useTotal("classes", can("academics.classes.read"));
+  const sections = useTotal("sections", can("academics.sections.read") && !!current);
+  const students = useTotal("students", can("users.students.read"));
+  const teachers = useTotal("teachers", can("users.teachers.read"));
+  const staff = useTotal("staff", can("users.staff.read"));
+  const subjects = useTotal("subjects", can("academics.subjects.read"));
+  const scales = useTotal("gradeScales", can("academics.gradeScales.read"));
+  const fees = useTotal("feeStructures", moduleOn("finance") && can("finance.feeStructures.read") && !!current);
+  const settings = useApiGet<SchoolSettings>("/administration/settings", undefined, {
+    enabled: can("administration.settings.read")
+  });
 
   const count = (
     t: { total: number | null; loading: boolean },
@@ -68,6 +96,15 @@ export function GetStartedCard() {
     };
   };
 
+  /* Done once the school can be reached: an address and an email or phone number */
+  const settingsStep = (): Pick<Step, "status" | "note"> => {
+    if (settings.isLoading) return { status: "loading", note: null };
+    const s = settings.data;
+    if (s?.address && (s.contactEmail || s.contactPhone))
+      return { status: "done", note: "Address and contact details are set" };
+    return { status: "todo", note: "Name, logo, address, contact details and time zone" };
+  };
+
   const notReadyToAdmit = years.length === 0 || !current || classes.total === 0 || sections.total === 0;
 
   const all: Step[] = [
@@ -76,8 +113,7 @@ export function GetStartedCard() {
       title: "School settings",
       to: "/administration/settings",
       show: can("administration.settings.update"),
-      status: "todo",
-      note: "Name, logo, contact details and time zone"
+      ...settingsStep()
     },
     {
       key: "years",
@@ -92,6 +128,27 @@ export function GetStartedCard() {
       to: "/academics/classes",
       show: canAny("academics.classes.create", "academics.sections.create"),
       ...classStep()
+    },
+    {
+      key: "subjects",
+      title: "Subjects",
+      to: "/academics/subjects",
+      show: can("academics.subjects.create"),
+      ...(count(subjects, "subject") ?? { status: "todo", note: "The subjects taught, for timetables and marks" })
+    },
+    {
+      key: "grading",
+      title: "Grading",
+      to: "/academics/grading",
+      show: can("academics.gradeScales.manage"),
+      ...(count(scales, "grade scale") ?? { status: "todo", note: "How marks become grades on report cards" })
+    },
+    {
+      key: "fees",
+      title: "Fee structures",
+      to: "/finance/fee-structures",
+      show: moduleOn("finance") && can("finance.feeStructures.manage"),
+      ...(count(fees, "fee structure") ?? { status: "todo", note: `What each class pays in ${yearName}` })
     },
     {
       key: "teachers",
@@ -120,11 +177,20 @@ export function GetStartedCard() {
   ];
   const steps = all.filter(s => s.show);
 
-  if (steps.length === 0) return null;
+  if (steps.length === 0 || hidden) return null;
   const done = steps.filter(s => s.status === "done").length;
+  const finished = done === steps.length;
 
   return (
-    <Card title="Get started" subtitle={`${done} of ${steps.length} done`}>
+    <Card
+      title="Get started"
+      subtitle={finished ? "All done: the school is set up" : `${done} of ${steps.length} done`}
+      actions={
+        <Button size="sm" variant={finished ? "primary" : "ghost"} onClick={hide}>
+          {finished ? "Finish" : "Hide"}
+        </Button>
+      }
+    >
       <ul className="setup-list">
         {steps.map(s => (
           <li key={s.key} className={`setup-item ${s.status}`}>
