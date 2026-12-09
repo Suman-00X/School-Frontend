@@ -80,6 +80,13 @@ export function StructureEditor({ structure }: { structure: FeeStructure | null 
       setFrozenByServer(true);
       setPanelErrors({ items: err.message });
       form.setFormError("Items are frozen. Save again to keep the other changes.");
+    } else if (
+      isApiError(err) &&
+      err.status === 409 &&
+      /already has a (transport|hostel) fee structure/i.test(err.message)
+    ) {
+      /* One TRANSPORT and one HOSTEL structure a year (a second would bill everyone twice) */
+      form.setFormError(err.message);
     } else if (isApiError(err) && err.status === 409 && /already exists/i.test(err.message)) {
       form.setErrors({ name: err.message });
       form.setFormError(null);

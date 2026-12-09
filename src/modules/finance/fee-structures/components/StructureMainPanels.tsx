@@ -3,7 +3,7 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Card, Field, RadioGroup, Select, SkeletonBlock, TextInput, Textarea, type Option } from "@/common/ui";
 import { useFeeHeadOptions } from "../../fee-heads";
 import { useClassOptions } from "../../shared";
-import type { FeeStructure, StructureKind } from "../api/feeStructures";
+import { useUsageStructure, type FeeStructure, type StructureKind } from "../api/feeStructures";
 import type { StructureDraft } from "../hooks/useStructureDraft";
 import { EVERY_CLASS, FROZEN, type PanelErrors } from "../utils/structureForm";
 import { ItemsGrid } from "./ItemsGrid";
@@ -39,13 +39,26 @@ export function StructureMainPanels({
     [classes.options]
   );
   const itemsReadOnly = !canEdit || frozen;
+  /* One transport and one hostel structure a year, so nobody is billed twice */
+  const transport = useUsageStructure("TRANSPORT", !structure && canEdit);
+  const hostel = useUsageStructure("HOSTEL", !structure && canEdit);
+  const taken = kind === "TRANSPORT" ? transport : kind === "HOSTEL" ? hostel : null;
+  const hasOne = (s: FeeStructure | null, fallback: string) =>
+    s ? `${year?.yearName ?? "This year"} already has one: ${s.name}` : fallback;
 
   return (
     <>
       <Card title="Details">
         <div className="form-grid">
           {!structure && (
-            <Field label="What it bills" className="span-2">
+            <Field
+              label="What it bills"
+              className="span-2"
+              error={
+                taken &&
+                `A year has one ${kind === "TRANSPORT" ? "transport" : "hostel"} fee structure, so nobody is billed twice. Edit ${taken.name} instead.`
+              }
+            >
               <RadioGroup<StructureKind>
                 aria-label="What it bills"
                 value={kind}
@@ -53,8 +66,12 @@ export function StructureMainPanels({
                 disabled={!canEdit}
                 options={[
                   { value: "CLASS", label: "Class fees", description: "Annual amounts per fee head" },
-                  { value: "TRANSPORT", label: "Transport", description: "Each student's stop fee, by month" },
-                  { value: "HOSTEL", label: "Hostel", description: "Each student's room fee, by month" }
+                  {
+                    value: "TRANSPORT",
+                    label: "Transport",
+                    description: hasOne(transport, "Each student's stop fee, by month")
+                  },
+                  { value: "HOSTEL", label: "Hostel", description: hasOne(hostel, "Each student's room fee, by month") }
                 ]}
               />
             </Field>

@@ -57,6 +57,13 @@ export const removeStructure = (id: string) => api.delete<unknown>(`${STRUCTURES
 
 export const useStructure = (id: string | null) => useApiGet<FeeStructure>(id ? `${STRUCTURES_PATH}/${id}` : null);
 
+/* The year's TRANSPORT or HOSTEL structure, if it has one (a year has at most one of each:
+   a second would bill every rider or resident twice) */
+export const useUsageStructure = (kind: Exclude<StructureKind, "CLASS">, enabled: boolean) => {
+  const q = useApiGet<FeeStructure[]>(enabled ? STRUCTURES_PATH : null, { kind, limit: 1 });
+  return q.data?.[0] ?? null;
+};
+
 /* "School default", the rule's name, or "None" */
 export const lateFeeLabel = (s: Pick<FeeStructure, "chargesLateFee" | "lateFeeRule">) =>
   !s.chargesLateFee ? "None" : (s.lateFeeRule?.name ?? "School default");
