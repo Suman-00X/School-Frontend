@@ -50,7 +50,8 @@ export function ApplyLeaveDrawer({
     if (!v.fromDate) errors.fromDate = half ? "Pick the day" : "Pick the first day";
     if (!half && !v.toDate) errors.toDate = "Pick the last day";
     else if (!half && v.fromDate && v.toDate < v.fromDate) errors.toDate = "Must be on or after the first day";
-    if (!v.reasonCategory) errors.reasonCategory = "Choose a reason";
+    /* "Reason is required": the placeholder already says "Choose a reason" */
+    if (!v.reasonCategory) errors.reasonCategory = "is required";
     if (!v.reason.trim()) errors.reason = "Tell the class teacher a little more";
     if (Object.keys(errors).length) return form.setErrors(errors);
     form.setFormError(null);

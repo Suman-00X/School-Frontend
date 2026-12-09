@@ -68,7 +68,7 @@ export function ItemFormDrawer({
     const errors: Record<string, string> = {};
     if (!SKU.test(sku)) errors.sku = "1–40 letters, digits, . _ / or -";
     if (!values.name.trim()) errors.name = "Enter the item's name";
-    if (!values.categoryId) errors.categoryId = "Pick a category";
+    if (!values.categoryId) errors.categoryId = "is required";
     if (!values.unit) errors.unit = "Pick how it is counted";
     if (!Number.isFinite(reorder) || reorder < 0) errors.reorderLevel = "Enter 0 or more";
     else if (whole && !Number.isInteger(reorder)) errors.reorderLevel = `Whole ${values.unit} only`;

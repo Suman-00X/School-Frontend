@@ -201,8 +201,9 @@ describe("portal leave", () => {
     /* Nothing chosen: says what is missing, sends nothing */
     await user.click(within(drawer).getByRole("button", { name: "Apply" }));
     expect(await within(drawer).findByText("Tell the class teacher a little more")).toBeInTheDocument();
-    /* The picker's placeholder and its error */
-    expect(within(drawer).getAllByText("Choose a reason")).toHaveLength(2);
+    /* U12: the error says what is wrong, not the placeholder again */
+    expect(within(drawer).getByText("Reason is required")).toBeInTheDocument();
+    expect(within(drawer).getAllByText("Choose a reason")).toHaveLength(1);
     expect(applied).toHaveLength(0);
 
     await user.click(within(drawer).getByRole("radio", { name: /Half a day/ }));
