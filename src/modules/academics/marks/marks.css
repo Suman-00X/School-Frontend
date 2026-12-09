@@ -84,6 +84,19 @@
   text-overflow: ellipsis;
   cursor: pointer;
 }
+/* The name, and a flag beside it (no admit card) on the same line */
+.mg-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mg-name-line .mg-student {
+  min-width: 0;
+}
+.mg-no-card {
+  flex: none;
+}
 button.mg-student:hover {
   color: var(--primary);
   text-decoration: underline;

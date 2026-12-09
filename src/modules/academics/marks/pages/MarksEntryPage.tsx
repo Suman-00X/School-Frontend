@@ -17,6 +17,7 @@ import {
   useConfirm
 } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
+import { useNoAdmitCard } from "../../admit-cards";
 import { paperTitle, timeRange } from "../../exams/api/exams";
 import { MarksGrid, type GridPaper, type GridStudent } from "../components/MarksGrid";
 import { MarksFilters } from "../components/MarksFilters";
@@ -65,6 +66,7 @@ export default function MarksEntryPage() {
     gradeList
   } = data;
   const [studentView, setStudentView] = useState<GridStudent | null>(null);
+  const noCard = useNoAdmitCard(examId, sectionId);
   const edits = useMarkEdits({
     originals,
     saved: saved.data,
@@ -194,6 +196,7 @@ export default function MarksEntryPage() {
         readOnly={readOnly}
         detail={view === "paper"}
         onOpenStudent={id => setStudentView(students.find(s => s.studentId === id) ?? null)}
+        noCard={noCard}
       />
     );
   };

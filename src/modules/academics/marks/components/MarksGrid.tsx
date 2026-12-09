@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
-import { Select } from "@/common/ui";
+import { Badge, Select } from "@/common/ui";
+import type { NoCardMark } from "../../admit-cards";
 import { componentLabel, type ExamPaper } from "../../exams/api/exams";
 import { ABSENCE_LABELS, ABSENCE_REASONS, ABSENCE_SHORT, type AbsenceReason } from "../api/marks";
 import { cellKey, EMPTY_CELL, sameCell, type Cell } from "../utils/cells";
@@ -48,7 +49,8 @@ export function MarksGrid({
   cellErrors,
   readOnly,
   detail,
-  onOpenStudent
+  onOpenStudent,
+  noCard
 }: {
   students: GridStudent[];
   papers: GridPaper[];
@@ -61,6 +63,7 @@ export function MarksGrid({
   /* One paper: an attendance and a remarks column */
   detail?: boolean;
   onOpenStudent?: (studentId: string) => void;
+  noCard?: (studentId: string) => NoCardMark | null;
 }) {
   const ref = useRef<HTMLTableElement>(null);
   const navColumns = papers.length + (detail ? 1 : 0);
@@ -150,6 +153,7 @@ export function MarksGrid({
         <tbody>
           {students.map((s, r) => {
             const error = rowErrors[s.studentId];
+            const card = noCard?.(s.studentId) ?? null;
             return (
               <tr
                 key={s.studentId}
@@ -157,19 +161,31 @@ export function MarksGrid({
               >
                 <td className="mg-roll mono small">{s.rollNumber ?? "—"}</td>
                 <td className="mg-name">
-                  {onOpenStudent ? (
-                    <button
-                      type="button"
-                      className="mg-student"
-                      onClick={() => onOpenStudent(s.studentId)}
-                      title="See this student's marks in the exam"
-                    >
-                      {s.name}
-                    </button>
-                  ) : (
-                    <div className="mg-student">{s.name}</div>
-                  )}
-                  <div className={`mg-sub${error ? " is-error" : ""}`} title={error ?? s.sub}>
+                  <div className="mg-name-line">
+                    {onOpenStudent ? (
+                      <button
+                        type="button"
+                        className="mg-student"
+                        onClick={() => onOpenStudent(s.studentId)}
+                        title="See this student's marks in the exam"
+                      >
+                        {s.name}
+                      </button>
+                    ) : (
+                      <div className="mg-student">{s.name}</div>
+                    )}
+                    {card && (
+                      <span className="mg-no-card" title={card.reason}>
+                        <Badge tone="warning">{card.label}</Badge>
+                        <span className="sr-only">{card.reason}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    id={`mg-line-${s.studentId}`}
+                    className={`mg-sub${error ? " is-error" : ""}`}
+                    title={error ?? s.sub}
+                  >
                     {error ?? s.sub}
                   </div>
                 </td>

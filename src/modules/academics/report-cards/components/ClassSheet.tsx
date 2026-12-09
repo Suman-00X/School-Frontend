@@ -3,7 +3,8 @@ import { useApiGet } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, ErrorState, StatTile, StatTiles, type Column } from "@/common/ui";
 import { fullName, pct } from "@/common/utils/format";
 import { sourcePaths, type ResultSheet, type SheetStudent, type Source, type SubjectRef } from "../api/reportCards";
-import { LineValue, PolicyLine, ResultBadge } from "./ResultBits";
+import { useNoAdmitCard } from "../../admit-cards";
+import { LineValue, Pending, PolicyLine, ResultBadge } from "./ResultBits";
 
 /* AC-15 Class sheet: the section's live results under the policy that applies */
 export function ClassSheet({
@@ -17,6 +18,7 @@ export function ClassSheet({
 }) {
   const { path, query } = sourcePaths(source).sheet(sectionId);
   const sheet = useApiGet<ResultSheet>(path, query);
+  const noCard = useNoAdmitCard(source.kind === "exam" ? source.id : null, sectionId);
   const data = sheet.data;
   const st = data?.statistics;
   const d = data?.display;
@@ -48,6 +50,15 @@ export function ClassSheet({
         <span className="row nowrap" style={{ gap: 6 }}>
           {fullName(s)}
           {s.enrollmentStatus === "LEFT" && <Badge>Left</Badge>}
+          {(() => {
+            const card = noCard(s.studentId);
+            return card ? (
+              <span title={card.reason}>
+                <Badge tone="warning">{card.label}</Badge>
+                <span className="sr-only">{card.reason}</span>
+              </span>
+            ) : null;
+          })()}
         </span>
       )
     },
