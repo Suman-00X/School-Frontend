@@ -1,52 +1,45 @@
 import type { ReactNode } from "react";
 import { ArrowRight, BookOpenCheck, CalendarCheck, CreditCard, NotebookPen } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiList, useSchoolCurrency } from "@/common/hooks";
-import { Badge, ButtonLink, Card, Skeleton, SkeletonBlock } from "@/common/ui";
-import { formatDate, formatMoney, todayIso } from "@/common/utils/format";
-import { addDays } from "@/common/utils/dates";
-import {
-  studentFullName,
-  studentLine,
-  studentPath,
-  useMyStudents,
-  type PortalStudent
-} from "../../shared/api/students";
-import { feesPath, isPayable, type Statement } from "../../fees/api/fees";
-import { homeworkListPath, type Homework } from "../../homework/api/homework";
-import { diaryPath, type FamilyDiarySummary } from "../../diary/api/diary";
-import { ATTENDANCE_LABELS, attendancePath, type StudentAttendance } from "../api/learning";
+import { Badge, ButtonLink, Card, SkeletonBlock } from "@/common/ui";
+import { formatDate, formatMoney, plural } from "@/common/utils/format";
+import { studentFullName, studentLine, studentPath, type PortalStudent } from "../../shared/api/students";
+import { ATTENDANCE_LABELS, type AttendanceStatus } from "../api/learning";
+import { useFamilyOverview, type FamilySummary } from "../api/overview";
 import "../../shared/portal.css";
 
 /* Home for parents and students (UX-010, GTM-020): one card per child with what a family checks
    every day, each line opening its page: attendance today and this month, fees due with Pay,
-   homework due, diary days to sign. The same reads as the child's own pages (cached together). */
+   homework due, diary days to sign. All of it from one read, GET /me/overview (O2), which the
+   warning box above shares; a line shows only when the person may see its page. */
 export function FamilyHome() {
   const { can, me, session } = useAuth();
-  const students = useMyStudents();
+  const overview = useFamilyOverview();
   if (!can("portal.learning.students")) return null;
   const self = (me?.role ?? session?.user.role) === "STUDENT";
-  const list = students.data ?? [];
+  const data = overview.data;
   return (
     <section className="family-home" aria-label={self ? "Your day" : "Your children"}>
-      {students.isLoading ? (
-        <div className="family-cards">
+      <div className="family-cards">
+        {overview.isLoading ? (
           <Card>
             <SkeletonBlock lines={5} />
           </Card>
-        </div>
-      ) : (
-        <div className="family-cards">
-          {list.map(s => (
-            <ChildCard key={s.id} student={s} self={self} />
-          ))}
-        </div>
-      )}
+        ) : overview.error ? (
+          <Card>
+            <span className="muted">Couldn't load. Please try again in a moment.</span>
+          </Card>
+        ) : (
+          (data?.students ?? []).map((s, i) => (
+            <ChildCard key={s.id} student={s as PortalStudent} summary={data?.summaries[i]} self={self} />
+          ))
+        )}
+      </div>
     </section>
   );
 }
 
-function ChildCard({ student, self }: { student: PortalStudent; self: boolean }) {
+function ChildCard({ student, summary, self }: { student: PortalStudent; summary?: FamilySummary; self: boolean }) {
   const { can } = useAuth();
   const base = studentPath(student.id);
   const enrolled = !!student.current;
@@ -61,14 +54,10 @@ function ChildCard({ student, self }: { student: PortalStudent; self: boolean })
       }
     >
       <ul className="family-lines">
-        {enrolled && <AttendanceLine studentId={student.id} to={`${base}/attendance`} />}
-        {can("portal.fees.read") && (
-          <FeesLine studentId={student.id} to={`${base}/fees`} canPay={can("portal.fees.pay")} />
-        )}
-        {enrolled && can("portal.homework.read") && <HomeworkLine studentId={student.id} to={`${base}/homework`} />}
-        {enrolled && can("portal.diary.read") && (
-          <DiaryLine studentId={student.id} to={`${base}/diary`} canSign={can("portal.diary.sign")} />
-        )}
+        {summary?.attendance && <AttendanceLine attendance={summary.attendance} to={`${base}/attendance`} />}
+        {summary?.fees && <FeesLine fees={summary.fees} to={`${base}/fees`} canPay={can("portal.fees.pay")} />}
+        {summary?.homework && <HomeworkLine homework={summary.homework} to={`${base}/homework`} />}
+        {summary?.diary && <DiaryLine diary={summary.diary} to={`${base}/diary`} canSign={can("portal.diary.sign")} />}
         {!enrolled && (
           <li className="small muted">
             Not enrolled in a section this year: attendance and homework show once the school enrolls{" "}
@@ -80,19 +69,17 @@ function ChildCard({ student, self }: { student: PortalStudent; self: boolean })
   );
 }
 
-/* One line: icon, what it is, the figure, and an action or link. Keeps its height while loading. */
+/* One line: icon, what it is, the figure, and an action or link */
 function Line({
   icon,
   label,
   to,
-  loading,
   children,
   action
 }: {
   icon: ReactNode;
   label: string;
   to: string;
-  loading: boolean;
   children?: ReactNode;
   action?: ReactNode;
 }) {
@@ -105,7 +92,7 @@ function Line({
         <ButtonLink variant="link" to={to} className="family-line-label">
           {label}
         </ButtonLink>
-        <span className="family-line-value">{loading ? <Skeleton width={140} /> : children}</span>
+        <span className="family-line-value">{children}</span>
       </span>
       {action && <span className="family-line-action">{action}</span>}
     </li>
@@ -120,92 +107,64 @@ const TODAY_TONES: Record<string, "success" | "danger" | "warning" | "info" | "n
   EXCUSED: "info"
 };
 
-function AttendanceLine({ studentId, to }: { studentId: string; to: string }) {
-  const att = useApiGet<StudentAttendance>(attendancePath(studentId));
-  const today = todayIso();
-  const month = today.slice(0, 7);
-  const a = att.data;
-  const todayMark = a?.days.find(d => d.date === today);
-  const monthDays = (a?.days ?? []).filter(d => d.date.startsWith(month));
-  const absent = monthDays.filter(d => d.status === "ABSENT").length;
-  const present = monthDays.filter(
-    d => d.status === "PRESENT" || d.status === "LATE" || d.status === "HALF_DAY"
-  ).length;
+function AttendanceLine({ attendance: a, to }: { attendance: NonNullable<FamilySummary["attendance"]>; to: string }) {
   return (
-    <Line icon={<CalendarCheck />} label="Attendance" to={to} loading={att.isLoading}>
-      {att.error ? (
-        <span className="muted">Couldn't load</span>
+    <Line icon={<CalendarCheck />} label="Attendance" to={to}>
+      Today:{" "}
+      {a.today ? (
+        <Badge tone={TODAY_TONES[a.today] ?? "neutral"}>
+          {ATTENDANCE_LABELS[a.today as AttendanceStatus] ?? a.today}
+        </Badge>
       ) : (
-        <>
-          Today:{" "}
-          {todayMark ? (
-            <Badge tone={TODAY_TONES[todayMark.status] ?? "neutral"}>
-              {ATTENDANCE_LABELS[todayMark.status] ?? todayMark.status}
-            </Badge>
-          ) : (
-            <span className="muted">not marked yet</span>
-          )}
-          <span className="family-line-sub">
-            This month: {present} present{absent ? `, ${absent} absent` : ""}
-            {a?.percentage !== null && a?.percentage !== undefined ? ` · ${a.percentage}% this year` : ""}
-          </span>
-        </>
+        <span className="muted">not marked yet</span>
       )}
+      <span className="family-line-sub">
+        This month: {a.month.present} present{a.month.absent ? `, ${a.month.absent} absent` : ""}
+        {a.percentage !== null ? ` · ${a.percentage}% this year` : ""}
+      </span>
     </Line>
   );
 }
 
-function FeesLine({ studentId, to, canPay }: { studentId: string; to: string; canPay: boolean }) {
-  const schoolCurrency = useSchoolCurrency();
-  const st = useApiGet<Statement>(feesPath(studentId));
-  const s = st.data;
-  const money = (n: number) => formatMoney(n, s?.currency ?? schoolCurrency);
+function FeesLine({ fees: f, to, canPay }: { fees: NonNullable<FamilySummary["fees"]>; to: string; canPay: boolean }) {
+  const money = (n: number) => formatMoney(n, f.currency);
   /* No Pay when the school takes no online payments: the line still opens the fee page */
-  const payable = !!s?.invoices.some(isPayable) && s?.onlinePayments !== false;
   return (
     <Line
       icon={<CreditCard />}
       label="Fees"
       to={to}
-      loading={st.isLoading}
       action={
-        canPay && payable && s ? (
+        canPay && f.payable && f.onlinePayments ? (
           <ButtonLink size="sm" variant="primary" to={to}>
-            Pay {money(s.totals.balance)}
+            Pay {money(f.balance)}
           </ButtonLink>
         ) : undefined
       }
     >
-      {st.error ? (
-        <span className="muted">Couldn't load</span>
-      ) : s && s.totals.balance > 0 ? (
+      {f.balance > 0 ? (
         <>
-          {money(s.totals.balance)} due
-          {s.totals.overdue > 0 && <span className="family-line-sub po-danger">{money(s.totals.overdue)} overdue</span>}
+          {money(f.balance)} due
+          {f.overdue > 0 && <span className="family-line-sub po-danger">{money(f.overdue)} overdue</span>}
         </>
       ) : (
-        <span className="muted">{s?.invoices.length ? "Nothing due" : "No fees billed yet"}</span>
+        <span className="muted">{f.invoices ? "Nothing due" : "No fees billed yet"}</span>
       )}
     </Line>
   );
 }
 
-function HomeworkLine({ studentId, to }: { studentId: string; to: string }) {
-  const list = useApiList<Homework>(homeworkListPath(studentId), { status: "pending", limit: 1 });
-  const total = list.meta?.total ?? 0;
-  const next = list.rows?.[0];
+function HomeworkLine({ homework: hw, to }: { homework: NonNullable<FamilySummary["homework"]>; to: string }) {
   return (
-    <Line icon={<BookOpenCheck />} label="Homework" to={to} loading={list.isLoading}>
-      {list.error ? (
-        <span className="muted">Couldn't load</span>
-      ) : total === 0 ? (
+    <Line icon={<BookOpenCheck />} label="Homework" to={to}>
+      {hw.pending === 0 ? (
         <span className="muted">Nothing pending</span>
       ) : (
         <>
-          {total} to do
-          {next && (
-            <span className="family-line-sub" title={next.title}>
-              Next: {next.title} · {formatDate(next.dueDate)}
+          {hw.pending} to do
+          {hw.next && (
+            <span className="family-line-sub" title={hw.next.title}>
+              Next: {hw.next.title} · {formatDate(hw.next.dueDate)}
             </span>
           )}
         </>
@@ -215,22 +174,22 @@ function HomeworkLine({ studentId, to }: { studentId: string; to: string }) {
 }
 
 /* Diary days of the last week with entries that a parent hasn't signed (or that changed since) */
-function DiaryLine({ studentId, to, canSign }: { studentId: string; to: string; canSign: boolean }) {
-  const today = todayIso();
-  const days = useApiGet<FamilyDiarySummary[]>(`${diaryPath(studentId)}/days`, { from: addDays(today, -6), to: today });
-  const open = (days.data ?? []).filter(d => d.entries > 0 && (!d.signedAt || d.changedSinceSigned));
-  const latest = (days.data ?? []).filter(d => d.entries > 0).sort((a, b) => b.date.localeCompare(a.date))[0];
+function DiaryLine({
+  diary: d,
+  to,
+  canSign
+}: {
+  diary: NonNullable<FamilySummary["diary"]>;
+  to: string;
+  canSign: boolean;
+}) {
   return (
-    <Line icon={<NotebookPen />} label="Diary" to={to} loading={days.isLoading}>
-      {days.error ? (
-        <span className="muted">Couldn't load</span>
-      ) : canSign && open.length ? (
-        <span className="po-warning">
-          {open.length} day{open.length === 1 ? "" : "s"} to sign
-        </span>
-      ) : latest ? (
+    <Line icon={<NotebookPen />} label="Diary" to={to}>
+      {canSign && d.toSign ? (
+        <span className="po-warning">{plural(d.toSign, "day")} to sign</span>
+      ) : d.latest ? (
         <span>
-          Latest: {formatDate(latest.date)}
+          Latest: {formatDate(d.latest)}
           {canSign && <span className="muted"> · signed</span>}
         </span>
       ) : (

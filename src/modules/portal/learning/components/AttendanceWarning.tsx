@@ -1,27 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
-import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Alert, ButtonLink } from "@/common/ui";
 import { studentPath } from "../../shared/api/students";
-import { ATTENDANCE_ALERTS_PATH, type AttendanceAlert, type AttendanceAlerts } from "../api/learning";
+import type { AttendanceAlert } from "../api/learning";
+import { useFamilyOverview } from "../api/overview";
 
 const recoverText = (r: AttendanceAlert["toRecover"]) =>
   r ? `${r.count} ${r.unit === "PERIODS" ? "period" : "school day"}${r.count === 1 ? "" : "s"}` : null;
 
 /* Home, for parents (and students): a warning box when a child's attendance for the year is
-   under the school's threshold, one line per child, each opening the child's attendance */
+   under the school's threshold, one line per child, each opening the child's attendance.
+   From the family overview, which the child cards below share (one request, O2). */
 export function AttendanceWarning() {
   const { can, me, session } = useAuth();
   const enabled = can("portal.learning.students");
   const self = (me?.role ?? session?.user.role) === "STUDENT";
-  const { data } = useQuery({
-    queryKey: [ATTENDANCE_ALERTS_PATH],
-    enabled,
-    staleTime: 5 * 60_000,
-    queryFn: async ({ signal }) =>
-      (await api.get<AttendanceAlerts>(ATTENDANCE_ALERTS_PATH, undefined, { signal, academicYearId: null })).data
-  });
+  const data = useFamilyOverview().data?.attendanceAlerts;
   if (!enabled || !data?.students.length) return null;
 
   const title = self
