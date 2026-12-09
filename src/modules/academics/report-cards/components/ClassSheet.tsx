@@ -71,8 +71,14 @@ export function ClassSheet({
             className="rc-subject-head"
             title={`${subject.subjectName}${stat ? ` · average ${stat.average ?? "—"}, highest ${stat.highest ?? "—"}, ${stat.passed} passed` : ""}`}
           >
-            {subject.subjectCode}
-            {!co && d?.marks && max ? <span className="muted small"> /{max}</span> : null}
+            <span aria-hidden="true">
+              {subject.subjectCode}
+              {!co && d?.marks && max ? <span className="muted small"> /{max}</span> : null}
+            </span>
+            <span className="sr-only">
+              {subject.subjectName}
+              {!co && d?.marks && max ? `, out of ${max}` : ""}
+            </span>
           </span>
         ),
         align: "center",

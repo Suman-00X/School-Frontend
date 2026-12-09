@@ -130,9 +130,20 @@ export function MarksGrid({
             <th className="mg-roll">Roll</th>
             <th className="mg-name">Student</th>
             {papers.map(({ paper: p }) => (
-              <th key={p.id} className="mg-paper" title={p.displayCode}>
+              <th scope="col" key={p.id} className="mg-paper" title={`${p.subject.subjectName} · ${p.displayCode}`}>
                 <div className="mg-paper-name">
-                  {detail ? (p.gradingType === "GRADE" ? "Grade" : "Marks") : p.subject.subjectCode}
+                  {detail ? (
+                    p.gradingType === "GRADE" ? (
+                      "Grade"
+                    ) : (
+                      "Marks"
+                    )
+                  ) : (
+                    <>
+                      <span aria-hidden="true">{p.subject.subjectCode}</span>
+                      <span className="sr-only">{p.subject.subjectName}</span>
+                    </>
+                  )}
                   {!detail && p.component && (
                     <span className="muted"> · {componentLabel(p.component).slice(0, 4)}</span>
                   )}
@@ -188,6 +199,14 @@ export function MarksGrid({
                   const cell = cells[key] ?? EMPTY_CELL;
                   const dirty = !sameCell(cell, originals[key]);
                   const invalid = !!cellErrors[key];
+                  /* A11y (A6): the cell is described by its message: the row's line when that shows it, else a hidden copy */
+                  const onLine =
+                    invalid && !!error && (error === cellErrors[key] || error.endsWith(`: ${cellErrors[key]}`));
+                  const errorId = !invalid
+                    ? undefined
+                    : onLine
+                      ? `mg-line-${s.studentId}`
+                      : `mg-error-${key.replace(":", "-")}`;
                   const editable = canEdit && !readOnly && !s.left;
                   const cls = `mg-cell${dirty ? " is-dirty" : ""}${invalid ? " is-invalid" : ""}${cell.absence ? " is-absent" : ""}`;
                   if (p.gradingType === "GRADE") {
@@ -221,6 +240,11 @@ export function MarksGrid({
                   }
                   return (
                     <td key={p.id} className={cls} title={cellErrors[key]}>
+                      {invalid && !onLine && (
+                        <span id={errorId} className="sr-only">
+                          {cellErrors[key]}
+                        </span>
+                      )}
                       <input
                         data-nav={`${r}:${c}`}
                         className="input input-sm mg-input"
@@ -228,6 +252,7 @@ export function MarksGrid({
                         autoComplete="off"
                         aria-label={`${p.subject.subjectName} marks for ${s.name}, out of ${p.maxMarks}`}
                         aria-invalid={invalid || undefined}
+                        aria-describedby={errorId}
                         disabled={!editable}
                         value={cell.absence ? ABSENCE_SHORT[cell.absence] : cell.marks}
                         onChange={e => {
