@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TabItem } from "@/common/ui/Tabs";
+import { HeaderTabs } from "./HeaderTabs";
 import { ShellHeaderContext } from "./shellHeaderSlot";
-import { useStrip } from "./strip";
 
 /* The shell's header shows the module's submodule tabs. A page that drills into one record
    (a student, an account, an import) or into an area with its own sections replaces them with
@@ -31,8 +31,6 @@ export function DrillHeader({
   const slot = useContext(ShellHeaderContext);
   const claim = slot?.claim;
   useEffect(() => claim?.(), [claim]);
-  /* The tabs scroll on a phone: keep the current one in view */
-  const stripRef = useStrip<HTMLElement>(value);
   if (!slot?.node) return null;
   return createPortal(
     <div className="drill">
@@ -43,24 +41,32 @@ export function DrillHeader({
       <h1 className="drill-title" title={typeof title === "string" ? title : undefined}>
         {title}
       </h1>
+      {/* The tabs that don't fit are under More; the current one stays in the row */}
       {tabs && (
-        <nav className="header-tabs" role="tablist" ref={stripRef}>
-          {tabs
+        <HeaderTabs
+          tablist
+          tabs={tabs
             .filter(t => !t.hidden)
-            .map(t => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={t.id === value}
-                className={`header-tab${t.id === value ? " active" : ""}`}
-                onClick={() => onChange?.(t.id)}
-              >
-                {t.label}
-                {t.count !== undefined && <span className="header-tab-count">{t.count}</span>}
-              </button>
-            ))}
-        </nav>
+            .map(t => ({
+              key: t.id,
+              label: t.label,
+              count: t.count,
+              active: t.id === value,
+              onSelect: () => onChange?.(t.id),
+              render: className => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={t.id === value}
+                  className={className}
+                  onClick={() => onChange?.(t.id)}
+                >
+                  {t.label}
+                  {t.count !== undefined && <span className="header-tab-count">{t.count}</span>}
+                </button>
+              )
+            }))}
+        />
       )}
       {actions && <div className="drill-actions">{actions}</div>}
     </div>,

@@ -155,13 +155,31 @@ button.rail-item {
   display: flex;
   align-items: stretch;
 }
+/* Tabs that don't fit go under "More" at the row's end (HeaderTabs): the row never scrolls */
 .header-tabs {
   display: flex;
   align-items: stretch;
   gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: 1 1 0;
+  overflow: hidden;
   min-width: 0;
+}
+.header-tabs-list {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+.header-tabs > .menu-wrap {
+  display: flex;
+  flex-shrink: 0;
+}
+.header-tab-more svg {
+  width: 15px;
+  height: 15px;
+}
+.menu-item-count {
+  margin-left: auto;
 }
 .header-tab {
   position: relative;
@@ -469,21 +487,17 @@ html[data-text-size="large"] .dialog {
   zoom: 1.12;
 }
 
-/* Rows of tabs or sections that scroll sideways: the ends that hide more items fade out
+/* Side lists that scroll sideways (phones): the ends that hide more items fade out
    (useStrip sets data-more), so people see there is more to swipe to */
-.header-tabs[data-more],
 .sidenav[data-more] {
   --fade: 28px;
 }
-.header-tabs[data-more="end"],
 .sidenav[data-more="end"] {
   mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
 }
-.header-tabs[data-more="start"],
 .sidenav[data-more="start"] {
   mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
 }
-.header-tabs[data-more="start end"],
 .sidenav[data-more="start end"] {
   mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
 }
