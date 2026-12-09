@@ -4,6 +4,7 @@ import { isApiError } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useListParams } from "@/common/hooks";
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -23,7 +24,7 @@ import {
   type GridRow,
   useUnsavedGuard
 } from "@/common/ui";
-import { formatDate, hhmm, todayIso } from "@/common/utils/format";
+import { formatDate, hhmm, monthLabel, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
 import { matchesSearch } from "@/modules/users/shared";
 import {
@@ -126,7 +127,9 @@ export function RegisterPanel() {
   const setRowErrors = (rowErrors: Record<string, string>) => patch(() => ({ rowErrors }));
 
   const closed = !!data?.closure;
-  const editable = can("hr.staffAttendance.record") && !closed && !!data;
+  /* U16: a finalized payroll month is read-only (saving would be refused) */
+  const locked = !!data?.payrollFinalized;
+  const editable = can("hr.staffAttendance.record") && !closed && !locked && !!data;
   const changed = rows.filter(r => draft[r.userId] && !same(draft[r.userId]!, original[r.userId]!));
   const dirty = changed.length > 0;
   /* The date picker asks itself before showing another day */
@@ -312,6 +315,12 @@ export function RegisterPanel() {
           loading={register.isLoading}
         />
       </StatTiles>
+
+      {locked && (
+        <Alert tone="info" title={`Payroll for ${monthLabel(date.slice(0, 7))} is finalized`}>
+          This day&apos;s attendance can no longer change, so the register is read-only.
+        </Alert>
+      )}
 
       <Card flush>
         <div className="hr-toolbar">
