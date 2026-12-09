@@ -18,7 +18,8 @@ import {
   useToast,
   type Column
 } from "@/common/ui";
-import { directionLabel, routeLabel, timesLabel } from "../../shared/utils/format";
+import { formatDateTime, plural } from "@/common/utils/format";
+import { directionLabel, timesLabel } from "../../shared/utils/format";
 import { useAllRoutes } from "../../routes/api/routes";
 import { rosterPath, type Roster, type RosterRider } from "../api/roster";
 import "../../shared/components/transport.css";
@@ -39,13 +40,15 @@ const columns: Column<RosterRider>[] = [
 /* TR-04 · Rosters: who boards where on one route, stop by stop, for the driver and attendant.
    Prints from the browser (the print stylesheet hides the app around the sheet); exports as CSV or Excel. */
 export default function RosterPage() {
-  const { can } = useAuth();
+  const { can, session } = useAuth();
   const toast = useToast();
   const { params, setParam } = useListParams({ routeId: "" });
   const canListRoutes = can("transport.routes.read");
   const routes = useAllRoutes(canListRoutes);
   const roster = useApiGet<Roster>(params.routeId ? rosterPath(params.routeId) : null);
   const [exporting, setExporting] = useState<string | null>(null);
+  /* When the sheet was opened, for the printed copy */
+  const [openedAt] = useState(() => new Date().toISOString());
 
   /* Open on the first route when none is chosen */
   const first = routes.rows?.[0]?.id;
@@ -153,8 +156,11 @@ export default function RosterPage() {
         <div className="roster-sheet">
           <Card>
             <div className="stack">
+              {/* Printed only: whose sheet it is and when; the route is in the facts below (P5) */}
               <div className="roster-print-title">
-                {routeLabel(r.route)} · {r.route.name} · {r.academicYear.yearName}
+                <span>{session?.school.name ?? "School"}</span>
+                <span>Transport roster</span>
+                <span className="small muted">Printed {formatDateTime(openedAt)}</span>
               </div>
               <div className="roster-head">
                 <Item label="Route" value={`${r.route.code} · ${r.route.name}`} />
@@ -197,9 +203,7 @@ export default function RosterPage() {
                       {s.sequence} · {s.name} · {timesLabel(s.pickupTime, s.dropTime)}
                     </span>
                     {s.landmark && <span className="muted small">{s.landmark}</span>}
-                    <span className="muted small">
-                      {s.students.length} student{s.students.length === 1 ? "" : "s"}
-                    </span>
+                    <span className="muted small">{plural(s.students.length, "student")}</span>
                   </div>
                 </div>
                 {s.students.length ? (
@@ -210,6 +214,14 @@ export default function RosterPage() {
               </Card>
             </section>
           ))}
+          <div className="roster-signatures" aria-hidden="true">
+            {["Driver", "Attendant", "Transport office"].map(who => (
+              <div key={who}>
+                <span className="roster-signature-line" />
+                {who}: signature and date
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </Page>

@@ -170,7 +170,8 @@
 .roster-stop-title .muted {
   font-weight: 400;
 }
-.roster-print-title {
+.roster-print-title,
+.roster-signatures {
   display: none;
 }
 
@@ -200,9 +201,30 @@
     padding-right: 0;
   }
   .roster-print-title {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     font-size: 18px;
     font-weight: 600;
+  }
+  .roster-print-title .small {
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .roster-signatures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+    font-size: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .roster-signature-line {
+    display: block;
+    border-bottom: 1px solid #000;
+    height: 36px;
+    margin-bottom: 4px;
   }
   .roster-sheet .table-wrap {
     overflow: visible;
