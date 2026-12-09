@@ -89,6 +89,8 @@ const REQUIRED: (keyof Values)[] = [
 
 const CODE = /^[A-Z0-9-]{2,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/* The API's rules for a phone number (common/validation/schemas.js) */
+const PHONE = /^[+0-9 ()-]{5,20}$/;
 
 /* Server errors name the nested field ("school.code", "admin.email"); the form's are flat */
 const FIELD_MAP: Record<string, string> = Object.fromEntries([
@@ -148,6 +150,10 @@ export default function OnboardSchoolPage() {
     }
     for (const key of ["contactEmail", "email"] as const)
       if (values[key].trim() && !EMAIL.test(values[key].trim())) errors[key] = "is not an email address";
+    /* U9: as the API checks them */
+    if (values.name.trim() && values.name.trim().length < 2) errors.name = "must be at least 2 characters";
+    for (const key of ["contactPhone", "phone"] as const)
+      if (values[key].trim() && !PHONE.test(values[key].trim())) errors[key] = "must be a valid phone number";
     if (Object.keys(errors).length) {
       form.setErrors(errors);
       form.setFormError("Please correct the highlighted fields.");
