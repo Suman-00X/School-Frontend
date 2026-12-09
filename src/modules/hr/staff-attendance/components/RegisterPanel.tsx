@@ -415,7 +415,7 @@ export function RegisterPanel() {
                   render: r => (
                     <TextInput
                       className="hr-remarks"
-                      aria-label="Remarks"
+                      aria-label={`Remarks for ${rows.find(x => x.userId === r.id)?.name ?? ""}`}
                       maxLength={300}
                       value={draft[r.id]?.remarks ?? ""}
                       disabled={!editable}
