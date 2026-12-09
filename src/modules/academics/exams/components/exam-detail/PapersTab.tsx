@@ -56,7 +56,8 @@ export function PapersTab({ exam }: { exam: Exam }) {
   const canManage = can("academics.exams.managePapers") && !readOnly;
   const canRecord = can("academics.marks.record") && !readOnly;
 
-  /* Sections in class order, each with its papers by display code */
+  /* Sections in class order, each with its papers in the order they are written (date, then
+     time; papers without a date last, by display code) */
   const groups = useMemo(() => {
     const bySection = new Map<string, ExamPaper[]>();
     for (const p of papers.data ?? []) {
@@ -72,7 +73,12 @@ export function PapersTab({ exam }: { exam: Exam }) {
       .sort((a, b) => order(a[0]).localeCompare(order(b[0])))
       .map(([id, rows]) => ({
         sectionId: id,
-        papers: rows.sort((a, b) => a.displayCode.localeCompare(b.displayCode))
+        papers: rows.sort(
+          (a, b) =>
+            (a.examDate ?? "9999").localeCompare(b.examDate ?? "9999") ||
+            (a.startTime ?? "99").localeCompare(b.startTime ?? "99") ||
+            a.displayCode.localeCompare(b.displayCode)
+        )
       }));
   }, [papers.data, sectionId, sectionsById]);
 
