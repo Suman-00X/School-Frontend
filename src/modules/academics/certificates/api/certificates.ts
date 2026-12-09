@@ -174,13 +174,19 @@ export const previewFormatPdf = (
   body: ApiBody<"/academics/certificate-formats/{type}/preview/pdf", "post">
 ) => api.blob("POST", `${formatPath(type)}/preview/pdf`, { body });
 
+/* "application/pdf", with or without parameters */
+export const isPdf = (blob: Blob) => blob.type.split(";")[0]!.trim().toLowerCase() === "application/pdf";
+
 /* Open a PDF in a new tab. The tab opens at once (a popup opened after a fetch is blocked)
-   and shows the file when it arrives; it closes again when the fetch fails. */
+   and shows the file when it arrives; it closes again when the fetch fails. Only a PDF is
+   opened: the tab shares this app's origin, so anything else (an HTML page) could run in it
+   (AUD-170). */
 export async function openPdf(load: () => Promise<{ blob: Blob }>) {
   const tab = window.open("", "_blank");
   try {
     const { blob } = await load();
-    const url = URL.createObjectURL(blob);
+    if (!isPdf(blob)) throw new Error("The file could not be shown: it is not a PDF.");
+    const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
     if (tab) tab.location.href = url;
     else window.location.href = url;
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
