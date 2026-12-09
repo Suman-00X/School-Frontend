@@ -6,6 +6,7 @@ import { formatDate, plural } from "@/common/utils/format";
 import type { Loan, ReturnCondition } from "../../shared/api/types";
 import { isMoney } from "../../shared/utils/labels";
 import { useReturn } from "../api/loans";
+import { useReturnCheck } from "../hooks/useReturnCheck";
 import { useReturnToasts } from "../hooks/useReturnToasts";
 import { ConditionFields } from "./ConditionFields";
 
@@ -32,7 +33,7 @@ function LoanSummary({ loan }: { loan: Loan }) {
   );
 }
 
-/* Return a loan: its condition (fine, damaged, lost), a damage charge and notes */
+/* Return a loan: its condition (good, damaged, lost), a damage charge and notes */
 export function ReturnDialog({
   loan,
   onClose,
@@ -44,6 +45,7 @@ export function ReturnDialog({
 }) {
   const ret = useReturn();
   const say = useReturnToasts();
+  const check = useReturnCheck();
   const [condition, setCondition] = useState<ReturnCondition>("OK");
   const form = useForm({ damageCharge: "", notes: "" });
 
@@ -59,12 +61,13 @@ export function ReturnDialog({
   }
 
   if (!loan) return null;
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const charge = form.values.damageCharge.trim();
     if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0))
       return form.setErrors({ damageCharge: "must be an amount above 0" });
     form.setFormError(null);
+    if (!(await check(loan, condition, charge))) return;
     ret.mutate(
       {
         id: loan.id,
@@ -102,7 +105,7 @@ export function ReturnDialog({
         </>
       }
     >
-      <form id="return-form" className="stack" onSubmit={submit} noValidate>
+      <form id="return-form" className="stack" onSubmit={e => void submit(e)} noValidate>
         <LoanSummary loan={loan} />
         <ConditionFields
           condition={condition}

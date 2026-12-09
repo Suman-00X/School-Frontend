@@ -12,6 +12,7 @@ import { SCAN_CODE, isMoney } from "../../shared/utils/labels";
 import { findCopy } from "../../copies/api/copies";
 import { LOANS_PATH, findOpenLoan, useReturn } from "../api/loans";
 import { useLoanActions } from "../hooks/useLoanActions";
+import { useReturnCheck } from "../hooks/useReturnCheck";
 import { useReturnToasts } from "../hooks/useReturnToasts";
 import { ConditionFields } from "./ConditionFields";
 import type { LogEntry } from "./DeskLog";
@@ -31,6 +32,7 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
   const toast = useToast();
   const ret = useReturn();
   const say = useReturnToasts();
+  const check = useReturnCheck();
   const [scan, setScan] = useState("");
   const [found, setFound] = useState<Found>({ state: "idle" });
   const [condition, setCondition] = useState<ReturnCondition>("OK");
@@ -80,13 +82,14 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
     }
   };
 
-  const doReturn = (e?: FormEvent) => {
+  const doReturn = async (e?: FormEvent) => {
     e?.preventDefault();
     if (found.state !== "loan") return;
     const charge = damageCharge.trim();
     if (condition === "DAMAGED" && charge && (!isMoney(charge) || Number(charge) <= 0))
       return setDamageError("must be an amount above 0");
     const loan = found.loan;
+    if (!(await check(loan, condition, charge))) return scanRef.current?.focus();
     ret.mutate(
       {
         id: loan.id,
@@ -150,7 +153,7 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
                   found.state === "loan" &&
                   (c === found.loan.copy.accessionNumber || c === found.loan.copy.barcode?.toUpperCase())
                 )
-                  return doReturn();
+                  return void doReturn();
                 void lookUp(code);
               }}
             />
@@ -160,7 +163,7 @@ export function ReturnDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) 
       </Card>
 
       <Card title="Condition">
-        <form className="stack" onSubmit={doReturn} noValidate>
+        <form className="stack" onSubmit={e => void doReturn(e)} noValidate>
           <ConditionFields
             condition={condition}
             onCondition={c => {
