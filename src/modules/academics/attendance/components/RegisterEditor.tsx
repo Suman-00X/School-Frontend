@@ -20,7 +20,7 @@ import {
   type GridRow,
   useUnsavedGuard
 } from "@/common/ui";
-import { formatDate, formatDateTime } from "@/common/utils/format";
+import { formatDate, formatDateTime, plural } from "@/common/utils/format";
 import {
   ATTENDANCE_INVALIDATE,
   recordAttendance,
@@ -83,7 +83,7 @@ const saveRegister = async ({ body, cleared }: SaveInput) => {
     });
     registerRemoved = res.data.registerRemoved;
   }
-  const removed = cleared.length ? `${cleared.length} mark(s) removed` : "";
+  const removed = cleared.length ? `${plural(cleared.length, "mark")} removed` : "";
   const message = registerRemoved
     ? "Every mark was removed: the register is no longer taken"
     : [recorded?.message, removed].filter(Boolean).join("; ");
@@ -260,7 +260,7 @@ export function RegisterEditor({
           toast.success(res.message);
           const unmarked = res.data.recorded?.summary.unmarked ?? 0;
           if (unmarked > 0 && !res.data.registerRemoved)
-            toast.warning(`${unmarked} student(s) not marked in this register.`);
+            toast.warning(`${plural(unmarked, "student")} not marked in this register.`);
           setDirty(false);
           onSaved?.();
         },

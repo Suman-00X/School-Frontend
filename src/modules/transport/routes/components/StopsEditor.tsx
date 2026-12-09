@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { Button, Select, TextInput } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
+import { formatMoney, plural } from "@/common/utils/format";
 import type { FeeSlab } from "../../fee-slabs";
 import { blankStop, type StopRow } from "../utils/stopRows";
 import "../../shared/components/transport.css";
@@ -153,7 +153,10 @@ export function StopsEditor({
             error={errors[`stops.${i}.monthlyFee`]}
             onChange={e => patch(r.key, { monthlyFee: e.target.value })}
           />
-          <span className="stop-count" title={r.id ? `${r.assignedCount} student(s) use this stop` : "New stop"}>
+          <span
+            className="stop-count"
+            title={r.id ? `${plural(r.assignedCount, "student uses", "students use")} this stop` : "New stop"}
+          >
             {r.id ? r.assignedCount : <span className="muted">New</span>}
           </span>
           <span className="stop-actions">

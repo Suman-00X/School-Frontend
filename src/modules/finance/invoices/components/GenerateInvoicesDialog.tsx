@@ -19,7 +19,7 @@ import {
   useToast
 } from "@/common/ui";
 import { isApiError } from "@/common/api";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, plural, todayIso } from "@/common/utils/format";
 import { SectionSelect, sectionTitle, useSectionOptions } from "@/modules/academics";
 import { useClassOptions } from "../../shared";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
@@ -231,7 +231,7 @@ export function GenerateInvoicesDialog({
           <EmptyState
             icon={<AlertTriangle />}
             title="Invoice generation stopped"
-            message={`${run.data?.error ?? "Something went wrong."} ${run.data?.created ?? 0} invoice(s) were issued before it stopped; generating again skips them.`}
+            message={`${run.data?.error ?? "Something went wrong."} ${plural(run.data?.created ?? 0, "invoice was", "invoices were")} issued before it stopped; generating again skips them.`}
           />
         ) : (
           <div className="stack" style={{ minHeight: 200 }}>
@@ -239,7 +239,7 @@ export function GenerateInvoicesDialog({
               <span className="row">
                 <Spinner />{" "}
                 {runStatus === "RUNNING"
-                  ? `${run.data?.studentsDone ?? 0} of ${run.data?.studentsTotal ?? 0} student(s) billed`
+                  ? `${run.data?.studentsDone ?? 0} of ${plural(run.data?.studentsTotal ?? 0, "student")} billed`
                   : "Waiting to start"}
               </span>
               <strong>{progress}%</strong>
@@ -248,8 +248,8 @@ export function GenerateInvoicesDialog({
               <div style={{ width: `${progress}%` }} />
             </div>
             <div className="small muted">
-              {run.data?.created ?? 0} invoice(s) issued so far. This runs in the background: you can close this dialog
-              and the invoices keep being issued.
+              {plural(run.data?.created ?? 0, "invoice")} issued so far. This runs in the background: you can close this
+              dialog and the invoices keep being issued.
             </div>
           </div>
         )

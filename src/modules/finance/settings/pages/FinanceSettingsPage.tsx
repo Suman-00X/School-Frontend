@@ -15,7 +15,7 @@ import {
   useToast,
   useUnsavedGuard
 } from "@/common/ui";
-import { formatDate, relativeTime } from "@/common/utils/format";
+import { formatDate, plural, relativeTime } from "@/common/utils/format";
 import { PaymentSettingsCard } from "../../payment-settings";
 import { formatAmount, hasTooManyDecimals, MoneyInput, parseAmount, UserName } from "../../shared";
 import {
@@ -204,7 +204,7 @@ function BackdateForm({ settings, canEdit }: { settings: FinanceSettings; canEdi
     return (
       <div className="stack-sm">
         <div style={{ fontSize: 20, fontWeight: 600 }}>
-          {settings.paymentBackdateDays ? `Up to ${settings.paymentBackdateDays} day(s) back` : "Today only"}
+          {settings.paymentBackdateDays ? `Up to ${plural(settings.paymentBackdateDays, "day")} back` : "Today only"}
         </div>
         <p className="small muted">{DATES_HELP} Only an administrator can change it.</p>
       </div>

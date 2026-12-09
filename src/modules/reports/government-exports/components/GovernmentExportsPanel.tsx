@@ -23,6 +23,7 @@ import {
   type ExportFormat,
   type Readiness
 } from "../api/governmentExports";
+import { plural } from "@/common/utils/format";
 
 type Gap = Readiness["gaps"][number];
 
@@ -162,8 +163,8 @@ export function GovernmentExportsPanel({
           )}
           {r && r.students > 0 && r.missing.some(m => m.key === "pen" && m.count > 0) && (
             <Alert tone="info">
-              {r.missing.find(m => m.key === "pen")!.count} student(s) have no PEN yet. UDISE+ gives a PEN once the
-              student's profile is uploaded; enter it on the student's profile afterwards.
+              {plural(r.missing.find(m => m.key === "pen")!.count, "student has", "students have")} no PEN yet. UDISE+
+              gives a PEN once the student's profile is uploaded; enter it on the student's profile afterwards.
             </Alert>
           )}
         </div>

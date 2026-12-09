@@ -23,7 +23,7 @@ import {
   type Column,
   type TabItem
 } from "@/common/ui";
-import { formatDate, formatMoney, hhmm } from "@/common/utils/format";
+import { formatDate, formatMoney, hhmm, plural } from "@/common/utils/format";
 import { SeatsBar } from "../../shared/components/SeatsBar";
 import { directionLabel, routeLabel } from "../../shared/utils/format";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../../assignments/api/assignments";
@@ -103,7 +103,7 @@ export default function RouteDetailPage() {
     if (!r) return;
     const ok = await confirm({
       title: `Remove ${routeLabel(r)}?`,
-      message: `${r.name} and its ${r.stops.length} stop(s) are removed. A route with students on it can't be removed: end or move their seats first.`,
+      message: `${r.name} and its ${plural(r.stops.length, "stop")} are removed. A route with students on it can't be removed: end or move their seats first.`,
       confirmLabel: "Remove route"
     });
     if (ok) remove.mutate(r.id, { onError: e => toast.error(e) });

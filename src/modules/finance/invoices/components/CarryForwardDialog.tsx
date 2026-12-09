@@ -4,7 +4,7 @@ import { ArrowRightLeft, CheckCircle2 } from "lucide-react";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { Alert, Button, DataTable, Dialog, EmptyState, Kpi, Select, TextInput, useToast } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, plural } from "@/common/utils/format";
 import { useMoney } from "@/common/hooks";
 import { OPS_PATHS } from "../../shared/utils/opsPaths";
 import { carryForward, useInvoiceMutation, type CarryForwardResult } from "../api/invoices";
@@ -108,7 +108,7 @@ export function CarryForwardDialog({ onClose }: { onClose: () => void }) {
         <EmptyState
           icon={<CheckCircle2 />}
           title={`${done.students} student${done.students === 1 ? "" : "s"}' dues carried into ${to?.yearName ?? "the new year"}`}
-          message={`${done.invoices} invoice(s) of ${from?.yearName ?? "the old year"}, ${money(done.total)} in all, are now "Carried forward". Each student owes them on one previous-dues invoice due ${formatDate(dueDate)}.`}
+          message={`${plural(done.invoices, "invoice")} of ${from?.yearName ?? "the old year"}, ${money(done.total)} in all, ${done.invoices === 1 ? "is" : "are"} now "Carried forward". Each student owes them on one previous-dues invoice due ${formatDate(dueDate)}.`}
         />
       ) : (
         <div className="stack" style={{ minHeight: 300 }}>

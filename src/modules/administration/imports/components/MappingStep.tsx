@@ -81,7 +81,7 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
     <div className="stack">
       <Card
         title="Match columns"
-        subtitle={`${job.totalRows} row(s) in ${job.fileName}. Pick the column of the file that holds each field.`}
+        subtitle={`${plural(job.totalRows, "row")} in ${job.fileName}. Pick the column of the file that holds each field.`}
       >
         <div className="stack">
           {/* One reserved line: what is still missing, else the API's summary of the last change */}

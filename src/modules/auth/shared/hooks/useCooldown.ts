@@ -25,7 +25,7 @@ export function useCooldown() {
   return { secondsLeft: Math.max(0, Math.ceil((until - now) / 1000)), start };
 }
 
-/* Retry-After when sent; the sign-in throttle only names minutes in its message ("Try again in 15 minute(s)") */
+/* Retry-After when sent; the sign-in throttle only names minutes in its message ("Try again in 15 minutes") */
 export function retryAfterSeconds(err: ApiError) {
   if (err.retryAfter) return err.retryAfter;
   const minutes = /(\d+)\s*minute/i.exec(err.message);

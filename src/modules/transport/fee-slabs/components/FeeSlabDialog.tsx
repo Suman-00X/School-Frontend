@@ -4,6 +4,7 @@ import { useApiMutation, useSchoolCurrency } from "@/common/hooks";
 import { Button, Dialog, Textarea, TextInput, useToast } from "@/common/ui";
 import { ROUTES_PATH } from "../../routes/api/routes";
 import { FEE_SLABS_PATH, createFeeSlab, updateFeeSlab, type FeeSlab } from "../api/feeSlabs";
+import { plural } from "@/common/utils/format";
 
 /* New slab, or editing one. A new fee re-prices every stop on the slab; unpaid transport
    invoices follow when they are next generated or re-priced. */
@@ -100,7 +101,7 @@ export function FeeSlabDialog({ open, slab, onClose }: { open: boolean; slab: Fe
           error={errors.monthlyFee}
           hint={
             slab?.stops
-              ? `${slab.stops} stop(s) charge this fee`
+              ? `${plural(slab.stops, "stop charges", "stops charge")} this fee`
               : "Stops on this slab charge this fee instead of their own"
           }
         />

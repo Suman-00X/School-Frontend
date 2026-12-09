@@ -2,7 +2,7 @@ import { HandCoins } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation, useForm, useIdempotencyKey, useMoney } from "@/common/hooks";
 import { Button, Card, Field, TextInput, Textarea, useConfirm } from "@/common/ui";
-import { formatDate, todayIso } from "@/common/utils/format";
+import { formatDate, plural, todayIso } from "@/common/utils/format";
 import { MoneyInput, hasTooManyDecimals, parseAmount } from "../../shared";
 import { METHOD_LABELS, OFFLINE_METHODS, needsReference, type OfflineMethod } from "../../shared/api/records";
 import type { Invoice } from "../../invoices/api/invoices";
@@ -82,7 +82,7 @@ export function CounterCollectCard({
       errors.paidAt =
         paidAt < invoice.issueDate
           ? `Not before the invoice was issued (${formatDate(invoice.issueDate)})`
-          : `At most ${dates?.days ?? 0} day(s) back; an administrator can record an older date`;
+          : `At most ${plural(dates?.days ?? 0, "day")} back; an administrator can record an older date`;
     if (needsReason && !form.values.backdateReason.trim())
       errors.backdateReason = "Say why the payment is dated this far back";
     if (amount === null || amount <= 0) errors.amount = "Enter the amount received";
@@ -165,7 +165,7 @@ export function CounterCollectCard({
           disabled={disabled}
           min={earliest}
           max={latest}
-          hint={dates && (dates.days ? `Today, or up to ${dates.days} day(s) back` : "Today")}
+          hint={dates && (dates.days ? `Today, or up to ${plural(dates.days, "day")} back` : "Today")}
           {...form.text("paidAt")}
         />
         {needsReason && (

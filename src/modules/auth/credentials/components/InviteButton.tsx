@@ -3,6 +3,7 @@ import { Mail } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Button, DataTable, Dialog, MenuItem, useToast, type ButtonProps } from "@/common/ui";
 import { sendInvitations, type InvitationResult } from "../api/invitations";
+import { plural } from "@/common/utils/format";
 
 /* "Send invitations" for one or many accounts (by user id). Shows the skipped ones with reasons.
    Hidden without auth.credentials.invite. `names` labels user ids in the skipped table.
@@ -32,11 +33,11 @@ export function InviteButton({
     try {
       const res = await sendInvitations(userIds);
       const { invited, skipped: sk } = res.data;
-      if (sk.length === 0) toast.success(res.message || `${invited.length} invitation(s) sent`);
+      if (sk.length === 0) toast.success(res.message || `${plural(invited.length, "invitation")} sent`);
       else {
         toast.show(
           <span>
-            {invited.length} invitation(s) sent, {sk.length} skipped.{" "}
+            {plural(invited.length, "invitation")} sent, {sk.length} skipped.{" "}
             <button className="btn-link btn" onClick={() => setSkipped(sk)}>
               View skipped
             </button>

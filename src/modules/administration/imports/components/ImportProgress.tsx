@@ -28,7 +28,7 @@ export function ImportingStep({ job }: { job: ImportView }) {
       <div className="stack">
         <div className="row-between">
           <span className="row">
-            <Spinner /> {job.processedRows} of {job.totalRows} row(s) processed
+            <Spinner /> {job.processedRows} of {plural(job.totalRows, "row")} processed
           </span>
           <strong>{pct}%</strong>
         </div>
@@ -55,14 +55,18 @@ function downloadErrors(job: ImportView) {
   saveBlob(new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" }), `${base}-errors.csv`);
 }
 
-/* What the imported rows became, by kind */
-const DONE_NOUN: Record<ImportType, string> = {
-  STUDENTS: "student(s) admitted",
-  STAFF: "account(s) created",
-  FEE_BALANCES: "opening balance(s) billed as previous dues",
-  PAST_PAYMENTS: "past payment(s) recorded",
-  LIBRARY_BOOKS: "cop(ies) added to the library",
-  INVENTORY_STOCK: "item(s) added with opening stock"
+/* What the imported rows became, by kind: [one, many, what happened] */
+const DONE_NOUN: Record<ImportType, [string, string, string]> = {
+  STUDENTS: ["student", "students", "admitted"],
+  STAFF: ["account", "accounts", "created"],
+  FEE_BALANCES: ["opening balance", "opening balances", "billed as previous dues"],
+  PAST_PAYMENTS: ["past payment", "past payments", "recorded"],
+  LIBRARY_BOOKS: ["copy", "copies", "added to the library"],
+  INVENTORY_STOCK: ["item", "items", "added with opening stock"]
+};
+const doneText = (count: number, type: ImportType) => {
+  const [one, many, what] = DONE_NOUN[type];
+  return `${plural(count, one, many)} ${what}`;
 };
 
 /* Where to look at what was imported */
@@ -97,7 +101,7 @@ function summaryItems(job: ImportView, money: (n: number) => string) {
     items.push(
       {
         label: "Previous dues billed",
-        value: `${s.openingBalances.invoices} invoice(s), ${money(s.openingBalances.total)}`
+        value: `${plural(s.openingBalances.invoices, "invoice")}, ${money(s.openingBalances.total)}`
       },
       { label: "Balances as of", value: formatDate(s.openingBalances.asOfDate) }
     );
@@ -107,10 +111,13 @@ function summaryItems(job: ImportView, money: (n: number) => string) {
       value: `${s.pastPayments.recorded}, ${money(s.pastPayments.total)} (for reference only)`
     });
   if (s.library)
-    items.push({ label: "Library", value: `${s.library.books} new title(s), ${s.library.copies} cop(ies)` });
+    items.push({
+      label: "Library",
+      value: `${plural(s.library.books, "new title")}, ${plural(s.library.copies, "copy", "copies")}`
+    });
   if (s.openingStock)
     items.push(
-      { label: "Opening stock", value: `${s.openingStock.items} item(s) worth ${money(s.openingStock.value)}` },
+      { label: "Opening stock", value: `${plural(s.openingStock.items, "item")} worth ${money(s.openingStock.value)}` },
       { label: "Stock counted on", value: formatDate(s.openingStock.asOfDate) }
     );
   return items;
@@ -125,7 +132,7 @@ function InvitationsCard({ job }: { job: ImportView }) {
   const go = async () => {
     const ok = await confirm({
       title: "Send invitations?",
-      message: `${count} account(s) from this import get an email to set their password. Accounts that already set one are skipped.`,
+      message: `${plural(count, "account")} from this import get an email to set their password. Accounts that already set one are skipped.`,
       confirmLabel: "Send invitations"
     });
     if (ok) send.mutate(undefined, { onSuccess: res => toast.success(res.message), onError: e => toast.error(e) });
@@ -172,10 +179,10 @@ export function DoneStep({ job, canRun }: { job: ImportView; canRun: boolean }) 
         </Alert>
       ) : (
         <Alert tone={job.failed ? "warning" : "success"} title="Import finished">
-          {job.succeeded} {DONE_NOUN[job.type]}
-          {job.skipped ? `; ${job.skipped} row(s) were already in the school and skipped` : ""}
+          {doneText(job.succeeded, job.type)}
+          {job.skipped ? `; ${plural(job.skipped, "row was", "rows were")} already in the school and skipped` : ""}
           {job.failed
-            ? `; ${job.failed} row(s) failed. Fix them in the file and import it again: rows already in are skipped.`
+            ? `; ${plural(job.failed, "row")} failed. Fix them in the file and import it again: rows already in are skipped.`
             : "."}
           {job.finishedAt && <span className="muted"> Finished {formatDateTime(job.finishedAt)}.</span>}
         </Alert>
