@@ -81,7 +81,11 @@ export function BedBoard({
         <Kpi label="Beds" value={kpi(t?.capacity)} />
         <Kpi label="Occupied" value={kpi(t?.occupied)} />
         <Kpi label="Free" value={kpi(t?.free)} />
-        <Kpi label="Allocatable" value={kpi(t?.allocatable)} hint="Free in rooms that take residents" />
+        <Kpi
+          label="Allocatable"
+          value={kpi(t?.allocatable)}
+          hint="Free from this day on, not booked later, in rooms that take residents"
+        />
       </div>
       {hostels.error && !params.hostelId ? (
         <ErrorState error={hostels.error} onRetry={() => void hostels.refetch()} />
@@ -138,6 +142,7 @@ function RoomCard({
 }) {
   const off = room.status !== "AVAILABLE";
   const byBed = new Map(room.occupants.map(o => [o.bedNumber, o]));
+  const later = new Map(room.bookedLater.map(b => [b.bedNumber, b.fromDate]));
   return (
     <div className={`room-card${off ? " is-off" : ""}`}>
       <div className="room-card-head">
@@ -170,6 +175,12 @@ function RoomCard({
                 <span className="small">{o.toDate ? `until ${formatDate(o.toDate)}` : "no end date"}</span>
               </button>
             );
+          const bookedFrom = later.get(bed);
+          const freeText = bookedFrom ? (
+            <span className="small">Booked from {formatDate(bookedFrom)}</span>
+          ) : (
+            <span>Free</span>
+          );
           if (canAllocate && !off)
             return (
               <button
@@ -177,16 +188,20 @@ function RoomCard({
                 type="button"
                 className="bed-tile is-free"
                 onClick={() => onAllocate({ roomId: room.id, bedNumber: bed, fromDate: on })}
-                title={`Allocate bed ${bed}`}
+                title={
+                  bookedFrom
+                    ? `Bed ${bed} is booked from ${formatDate(bookedFrom)}: only a stay ending before then fits`
+                    : `Allocate bed ${bed}`
+                }
               >
                 <span className="bed-tile-num">Bed {bed}</span>
-                <span>Free</span>
+                {freeText}
               </button>
             );
           return (
             <div key={bed} className="bed-tile is-free">
               <span className="bed-tile-num">Bed {bed}</span>
-              <span>Free</span>
+              {freeText}
             </div>
           );
         })}
