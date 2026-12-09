@@ -277,7 +277,21 @@ function EnrolStep({
     >
       <ol className="enrol-steps">
         <li>
-          In your authenticator app, add an account by entering this key (time-based, 6 digits, 30 seconds):
+          {enrolment.qrCode && (
+            <>
+              Scan this code with your authenticator app:
+              <img
+                className="enrol-qr"
+                src={enrolment.qrCode}
+                width={176}
+                height={176}
+                alt={`QR code to add ${enrolment.account} to an authenticator app`}
+              />
+              Or add an account by entering this key (time-based, 6 digits, 30 seconds):
+            </>
+          )}
+          {!enrolment.qrCode &&
+            "In your authenticator app, add an account by entering this key (time-based, 6 digits, 30 seconds):"}
           <code className="enrol-secret" aria-label="Secret key">
             {grouped}
           </code>

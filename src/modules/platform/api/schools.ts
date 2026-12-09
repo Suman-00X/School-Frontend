@@ -136,7 +136,8 @@ export type PasswordResult = {
   challenge: string;
   expiresAt: string;
   /* First sign-in (or after a reset): the new authenticator app's secret */
-  enrolment?: { secret: string; issuer: string; account: string; otpauthUri: string };
+  /* qrCode: the setup link as a QR code, an SVG data URL for an <img> */
+  enrolment?: { secret: string; issuer: string; account: string; otpauthUri: string; qrCode?: string };
 };
 
 export type SignedIn = {

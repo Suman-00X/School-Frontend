@@ -301,6 +301,14 @@
   user-select: all;
   word-break: break-all;
 }
+/* The setup QR code (white quiet zone of its own, so it scans on a dark theme too) */
+.enrol-qr {
+  width: 176px;
+  height: 176px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  image-rendering: pixelated;
+}
 .recovery-codes {
   list-style: none;
   margin: 0;
