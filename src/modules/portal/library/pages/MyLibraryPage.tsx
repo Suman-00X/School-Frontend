@@ -34,7 +34,12 @@ export default function MyLibraryPage() {
   /* A parent's library is their children's: then rows are tagged and can be filtered by child */
   const others = (accounts.data ?? []).filter(a => a.borrower.id !== me?.account.id);
   const forFamily = others.length > 0;
-  const kids = others.map(a => ({ id: a.borrower.id, name: a.borrower.name }));
+  /* Borrowing paused (overdue items, fines over the limit): no new reservations either */
+  const pausedWhy = (a: { canBorrow: boolean; blocks: { message: string }[] }) =>
+    a.canBorrow ? null : a.blocks.map(b => b.message).join(". ");
+  const kids = others.map(a => ({ id: a.borrower.id, name: a.borrower.name, paused: pausedWhy(a) }));
+  const mine = (accounts.data ?? []).find(a => a.borrower.id === me?.account.id);
+  const selfPaused = !forFamily && mine ? pausedWhy(mine) : null;
   const who = forFamily && kids.some(k => k.id === params.who) ? params.who : "";
 
   return (
@@ -97,6 +102,7 @@ export default function MyLibraryPage() {
             who={who}
             forFamily={forFamily}
             kids={kids}
+            selfPaused={selfPaused}
             page={params.page}
             onPage={setPage}
             canReserve={can("library.holds.own")}

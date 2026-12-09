@@ -12,7 +12,7 @@ import {
   type Hold
 } from "../api/library";
 import { useOwnList } from "../hooks/useOwnList";
-import { ReserveDrawer } from "./ReserveDrawer";
+import { ReserveDrawer, type ReserveKid } from "./ReserveDrawer";
 
 /* PO-07 · Library · Reservations: the queue, cancelling and reserving a book */
 export function MyHoldsTab({
@@ -20,6 +20,7 @@ export function MyHoldsTab({
   who,
   forFamily,
   kids,
+  selfPaused,
   page,
   onPage,
   canReserve
@@ -27,7 +28,10 @@ export function MyHoldsTab({
   view: string;
   who: string;
   forFamily: boolean;
-  kids: { id: string; name: string }[];
+  /* paused: why the child's borrowing (and so reserving) is paused, or null */
+  kids: ReserveKid[];
+  /* The same for someone reserving for themselves */
+  selfPaused: string | null;
   page: number;
   onPage: (p: number) => void;
   canReserve: boolean;
@@ -112,8 +116,18 @@ export function MyHoldsTab({
     <>
       {canReserve && (
         <div className="row-between" style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>
-          <span className="small muted">Reserve a book that is out, and the library keeps the next copy for you.</span>
-          <Button variant="primary" size="sm" icon={<Plus />} onClick={() => setReserving(true)}>
+          <span className={selfPaused ? "small po-danger" : "small muted"}>
+            {selfPaused
+              ? "Borrowing is paused, so you can't reserve books until that is settled (see Fines)."
+              : "Reserve a book that is out, and the library keeps the next copy for you."}
+          </span>
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Plus />}
+            onClick={() => setReserving(true)}
+            disabled={!!selfPaused || (forFamily && kids.length > 0 && kids.every(k => k.paused))}
+          >
             Reserve a book
           </Button>
         </div>

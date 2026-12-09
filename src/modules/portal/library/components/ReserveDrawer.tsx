@@ -17,8 +17,12 @@ import { todayIso } from "@/common/utils/format";
 import { CATALOGUE_PATH, MY_FINES_PATH, MY_HOLDS_PATH, placeHold, type CatalogueBook } from "../api/library";
 import "../../shared/portal.css";
 
+/* A parent's child as a borrower; paused: why their borrowing is paused (no reservations), or null */
+export type ReserveKid = { id: string; name: string; paused?: string | null };
+
 /* PO-07 · Reserve a book: search the catalogue, pick a title, optionally say until when it is
-   needed. A parent says which child it is for (the API needs the child's account). */
+   needed. A parent says which child it is for (the API needs the child's account); with one
+   child it is chosen already. */
 export function ReserveDrawer({
   open,
   onClose,
@@ -28,35 +32,40 @@ export function ReserveDrawer({
   open: boolean;
   onClose: () => void;
   /* A parent's children (borrower account ids); empty for someone reserving for themselves */
-  kids: { id: string; name: string }[];
+  kids: ReserveKid[];
   defaultBorrower?: string;
 }) {
   const toast = useToast();
   const [q, setQ] = useState("");
   const query = useDebounce(q.trim(), 300);
   const [book, setBook] = useState<CatalogueBook | null>(null);
-  const form = useForm({ notNeededAfter: "", borrowerUserId: defaultBorrower ?? "" });
+  const form = useForm({ notNeededAfter: "", borrowerUserId: "" });
   const books = useApiList<CatalogueBook>(CATALOGUE_PATH, { q: query || undefined, limit: 8 }, { enabled: open });
   const place = useApiMutation(placeHold, { invalidate: [MY_HOLDS_PATH, MY_FINES_PATH] });
   const forChild = kids.length > 0;
+  /* The child picked, else the filtered child, else the only child who may reserve */
+  const free = kids.filter(k => !k.paused);
+  const fallback = defaultBorrower ?? (kids.length === 1 && free.length === 1 ? free[0]!.id : "");
+  const borrowerUserId = form.values.borrowerUserId || fallback;
+  const chosen = kids.find(k => k.id === borrowerUserId);
 
   const close = () => {
     setQ("");
     setBook(null);
-    form.reset({ notNeededAfter: "", borrowerUserId: defaultBorrower ?? "" });
+    form.reset({ notNeededAfter: "", borrowerUserId: "" });
     onClose();
   };
 
   const submit = () => {
     form.setFormError(null);
     if (!book) return form.setFormError("Pick a book first.");
-    if (forChild && !form.values.borrowerUserId)
-      return form.setErrors({ borrowerUserId: "Choose who the book is for" });
+    if (forChild && !borrowerUserId) return form.setErrors({ borrowerUserId: "Choose who the book is for" });
+    if (chosen?.paused) return form.setErrors({ borrowerUserId: `${chosen.name}'s borrowing is paused` });
     place.mutate(
       {
         bookId: book.id,
         notNeededAfter: form.values.notNeededAfter || undefined,
-        borrowerUserId: forChild ? form.values.borrowerUserId : undefined
+        borrowerUserId: forChild ? borrowerUserId : undefined
       },
       {
         onSuccess: res => {
@@ -90,8 +99,15 @@ export function ReserveDrawer({
             label="For"
             required
             placeholder="Choose a child"
-            options={kids.map(k => ({ value: k.id, label: k.name }))}
+            options={kids.map(k => ({
+              value: k.id,
+              label: k.name,
+              disabled: !!k.paused,
+              description: k.paused ? "Borrowing is paused" : undefined
+            }))}
             {...form.text("borrowerUserId")}
+            value={borrowerUserId}
+            error={form.errors.borrowerUserId ?? (chosen?.paused ? `Borrowing is paused: ${chosen.paused}` : undefined)}
           />
         )}
         <Field label="Book" error={form.errors.bookId}>
