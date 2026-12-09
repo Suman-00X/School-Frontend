@@ -53,6 +53,9 @@ export type SelectProps = {
 };
 
 const SEARCH_FROM = 10;
+/* Options drawn at first; more as the list is scrolled near its end (AUD-155), so a list of
+   thousands opens at once. Keyboard moves draw up to the active row. */
+export const SELECT_RENDER_STEP = 100;
 const LIST_MAX = 320;
 const GAP = 4;
 
@@ -88,6 +91,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [place, setPlace] = useState<Place | null>(null);
+  const [drawn, setDrawn] = useState(SELECT_RENDER_STEP);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -138,6 +142,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
 
   const show = () => {
     if (disabled) return;
+    setDrawn(SELECT_RENDER_STEP);
     setQuery("");
     onSearch?.("");
     setActive(
@@ -290,6 +295,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     </button>
   );
 
+  /* Rows drawn: the first ones, at least up to the active row */
+  const shownRows = Math.min(rows.length, Math.max(drawn, active + 1));
   const popover =
     open &&
     place &&
@@ -321,6 +328,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                 setQuery(e.target.value);
                 onSearch?.(e.target.value);
                 setActive(0);
+                setDrawn(SELECT_RENDER_STEP);
               }}
             />
           </div>
@@ -333,9 +341,14 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           className="select-list"
           aria-labelledby={triggerId}
           aria-activedescendant={!searchable && active >= 0 ? `${listId}-${active}` : undefined}
+          onScroll={e => {
+            const list = e.currentTarget;
+            if (shownRows < rows.length && list.scrollTop + list.clientHeight >= list.scrollHeight - 80)
+              setDrawn(shownRows + SELECT_RENDER_STEP);
+          }}
         >
           {rows.length === 0 && <div className="select-empty">No matches</div>}
-          {rows.map((r, i) => {
+          {rows.slice(0, shownRows).map((r, i) => {
             const isSelected = r.clear ? !value : r.value === value;
             return (
               <div
