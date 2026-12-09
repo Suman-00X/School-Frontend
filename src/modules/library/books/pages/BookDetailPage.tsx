@@ -23,7 +23,7 @@ import {
   useToast,
   type TabItem
 } from "@/common/ui";
-import { formatDate, ordinal } from "@/common/utils/format";
+import { formatDate, ordinal, plural } from "@/common/utils/format";
 import type { Book, Copy, Hold, Loan } from "../../shared/api/types";
 import {
   CopyStatusBadge,
@@ -96,11 +96,21 @@ export default function BookDetailPage() {
       </Page>
     );
 
+  /* The server refuses these (U22): say why instead of offering the button */
+  const openHolds = b ? b.holdsWaiting + b.copies.onHold : 0;
+  const cannotRemove = !b
+    ? null
+    : b.copies.issued
+      ? `Can't remove: ${plural(b.copies.issued, "copy is", "copies are")} on loan. Return ${b.copies.issued === 1 ? "it" : "them"} first.`
+      : openHolds
+        ? `Can't remove: ${plural(openHolds, "hold is", "holds are")} open. Cancel ${openHolds === 1 ? "it" : "them"} first.`
+        : null;
+
   const askRemove = async () => {
-    if (!b) return;
+    if (!b || cannotRemove) return;
     const ok = await confirm({
       title: `Remove ${b.title}?`,
-      message: `The title and its ${b.copies.total} cop${b.copies.total === 1 ? "y" : "ies"} leave the catalogue. Loan history is kept. A book with copies on loan or open holds can't be removed.`,
+      message: `The title and its ${plural(b.copies.total, "copy", "copies")} leave the catalogue. Loan history is kept.`,
       confirmLabel: "Remove book"
     });
     if (ok)
@@ -124,15 +134,16 @@ export default function BookDetailPage() {
               <Button icon={<Pencil />} onClick={() => setEditing(true)} disabled={!b}>
                 Edit
               </Button>
-              <Button
-                variant="ghost"
-                icon={<Trash2 />}
-                onClick={() => void askRemove()}
-                loading={remove.isPending}
-                disabled={!b}
-                aria-label="Remove book"
-                title="Remove book"
-              />
+              <span title={cannotRemove ?? "Remove book"}>
+                <Button
+                  variant="ghost"
+                  icon={<Trash2 />}
+                  onClick={() => void askRemove()}
+                  loading={remove.isPending}
+                  disabled={!b || !!cannotRemove}
+                  aria-label={cannotRemove ? `Remove book. ${cannotRemove}` : "Remove book"}
+                />
+              </span>
             </>
           )
         }
