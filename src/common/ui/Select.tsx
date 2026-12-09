@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import { Check, Search } from "lucide-react";
 import { notifyEdit } from "./edits";
 import { Field } from "./Form";
+import { useFieldControl } from "./fieldContext";
 import { fieldLabelId, fieldMessageId } from "./fieldText";
 
 export type Option = { value: string; label: string; disabled?: boolean; description?: string };
@@ -255,6 +256,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const typedValue = creatable && !!value && !selected;
   const shown = selected?.label ?? (typedValue ? value : placeholder);
   const wrapped = label !== undefined || hint !== undefined || "error" in props;
+  /* Bare inside a <Field label>: that label names it */
+  const field = useFieldControl(triggerId, !wrapped);
   /* Named by its label and what it shows ("Status, Any status"), described by the message line */
   const valueId = `${triggerId}-value`;
   const trigger = (
@@ -271,7 +274,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       aria-labelledby={
         label !== undefined && !props["aria-label"] ? `${fieldLabelId(triggerId)} ${valueId}` : undefined
       }
-      aria-describedby={wrapped ? fieldMessageId(triggerId) : undefined}
+      aria-describedby={wrapped ? fieldMessageId(triggerId) : field.messageId}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-controls={open ? listId : undefined}

@@ -1,20 +1,24 @@
 import {
   forwardRef,
+  useCallback,
   useId,
+  useMemo,
   useState,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes
 } from "react";
 import { Check, Circle, Eye, EyeOff, Search } from "lucide-react";
+import { FieldContext, useFieldControl } from "./fieldContext";
 import { fieldErrorText, fieldLabelId, fieldMessageId } from "./fieldText";
 import { passwordChecks } from "./password";
 
 /* Label + control + hint/error. Pass the control as children, or use the field-wrapped inputs below.
    With htmlFor (one control) the control is named by the label and described by the message line
    (the wrapped inputs below do that themselves; a custom control sets
-   aria-describedby={fieldMessageId(id)}). Without htmlFor (radios, checkboxes, a small editor)
-   the field is a named group described by the message. Messages are not live regions: the form's
+   aria-describedby={fieldMessageId(id)}). Without htmlFor, one bare TextInput, SearchInput or
+   Select inside still gets the label (it passes its id up, see fieldContext.ts). Otherwise
+   (radios, checkboxes, a small editor) the field is a named group described by the message. Messages are not live regions: the form's
    footer announces "please correct…" once, and focus goes to the first invalid field. */
 export function Field({
   label,
@@ -35,7 +39,15 @@ export function Field({
 }) {
   const auto = useId();
   const base = htmlFor ?? auto;
-  const group = !htmlFor && !!label;
+  /* The bare controls inside that passed their id up: one of them is what the label names */
+  const [controls, setControls] = useState<string[]>([]);
+  const claim = useCallback((controlId: string) => {
+    setControls(c => [...c, controlId]);
+    return () => setControls(c => c.filter(x => x !== controlId));
+  }, []);
+  const slot = useMemo(() => (htmlFor ? null : { id: base, claim }), [htmlFor, base, claim]);
+  const control = htmlFor ?? (controls.length === 1 ? controls[0] : undefined);
+  const group = !control && !!label;
   const message = error ? fieldErrorText(error, label) : hint;
   return (
     <div
@@ -45,12 +57,12 @@ export function Field({
       aria-describedby={group && message ? fieldMessageId(base) : undefined}
     >
       {label && (
-        <label id={fieldLabelId(base)} className="field-label" htmlFor={htmlFor}>
+        <label id={fieldLabelId(base)} className="field-label" htmlFor={control}>
           {label}
           {required && <span className="req">*</span>}
         </label>
       )}
-      {children}
+      <FieldContext.Provider value={slot}>{children}</FieldContext.Provider>
       {/* Always rendered: an error appearing replaces the hint in the same reserved line (a long
           error wraps; a hint stays on one line, in full in its tooltip) */}
       <div
@@ -92,13 +104,15 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
   const auto = useId();
   const inputId = id ?? auto;
   const wrapped = wantsField(props);
+  /* Bare inside a <Field label>: named and described by that field */
+  const field = useFieldControl(inputId, !wrapped);
   const input = (
     <input
       ref={ref}
       id={inputId}
       className={`input${error ? " invalid" : ""}${className ? " " + className : ""}`}
       aria-invalid={!!error || undefined}
-      aria-describedby={describedBy(inputId, wrapped, ownDescription)}
+      aria-describedby={describedBy(inputId, wrapped, [field.messageId, ownDescription].filter(Boolean).join(" "))}
       required={required}
       {...rest}
     />
@@ -150,11 +164,28 @@ export function PasswordInput(props: Omit<TextInputProps, "type">) {
   );
 }
 
-export function SearchInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+/* Inside a <Field label="Search"> it is named by that label; elsewhere pass aria-label (default "Search") */
+export function SearchInput({
+  className,
+  id,
+  "aria-describedby": ownDescription,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement>) {
+  const auto = useId();
+  const inputId = id ?? auto;
+  const field = useFieldControl(inputId);
+  const named = field.inField || !!rest["aria-label"] || !!rest["aria-labelledby"];
   return (
     <div className={`input-group${className ? " " + className : ""}`}>
-      <Search className="icon-left" />
-      <input type="search" className="input has-icon-left" {...rest} />
+      <Search className="icon-left" aria-hidden />
+      <input
+        id={inputId}
+        type="search"
+        className="input has-icon-left"
+        aria-label={named ? undefined : "Search"}
+        aria-describedby={[field.messageId, ownDescription].filter(Boolean).join(" ") || undefined}
+        {...rest}
+      />
     </div>
   );
 }
