@@ -39,7 +39,14 @@ export default function CataloguePage() {
   return (
     <Page>
       <LibraryIntro>
-        Search the school library. Ask at the desk to borrow a book, or reserve one from your library page.
+        Search the school library. Ask at the desk to borrow a book
+        {can("library.holds.own") ? (
+          <>
+            , or reserve one under <Link to="/library/my-loans?tab=holds">My school › Library</Link>.
+          </>
+        ) : (
+          "."
+        )}
       </LibraryIntro>
       <Card flush>
         <div className="filter-bar">
