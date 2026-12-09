@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { MailPlus, Pencil } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import {
@@ -32,12 +32,22 @@ import { AuditTrail } from "../components/AuditTrail";
 import { InvitationPanel } from "../components/InvitationPanel";
 import { CodeCard, DeletionCard, ExportsCard, LifecycleBanner, SuspensionCard } from "../components/lifecycle";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
+import { OnboardedBanner, type Onboarded } from "../components/OnboardedBanner";
 
 /* PL-04. One school: its profile, administrators, modules, access (suspend/resume), exports,
    deletion, code and its entries in the platform audit trail */
 export default function SchoolDetailPage() {
   const { schoolId = "" } = useParams();
   const school = useSchool(schoolId);
+  /* Just onboarded (U8): the invitation, shown once. It is taken out of the history entry, so
+     a reload or coming back to the page doesn't show it again. */
+  const location = useLocation();
+  const navigate = useNavigate();
+  const handed = (location.state as { onboarded?: Onboarded } | null)?.onboarded ?? null;
+  const [onboarded, setOnboarded] = useState(handed);
+  useEffect(() => {
+    if (handed) navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [handed, navigate, location.pathname, location.search]);
 
   if (school.error)
     return (
@@ -61,6 +71,7 @@ export default function SchoolDetailPage() {
         breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: s.name }]}
       />
       <div className="stack">
+        {onboarded && <OnboardedBanner school={s} onboarded={onboarded} onDismiss={() => setOnboarded(null)} />}
         <LifecycleBanner school={s} />
         <div className="detail-layout">
           <div className="stack">

@@ -1,4 +1,4 @@
-import { formatNumber, type NumberGrouping, type TimeFormat } from "@/common/utils/format";
+import type { NumberGrouping, TimeFormat } from "@/common/utils/format";
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, CircleAlert } from "lucide-react";
@@ -27,16 +27,10 @@ import {
   groupingOptions,
   timeZoneOptions
 } from "@/modules/administration";
-import {
-  checkCode,
-  useModuleCatalogue,
-  useOnboardSchool,
-  type Invitation,
-  type OptionalModuleKey,
-  type SchoolDetail
-} from "../api/schools";
-import { InvitationPanel } from "../components/InvitationPanel";
+import { checkCode, useModuleCatalogue, useOnboardSchool, type OptionalModuleKey } from "../api/schools";
 import { ModuleSwitchboard } from "../components/ModuleSwitchboard";
+import type { Onboarded } from "../components/OnboardedBanner";
+import { OnboardingProgress } from "../components/OnboardingProgress";
 
 type Values = {
   /* The school */
@@ -127,7 +121,8 @@ const suggestCode = (name: string) =>
     .slice(0, 10);
 
 /* PL-03. One page: the school, its first administrator and its modules. Creating the
-   school's databases takes a little while; the administrator is then emailed a link. */
+   school's databases takes a minute or two (the steps are shown meanwhile); then the school's
+   page opens with the invitation, once (U8). */
 export default function OnboardSchoolPage() {
   const catalogue = useModuleCatalogue();
   const onboard = useOnboardSchool();
@@ -138,21 +133,8 @@ export default function OnboardSchoolPage() {
   const [picked, setModules] = useState<string[] | null>(null);
   const modules = picked ?? (catalogue.data ? catalogue.data.filter(m => !m.core).map(m => m.key) : null);
   const [codeTouched, setCodeTouched] = useState(false);
-  const [done, setDone] = useState<{ school: SchoolDetail; invitation: Invitation; email: string } | null>(null);
+  const navigate = useNavigate();
   const code = useCodeCheck(values.code);
-
-  if (done)
-    return (
-      <Onboarded
-        {...done}
-        onAnother={() => {
-          form.reset(INITIAL);
-          setModules(null);
-          setCodeTouched(false);
-          setDone(null);
-        }}
-      />
-    );
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -200,8 +182,9 @@ export default function OnboardSchoolPage() {
       {
         onSuccess: res => {
           toast.success(res.message);
-          setDone({ ...res.data, email: v.email.toLowerCase() });
-          window.scrollTo({ top: 0 });
+          /* The school's own page, so a reload keeps it; the invitation shows there once */
+          const onboarded: Onboarded = { invitation: res.data.invitation, email: v.email.toLowerCase() };
+          navigate(`/adminConsole/tenants/${res.data.school.id}`, { state: { onboarded } });
         },
         onError: err => form.setServerErrors(err, FIELD_MAP)
       }
@@ -346,7 +329,9 @@ export default function OnboardSchoolPage() {
               <ModuleSwitchboard catalogue={catalogue.data} value={modules} onChange={setModules} disabled={busy} />
             )}
           </Card>
-          <FormActions error={busy ? "Creating the school's databases… this can take a minute." : form.formError}>
+          {/* Beside the button that started it */}
+          {busy && <OnboardingProgress schoolName={values.name.trim()} />}
+          <FormActions error={busy ? null : form.formError}>
             <ButtonLink to="/adminConsole">Cancel</ButtonLink>
             <Button type="submit" variant="primary" loading={busy} disabled={modules === null}>
               Onboard school
@@ -400,46 +385,4 @@ function CodeHint({ state, code }: { state: CodeState; code: string }) {
   if (state === "invalid") return <>2-20 letters, digits or dashes</>;
   if (state === "checking") return <>Checking…</>;
   return <>Staff use it to sign in and on links. It can be changed later; the old code keeps working.</>;
-}
-
-/* After onboarding: the invitation, and where to go next */
-function Onboarded({
-  school,
-  invitation,
-  email,
-  onAnother
-}: {
-  school: SchoolDetail;
-  invitation: Invitation;
-  email: string;
-  onAnother: () => void;
-}) {
-  const navigate = useNavigate();
-  const addOns = school.moduleStates.filter(m => !m.core && m.enabled);
-  return (
-    <Page>
-      <PageHeader
-        title={`${school.name} is ready`}
-        subtitle={<span className="mono">{school.code}</span>}
-        breadcrumbs={[{ label: "Tenants", to: "/adminConsole" }, { label: school.name }]}
-      />
-      <div className="stack" style={{ maxWidth: 760 }}>
-        <Card title="Administrator invitation">
-          <InvitationPanel invitation={invitation} email={email} />
-        </Card>
-        <Card title="Plan">
-          <p className="muted">
-            {formatNumber(school.studentCount)} students ·{" "}
-            {addOns.length ? addOns.map(m => m.label).join(", ") : "No add-on modules"}, plus the core modules.
-          </p>
-        </Card>
-        <div className="row">
-          <Button variant="primary" onClick={() => navigate(`/adminConsole/tenants/${school.id}`)}>
-            Open the school
-          </Button>
-          <Button onClick={onAnother}>Onboard another school</Button>
-        </div>
-      </div>
-    </Page>
-  );
 }
