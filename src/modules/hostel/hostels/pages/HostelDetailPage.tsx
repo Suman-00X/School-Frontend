@@ -4,6 +4,7 @@ import { LayoutGrid, Mail, Pencil, Phone, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
+import { formatPhone, telHref } from "@/common/utils/format";
 import {
   Button,
   ButtonLink,
@@ -164,7 +165,7 @@ export default function HostelDetailPage() {
                   columns={1}
                   items={[
                     { label: "Address", value: h.address },
-                    { label: "Hostel phone", value: h.contactPhone },
+                    { label: "Hostel phone", value: h.contactPhone && formatPhone(h.contactPhone) },
                     { label: "Description", value: h.description }
                   ]}
                 />
@@ -186,8 +187,8 @@ export default function HostelDetailPage() {
                       <Mail size={14} /> {h.warden.email}
                     </a>
                     {h.warden.phone && (
-                      <a className="row" style={{ gap: 4 }} href={`tel:${h.warden.phone.replace(/\s/g, "")}`}>
-                        <Phone size={14} /> {h.warden.phone}
+                      <a className="row" style={{ gap: 4 }} href={telHref(h.warden.phone)}>
+                        <Phone size={14} /> {formatPhone(h.warden.phone)}
                       </a>
                     )}
                   </div>

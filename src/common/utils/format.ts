@@ -228,6 +228,20 @@ export const currencySymbol = (currency: string) => {
   }
 };
 
+/* A phone number for display: an Indian mobile written as one (10 digits starting 6-9, run
+   together or as 5 + 5, after an optional +91, 91 or 0) as "+91 98860 00068"; anything else,
+   such as a landline "+91 80 1234 5678", as typed with its spacing tidied */
+export function formatPhone(value: string | null | undefined) {
+  if (!value) return "";
+  const typed = value.trim().replace(/\s+/g, " ");
+  const national = [typed, typed.replace(/^(\+?91|0)[\s-]?(?=\d)/, "")].find(n => /^[6-9]\d{4}[\s-]?\d{5}$/.test(n));
+  const mobile = national?.replace(/[\s-]/, "");
+  return mobile ? `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}` : typed;
+}
+
+/* The number to dial from a tel: link: digits and a leading + only */
+export const telHref = (value: string) => `tel:${value.replace(/[^\d+]/g, "")}`;
+
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

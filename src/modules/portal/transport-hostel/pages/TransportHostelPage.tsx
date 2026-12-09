@@ -1,7 +1,7 @@
 import { BedDouble, Bus, Phone } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { Badge, Card, DescriptionList, EmptyState, ErrorState, Page, PageHeader, SkeletonBlock } from "@/common/ui";
-import { enumLabel, formatClock, formatDate, formatMoney } from "@/common/utils/format";
+import { enumLabel, formatClock, formatDate, formatMoney, formatPhone, telHref } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";
 import { usePortalStudent } from "../../shared/hooks/usePortalStudent";
 import { studentFullName } from "../../shared/api/students";
@@ -16,9 +16,9 @@ function CallLine({ role, person }: { role: string; person: { name: string | nul
         <div>{person.name ?? "—"}</div>
       </div>
       {person.phone && (
-        <a className="btn btn-sm" href={`tel:${person.phone.replace(/[^\d+]/g, "")}`}>
+        <a className="btn btn-sm" href={telHref(person.phone)}>
           <Phone />
-          {person.phone}
+          {formatPhone(person.phone)}
         </a>
       )}
     </div>
@@ -176,7 +176,7 @@ function Stay({ stay }: { stay: HostelStay }) {
         { label: "To", value: stay.toDate ? formatDate(stay.toDate) : "Until further notice" },
         {
           label: "Room fee",
-          value: stay.room.monthlyFee !== null ? `${formatMoney(stay.room.monthlyFee, currency)} a month` : null
+          value: stay.room.monthlyFee ? `${formatMoney(stay.room.monthlyFee, currency)} a month` : "—"
         },
         { label: "Address", value: stay.hostel.address, hidden: !stay.hostel.address, wide: true }
       ]}
@@ -225,9 +225,9 @@ function HostelBody({ entry }: { entry: MyHostel | undefined }) {
                     {r.phase !== "CURRENT" ? " · booked ahead" : ""}
                   </div>
                 </div>
-                {r.resource.monthlyFee !== null && (
-                  <span className="po-num small">{formatMoney(r.resource.monthlyFee, currency)} a month</span>
-                )}
+                <span className={r.resource.monthlyFee ? "po-num small" : "po-num small muted"}>
+                  {r.resource.monthlyFee ? `${formatMoney(r.resource.monthlyFee, currency)} a month` : "—"}
+                </span>
               </li>
             ))}
           </ul>
