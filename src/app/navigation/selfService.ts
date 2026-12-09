@@ -19,6 +19,8 @@ export const SELF_SERVICE_MODULES: NavModule[] = [
       { label: "My leave", to: "/hr/me/leave", permissions: ["hr.leaveRequests.readOwn", "hr.leaveBalances.readOwn"] },
       { label: "My payslips", to: "/hr/me/payslips", permissions: ["hr.payslips.readOwn"] },
       { label: "Library", to: "/library/my-loans", permissions: ["library.loans.readOwn", "library.holds.own"] },
+      /* Employees who may be a hostel warden: the residents of the hostels they look after */
+      { label: "Hostel residents", to: "/hostel/my-residents", permissions: ["hostel.myWardenship.read"] },
       { label: "Calendar", to: "/me/calendar", permissions: ["portal.learning.calendar"] },
       /* Everyone: the school's privacy notice, its grievance officer, my data and requests */
       { label: "My privacy", to: "/me/privacy", permissions: ["portal.privacy.read"] }
