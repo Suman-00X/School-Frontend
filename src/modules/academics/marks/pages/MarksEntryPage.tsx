@@ -265,8 +265,8 @@ export default function MarksEntryPage() {
         )}
         {!readOnly && examId && sectionId && students.length > 0 && (
           <div className="mg-legend small muted">
-            In a marks cell: <kbd>A</kbd> absent · <kbd>M</kbd> medical · <kbd>E</kbd> exempt · <kbd>Delete</kbd> clears
-            it · <kbd>Enter</kbd> next student
+            In a marks cell, type only <kbd>A</kbd> absent · <kbd>M</kbd> medical · <kbd>E</kbd> exempt, then{" "}
+            <kbd>Enter</kbd> · <kbd>Delete</kbd> clears it · <kbd>Enter</kbd> next student
           </div>
         )}
       </Card>

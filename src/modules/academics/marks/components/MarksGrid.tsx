@@ -3,7 +3,7 @@ import { Badge, Select } from "@/common/ui";
 import type { NoCardMark } from "../../admit-cards";
 import { componentLabel, type ExamPaper } from "../../exams/api/exams";
 import { ABSENCE_LABELS, ABSENCE_REASONS, ABSENCE_SHORT, type AbsenceReason } from "../api/marks";
-import { cellKey, EMPTY_CELL, sameCell, type Cell } from "../utils/cells";
+import { absenceShortcut, cellKey, EMPTY_CELL, sameCell, type Cell } from "../utils/cells";
 
 export type GridStudent = {
   studentId: string;
@@ -18,13 +18,6 @@ export type GridPaper = {
   canEdit: boolean;
 };
 
-/* Keys that mark an absence in a marks cell */
-const ABSENCE_KEYS: Record<string, AbsenceReason> = {
-  a: "ABSENT",
-  m: "MEDICAL",
-  e: "EXEMPT"
-};
-
 const ABSENT_PREFIX = "@";
 const ATTENDANCE_OPTIONS = [
   { value: "", label: "Present" },
@@ -36,9 +29,10 @@ const ATTENDANCE_OPTIONS = [
 ];
 
 /* AC-14 grid: students down, papers across (or one paper with its attendance and remarks).
-   Keyboard: Enter or ↓ moves down, ↑ up; in a marks cell A, M, E mark absent, medical or exempt
-   and move down, and Delete clears the absence. Each row has one reserved line under the name for
-   its error, so an error never moves the rows below. */
+   Keyboard: Enter or ↓ moves down, ↑ up; a marks cell holding only A, M or E (or AB, ML, EX) is
+   marked absent, medical or exempt when it is left or Enter is pressed, and Delete clears the
+   absence. Each row has one reserved line under the name for its error, so an error never moves
+   the rows below. noCard: students without an admit card for the exam (U26), flagged by name. */
 export function MarksGrid({
   students,
   papers,
@@ -89,6 +83,12 @@ export function MarksGrid({
     return false;
   };
 
+  /* A cell typed as exactly a status shortcut becomes that status */
+  const applyShortcut = (s: GridStudent, p: ExamPaper, cell: Cell) => {
+    const reason = cell.absence ? null : absenceShortcut(cell.marks);
+    if (reason) onChange(s.studentId, p.id, { absence: reason, marks: "" });
+  };
+
   const marksKeys = (
     e: KeyboardEvent<HTMLInputElement>,
     r: number,
@@ -97,15 +97,9 @@ export function MarksGrid({
     p: ExamPaper,
     cell: Cell
   ) => {
+    if (e.key === "Enter") applyShortcut(s, p, cell);
     if (move(e, r, c)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const reason = ABSENCE_KEYS[e.key.toLowerCase()];
-    if (reason) {
-      e.preventDefault();
-      onChange(s.studentId, p.id, { absence: reason, marks: "" });
-      focus(Math.min(students.length - 1, r + 1), c);
-      return;
-    }
     if (cell.absence) {
       if (e.key === "Backspace" || e.key === "Delete") {
         e.preventDefault();
@@ -243,6 +237,7 @@ export function MarksGrid({
                             });
                         }}
                         onKeyDown={e => marksKeys(e, r, c, s, p, cell)}
+                        onBlur={() => applyShortcut(s, p, cell)}
                         onFocus={e => e.target.select()}
                       />
                     </td>

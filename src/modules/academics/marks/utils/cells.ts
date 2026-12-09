@@ -1,5 +1,5 @@
 import type { ExamPaper } from "../../exams/api/exams";
-import { type AbsenceReason, type MarkEntry, type MarkRecord } from "../api/marks";
+import { ABSENCE_LABELS, type AbsenceReason, type MarkEntry, type MarkRecord } from "../api/marks";
 
 /* One student's entry for one paper, as edited in the grid (strings, so a half-typed "12." is kept) */
 export type Cell = {
@@ -33,6 +33,21 @@ export const sameCell = (a: Cell | undefined, b: Cell | undefined) => {
 
 const isBlank = (c: Cell) => !c.marks.trim() && !c.grade.trim() && !c.absence;
 
+/* What a marks cell may hold instead of marks: a letter or the code alone (U29: "abc" is not "AB") */
+const SHORTCUTS: Record<AbsenceReason, string[]> = {
+  ABSENT: ["A", "AB"],
+  MEDICAL: ["M", "ML"],
+  EXEMPT: ["E", "EX"]
+};
+
+/* The status a marks cell's text stands for, when the whole text is exactly a shortcut
+   ("a", "AB", "m"…, any case), else null. Applied when the cell is left or Enter is pressed. */
+export const absenceShortcut = (text: string): AbsenceReason | null => {
+  const t = text.trim().toUpperCase();
+  const hit = (Object.keys(SHORTCUTS) as AbsenceReason[]).find(r => SHORTCUTS[r].includes(t));
+  return hit ?? null;
+};
+
 /* Up to 2 decimals, like the API stores them */
 const MARKS_RE = /^\d+(\.\d{1,2})?$/;
 
@@ -57,6 +72,10 @@ export function cellProblem(
     return null;
   }
   if (!c.marks) return "Enter the marks or mark the student absent";
+  const shortcut = absenceShortcut(c.marks);
+  if (shortcut) return `Press Enter to mark ${ABSENCE_LABELS[shortcut].toLowerCase()}`;
+  if (/^-\s*\d/.test(c.marks)) return "Marks can't be negative";
+  if (/[a-z]/i.test(c.marks)) return "Marks are a number, or A, M or E alone for absent, medical or exempt";
   if (!MARKS_RE.test(c.marks)) return "Marks are a number with at most 2 decimals";
   const n = Number(c.marks);
   if (paper.maxMarks !== null && n > paper.maxMarks) return `Out of ${paper.maxMarks}: ${c.marks} is too high`;

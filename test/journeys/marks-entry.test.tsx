@@ -182,4 +182,37 @@ describe("marks entry", () => {
     /* The typed marks stay, to fix and save again */
     expect(arjun).toHaveValue("30");
   });
+
+  it("treats a letter as a status only when it is the whole cell, on Enter (U29)", async () => {
+    marksApi(() => ok({ created: 0, updated: 0 }));
+    const { user, arjun } = await openGrid();
+    await user.type(arjun, "abc");
+    expect(arjun).toHaveValue("abc");
+    expect(arjun).toHaveAttribute("aria-invalid", "true");
+    expect(arjun).toHaveAccessibleDescription("Marks are a number, or A, M or E alone for absent, medical or exempt");
+    await user.clear(arjun);
+    await user.type(arjun, "a{Enter}");
+    expect(arjun).toHaveValue("AB");
+    expect(arjun).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("says a negative mark can't be negative", async () => {
+    marksApi(() => ok({ created: 0, updated: 0 }));
+    const { user, arjun } = await openGrid();
+    await user.type(arjun, "-5");
+    expect(screen.getByText("Marks can't be negative")).toBeInTheDocument();
+  });
+
+  it("flags a student without an admit card once the exam has cards (U26)", async () => {
+    marksApi(() => ok({ created: 0, updated: 0 }));
+    server.use(
+      http.get(url("/academics/exams/e1/admit-cards/holders"), () =>
+        ok({ cardsIssued: true, students: [{ studentId: "s1", status: "ISSUED", withdrawnReason: null }] })
+      )
+    );
+    await openGrid([...PERMISSIONS, "academics.admitCards.holders"]);
+    const arjun = screen.getByRole("row", { name: /Arjun Rao/ });
+    expect(await within(arjun).findByText("No admit card")).toBeInTheDocument();
+    expect(within(screen.getByRole("row", { name: /Tara Iyer/ })).queryByText("No admit card")).not.toBeInTheDocument();
+  });
 });
