@@ -22,6 +22,14 @@ const blank = (examName = "", examType: ExamType = "INTERNAL"): Row => ({
   endDate: ""
 });
 
+type Problem = { field: "examName" | "examType" | "startDate" | "endDate"; message: string };
+
+/* A server detail on one row's field; anything else shows on the name */
+const problemAt = (field: string, message: string): Problem =>
+  field === "examType" || field === "startDate" || field === "endDate"
+    ? { field, message }
+    : { field: "examName", message: field === "examName" ? message : `${field}: ${message}` };
+
 const TYPE_OPTIONS = EXAM_TYPES.map(t => ({
   value: t,
   label: EXAM_TYPE_LABELS[t]
@@ -46,21 +54,26 @@ export function BulkExamsDialog({
     blank("Half-Yearly Examination"),
     blank("Annual Examination", "FINAL")
   ]);
-  const [serverErrors, setServerErrors] = useState<Record<number, string>>({});
+  const [serverErrors, setServerErrors] = useState<Record<number, Problem>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const mutation = useApiMutation(createExams, { invalidate: [EXAMS_PATH] });
 
   const taken = new Set(existing.map(n => n.trim().toLowerCase()));
   const filled = rows.filter(r => r.examName.trim());
-  const problemOf = (r: Row, i: number) => {
+  const problemOf = (r: Row, i: number): Problem | null => {
     const name = r.examName.trim().toLowerCase();
-    if (!name) return r.startDate || r.endDate ? "Give the exam a name" : null;
-    if (taken.has(name)) return `${yearName} already has an exam with this name`;
-    if (rows.findIndex(o => o.examName.trim().toLowerCase() === name) < i) return "This name is repeated";
-    if (r.startDate && r.endDate && r.endDate < r.startDate) return "Ends before it starts";
+    if (!name) return r.startDate || r.endDate ? { field: "examName", message: "Give the exam a name" } : null;
+    if (taken.has(name)) return { field: "examName", message: `${yearName} already has an exam with this name` };
+    if (rows.findIndex(o => o.examName.trim().toLowerCase() === name) < i)
+      return { field: "examName", message: "This name is repeated" };
+    if (r.startDate && r.endDate && r.endDate < r.startDate)
+      return { field: "endDate", message: "Ends before it starts" };
     return serverErrors[r.key] ?? null;
   };
   const problems = rows.map(problemOf);
+  /* Each problem shows under the field it is about */
+  const errorAt = (i: number, field: Problem["field"]) =>
+    problems[i]?.field === field ? problems[i].message : undefined;
   const ready = filled.length > 0 && problems.every(p => !p);
 
   const change = (key: number, patch: Partial<Row>) => {
@@ -84,12 +97,12 @@ export function BulkExamsDialog({
       },
       onError: err => {
         if (isApiError(err) && err.isValidation) {
-          const byRow: Record<number, string> = {};
+          const byRow: Record<number, Problem> = {};
           const other: string[] = [];
           for (const d of err.details) {
             const m = /^exams\.(\d+)\.(\w+)$/.exec(d.field);
             const row = m ? sent[Number(m[1])] : undefined;
-            if (row) byRow[row.key] ??= `${m![2] === "examName" ? "Name" : m![2]}: ${d.message}`;
+            if (row) byRow[row.key] ??= problemAt(m![2], d.message);
             else other.push(d.message);
           }
           setServerErrors(byRow);
@@ -136,7 +149,7 @@ export function BulkExamsDialog({
                 value={r.examName}
                 maxLength={100}
                 onChange={e => change(r.key, { examName: e.target.value })}
-                error={problems[i]}
+                error={errorAt(i, "examName")}
               />
               <Select
                 aria-label={`Type of exam ${i + 1}`}
@@ -144,14 +157,14 @@ export function BulkExamsDialog({
                 value={r.examType}
                 required
                 onChange={e => change(r.key, { examType: e.target.value as ExamType })}
-                error={undefined}
+                error={errorAt(i, "examType")}
               />
               <TextInput
                 aria-label={`Start of exam ${i + 1}`}
                 type="date"
                 value={r.startDate}
                 onChange={e => change(r.key, { startDate: e.target.value })}
-                error={undefined}
+                error={errorAt(i, "startDate")}
               />
               <TextInput
                 aria-label={`End of exam ${i + 1}`}
@@ -159,7 +172,7 @@ export function BulkExamsDialog({
                 value={r.endDate}
                 min={r.startDate || undefined}
                 onChange={e => change(r.key, { endDate: e.target.value })}
-                error={undefined}
+                error={errorAt(i, "endDate")}
               />
               <Button
                 variant="ghost"
