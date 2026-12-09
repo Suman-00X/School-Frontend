@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Card, Field, Select, Switch, type Option } from "@/common/ui";
 import { usePlanOptions } from "../../installment-plans";
 import { useRuleOptions } from "../../late-fee-rules";
@@ -41,6 +41,17 @@ export function StructureSidePanels({
   );
   /* The year's plans; readers see the offered ones as the structure embeds them */
   const planList = canEdit ? plans.plans : (structure?.installmentPlans ?? []);
+
+  /* U6: a new structure in a year with a single plan offers it, as the default (once: unticking it stays) */
+  const only = !structure && canEdit && !plans.isLoading && plans.plans.length === 1 ? plans.plans[0]! : null;
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (!only || autoPicked.current) return;
+    autoPicked.current = true;
+    if (offered.length) return;
+    setOffered([only.id]);
+    setDefaultId(only.id);
+  }, [only, offered.length, setOffered, setDefaultId]);
 
   return (
     <>
