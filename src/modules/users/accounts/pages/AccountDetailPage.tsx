@@ -17,7 +17,8 @@ import {
   StatusBadge,
   useConfirm,
   useTabParam,
-  useToast
+  useToast,
+  Explained
 } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { DrillHeader } from "@/common/layout/ShellHeader";
@@ -122,9 +123,9 @@ export default function AccountDetailPage() {
                 </span>
               )}
               {a.username && (
-                <span className="row mono" style={{ gap: 4 }} title="Username">
-                  <AtSign size={14} /> {a.username}
-                </span>
+                <Explained className="row mono" style={{ gap: 4 }} text="Username">
+                  <AtSign size={14} aria-hidden /> {a.username}
+                </Explained>
               )}
               {a.phone && (
                 <span className="row" style={{ gap: 4 }}>

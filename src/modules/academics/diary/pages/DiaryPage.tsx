@@ -19,7 +19,8 @@ import {
   Select,
   SkeletonBlock,
   Tabs,
-  type Column
+  type Column,
+  Explained
 } from "@/common/ui";
 import { formatDateTime, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
@@ -302,9 +303,9 @@ function SignatureTable({
             <Clock size={12} /> Not yet
           </Badge>
         ) : r.changedSinceSigned ? (
-          <span title={`Signed ${formatDateTime(r.signature.signedAt)}, before the diary changed`}>
+          <Explained text={`Signed ${formatDateTime(r.signature.signedAt)}, before the diary changed`}>
             <Badge tone="warning">Signed before a change</Badge>
-          </span>
+          </Explained>
         ) : (
           <span
             title={`${r.signature.signer ? `${r.signature.signer.firstName} ${r.signature.signer.lastName}, ` : ""}${formatDateTime(r.signature.signedAt)}`}

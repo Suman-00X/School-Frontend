@@ -6,6 +6,7 @@ export * from "./Card";
 export * from "./DataTable";
 export * from "./DescriptionList";
 export * from "./ErrorState";
+export * from "./Explained";
 export * from "./Feedback";
 export * from "./Offline";
 export * from "./FileDrop";

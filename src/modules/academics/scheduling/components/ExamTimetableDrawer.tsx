@@ -4,7 +4,7 @@ import { errorMessage } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation } from "@/common/hooks";
-import { Button, Drawer, ErrorState, SkeletonBlock, useConfirm, useToast } from "@/common/ui";
+import { Button, Drawer, ErrorState, SkeletonBlock, useConfirm, useToast, Explained } from "@/common/ui";
 import { formatDateTime, plural } from "@/common/utils/format";
 import { useAdmitCardsIssued } from "../../admit-cards";
 import { EXAMS_PATH, useExamPapers, type Exam, type ExamPaper } from "../../exams/api/exams";
@@ -282,14 +282,11 @@ export function GenerateExamTimetableButton({ exam }: { exam: Exam }) {
       : null;
   return (
     <>
-      <Button
-        icon={<CalendarClock />}
-        onClick={() => setOpen(true)}
-        disabled={none}
-        title={none ? "Add the exam's papers first" : "Plan every paper's date and time"}
-      >
-        Generate timetable
-      </Button>
+      <Explained text={reason ?? "Plan every paper's date and time"}>
+        <Button icon={<CalendarClock />} onClick={() => setOpen(true)} disabled={!!reason}>
+          Generate timetable
+        </Button>
+      </Explained>
       <ExamTimetableDrawer open={open} exam={exam} onClose={() => setOpen(false)} />
     </>
   );

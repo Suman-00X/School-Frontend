@@ -16,7 +16,8 @@ import {
   Select,
   Skeleton,
   useConfirm,
-  useToast
+  useToast,
+  Explained
 } from "@/common/ui";
 import { CLASS_SUBJECTS_PATH } from "../../class-subjects/api/classSubjects";
 import { SECTION_SUBJECTS_PATH } from "../../section-subjects/api/sectionSubjects";
@@ -235,14 +236,14 @@ function PlacesCard({ rows, loading, canEdit }: { rows: CodeSlot[]; loading: boo
                       </td>
                       <td>
                         {placeKey(p) ? (
-                          <span className="mono" title="Required / optional">
+                          <Explained className="mono" text="Required / optional">
                             {p.stage}
                             {p.position}1{" "}
                             <span className="muted">
                               / {p.stage}
                               {p.position}0
                             </span>
-                          </span>
+                          </Explained>
                         ) : (
                           <span className="muted">—</span>
                         )}

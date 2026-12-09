@@ -1,4 +1,4 @@
-import { Badge } from "@/common/ui";
+import { Badge, Explained } from "@/common/ui";
 import { formatDate, plural } from "@/common/utils/format";
 import type { ExpiringDocument } from "../api/vehicles";
 import "../../shared/components/transport.css";
@@ -15,9 +15,9 @@ export function DocumentBadges({ documents }: { documents: ExpiringDocument[] })
   return (
     <span className="doc-badges">
       {documents.map(d => (
-        <span key={d.document} title={`${d.label}: ${formatDate(d.expiresOn)}`}>
+        <Explained key={d.document} text={`${d.label}: ${formatDate(d.expiresOn)}`}>
           <Badge tone={d.isExpired ? "danger" : "warning"}>{documentText(d)}</Badge>
-        </span>
+        </Explained>
       ))}
     </span>
   );

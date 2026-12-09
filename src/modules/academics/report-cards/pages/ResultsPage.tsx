@@ -7,7 +7,7 @@ import { FileSpreadsheet, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
-import { Badge, Button, Card, EmptyState, PageHeader, Select, Tabs, type TabItem } from "@/common/ui";
+import { Badge, Button, Card, EmptyState, PageHeader, Select, Tabs, type TabItem, Explained } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { fetchAll } from "@/common/api";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
@@ -117,11 +117,11 @@ export default function ResultsPage() {
   const tab = visible.some(t => t.id === get("tab")) ? get("tab") : (visible[0]?.id ?? "");
 
   const status = !source ? null : source.publishedAt ? (
-    <span title={`Published ${formatDateTime(source.publishedAt)}`}>
+    <Explained text={`Published ${formatDateTime(source.publishedAt)}`}>
       <Badge tone="success" dot>
         Published{latest?.status === "CURRENT" ? ` v${latest.version}` : ""}
       </Badge>
-    </span>
+    </Explained>
   ) : latest ? (
     <Badge tone="warning" dot>
       Withdrawn

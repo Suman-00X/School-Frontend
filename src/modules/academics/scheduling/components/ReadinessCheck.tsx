@@ -17,6 +17,7 @@ function Load({ needed, available }: { needed: number; available: number }) {
   const pct = available ? Math.min(100, Math.round((needed / available) * 100)) : 100;
   return (
     <div className="sch-load" title={`${needed} of ${available} periods`}>
+      <span className="sr-only">{`${needed} of ${available} periods`}</span>
       <div className={`progress${needed > available ? " sch-over" : ""}`}>
         <div style={{ width: `${pct}%` }} />
       </div>

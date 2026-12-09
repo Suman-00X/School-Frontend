@@ -18,7 +18,8 @@ import {
   roleLabel,
   Select,
   TextInput,
-  type Column
+  type Column,
+  Explained
 } from "@/common/ui";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { addDays } from "@/common/utils/dates";
@@ -80,11 +81,11 @@ export default function MissingRegistersPage() {
       : undefined;
     if (!canRecord) return null;
     return blocked ? (
-      <span title={title}>
+      <Explained text={title}>
         <Button size="sm" disabled>
           Take now
         </Button>
-      </span>
+      </Explained>
     ) : (
       <Link
         className="btn btn-sm"
@@ -111,7 +112,7 @@ export default function MissingRegistersPage() {
           <span className="nowrap">{r.label}</span>
           {r.locked && !r.free && (
             <div className="small muted nowrap" title={`Locked after ${formatDate(r.editableUntil)}`}>
-              <Lock size={12} /> Locked
+              <Lock size={12} aria-hidden /> Locked<span className="sr-only"> after {formatDate(r.editableUntil)}</span>
             </div>
           )}
         </div>

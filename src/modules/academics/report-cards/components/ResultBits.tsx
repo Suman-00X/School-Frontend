@@ -1,4 +1,4 @@
-import { Badge } from "@/common/ui";
+import { Badge, Explained } from "@/common/ui";
 import { POLICY_SOURCE_LABELS } from "../../exams/api/grading";
 import { RESULT_LABELS, RESULT_TONES, type ResultStatus, type SheetPolicy, type SubjectLine } from "../api/reportCards";
 
@@ -16,33 +16,39 @@ export function LineValue({ line, showMarks }: { line: SubjectLine | undefined; 
   if (!line) return <span className="muted">—</span>;
   if (line.status === "NOT_RECORDED")
     return (
-      <span className="muted" title="Not entered yet">
+      <Explained className="muted" text="Not entered yet">
         –
-      </span>
+      </Explained>
     );
   if (line.status === "ABSENT")
     return (
-      <span title="Absent" className="rc-ab">
+      <Explained text="Absent" className="rc-ab">
         AB
-      </span>
+      </Explained>
     );
   if (line.status === "EXEMPT")
     return (
-      <span title="Exempt" className="rc-ex">
+      <Explained text="Exempt" className="rc-ex">
         EX
-      </span>
+      </Explained>
     );
   if (!showMarks || line.category === "CO_SCHOLASTIC" || line.marksAwarded === undefined || line.marksAwarded === null)
     return line.grade ?? <span className="muted">—</span>;
   /* With grace: the marks obtained and the grace beside them, "25 (+2)", as the PDF writes it */
   const grace = line.graceMarks ? line.graceMarks : 0;
   return (
-    <span
+    <Explained
       className={line.passed === false ? "rc-failed" : undefined}
-      title={line.passed === false ? "Below the pass mark" : undefined}
+      text={
+        line.passed === false
+          ? "Below the pass mark"
+          : grace
+            ? `${line.marksObtained ?? line.marksAwarded} marks and ${grace} grace`
+            : undefined
+      }
     >
       {grace ? `${line.marksObtained ?? line.marksAwarded} (+${grace})` : line.marksAwarded}
-    </span>
+    </Explained>
   );
 }
 

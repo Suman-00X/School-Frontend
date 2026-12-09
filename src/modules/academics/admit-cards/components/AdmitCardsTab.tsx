@@ -24,7 +24,8 @@ import {
   Textarea,
   useConfirm,
   useToast,
-  type Column
+  type Column,
+  Explained
 } from "@/common/ui";
 import { formatDate, formatMoney } from "@/common/utils/format";
 import {
@@ -182,13 +183,13 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
         r.meetsRules ? (
           <Badge tone="success">Eligible</Badge>
         ) : r.exemption ? (
-          <span title={`Allowed despite the rules: ${r.exemption.reason}`}>
+          <Explained text={`Allowed despite the rules: ${r.exemption.reason}`}>
             <Badge tone="info">Exempted</Badge>
-          </span>
+          </Explained>
         ) : (
-          <span title={r.reasons.join("\n")}>
+          <Explained text={r.reasons.join("\n")}>
             <Badge tone="danger">Not eligible</Badge>
-          </span>
+          </Explained>
         )
     },
     {
@@ -203,9 +204,9 @@ export function AdmitCardsTab({ exam }: { exam: { id: string; examName: string }
             <span className="muted small">{formatDate(r.card.issuedAt)}</span>
           </span>
         ) : r.card?.status === "WITHDRAWN" ? (
-          <span title={r.card.withdrawnReason ?? undefined}>
+          <Explained text={r.card.withdrawnReason}>
             <Badge tone="warning">Withdrawn</Badge>
-          </span>
+          </Explained>
         ) : (
           <span className="muted">Not issued</span>
         )

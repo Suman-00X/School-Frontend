@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pencil, Plus, Tags, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, PageHeader, useConfirm, useToast } from "@/common/ui";
+import { Badge, Button, Card, DataTable, EmptyState, PageHeader, useConfirm, useToast, Explained } from "@/common/ui";
 import { FEE_HEADS_PATH, removeFeeHead, type FeeHead } from "../api/feeHeads";
 import { FeeHeadDrawer } from "../components/FeeHeadDrawer";
 
@@ -74,9 +74,9 @@ export default function FeeHeadsPage() {
               width: 90,
               render: h =>
                 h.inUse ? (
-                  <span title={IN_USE}>
+                  <Explained text={IN_USE}>
                     <Badge>In use</Badge>
-                  </span>
+                  </Explained>
                 ) : null
             },
             {

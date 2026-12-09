@@ -20,7 +20,8 @@ import {
   Tabs,
   TextInput,
   useTabParam,
-  type Column
+  type Column,
+  Explained
 } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
@@ -196,9 +197,9 @@ function LogTab() {
             <Badge>Waiting</Badge>
           )}
           {!!r.openFollowUps && (
-            <span className="row small muted nowrap" style={{ gap: 2 }} title="Open follow-ups">
-              <ListChecks size={14} /> {r.openFollowUps}
-            </span>
+            <Explained className="row small muted nowrap" style={{ gap: 2 }} text="Open follow-ups">
+              <ListChecks size={14} aria-hidden /> {r.openFollowUps}
+            </Explained>
           )}
         </div>
       )

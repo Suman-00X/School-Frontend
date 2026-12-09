@@ -108,6 +108,7 @@ export function SummaryPanel() {
       width: 150,
       render: e => (
         <div className="hr-bar" title={`${e.daysPresent} of ${working} working days`}>
+          <span className="sr-only">{`${e.daysPresent} of ${working} working days`}</span>
           <span
             className="is-used"
             style={{ width: `${working ? Math.min(100, (e.daysPresent / working) * 100) : 0}%` }}

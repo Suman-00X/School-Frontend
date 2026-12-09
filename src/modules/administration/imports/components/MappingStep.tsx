@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Info, ListChecks, MinusCircle, Play, XCircle } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { Alert, Badge, Button, Card, DataTable, Kpi, Select, useConfirm, useToast } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { Alert, Badge, Button, Card, DataTable, Kpi, Select, useConfirm, useToast, Explained } from "@/common/ui";
+import { formatDateTime, plural } from "@/common/utils/format";
 import {
   useCancelImport,
   useDryRun,
@@ -133,7 +133,9 @@ export function MappingStep({ job, canEdit, onStale }: { job: ImportView; canEdi
             <div className="row">
               {columns.map(c => (
                 <Badge key={c.header} tone={c.mapped ? "success" : "neutral"}>
-                  <span title={c.mapped ? `Used for ${mappedTo(c.header) ?? "a field"}` : "Ignored"}>{c.header}</span>
+                  <Explained text={c.mapped ? `Used for ${mappedTo(c.header) ?? "a field"}` : "Ignored"}>
+                    {c.header}
+                  </Explained>
                 </Badge>
               ))}
             </div>

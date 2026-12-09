@@ -4,8 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useApiList } from "@/common/hooks";
-import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type Column } from "@/common/ui";
-import { formatDateTime } from "@/common/utils/format";
+import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type Column, Explained } from "@/common/ui";
+import { formatDateTime, plural } from "@/common/utils/format";
 import {
   checkIntegrity,
   notifyRevision,
@@ -256,13 +256,14 @@ export function PublicationPanel({
                     <ShieldCheck size={15} /> Intact ({c.verified}/{c.expected})
                   </span>
                 ) : (
-                  <span
+                  <Explained
                     className="row nowrap rc-tampered"
                     style={{ gap: 4 }}
-                    title={`${c.tampered.length} changed, ${c.missing.length} missing, ${c.unexpected.length} not part of the publication`}
+                    text={`${c.tampered.length} changed, ${c.missing.length} missing, ${c.unexpected.length} not part of the publication`}
                   >
-                    <ShieldAlert size={15} /> Failed: {c.tampered.length} changed, {c.missing.length} missing
-                  </span>
+                    <ShieldAlert size={15} aria-hidden /> Failed: {c.tampered.length} changed, {c.missing.length}{" "}
+                    missing
+                  </Explained>
                 );
               return (
                 <Button

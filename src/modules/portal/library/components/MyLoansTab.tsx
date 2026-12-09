@@ -109,9 +109,7 @@ export function MyLoansTab({
                   Renew
                 </Button>
               ) : l.status === "ISSUED" && !l.isOverdue ? (
-                <span className="small muted" title="Return it at the library desk">
-                  No renewals left
-                </span>
+                <span className="small muted">No renewals left: return it at the library desk</span>
               ) : null
           }
         ]

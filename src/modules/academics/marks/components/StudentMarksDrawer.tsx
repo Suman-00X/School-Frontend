@@ -1,4 +1,4 @@
-import { Badge, DataTable, Drawer, EmptyState } from "@/common/ui";
+import { Badge, DataTable, Drawer, EmptyState, Explained } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { componentLabel } from "../../exams/api/exams";
 import { ABSENCE_LABELS, useStudentMarks, type MarkRecord } from "../api/marks";
@@ -68,12 +68,12 @@ export function StudentMarksDrawer({
             header: "Grade",
             render: m =>
               m.grade ? (
-                <span title={m.gradeIsManual ? "Given by the teacher" : "From the grade scale"}>
+                <Explained text={m.gradeIsManual ? "Given by the teacher" : "From the grade scale"}>
                   <strong>{m.grade}</strong>
                   {m.gradeIsManual && m.examPaper.gradingType === "MARKS" && (
                     <span className="muted small"> (set)</span>
                   )}
-                </span>
+                </Explained>
               ) : (
                 <span className="muted">—</span>
               )

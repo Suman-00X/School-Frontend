@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useApiList, useListParams } from "@/common/hooks";
-import { Card, DataTable, PageHeader, Pagination, Select, type Column } from "@/common/ui";
+import { Card, DataTable, PageHeader, Pagination, Select, type Column, Explained } from "@/common/ui";
 import { CONSENTS_PATH, CONSENT_PURPOSES, PURPOSE_LABELS, type ConsentOverviewRow } from "../api/privacy";
 import { ConsentBadge } from "../components/ConsentBadge";
 
@@ -34,7 +34,7 @@ export default function ConsentOverviewPage() {
     },
     ...CONSENT_PURPOSES.map(purpose => ({
       key: purpose,
-      header: <span title={PURPOSE_LABELS[purpose].label}>{PURPOSE_LABELS[purpose].short}</span>,
+      header: <Explained text={PURPOSE_LABELS[purpose].label}>{PURPOSE_LABELS[purpose].short}</Explained>,
       render: (r: ConsentOverviewRow) => <ConsentBadge status={r.consents[purpose]} />
     }))
   ];
