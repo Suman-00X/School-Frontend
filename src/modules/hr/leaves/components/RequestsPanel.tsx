@@ -220,14 +220,14 @@ export function RequestsPanel() {
         onCancel={setCancelling}
       />
       <DecisionDialog
-        key={decision ? decision.request.id + decision.decision : "none"}
+        key={decision ? decision.request.id + decision.decision : "decision-none"}
         request={decision?.request ?? null}
         decision={decision?.decision ?? "APPROVED"}
         onClose={() => setDecision(null)}
         onDone={setLastSeen}
       />
       <CancelLeaveDialog
-        key={cancelling?.id ?? "none"}
+        key={cancelling?.id ?? "cancel-none"}
         request={cancelling}
         onClose={() => setCancelling(null)}
         onDone={setLastSeen}
