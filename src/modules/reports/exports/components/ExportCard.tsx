@@ -53,7 +53,14 @@ export function ExportCard({
               { value: "csv", label: "CSV" }
             ]}
           />
-          <Button variant="primary" icon={<Download />} loading={busy} disabled={disabled} onClick={onDownload}>
+          <Button
+            variant="primary"
+            icon={<Download />}
+            loading={busy}
+            disabled={disabled}
+            onClick={onDownload}
+            aria-label={`Download ${title} (${format === "xlsx" ? "Excel" : "CSV"})`}
+          >
             Download
           </Button>
         </div>

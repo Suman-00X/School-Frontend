@@ -111,7 +111,13 @@ export function LowStockPanel() {
             align: "right",
             render: r =>
               can("inventory.stock.move") && (
-                <Button size="sm" icon={<ArrowDownToLine />} onClick={() => setReceiving(r)}>
+                <Button
+                  size="sm"
+                  icon={<PackagePlus />}
+                  onClick={() => setReceiving(r)}
+                  aria-label={`Receive ${r.name}`}
+                  className="nowrap"
+                >
                   Receive
                 </Button>
               )
