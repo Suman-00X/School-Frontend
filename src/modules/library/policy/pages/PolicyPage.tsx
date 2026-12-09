@@ -111,12 +111,12 @@ function validate(v: Values) {
   }
   for (const key of MONEY_FIELDS)
     if (!isMoney(v[key]) || Number(v[key]) > MAX_MONEY)
-      e[key] = `must be an amount up to ${formatNumber(MAX_MONEY)} (2 decimals at most)`;
+      e[key] = `must be between 0 and ${formatNumber(MAX_MONEY)} (2 decimals at most)`;
   if (
     v.fineBlockThreshold.trim() !== "" &&
     (!isMoney(v.fineBlockThreshold) || Number(v.fineBlockThreshold) > MAX_MONEY)
   )
-    e.fineBlockThreshold = `must be an amount up to ${formatNumber(MAX_MONEY)}, or blank for no limit`;
+    e.fineBlockThreshold = `must be between 0 and ${formatNumber(MAX_MONEY)}, or blank for no limit`;
   return e;
 }
 

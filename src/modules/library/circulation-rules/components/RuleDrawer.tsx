@@ -67,9 +67,10 @@ function validate(v: Values) {
   const e: Record<string, string> = {};
   for (const [key, min, max] of WHOLE)
     if (!isWhole(v[key]) || Number(v[key]) < min || Number(v[key]) > max) e[key] = `must be ${min} to ${max}`;
-  if (!isMoney(v.finePerDay) || Number(v.finePerDay) > 10_000) e.finePerDay = "must be an amount up to 10,000";
+  if (!isMoney(v.finePerDay) || Number(v.finePerDay) > 10_000)
+    e.finePerDay = "must be between 0 and 10,000 (2 decimals at most)";
   if (v.maxFine.trim() !== "" && (!isMoney(v.maxFine) || Number(v.maxFine) > 100_000))
-    e.maxFine = "must be an amount up to 100,000, or blank";
+    e.maxFine = "must be between 0 and 100,000, or blank for no cap";
   return e;
 }
 
