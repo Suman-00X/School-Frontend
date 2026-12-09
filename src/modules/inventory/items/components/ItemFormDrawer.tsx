@@ -166,12 +166,15 @@ export function ItemFormDrawer({
             required
             value={values.unit}
             error={form.errors.unit}
+            disabled={!!item?.hasMovements}
             hint={
-              item
-                ? "Can't change once the item has stock movements"
-                : whole
-                  ? "Whole numbers only"
-                  : "Up to 3 decimals"
+              item?.hasMovements
+                ? `Fixed: stock has already moved in ${item.unit}`
+                : item
+                  ? "Can't change once stock has moved"
+                  : whole
+                    ? "Whole numbers only"
+                    : "Up to 3 decimals"
             }
             placeholder="Pick a unit"
             options={UNITS.map(u => ({

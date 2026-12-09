@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
 import { isApiError } from "@/common/api";
 import { useApiList, useApiMutation, useForm } from "@/common/hooks";
 import { Button, Drawer, Select, TextInput, Textarea, useToast, type Option } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, todayIso } from "@/common/utils/format";
 import { StudentSelect } from "@/modules/users";
 import { resourceTypeLabel } from "../../shared/utils/format";
 import { ALLOCATIONS_PATH, type Allocation } from "../../allocations/api/allocations";
@@ -100,6 +100,9 @@ export function GiveResourceDrawer({
     { enabled: open }
   );
 
+  /* The first day held: as typed, else the bed's start when it is ahead, else today */
+  const today = todayIso();
+  const startsOn = values.fromDate || (bed && bed.fromDate > today ? bed.fromDate : today);
   const resourceOptions = useMemo<Option[]>(
     () =>
       (resources.rows ?? [])
@@ -108,13 +111,15 @@ export function GiveResourceDrawer({
         .map(r => ({
           value: r.id,
           label: r.name,
+          /* Full today and wanted from today: the server would refuse it (U23) */
+          disabled: !r.available && startsOn <= today,
           description: [
             resourceTypeLabel(r),
             r.room ? `Room ${r.room.roomNumber}` : bed ? "Hostel-wide" : `${r.hostel.code}, hostel-wide`,
             r.available ? `${r.available} of ${r.capacity} free today` : "Full today"
           ].join(" · ")
         })),
-    [resources.rows, bed]
+    [resources.rows, bed, startsOn, today]
   );
 
   const submit = (e: FormEvent) => {
@@ -123,6 +128,8 @@ export function GiveResourceDrawer({
     const errs: Record<string, string> = {};
     if (!values.studentId) errs.studentId = "Pick the student";
     if (!values.resourceId) errs.resourceId = "Pick a resource";
+    else if (resourceOptions.find(o => o.value === values.resourceId)?.disabled)
+      errs.resourceId = "Full today: pick another, or start it on a later day";
     if (values.toDate && values.fromDate && values.toDate < values.fromDate) errs.toDate = "On or after the first day";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
