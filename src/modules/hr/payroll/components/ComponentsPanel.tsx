@@ -3,6 +3,7 @@ import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useListParams } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Select, useConfirm, useToast } from "@/common/ui";
+import { plural } from "@/common/utils/format";
 import { COMPONENTS_PATH, removeComponent, type SalaryComponent } from "../api/payroll";
 import { ComponentDrawer } from "./ComponentDrawer";
 import { CalculationText, KindBadge } from "./SalaryBits";
@@ -25,7 +26,7 @@ export function ComponentsPanel() {
   const askRemove = async (c: SalaryComponent) => {
     const ok = await confirm({
       title: `Remove ${c.name}?`,
-      message: `${c.name} (${c.code}) can no longer be added to salaries. A component already used in a salary revision can't be removed.`,
+      message: `${c.name} (${c.code}) can no longer be added to salaries.`,
       confirmLabel: "Remove"
     });
     if (ok)
@@ -110,13 +111,23 @@ export function ComponentsPanel() {
                       aria-label={`Edit ${c.name}`}
                       title="Edit"
                     />
+                    {/* U22: one in use would be refused, so Remove is off and says why */}
                     <Button
                       size="sm"
                       variant="ghost"
                       icon={<Trash2 />}
                       onClick={() => void askRemove(c)}
-                      aria-label={`Remove ${c.name}`}
-                      title="Remove"
+                      disabled={!!c.usedInRevisions}
+                      aria-label={
+                        c.usedInRevisions
+                          ? `Remove ${c.name}: used in ${plural(c.usedInRevisions, "salary revision")}, so it can't be removed`
+                          : `Remove ${c.name}`
+                      }
+                      title={
+                        c.usedInRevisions
+                          ? `Used in ${plural(c.usedInRevisions, "salary revision")}, so it can't be removed`
+                          : "Remove"
+                      }
                     />
                   </div>
                 )
