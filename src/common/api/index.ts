@@ -13,6 +13,7 @@ export {
 } from "./client";
 export type { ApiResponse, ListMeta, Query, RequestOptions, SessionAnswer } from "./client";
 export { fetchAll } from "./fetchAll";
+export { apiPath, assertSafePath, segment } from "./paths";
 export {
   ApiError,
   errorMessage,

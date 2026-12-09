@@ -106,7 +106,8 @@ export type RaiseInput = ApiBody<"/helpdesk/me/tickets", "post">;
 
 /* The raiser's routes under one base: "/helpdesk/me" (employees) or "/me/helpdesk" (portal) */
 export const raiserApi = (base: string) => {
-  const ticketPath = (id: string) => `${base}/tickets/${id}`;
+  /* The id comes from the address bar: one encoded segment (AUD-127) */
+  const ticketPath = (id: string) => `${base}/tickets/${segment(id)}`;
   return {
     base,
     categoriesPath: `${base}/categories`,

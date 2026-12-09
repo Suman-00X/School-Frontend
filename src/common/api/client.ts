@@ -1,4 +1,5 @@
 import { ApiError, errorFromResponse, isTimeoutError, toApiError } from "./errors";
+import { assertSafePath } from "./paths";
 import { sessionStore, type Session } from "./session";
 import { deadline, LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./timeout";
 
@@ -177,8 +178,9 @@ export async function signOutDevice(message?: string) {
 
 /* ---- requests ---- */
 
+/* The path is checked (paths.ts): a route param can never point the call at another endpoint */
 export function buildUrl(path: string, query?: Query) {
-  const url = new URL(BASE + path, window.location.origin);
+  const url = new URL(BASE + assertSafePath(path), window.location.origin);
   if (query)
     for (const [key, value] of Object.entries(query)) {
       const values = Array.isArray(value) ? value : [value];
