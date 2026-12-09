@@ -6,6 +6,7 @@ import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation, useDebounce, useMoney } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
 import {
+  Alert,
   Button,
   ButtonLink,
   Card,
@@ -22,7 +23,7 @@ import {
   useToast,
   type Column
 } from "@/common/ui";
-import { formatDateTime, monthLabel } from "@/common/utils/format";
+import { formatDateTime, monthLabel, plural, todayIso } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import {
@@ -71,6 +72,11 @@ export default function PayrollRunDetailPage() {
   const r = run.data;
   const label = r ? (r.monthLabel ?? monthLabel(r.month)) : "";
   const draft = r?.status === "DRAFT";
+  /* U17: unmarked working days are paid in full; say so before finalizing */
+  const unmarked = draft && r?.unmarked?.days ? r.unmarked : null;
+  const unmarkedText = unmarked
+    ? `${plural(unmarked.days, "day")} unmarked (${plural(unmarked.employees, "employee")})`
+    : null;
 
   /* Who is left out: from the last run / recalculation, else worked out from the employee directory
      against every payslip of the run (loaded only for this) */
@@ -95,7 +101,7 @@ export default function PayrollRunDetailPage() {
     if (!r) return;
     const ok = await confirm({
       title: `Finalize payroll for ${label}?`,
-      message: `Payslips get numbers and become visible to staff. Attendance and leave for ${label} will be locked. This cannot be undone.`,
+      message: `${unmarkedText ? `${unmarkedText}: working days with no attendance mark are paid in full. ` : ""}Payslips get numbers and become visible to staff. Attendance and leave for ${label} will be locked. This cannot be undone.`,
       confirmLabel: "Finalize payroll",
       tone: "primary"
     });
@@ -291,6 +297,24 @@ export default function PayrollRunDetailPage() {
             <StatTile label="Total net" value={r && money(r.totalNet)} hint="To be paid" loading={!r} />
           </StatTiles>
           <div className="small muted hr-status-line">{statusLine}</div>
+          {unmarkedText && (
+            <Alert
+              tone="warning"
+              title={unmarkedText}
+              action={
+                can("hr.staffAttendance.read") && (
+                  <ButtonLink
+                    size="sm"
+                    to={`/hr/staff-attendance?tab=summary&from=${r!.periodStart}&to=${r!.periodEnd < todayIso() ? r!.periodEnd : todayIso()}`}
+                  >
+                    See attendance
+                  </ButtonLink>
+                )
+              }
+            >
+              Working days in {label} with no attendance mark are paid in full. Mark them, then recalculate.
+            </Alert>
+          )}
         </div>
       </Card>
 
