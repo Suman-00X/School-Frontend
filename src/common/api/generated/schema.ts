@@ -1670,6 +1670,7 @@ export interface paths {
             apaarConsentOn?: string | null;
             motherTongue?: string | null;
             description?: string | null;
+            noGuardianReason?: string | null;
             studentLogin?: "CLASS" | "ALLOWED" | "NONE";
           };
         };
@@ -26866,6 +26867,8 @@ export interface components {
       apaarConsentOn?: string | null;
       motherTongue?: string | null;
       description?: string | null;
+      /** Why there is no parent or guardian on record (admitted without one, AUD-136) */
+      noGuardianReason?: string | null;
       /** When the retention purge cleared the optional data of a student who left */
       optionalDataPurgedAt: string | null;
       /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
@@ -26893,6 +26896,8 @@ export interface components {
       apaarConsentOn?: string | null;
       motherTongue?: string | null;
       description?: string | null;
+      /** Why there is no parent or guardian on record (admitted without one, AUD-136) */
+      noGuardianReason?: string | null;
       /** When the retention purge cleared the optional data of a student who left */
       optionalDataPurgedAt: string | null;
       /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
@@ -27178,6 +27183,8 @@ export interface components {
       apaarConsentOn?: string | null;
       motherTongue?: string | null;
       description?: string | null;
+      /** Why there is no parent or guardian on record (admitted without one, AUD-136) */
+      noGuardianReason?: string | null;
       /** When the retention purge cleared the optional data of a student who left */
       optionalDataPurgedAt: string | null;
       /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */

@@ -66,6 +66,8 @@ export type StudentProfileValues = {
   apaarId: string;
   apaarConsentOn: string;
   description: string;
+  /* Why there is no parent or guardian on record (AUD-136; set at admission, edited on the profile) */
+  noGuardianReason: string;
   /* "CLASS" | "ALLOWED" | "NONE" (never empty) */
   studentLogin: string;
 };
@@ -80,6 +82,7 @@ export const STUDENT_PROFILE_KEYS = [
   "apaarId",
   "apaarConsentOn",
   "description",
+  "noGuardianReason",
   "studentLogin"
 ];
 /* Fields that may be emptied on edit (the admission date can't be cleared once set) */
@@ -91,7 +94,8 @@ export const STUDENT_PROFILE_TEXT_KEYS = [
   "pen",
   "apaarId",
   "apaarConsentOn",
-  "description"
+  "description",
+  "noGuardianReason"
 ];
 /* Emptied by sending null (an id entered by mistake) */
 export const STUDENT_PROFILE_NULLABLE_KEYS = ["pen", "apaarId", "apaarConsentOn"];
@@ -146,6 +150,7 @@ export const emptyStudentProfile = (): StudentProfileValues => ({
   apaarId: "",
   apaarConsentOn: "",
   description: "",
+  noGuardianReason: "",
   studentLogin: "CLASS"
 });
 
@@ -159,6 +164,7 @@ export const studentProfileFrom = (s: Partial<Student>): StudentProfileValues =>
   apaarId: s.apaarId ?? "",
   apaarConsentOn: s.apaarConsentOn ?? "",
   description: s.description ?? "",
+  noGuardianReason: s.noGuardianReason ?? "",
   studentLogin: s.studentLogin ?? "CLASS"
 });
 

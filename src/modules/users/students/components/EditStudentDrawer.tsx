@@ -68,6 +68,7 @@ export function EditStudentDrawer({ student, onClose }: { student: Student; onCl
           disabled={save.isPending}
           admissionNumber={student.admissionNumber}
           sensitive={can("users.students.readSensitive")}
+          noGuardian={!!student.noGuardianReason}
         />
       </form>
     </Drawer>

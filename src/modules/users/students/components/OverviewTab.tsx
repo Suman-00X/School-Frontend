@@ -37,7 +37,13 @@ export function OverviewTab({ student: s }: { student: Student }) {
                   { label: "PEN (UDISE+)", value: s.pen && <span className="mono">{s.pen}</span> },
                   { label: "APAAR id", value: s.apaarId && <span className="mono">{s.apaarId}</span> },
                   { label: "APAAR consent", value: s.apaarConsentOn ? formatDate(s.apaarConsentOn) : null },
-                  { label: "Notes", value: s.description, wide: true }
+                  { label: "Notes", value: s.description, wide: true },
+                  {
+                    label: "No parent or guardian on record",
+                    value: s.noGuardianReason,
+                    wide: true,
+                    hidden: !s.noGuardianReason
+                  }
                 ]
               : [])
           ]}
