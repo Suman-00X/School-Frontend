@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { AcademicYear } from "@/common/api";
 import { Select } from "@/common/ui";
+import { useTeacherOptions } from "@/modules/academics";
 import { enumOptions } from "@/common/utils/format";
 import { ADMISSION_TYPES } from "../../api/students";
 import { useClasses, useSections } from "../../api/placement";
@@ -19,6 +20,8 @@ export function EnrollmentStep({
   onChange: (change: Partial<EnrollmentValues>) => void;
 }) {
   const classes = useClasses();
+  /* The class teacher by name, as Classes & sections shows it (the code alone without the right to list teachers) */
+  const teachers = useTeacherOptions();
   const sections = useSections(
     values.classId || null,
     values.academicYearId,
@@ -69,7 +72,7 @@ export function EnrollmentStep({
             label: [
               s.sectionName,
               s.capacity && `capacity ${s.capacity}`,
-              s.classTeacher && `class teacher ${s.classTeacher.employeeCode}`
+              s.classTeacher && `class teacher ${teachers.label(s.classTeacher)}`
             ]
               .filter(Boolean)
               .join(" · ")
