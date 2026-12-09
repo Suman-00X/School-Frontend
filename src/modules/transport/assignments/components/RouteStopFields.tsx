@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { Select, type Option } from "@/common/ui";
-import { formatMoney } from "@/common/utils/format";
+import { Alert, Select, type Option } from "@/common/ui";
+import { formatDate, formatMoney } from "@/common/utils/format";
 import { useSchoolCurrency } from "@/common/hooks";
 import { timesLabel } from "../../shared/utils/format";
 import { seatsFreeLabel, useAllRoutes, type TransportRoute } from "../../routes/api/routes";
@@ -33,13 +33,18 @@ export function RouteStopFields({
     () =>
       (routes.rows ?? []).map(r => {
         const full = r.occupancy.capacity === null || (r.occupancy.available ?? 0) <= 0;
+        const expired = r.vehicle?.expiredDocuments.map(d => d.label.toLowerCase()) ?? [];
         return {
           value: r.id,
           label: `${r.code} · ${r.name}`,
-          description:
+          description: [
             r.occupancy.capacity !== null && r.occupancy.available === 0
               ? `Full (${r.occupancy.assigned} of ${r.occupancy.capacity} seats)`
               : seatsFreeLabel(r.occupancy),
+            expired.length ? `${expired.join(" and ")} expired` : null
+          ]
+            .filter(Boolean)
+            .join(" · "),
           disabled: full && r.id !== keepRouteId
         };
       }),
@@ -83,6 +88,13 @@ export function RouteStopFields({
         }
         disabled={disabled}
       />
+      {!!route?.vehicle?.expiredDocuments.length && (
+        <Alert tone="warning" title={`${route.vehicle.registrationNumber} has expired documents`}>
+          {route.vehicle.expiredDocuments.map(d => `${d.label} expired on ${formatDate(d.expiresOn)}`).join(". ")}. The
+          seat can still be given; renew {route.vehicle.expiredDocuments.length === 1 ? "it" : "them"} before the bus
+          runs.
+        </Alert>
+      )}
       <Select
         label="Stop"
         required
