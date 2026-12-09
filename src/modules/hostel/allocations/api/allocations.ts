@@ -31,13 +31,13 @@ type RolloverInput = Required<ApiBody<"/hostel/allocation-rollovers", "post">>;
 export const allocateBed = (body: AllocateInput) => api.post<Allocation>(ALLOCATIONS_PATH, body);
 
 export const updateAllocation = ({ id, ...body }: AllocationChanges & { id: string }) =>
-  api.patch<Allocation>(`${ALLOCATIONS_PATH}/${id}`, body);
+  api.patch<Allocation>(`${ALLOCATIONS_PATH}/${segment(id)}`, body);
 
 export const transferBed = ({ id, ...body }: TransferInput & { id: string }) =>
-  api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/transfer`, body);
+  api.post<Allocation>(`${ALLOCATIONS_PATH}/${segment(id)}/transfer`, body);
 
 export const vacateBed = ({ id, ...body }: VacateInput & { id: string }) =>
-  api.post<Allocation>(`${ALLOCATIONS_PATH}/${id}/vacate`, body);
+  api.post<Allocation>(`${ALLOCATIONS_PATH}/${segment(id)}/vacate`, body);
 
 /* A transfer's booking gives back the bed the student moved from, unless restorePrevious is false */
 export const cancelAllocation = ({ id, reason, restorePrevious }: CancelInput & { id: string }) =>

@@ -39,6 +39,7 @@ import {
 } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
 import "../../shared/hr.css";
+import { segment } from "@/common/api";
 
 type Missing = { userId: string; name: string };
 
@@ -50,13 +51,17 @@ export default function PayrollRunDetailPage() {
   const money = useMoney({ missingAsZero: true });
   const navigate = useNavigate();
   const location = useLocation();
-  const run = useApiGet<PayrollRun>(`${RUNS_PATH}/${runId}`);
+  const run = useApiGet<PayrollRun>(`${RUNS_PATH}/${segment(runId)}`);
   const { employees, complete } = useHrEmployees();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const term = useDebounce(search.trim());
   /* The table: one page, searched on the server (name, code, designation or payslip number) */
-  const slips = useApiList<Payslip>(`${RUNS_PATH}/${runId}/payslips`, { search: term || undefined, page, limit: 50 });
+  const slips = useApiList<Payslip>(`${RUNS_PATH}/${segment(runId)}/payslips`, {
+    search: term || undefined,
+    page,
+    limit: 50
+  });
   const [showMissing, setShowMissing] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   /* Returned by the run and by recalculation only */
@@ -247,7 +252,11 @@ export default function PayrollRunDetailPage() {
             </div>
             <div className="row">
               {can("hr.activity.read") && (
-                <ButtonLink variant="ghost" icon={<History />} to={`/hr/activity?entityId=${runId}`}>
+                <ButtonLink
+                  variant="ghost"
+                  icon={<History />}
+                  to={`/hr/activity?entityId=${encodeURIComponent(runId)}`}
+                >
                   History
                 </ButtonLink>
               )}
@@ -257,6 +266,7 @@ export default function PayrollRunDetailPage() {
                   what={`the draft payroll for ${label}`}
                   message="The draft and its payslips are deleted. Nothing has been paid or shown to staff yet. This cannot be undone."
                   remove={() => deleteRun(runId!)}
+                  path={`${RUNS_PATH}/${segment(runId)}`}
                   invalidate={[RUNS_PATH]}
                   disabled={finalize.isPending || recalc.isPending}
                   onDeleted={() => navigate("/hr/payroll-runs")}

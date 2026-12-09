@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -25,7 +25,8 @@ export const updateStructure = ({ id, version, ...body }: StructureChanges & { i
   api.patch<FeeStructure>(`${STRUCTURES_PATH}/${segment(id)}`, body, { version });
 export const removeStructure = (id: string) => api.delete<null>(`${STRUCTURES_PATH}/${segment(id)}`);
 
-export const useStructure = (id: string | null) => useApiGet<FeeStructure>(id ? `${STRUCTURES_PATH}/${id}` : null);
+export const useStructure = (id: string | null) =>
+  useApiGet<FeeStructure>(id ? `${STRUCTURES_PATH}/${segment(id)}` : null);
 
 /* The year's TRANSPORT or HOSTEL structure, if it has one (a year has at most one of each:
    a second would bill every rider or resident twice) */

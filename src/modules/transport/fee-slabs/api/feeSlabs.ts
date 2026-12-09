@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -13,8 +13,8 @@ export type FeeSlabChanges = ApiBody<"/transport/fee-slabs/{feeSlabId}", "patch"
 
 export const createFeeSlab = (body: FeeSlabInput) => api.post<FeeSlab>(FEE_SLABS_PATH, body);
 export const updateFeeSlab = ({ id, ...body }: FeeSlabChanges & { id: string }) =>
-  api.patch<FeeSlab>(`${FEE_SLABS_PATH}/${id}`, body);
-export const removeFeeSlab = (id: string) => api.delete<unknown>(`${FEE_SLABS_PATH}/${id}`);
+  api.patch<FeeSlab>(`${FEE_SLABS_PATH}/${segment(id)}`, body);
+export const removeFeeSlab = (id: string) => api.delete<unknown>(`${FEE_SLABS_PATH}/${segment(id)}`);
 
 /* Every slab (a school has a handful): the stop editor's picker */
 export function useAllFeeSlabs(enabled = true) {

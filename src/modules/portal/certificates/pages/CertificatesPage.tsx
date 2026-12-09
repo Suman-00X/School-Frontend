@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink, Eye, FileBadge } from "lucide-react";
-import { errorMessage } from "@/common/api";
+import { errorMessage, segment } from "@/common/api";
 import { useApiList, useListParams } from "@/common/hooks";
 import {
   Button,
@@ -142,7 +142,7 @@ function CertificateViewer({
 }) {
   const toast = useToast();
   const doc = useQuery({
-    queryKey: [c ? `${certificatesPath(studentId)}/${c.id}/document` : ""],
+    queryKey: [c ? `${certificatesPath(studentId)}/${segment(c.id)}/document` : ""],
     enabled: !!c,
     queryFn: async () => (await portalCertificateDocument(studentId, c!.id)).data.html
   });

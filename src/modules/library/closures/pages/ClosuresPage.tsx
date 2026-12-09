@@ -1,7 +1,7 @@
 /* LB-02 · Closures: days the library is closed outside the school calendar */
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarOff, Plus, Trash2 } from "lucide-react";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useApiMutation, useForm, useListParams } from "@/common/hooks";
 import {
@@ -33,7 +33,7 @@ export default function ClosuresPage() {
   const { params, setParam, setPage } = useListParams({ from: "", to: "" });
   const list = useApiList<Closure>(PATH, params);
   const [adding, setAdding] = useState(false);
-  const remove = useApiMutation((id: string) => api.delete<Closure>(`${PATH}/${id}`), { invalidate: [PATH] });
+  const remove = useApiMutation((id: string) => api.delete<Closure>(`${PATH}/${segment(id)}`), { invalidate: [PATH] });
 
   const askRemove = async (c: Closure) => {
     const when =

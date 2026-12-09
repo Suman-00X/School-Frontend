@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 
 /* Substitution planning (/academics/substitutions, D-79): an absent teacher's lessons on a date,
@@ -108,7 +108,7 @@ export const MY_DUTIES_PATH = `${SUBSTITUTIONS_PATH}/mine`;
 export const SUBSTITUTIONS_INVALIDATE = [SUBSTITUTIONS_PATH, "/academics/attendance"];
 
 export const assignCover = (body: AssignInput) => api.put<CoverItem>(SUBSTITUTIONS_PATH, body);
-export const cancelCover = (id: string) => api.delete<Duty>(`${SUBSTITUTIONS_PATH}/${id}`);
+export const cancelCover = (id: string) => api.delete<Duty>(`${SUBSTITUTIONS_PATH}/${segment(id)}`);
 
 /* Extra and co-curricular activities offered for a period; any other can be typed */
 export const ACTIVITY_SUGGESTIONS = [

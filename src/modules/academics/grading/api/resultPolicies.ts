@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
@@ -98,8 +98,8 @@ export const POLICY_ASSIGNMENTS_PATH = "/academics/result-policy-assignments";
 
 export const createPolicy = (body: ResultPolicyInput) => api.post<ResultPolicy>(RESULT_POLICIES_PATH, body);
 export const updatePolicy = ({ id, ...body }: ResultPolicyChanges & { id: string }) =>
-  api.patch<ResultPolicy>(`${RESULT_POLICIES_PATH}/${id}`, body);
-export const deletePolicy = (id: string) => api.delete<ResultPolicy>(`${RESULT_POLICIES_PATH}/${id}`);
+  api.patch<ResultPolicy>(`${RESULT_POLICIES_PATH}/${segment(id)}`, body);
+export const deletePolicy = (id: string) => api.delete<ResultPolicy>(`${RESULT_POLICIES_PATH}/${segment(id)}`);
 
 export const GRADING_MODES: { value: GradingMode; label: string; description: string }[] = [
   { value: "MARKS", label: "Marks", description: "Marks and percentages" },
@@ -146,8 +146,9 @@ export type PolicyAssignment = {
 
 export const createAssignment = (body: AssignmentInput) => api.post<PolicyAssignment>(POLICY_ASSIGNMENTS_PATH, body);
 export const changeAssignment = ({ id, policyId }: AssignmentChange & { id: string }) =>
-  api.patch<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${id}`, { policyId });
-export const deleteAssignment = (id: string) => api.delete<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${id}`);
+  api.patch<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${segment(id)}`, { policyId });
+export const deleteAssignment = (id: string) =>
+  api.delete<PolicyAssignment>(`${POLICY_ASSIGNMENTS_PATH}/${segment(id)}`);
 
 /* "Final for Class 10", "Final (every class)", "Class 10 (every exam)" */
 export const assignmentTarget = (a: Pick<PolicyAssignment, "exam" | "class">) =>

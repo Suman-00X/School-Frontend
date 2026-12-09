@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -27,9 +27,9 @@ export const createSections = (sections: SectionInput[]) =>
   api.post<SavedSection[]>(`${SECTIONS_PATH}/bulk`, { sections });
 
 /* Only a section nothing uses yet (409 names what does); its subjects go with it */
-export const deleteSection = (id: string) => api.delete<null>(`${SECTIONS_PATH}/${id}`);
+export const deleteSection = (id: string) => api.delete<null>(`${SECTIONS_PATH}/${segment(id)}`);
 export const updateSection = ({ id, version, ...body }: SectionChanges & { id: string; version?: string }) =>
-  api.patch<SavedSection>(`${SECTIONS_PATH}/${id}`, body, { version });
+  api.patch<SavedSection>(`${SECTIONS_PATH}/${segment(id)}`, body, { version });
 
 /* GET /users/teachers rows, as much as the pickers need */
 export type TeacherOption = {

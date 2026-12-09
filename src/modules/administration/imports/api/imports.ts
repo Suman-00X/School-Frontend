@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList, useApiMutation } from "@/common/hooks";
 import type { ApiBody, ApiQuery } from "@/common/api/contract";
 
@@ -93,7 +93,8 @@ export const useImport = (importId: string | undefined) =>
   useQuery({
     queryKey: [`${BASE}/${importId}`],
     enabled: !!importId,
-    queryFn: async ({ signal }) => (await api.get<ImportView>(`${BASE}/${importId}`, undefined, { signal })).data,
+    queryFn: async ({ signal }) =>
+      (await api.get<ImportView>(`${BASE}/${segment(importId!)}`, undefined, { signal })).data,
     refetchInterval: q => (q.state.data && RUNNING.includes(q.state.data.status) ? 3000 : false)
   });
 
@@ -141,21 +142,21 @@ function useImportWrite<TVars>(importId: string, fn: (vars: TVars) => Promise<{ 
 
 export const useUpdateMapping = (importId: string) =>
   useImportWrite(importId, (mapping: MappingBody["mapping"]) =>
-    api.patch<ImportView>(`${BASE}/${importId}`, { mapping })
+    api.patch<ImportView>(`${BASE}/${segment(importId)}`, { mapping })
   );
 
 export const useStartImport = (importId: string) =>
-  useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/start`));
+  useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${segment(importId)}/start`));
 
 /* Every row checked as starting would; nothing saved */
 export const useDryRun = (importId: string) =>
-  useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${importId}/dry-run`));
+  useImportWrite(importId, () => api.post<ImportView>(`${BASE}/${segment(importId)}/dry-run`));
 
 /* Set-password invitations for the accounts a finished staff import created */
 export const useSendInvitations = (importId: string) =>
-  useApiMutation(() => api.post<{ invited: number; skipped: unknown[] }>(`${BASE}/${importId}/invitations`), {
+  useApiMutation(() => api.post<{ invited: number; skipped: unknown[] }>(`${BASE}/${segment(importId)}/invitations`), {
     invalidate: [BASE]
   });
 
 export const useCancelImport = (importId: string) =>
-  useImportWrite(importId, () => api.delete<ImportView>(`${BASE}/${importId}`));
+  useImportWrite(importId, () => api.delete<ImportView>(`${BASE}/${segment(importId)}`));

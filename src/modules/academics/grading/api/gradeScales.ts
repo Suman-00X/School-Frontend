@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
@@ -39,8 +39,8 @@ export const GRADE_SCALES_PATH = "/academics/grade-scales";
 
 export const createGradeScale = (body: GradeScaleInput) => api.post<GradeScale>(GRADE_SCALES_PATH, body);
 export const updateGradeScale = ({ id, ...body }: GradeScaleChanges & { id: string }) =>
-  api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${id}`, body);
-export const deleteGradeScale = (id: string) => api.delete<GradeScale>(`${GRADE_SCALES_PATH}/${id}`);
+  api.patch<GradeScale>(`${GRADE_SCALES_PATH}/${segment(id)}`, body);
+export const deleteGradeScale = (id: string) => api.delete<GradeScale>(`${GRADE_SCALES_PATH}/${segment(id)}`);
 
 export function useGradeScaleTemplates(enabled = true) {
   return useQuery({

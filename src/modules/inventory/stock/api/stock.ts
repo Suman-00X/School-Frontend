@@ -10,7 +10,7 @@ export type Movement = Schemas["StockMovement"];
 
 export type MovementInput = ApiBody<"/inventory/items/{itemId}/movements", "post">;
 export const recordMovement = ({ itemId, ...body }: MovementInput & { itemId: string }) =>
-  api.post<Movement>(`/inventory/items/${itemId}/movements`, body);
+  api.post<Movement>(`/inventory/items/${segment(itemId)}/movements`, body);
 
 /* Vendor for receipts, the person or place for issues and returns */
 export const counterparty = (m: Movement) =>

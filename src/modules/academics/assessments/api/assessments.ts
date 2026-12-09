@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -43,7 +43,7 @@ export type ItemMarks = Schemas["AssessmentMarks"];
 export type MarksEntry = ApiBody<"/academics/assessments/{assessmentId}/marks", "post">["marks"][number];
 
 export const ASSESSMENTS_PATH = "/academics/assessments";
-export const assessmentPath = (id: string) => `${ASSESSMENTS_PATH}/${id}`;
+export const assessmentPath = (id: string) => `${ASSESSMENTS_PATH}/${segment(id)}`;
 
 export const createAssessment = (body: AssessmentInput) => api.post<Assessment>(ASSESSMENTS_PATH, body);
 export const updateAssessment = ({ id, version, ...body }: AssessmentPatch & { id: string; version?: string }) =>

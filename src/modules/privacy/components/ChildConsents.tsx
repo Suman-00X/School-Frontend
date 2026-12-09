@@ -4,6 +4,7 @@ import { Card, DataTable, Switch, useToast, type Column } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
 import { changeChildConsent, useChildConsents, type ConsentState } from "../api/privacy";
 import { ConsentBadge } from "./ConsentBadge";
+import { segment } from "@/common/api";
 
 /* PO-17 (AUD-034): a parent gives or withdraws each consent for the child; the consent to the
    school processing the child's data at all is changed through the school (a privacy request) */
@@ -11,7 +12,7 @@ export function ChildConsents({ studentId, readOnly = false }: { studentId: stri
   const { can } = useAuth();
   const toast = useToast();
   const consents = useChildConsents(studentId);
-  const change = useApiMutation(changeChildConsent, { invalidate: [`/me/students/${studentId}/consents`] });
+  const change = useApiMutation(changeChildConsent, { invalidate: [`/me/students/${segment(studentId)}/consents`] });
   const editable = can("portal.privacy.changeConsents") && !readOnly;
 
   const columns: Column<ConsentState>[] = [

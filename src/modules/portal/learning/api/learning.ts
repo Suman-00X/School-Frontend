@@ -179,7 +179,7 @@ export type PortalAdmitCard = {
 export const admitCardsPath = (studentId: string) => `${studentPath(studentId)}/admit-cards`;
 
 export const downloadPortalAdmitCard = (studentId: string, card: PortalAdmitCard) =>
-  api.download(`${admitCardsPath(studentId)}/${card.id}/pdf`, undefined, "admit-card.pdf");
+  api.download(`${admitCardsPath(studentId)}/${segment(card.id)}/pdf`, undefined, "admit-card.pdf");
 
 /* ---- PO-09 calendar ---- */
 

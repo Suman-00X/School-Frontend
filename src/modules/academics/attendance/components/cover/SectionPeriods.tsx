@@ -9,6 +9,7 @@ import { useMyTeaching } from "../../../shared/api/teaching";
 import { useLockRules, type CoverSection } from "../../api/attendance";
 import { MarkFreeDialog, RemoveFreeDialog } from "../FreePeriodDialogs";
 import { RegisterEditor } from "../RegisterEditor";
+import { segment } from "@/common/api";
 
 /* Step 2: the section's periods today; step 3: one period's student list */
 export function SectionPeriods({
@@ -26,7 +27,7 @@ export function SectionPeriods({
   const { readOnly } = useAcademicYear();
   const teaching = useMyTeaching();
   const lock = useLockRules();
-  const q = useApiGet<CoverSection>(`/academics/attendance/cover/${sectionId}`);
+  const q = useApiGet<CoverSection>(`/academics/attendance/cover/${segment(sectionId)}`);
   const [freeing, setFreeing] = useState<{ periodNumber: number; periodName: string; reason?: string } | null>(null);
   const [unfreeing, setUnfreeing] = useState<{ id: string; label: string; reason: string } | null>(null);
   const c = q.data;

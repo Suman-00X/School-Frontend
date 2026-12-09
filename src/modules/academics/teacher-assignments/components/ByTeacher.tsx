@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MoreHorizontal, Plus, Repeat, Trash2, UserRound } from "lucide-react";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, Kpi, Menu, MenuItem, Select, Skeleton } from "@/common/ui";
@@ -129,7 +129,8 @@ export function ByTeacher({
     queryKey: ["/academics/timetable/teachers", teacherId],
     enabled: !!teacherId && can("academics.timetable.read"),
     retry: false,
-    queryFn: async () => (await api.get<TeacherTimetableSummary>(`/academics/timetable/teachers/${teacherId}`)).data
+    queryFn: async () =>
+      (await api.get<TeacherTimetableSummary>(`/academics/timetable/teachers/${segment(teacherId)}`)).data
   });
   const askRemove = useRemoveAssignment();
   const rows = list.rows

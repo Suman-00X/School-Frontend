@@ -1,4 +1,4 @@
-import { api, type Query } from "@/common/api";
+import { api, type Query, segment } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
@@ -15,18 +15,18 @@ export const useRefunds = (filters: RefundFilters, opts: { enabled?: boolean } =
   useApiList<Refund>(REFUNDS_PATH, filters as Query, opts);
 
 export const useRefund = (refundId: string | null) =>
-  useApiGet<Refund>(refundId ? `${REFUNDS_PATH}/${refundId}` : null);
+  useApiGet<Refund>(refundId ? `${REFUNDS_PATH}/${segment(refundId)}` : null);
 
-export const approveRefund = (refundId: string) => api.post<Refund>(`${REFUNDS_PATH}/${refundId}/approval`);
+export const approveRefund = (refundId: string) => api.post<Refund>(`${REFUNDS_PATH}/${segment(refundId)}/approval`);
 
 export const rejectRefund = ({
   refundId,
   ...body
 }: { refundId: string } & ApiBody<"/finance/refunds/{refundId}/rejection", "post">) =>
-  api.post<Refund>(`${REFUNDS_PATH}/${refundId}/rejection`, body);
+  api.post<Refund>(`${REFUNDS_PATH}/${segment(refundId)}/rejection`, body);
 
 /* Processed refunds, and pending ones (printed as pending) */
 export const hasRefundReceipt = (r: Pick<Refund, "status">) => r.status === "PROCESSED" || r.status === "PENDING";
 
 export const downloadRefundReceipt = (r: Pick<Refund, "id" | "refundNumber">) =>
-  api.download(`${REFUNDS_PATH}/${r.id}/receipt`, undefined, `${r.refundNumber ?? "refund"}.pdf`);
+  api.download(`${REFUNDS_PATH}/${segment(r.id)}/receipt`, undefined, `${r.refundNumber ?? "refund"}.pdf`);

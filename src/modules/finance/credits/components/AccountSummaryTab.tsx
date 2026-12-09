@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiMutation, useMoney } from "@/common/hooks";
 import { Button, Card, DataTable, EmptyState, useConfirm, useToast } from "@/common/ui";
 import { enumLabel } from "@/common/utils/format";
@@ -31,7 +31,7 @@ export function AccountSummaryTab({
   const money = useMoney();
   const [changingPlan, setChangingPlan] = useState(false);
   const [granting, setGranting] = useState(false);
-  const revoke = useApiMutation((grantId: string) => api.delete(`/finance/concession-grants/${grantId}`), {
+  const revoke = useApiMutation((grantId: string) => api.delete(`/finance/concession-grants/${segment(grantId)}`), {
     invalidate: ["/finance/"]
   });
   const { selected: headerYear, readOnly } = useAcademicYear();

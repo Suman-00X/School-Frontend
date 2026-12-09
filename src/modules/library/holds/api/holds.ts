@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
 import type { Hold } from "../../shared/api/types";
@@ -12,13 +12,13 @@ const invalidate = [HOLDS_PATH, "/library/books", "/library/catalogue", "/librar
 export type HoldInput = ApiBody<"/library/holds", "post">;
 type CancelInput = ApiBody<"/library/holds/{holdId}/cancellation", "post">;
 
-export const useHold = (holdId: string | null) => useApiGet<Hold>(holdId ? `${HOLDS_PATH}/${holdId}` : null);
+export const useHold = (holdId: string | null) => useApiGet<Hold>(holdId ? `${HOLDS_PATH}/${segment(holdId)}` : null);
 
 export const usePlaceHold = () => useApiMutation((body: HoldInput) => api.post<Hold>(HOLDS_PATH, body), { invalidate });
 
 export const useCancelHold = () =>
   useApiMutation(
     ({ id, reason }: CancelInput & { id: string }) =>
-      api.post<Hold>(`${HOLDS_PATH}/${id}/cancellation`, reason ? { reason } : {}),
+      api.post<Hold>(`${HOLDS_PATH}/${segment(id)}/cancellation`, reason ? { reason } : {}),
     { invalidate }
   );

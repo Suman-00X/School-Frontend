@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
+import { api, fetchAll, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -51,7 +51,7 @@ export const removeConcession = (id: string) => api.delete<null>(`${CONCESSIONS_
 
 /* academicYearId: default the current year */
 export const grantConcession = (body: GrantInput) => api.post<GrantResult>(GRANTS_PATH, body);
-export const revokeGrant = (id: string) => api.delete<GrantResult>(`${GRANTS_PATH}/${id}`);
+export const revokeGrant = (id: string) => api.delete<GrantResult>(`${GRANTS_PATH}/${segment(id)}`);
 
 /* "10%" or "5,000.00 / year" */
 export const valueLabel = (c: Pick<Concession, "concessionType" | "value">) =>

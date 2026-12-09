@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
-import { isApiError } from "@/common/api";
+import { isApiError, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiMutation, useForm } from "@/common/hooks";
 import {
@@ -117,7 +117,7 @@ export function AnnouncementDrawer({
 }) {
   const { can } = useAuth();
   const canManage = can("communication.announcements.manage");
-  const detail = useApiGet<AnnouncementDetail>(id ? `${ANNOUNCEMENTS_PATH}/${id}` : null);
+  const detail = useApiGet<AnnouncementDetail>(id ? `${ANNOUNCEMENTS_PATH}/${segment(id)}` : null);
   const open = creating || !!id;
   if (!open) return null;
   if (creating) return <Editor announcement={null} onClose={onClose} onPublish={onPublish} />;

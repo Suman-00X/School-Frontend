@@ -15,6 +15,7 @@ import { AccountHead } from "../components/AccountHead";
 import { InvoicesTab, PastPaymentsTab, PaymentsTab, RefundsTab } from "../components/AccountStatementTabs";
 import { AccountSummaryTab } from "../components/AccountSummaryTab";
 import "../../shared/operations.css";
+import { segment } from "@/common/api";
 
 type StudentRecord = StudentBrief & { userId: string };
 
@@ -25,7 +26,7 @@ export default function StudentAccountPage() {
   const [yearId, setYearId] = useState(selected?.id ?? "");
   const [charging, setCharging] = useState(false);
   const statement = useStatement(studentId, yearId || selected?.id);
-  const student = useApiGet<StudentRecord>(can("users.students.read") ? `/users/students/${studentId}` : null);
+  const student = useApiGet<StudentRecord>(can("users.students.read") ? `/users/students/${segment(studentId)}` : null);
   const s = statement.data?.studentId === studentId ? statement.data : undefined;
   const embedded = s?.invoices[0]?.student;
   const who = student.data ?? embedded;

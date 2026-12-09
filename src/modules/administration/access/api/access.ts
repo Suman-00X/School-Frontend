@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { ApiBody, ApiQuery } from "@/common/api/contract";
@@ -81,7 +81,7 @@ export const useOperatorRoles = (query: OperatorRoleQuery, enabled = true) =>
   useApiList<OperatorRole>(`${BASE}/operator-roles`, query, { enabled });
 
 export const useOperatorRole = (id: string | null | undefined) =>
-  useApiGet<OperatorRole>(id ? `${BASE}/operator-roles/${id}` : null);
+  useApiGet<OperatorRole>(id ? `${BASE}/operator-roles/${segment(id)}` : null);
 
 const invalidate = [BASE];
 
@@ -89,12 +89,15 @@ export const useCreateOperatorRole = () =>
   useApiMutation((body: OperatorRoleBody) => api.post<OperatorRole>(`${BASE}/operator-roles`, body), { invalidate });
 
 export const useUpdateOperatorRole = (id: string) =>
-  useApiMutation((changes: OperatorRoleChanges) => api.patch<OperatorRole>(`${BASE}/operator-roles/${id}`, changes), {
-    invalidate
-  });
+  useApiMutation(
+    (changes: OperatorRoleChanges) => api.patch<OperatorRole>(`${BASE}/operator-roles/${segment(id)}`, changes),
+    {
+      invalidate
+    }
+  );
 
 export const useDeleteOperatorRole = () =>
-  useApiMutation((id: string) => api.delete<OperatorRole>(`${BASE}/operator-roles/${id}`), { invalidate });
+  useApiMutation((id: string) => api.delete<OperatorRole>(`${BASE}/operator-roles/${segment(id)}`), { invalidate });
 
 /* ---- assignments ---- */
 
@@ -139,7 +142,7 @@ export const useAssignments = (query: AssignmentQuery, enabled = true) =>
   useApiList<Assignment>(`${BASE}/assignments`, query, { enabled });
 
 export const useAssignment = (id: string | null | undefined) =>
-  useApiGet<Assignment>(id ? `${BASE}/assignments/${id}` : null);
+  useApiGet<Assignment>(id ? `${BASE}/assignments/${segment(id)}` : null);
 
 export const useCreateAssignment = () =>
   useApiMutation((body: NewAssignment) => api.post<Assignment>(`${BASE}/assignments`, body), { invalidate });
@@ -147,12 +150,12 @@ export const useCreateAssignment = () =>
 export const useUpdateAssignment = () =>
   useApiMutation(
     ({ id, changes }: { id: string; changes: AssignmentChanges }) =>
-      api.patch<Assignment>(`${BASE}/assignments/${id}`, changes),
+      api.patch<Assignment>(`${BASE}/assignments/${segment(id)}`, changes),
     { invalidate }
   );
 
 export const useRevokeAssignment = () =>
-  useApiMutation((id: string) => api.delete<Assignment>(`${BASE}/assignments/${id}`), { invalidate });
+  useApiMutation((id: string) => api.delete<Assignment>(`${BASE}/assignments/${segment(id)}`), { invalidate });
 
 /* "Library assistant" or "Owner" */
 export const accessName = (a: Pick<Assignment, "kind" | "operatorRole">) =>

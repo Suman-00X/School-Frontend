@@ -16,6 +16,7 @@ import {
 import { RESOURCE_ASSIGNMENTS_PATH, type ResourceAssignment } from "../../resource-assignments/api/resourceAssignments";
 import { ALLOCATIONS_PATH, type Allocation } from "../api/allocations";
 import { CancelBookingDialog, EditDatesDialog, TransferDialog, VacateDialog } from "./AllocationDialogs";
+import { segment } from "@/common/api";
 
 type Dialog = "dates" | "transfer" | "vacate" | "cancel" | null;
 
@@ -47,7 +48,7 @@ export function AllocationDrawer({
 }) {
   const { can } = useAuth();
   const currency = useSchoolCurrency();
-  const q = useApiGet<Allocation>(id ? `${ALLOCATIONS_PATH}/${id}` : null);
+  const q = useApiGet<Allocation>(id ? `${ALLOCATIONS_PATH}/${segment(id)}` : null);
   const canSeeResources = can("hostel.resourceAssignments.read");
   const resources = useApiList<ResourceAssignment>(
     RESOURCE_ASSIGNMENTS_PATH,

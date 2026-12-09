@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -23,9 +23,9 @@ export type VehicleChanges = ApiBody<"/transport/vehicles/{vehicleId}", "patch">
 export const createVehicle = (body: VehicleInput) => api.post<VehicleDetail>(VEHICLES_PATH, body);
 
 export const updateVehicle = ({ id, ...body }: VehicleChanges & { id: string }) =>
-  api.patch<VehicleDetail>(`${VEHICLES_PATH}/${id}`, body);
+  api.patch<VehicleDetail>(`${VEHICLES_PATH}/${segment(id)}`, body);
 
-export const removeVehicle = (id: string) => api.delete<unknown>(`${VEHICLES_PATH}/${id}`);
+export const removeVehicle = (id: string) => api.delete<unknown>(`${VEHICLES_PATH}/${segment(id)}`);
 
 export const vehicleName = (v: Pick<Vehicle, "registrationNumber" | "make" | "model">) =>
   [v.make, v.model].filter(Boolean).join(" ") || v.registrationNumber;

@@ -43,6 +43,7 @@ import { FineAmount } from "../../loans/components/FineAmount";
 import { LoanDrawer } from "../../loans/components/LoanDrawer";
 import { useBook, useDeleteBook } from "../api/books";
 import { BookDrawer } from "../components/BookDrawer";
+import { segment } from "@/common/api";
 
 export default function BookDetailPage() {
   const { bookId = "" } = useParams();
@@ -254,7 +255,7 @@ function CopiesTab({ book }: { book: Book }) {
   const { can } = useAuth();
   const money = useMoney();
   const { params, setParam, setPage } = useListParams({ status: "" });
-  const list = useApiList<Copy>(`/library/books/${book.id}/copies`, params);
+  const list = useApiList<Copy>(`/library/books/${segment(book.id)}/copies`, params);
   const [adding, setAdding] = useState(false);
   const [copyId, setCopyId] = useState<string | null>(null);
   const addButton = can("library.copies.manage") && (

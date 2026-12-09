@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiData, ApiQuery, Schemas } from "@/common/api/contract";
 
@@ -39,7 +39,7 @@ export const UNREAD_PATH = "/me/notifications/unread-count";
 export const INBOX_KEY = "communication.notifications.inbox";
 
 export const markNotification = ({ id, read }: { id: string; read: boolean }) =>
-  api.patch<Notification>(`${INBOX_PATH}/${id}`, { read });
+  api.patch<Notification>(`${INBOX_PATH}/${segment(id)}`, { read });
 
 export const markAllRead = () => api.post<ApiData<"/me/notifications/read-all", "post">>(`${INBOX_PATH}/read-all`);
 

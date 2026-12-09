@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useRecordsById, useServerSearch } from "@/common/hooks";
 import { fullName } from "@/common/utils/format";
@@ -85,12 +85,12 @@ export const uploadFile = (input: {
   return api.upload<StoredFile>(FILES_PATH, form);
 };
 
-export const deleteFile = (id: string) => api.delete<null>(`${FILES_PATH}/${id}`);
+export const deleteFile = (id: string) => api.delete<null>(`${FILES_PATH}/${segment(id)}`);
 
 /* A signed link valid for 5 minutes; needs no token. Never cache it. */
 export const downloadUrl = (id: string) =>
   api.get<{ url: string; fileName: string; contentType: string; expiresAt: string }>(
-    `${FILES_PATH}/${id}/download-url`
+    `${FILES_PATH}/${segment(id)}/download-url`
   );
 
 type StaffRow = {

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { Name, RaiserGroup } from "../../shared/api/helpdesk";
 
 /* /helpdesk/faqs: writing the FAQs (helpdesk.faqs.manage: helpdesk managers and admins), drafts
@@ -37,5 +37,5 @@ export const FAQ_INVALIDATE = [FAQS_PATH, "/helpdesk/me/faqs", "/me/helpdesk/faq
 
 export const createFaq = (body: FaqInput) => api.post<ManagedFaq>(FAQS_PATH, body);
 export const updateFaq = ({ id, ...body }: Partial<FaqInput> & { id: string }) =>
-  api.patch<ManagedFaq>(`${FAQS_PATH}/${id}`, body);
-export const removeFaq = (id: string) => api.delete<null>(`${FAQS_PATH}/${id}`);
+  api.patch<ManagedFaq>(`${FAQS_PATH}/${segment(id)}`, body);
+export const removeFaq = (id: string) => api.delete<null>(`${FAQS_PATH}/${segment(id)}`);

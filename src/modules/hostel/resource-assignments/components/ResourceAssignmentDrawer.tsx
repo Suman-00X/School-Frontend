@@ -23,6 +23,7 @@ import {
   updateResourceAssignment,
   type ResourceAssignment
 } from "../api/resourceAssignments";
+import { segment } from "@/common/api";
 
 type DialogKind = "dates" | "release" | "cancel" | null;
 
@@ -32,7 +33,7 @@ const holding = (a: ResourceAssignment) => `${a.resource.name} (${resourceTypeLa
 export function ResourceAssignmentDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { can } = useAuth();
   const currency = useSchoolCurrency();
-  const q = useApiGet<ResourceAssignment>(id ? `${RESOURCE_ASSIGNMENTS_PATH}/${id}` : null);
+  const q = useApiGet<ResourceAssignment>(id ? `${RESOURCE_ASSIGNMENTS_PATH}/${segment(id)}` : null);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const a = q.data;
   const canManage = can("hostel.resourceAssignments.manage");

@@ -1,5 +1,5 @@
 import { formatDayParts } from "@/common/utils/format";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
 import type { ApiBody, ApiData, Schemas } from "@/common/api/contract";
@@ -33,7 +33,7 @@ export type EntryInput = ApiBody<"/academics/diary/entries", "post">;
 export type EntryPatch = ApiBody<"/academics/diary/entries/{entryId}", "patch"> & { id: string };
 
 export const DIARY_PATH = "/academics/diary";
-const sectionPath = (sectionId: string) => `${DIARY_PATH}/sections/${sectionId}`;
+const sectionPath = (sectionId: string) => `${DIARY_PATH}/sections/${segment(sectionId)}`;
 
 export const DIARY_KINDS: { value: DiaryKind; label: string; tone: Tone; description: string }[] = [
   { value: "CLASSWORK", label: "Classwork", tone: "info", description: "What was done in class" },
@@ -55,8 +55,9 @@ export const useSectionDiaryDays = (sectionId: string, from: string, to: string)
   useApiGet<SectionDiarySummary[]>(sectionId ? `${sectionPath(sectionId)}/days` : null, { from, to });
 
 export const createEntry = (body: EntryInput) => api.post<DiaryEntry>(`${DIARY_PATH}/entries`, body);
-export const updateEntry = ({ id, ...body }: EntryPatch) => api.patch<DiaryEntry>(`${DIARY_PATH}/entries/${id}`, body);
-export const deleteEntry = (id: string) => api.delete<null>(`${DIARY_PATH}/entries/${id}`);
+export const updateEntry = ({ id, ...body }: EntryPatch) =>
+  api.patch<DiaryEntry>(`${DIARY_PATH}/entries/${segment(id)}`, body);
+export const deleteEntry = (id: string) => api.delete<null>(`${DIARY_PATH}/entries/${segment(id)}`);
 
 /* Monday of the date's week */
 export const weekStart = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));

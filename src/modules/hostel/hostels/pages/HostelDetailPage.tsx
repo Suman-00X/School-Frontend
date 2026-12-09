@@ -27,6 +27,7 @@ import { RoomsPanel } from "../../rooms/components/RoomsPanel";
 import { HOSTELS_PATH, removeHostel, useOccupancy, wardenName, type Hostel } from "../api/hostels";
 import { HostelDrawer } from "../components/HostelDrawer";
 import "../../shared/components/hostel.css";
+import { segment } from "@/common/api";
 
 /* HO-01 · Hostel: header (code, residents, warden, actions), then Overview and Rooms tabs */
 export default function HostelDetailPage() {
@@ -35,7 +36,7 @@ export default function HostelDetailPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const navigate = useNavigate();
-  const q = useApiGet<Hostel>(`${HOSTELS_PATH}/${hostelId}`);
+  const q = useApiGet<Hostel>(`${HOSTELS_PATH}/${segment(hostelId)}`);
   const occ = useOccupancy(hostelId);
   const remove = useApiMutation(removeHostel, {
     invalidate: ["/hostel"],
@@ -120,7 +121,7 @@ export default function HostelDetailPage() {
           </div>
           <div className="row">
             {can("hostel.allocations.read") && (
-              <ButtonLink icon={<LayoutGrid />} to={`/hostel/allocations?hostelId=${hostelId}`}>
+              <ButtonLink icon={<LayoutGrid />} to={`/hostel/allocations?hostelId=${encodeURIComponent(hostelId)}`}>
                 Bed board
               </ButtonLink>
             )}

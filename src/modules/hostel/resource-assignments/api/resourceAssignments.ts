@@ -17,10 +17,10 @@ type CancelInput = ApiBody<"/hostel/resource-assignments/{assignmentId}/cancella
 export const giveResource = (body: GiveInput) => api.post<ResourceAssignment>(RESOURCE_ASSIGNMENTS_PATH, body);
 
 export const updateResourceAssignment = ({ id, ...body }: AssignmentChanges & { id: string }) =>
-  api.patch<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}`, body);
+  api.patch<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${segment(id)}`, body);
 
 export const releaseResource = ({ id, ...body }: ReleaseInput & { id: string }) =>
-  api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}/release`, body);
+  api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${segment(id)}/release`, body);
 
 export const cancelResourceAssignment = ({ id, reason }: CancelInput & { id: string }) =>
-  api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${id}/cancellation`, reason ? { reason } : {});
+  api.post<ResourceAssignment>(`${RESOURCE_ASSIGNMENTS_PATH}/${segment(id)}/cancellation`, reason ? { reason } : {});

@@ -18,13 +18,14 @@ import {
 } from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
 import "../../shared/hr.css";
+import { segment } from "@/common/api";
 
 export default function PayslipPage() {
   const { payslipId = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   const money = useMoney({ missingAsZero: true });
-  const slip = useApiGet<Payslip>(`${PAYSLIPS_PATH}/${payslipId}`);
+  const slip = useApiGet<Payslip>(`${PAYSLIPS_PATH}/${segment(payslipId)}`);
   const p = slip.data;
   const runId = p?.run?.id ?? p?.runId;
   const siblings = useRunPayslips(runId);

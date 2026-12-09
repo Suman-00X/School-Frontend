@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody, ApiData, Schemas } from "@/common/api/contract";
 import { studentPath } from "../../shared/api/students";
 
@@ -28,7 +28,8 @@ export const PAY_AT_COUNTER = "Pay at the school's fee counter";
 export type PaymentOrder = Schemas["PaymentOrder"];
 
 export const feesPath = (studentId: string) => `${studentPath(studentId)}/fees`;
-export const invoicePath = (studentId: string, invoiceId: string) => `${studentPath(studentId)}/invoices/${invoiceId}`;
+export const invoicePath = (studentId: string, invoiceId: string) =>
+  `${studentPath(studentId)}/invoices/${segment(invoiceId)}`;
 /* The page routes (the API's invoice path is …/invoices/:id) */
 export const invoicePagePath = (studentId: string, invoiceId: string) => `${feesPath(studentId)}/invoices/${invoiceId}`;
 
@@ -57,9 +58,9 @@ export const confirmPayment = ({
   api.post<ApiData<"/me/payments/confirmations", "post">>("/me/payments/confirmations", body, keyed(idempotencyKey));
 
 export const downloadReceipt = (paymentId: string) =>
-  api.download(`/me/payments/${paymentId}/receipt`, undefined, "receipt.pdf");
+  api.download(`/me/payments/${segment(paymentId)}/receipt`, undefined, "receipt.pdf");
 export const downloadRefundReceipt = (refundId: string) =>
-  api.download(`/me/refunds/${refundId}/receipt`, undefined, "refund-receipt.pdf");
+  api.download(`/me/refunds/${segment(refundId)}/receipt`, undefined, "refund-receipt.pdf");
 
 /* The smallest online payment, unless the balance is smaller (finance MIN_ONLINE_PAYMENT) */
 export const MIN_ONLINE_PAYMENT = 100;

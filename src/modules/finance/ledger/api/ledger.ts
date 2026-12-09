@@ -63,7 +63,7 @@ export function useAccountOptions({ manualOnly = false }: { manualOnly?: boolean
 }
 
 export const useAccount = (accountId: string | null) =>
-  useApiGet<LedgerAccount>(accountId ? `${LEDGER_PATH}/accounts/${accountId}` : null);
+  useApiGet<LedgerAccount>(accountId ? `${LEDGER_PATH}/accounts/${segment(accountId)}` : null);
 
 export type AccountInput = ApiBody<"/finance/ledger/accounts", "post">;
 /* Only the name and description change */
@@ -71,8 +71,8 @@ export type AccountChanges = ApiBody<"/finance/ledger/accounts/{accountId}", "pa
 
 export const createAccount = (body: AccountInput) => api.post<LedgerAccount>(`${LEDGER_PATH}/accounts`, body);
 export const updateAccount = ({ id, ...body }: AccountChanges & { id: string }) =>
-  api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${id}`, body);
-export const removeAccount = (id: string) => api.delete<null>(`${LEDGER_PATH}/accounts/${id}`);
+  api.patch<LedgerAccount>(`${LEDGER_PATH}/accounts/${segment(id)}`, body);
+export const removeAccount = (id: string) => api.delete<null>(`${LEDGER_PATH}/accounts/${segment(id)}`);
 
 export const useLedgerMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) =>
   useApiMutation(fn, { invalidate: [LEDGER_PATH] });
@@ -87,7 +87,7 @@ export type LedgerMeta = Schemas["AccountLedgerMeta"];
 export type AccountLedgerFilters = ApiQuery<"/finance/ledger/accounts/{accountId}/ledger">;
 
 export function useAccountLedger(accountId: string, query: AccountLedgerFilters) {
-  const path = `${LEDGER_PATH}/accounts/${accountId}/ledger`;
+  const path = `${LEDGER_PATH}/accounts/${segment(accountId)}/ledger`;
   return useQuery({
     queryKey: [path, query],
     placeholderData: keepPreviousData,
@@ -123,7 +123,7 @@ export const useJournal = (filters: JournalFilters, opts: { enabled?: boolean } 
   useApiList<JournalEntry>(`${LEDGER_PATH}/journal-entries`, filters as Query, opts);
 
 export const useJournalEntry = (entryId: string | null) =>
-  useApiGet<JournalEntry>(entryId ? `${LEDGER_PATH}/journal-entries/${entryId}` : null);
+  useApiGet<JournalEntry>(entryId ? `${LEDGER_PATH}/journal-entries/${segment(entryId)}` : null);
 
 export type ManualEntryInput = ApiBody<"/finance/ledger/journal-entries", "post">;
 type ReversalInput = ApiBody<"/finance/ledger/journal-entries/{entryId}/reversal", "post">;
@@ -131,7 +131,7 @@ type ReversalInput = ApiBody<"/finance/ledger/journal-entries/{entryId}/reversal
 export const postEntry = (body: ManualEntryInput) => api.post<JournalEntry>(`${LEDGER_PATH}/journal-entries`, body);
 
 export const reverseEntry = ({ entryId, reason, date }: ReversalInput & { entryId: string }) =>
-  api.post<JournalEntry>(`${LEDGER_PATH}/journal-entries/${entryId}/reversal`, { reason, date });
+  api.post<JournalEntry>(`${LEDGER_PATH}/journal-entries/${segment(entryId)}/reversal`, { reason, date });
 
 /* ---- reports ---- */
 

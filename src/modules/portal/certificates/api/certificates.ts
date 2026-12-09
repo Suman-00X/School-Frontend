@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { CertificateType } from "@/modules/academics";
 import { studentPath } from "../../shared/api/students";
 
@@ -15,7 +15,7 @@ export type PortalCertificate = {
 };
 
 export const certificatesPath = (studentId: string) => `${studentPath(studentId)}/certificates`;
-const certificatePath = (studentId: string, id: string) => `${certificatesPath(studentId)}/${id}`;
+const certificatePath = (studentId: string, id: string) => `${certificatesPath(studentId)}/${segment(id)}`;
 
 export const portalCertificateDocument = (studentId: string, id: string) =>
   api.get<{ html: string }>(`${certificatePath(studentId, id)}/document`);

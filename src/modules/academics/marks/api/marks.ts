@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
@@ -42,7 +42,7 @@ export const recordMarks = (marks: MarkEntry[]) =>
   });
 
 /* Clear one saved entry: the student has no result in the paper again */
-export const clearMark = (id: string) => api.delete<SavedMark>(`${MARKS_PATH}/${id}`);
+export const clearMark = (id: string) => api.delete<SavedMark>(`${MARKS_PATH}/${segment(id)}`);
 
 /* Every mark of a section in one exam (the marks grid) */
 export const fetchSectionMarks = (sectionId: string, examId: string) =>

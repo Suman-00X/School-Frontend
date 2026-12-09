@@ -33,6 +33,7 @@ import { ITEMS_PATH, removeItem, type Item } from "../api/items";
 import { ItemStatus } from "../components/ItemBits";
 import { ItemFormDrawer } from "../components/ItemFormDrawer";
 import "../../shared/inventory.css";
+import { segment } from "@/common/api";
 
 export default function ItemDetailPage() {
   const { itemId = "" } = useParams();
@@ -42,7 +43,7 @@ export default function ItemDetailPage() {
   const navigate = useNavigate();
   const money = useMoney({ missingAsZero: true });
   const [, setSearch] = useSearchParams();
-  const item = useApiGet<Item>(`${ITEMS_PATH}/${itemId}`);
+  const item = useApiGet<Item>(`${ITEMS_PATH}/${segment(itemId)}`);
   const [moving, setMoving] = useState<MovementType | null>(null);
   const [editing, setEditing] = useState(false);
   const remove = useApiMutation(removeItem, {
@@ -247,7 +248,7 @@ export default function ItemDetailPage() {
 function ItemLedger({ item }: { item: Item }) {
   const { params, setParam, setPage } = useListParams({ type: "", from: "", to: "" });
   const [open, setOpen] = useState<Movement | null>(null);
-  const list = useApiList<Movement>(`${ITEMS_PATH}/${item.id}/movements`, {
+  const list = useApiList<Movement>(`${ITEMS_PATH}/${segment(item.id)}/movements`, {
     page: params.page,
     limit: params.limit,
     type: params.type || undefined,

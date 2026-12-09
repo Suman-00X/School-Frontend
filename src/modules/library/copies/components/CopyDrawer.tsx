@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, type FormEvent } from "react";
-import { isApiError } from "@/common/api";
+import { isApiError, segment } from "@/common/api";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/common/auth";
 import { useApiGet, useForm, useMoney, useSchoolCurrency } from "@/common/hooks";
@@ -90,7 +90,7 @@ export function CopyDrawer({
   const toast = useToast();
   const money = useMoney();
   const currency = useSchoolCurrency();
-  const q = useApiGet<Copy>(copyId ? `${COPIES_PATH}/${copyId}` : null);
+  const q = useApiGet<Copy>(copyId ? `${COPIES_PATH}/${segment(copyId)}` : null);
   const update = useUpdateCopy();
   const form = useForm<Values>(EMPTY);
   const copy = q.data;

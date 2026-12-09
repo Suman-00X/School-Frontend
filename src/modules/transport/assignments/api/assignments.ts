@@ -16,10 +16,10 @@ type EndInput = ApiBody<"/transport/assignments/{assignmentId}/end", "post">;
 export const assignSeat = (body: AssignInput) => api.post<SeatAssignment>(ASSIGNMENTS_PATH, body);
 
 export const changeSeat = ({ id, ...body }: ChangeInput & { id: string }) =>
-  api.post<SeatAssignment>(`${ASSIGNMENTS_PATH}/${id}/change`, body);
+  api.post<SeatAssignment>(`${ASSIGNMENTS_PATH}/${segment(id)}/change`, body);
 
 export const endSeat = ({ id, endDate }: EndInput & { id: string }) =>
-  api.post<SeatAssignment>(`${ASSIGNMENTS_PATH}/${id}/end`, endDate ? { endDate } : {});
+  api.post<SeatAssignment>(`${ASSIGNMENTS_PATH}/${segment(id)}/end`, endDate ? { endDate } : {});
 
 export const riderName = (a: Pick<SeatAssignment, "student">) =>
   `${a.student.user.firstName} ${a.student.user.lastName}`.trim();

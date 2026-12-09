@@ -1,4 +1,5 @@
 import { useApiGet } from "@/common/hooks";
+import { segment } from "@/common/api";
 
 /* GET /auth/sign-in-methods (own) and /auth/sign-in-methods/:userId (the office, AUD-013) */
 export type SignInMethods = {
@@ -19,4 +20,6 @@ export const SIGN_IN_METHODS_PATH = "/auth/sign-in-methods";
 
 /* No userId: my own */
 export const useSignInMethods = (userId?: string, enabled = true) =>
-  useApiGet<SignInMethods>(userId ? `${SIGN_IN_METHODS_PATH}/${userId}` : SIGN_IN_METHODS_PATH, undefined, { enabled });
+  useApiGet<SignInMethods>(userId ? `${SIGN_IN_METHODS_PATH}/${segment(userId)}` : SIGN_IN_METHODS_PATH, undefined, {
+    enabled
+  });

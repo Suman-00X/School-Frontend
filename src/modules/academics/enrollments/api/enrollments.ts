@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Option } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
@@ -26,7 +26,7 @@ export type EnrollmentChanges = ApiBody<"/academics/enrollments/{enrollmentId}",
 
 export const enroll = (body: EnrollInput) => api.post<SavedEnrollment>(ENROLLMENTS_PATH, body);
 export const updateEnrollment = ({ id, ...body }: EnrollmentChanges & { id: string }) =>
-  api.patch<SavedEnrollment>(`${ENROLLMENTS_PATH}/${id}`, body);
+  api.patch<SavedEnrollment>(`${ENROLLMENTS_PATH}/${segment(id)}`, body);
 
 /* One student into a section of another year; their old enrollment is closed (LEFT). confirmEarly:
    before the old year has ended (required then), the old enrollment stays open until the new year is current */
@@ -46,7 +46,8 @@ export type BulkPromotionResult = Schemas["SectionPromotion"];
 export type PromotionBatch = Schemas["PromotionBatch"];
 export const PROMOTIONS_PATH = `${ENROLLMENTS_PATH}/promotions`;
 /* Removes the new enrollments and reopens the old ones (refused once the new year has attendance, marks or invoices) */
-export const undoPromotion = (id: string) => api.delete<Schemas["PromotionUndone"]>(`${PROMOTIONS_PATH}/${id}`);
+export const undoPromotion = (id: string) =>
+  api.delete<Schemas["PromotionUndone"]>(`${PROMOTIONS_PATH}/${segment(id)}`);
 export const promoteSection = (body: BulkPromoteInput) =>
   api.post<BulkPromotionResult>(`${ENROLLMENTS_PATH}/promotions/bulk`, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AtSign, Mail, Pencil, Phone, RotateCcw, ShieldPlus, UserCog, UserX } from "lucide-react";
-import { EMPLOYEE_ROLES } from "@/common/api";
+import { EMPLOYEE_ROLES, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { ActivityLog } from "@/common/components/activity-log";
 import { useApiMutation } from "@/common/hooks";
@@ -90,7 +90,7 @@ export default function AccountDetailPage() {
       const res = await deactivate.mutateAsync(undefined);
       toast.success(res.message || `${name} deactivated`);
       navigate("/users");
-      qc.removeQueries({ queryKey: [`/users/${userId}`] });
+      qc.removeQueries({ queryKey: [`/users/${segment(userId)}`] });
       void qc.invalidateQueries({
         predicate: q => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("/users")
       });

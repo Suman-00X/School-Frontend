@@ -9,6 +9,7 @@ import { formatDate, formatMoney, hhmm } from "@/common/utils/format";
 import { directionLabel, routeLabel } from "../../shared/utils/format";
 import { ASSIGNMENTS_PATH, riderName, type SeatAssignment } from "../api/assignments";
 import { ChangeSeatDialog, EndSeatDialog } from "./SeatDialogs";
+import { segment } from "@/common/api";
 
 /* TR-03 drawer: one seat assignment, the seat it replaced, and Change / End while active */
 export function AssignmentDrawer({
@@ -23,7 +24,7 @@ export function AssignmentDrawer({
   const { can } = useAuth();
   const { readOnly } = useAcademicYear();
   const currency = useSchoolCurrency();
-  const q = useApiGet<SeatAssignment>(id ? `${ASSIGNMENTS_PATH}/${id}` : null);
+  const q = useApiGet<SeatAssignment>(id ? `${ASSIGNMENTS_PATH}/${segment(id)}` : null);
   const [changing, setChanging] = useState<SeatAssignment | null>(null);
   const [ending, setEnding] = useState<SeatAssignment | null>(null);
   const a = q.data;

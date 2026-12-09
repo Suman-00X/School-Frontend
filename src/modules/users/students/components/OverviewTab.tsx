@@ -1,6 +1,6 @@
 import type { Account } from "@/common/api";
 import { SignInMethodsCard } from "@/modules/auth";
-import { isApiError } from "@/common/api";
+import { isApiError, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, Skeleton, StatusBadge } from "@/common/ui";
@@ -11,7 +11,7 @@ import { useReportCards } from "../api/records";
 
 export function OverviewTab({ student: s }: { student: Student }) {
   const { can } = useAuth();
-  const account = useApiGet<Account>(can("users.accounts.read") ? `/users/${s.userId}` : null);
+  const account = useApiGet<Account>(can("users.accounts.read") ? `/users/${segment(s.userId)}` : null);
   /* No per-student enrollment endpoint (gap); the report-card read carries the section and roll number */
   const cards = useReportCards(s.id, can("academics.reportCards.read"));
   const a = account.data;

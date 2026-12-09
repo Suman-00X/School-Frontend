@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiData, Schemas } from "@/common/api/contract";
 
@@ -59,10 +59,10 @@ export function useMyLibraryAccounts() {
 
 export const placeHold = (body: { bookId: string; notNeededAfter?: string; borrowerUserId?: string }) =>
   api.post<Hold>(MY_HOLDS_PATH, body);
-export const cancelHold = (holdId: string) => api.post<Hold>(`${MY_HOLDS_PATH}/${holdId}/cancellation`, {});
+export const cancelHold = (holdId: string) => api.post<Hold>(`${MY_HOLDS_PATH}/${segment(holdId)}/cancellation`, {});
 /* Same rules as the desk, and refused while the borrower is blocked (overdue items, fines) */
 export const renewLoan = (loanId: string) =>
-  api.post<ApiData<"/library/my-loans/{loanId}/renewal", "post">>(`${MY_LOANS_PATH}/${loanId}/renewal`, {});
+  api.post<ApiData<"/library/my-loans/{loanId}/renewal", "post">>(`${MY_LOANS_PATH}/${segment(loanId)}/renewal`, {});
 
 export const HOLD_STATUS_LABELS: Record<Hold["status"], string> = {
   WAITING: "Waiting",

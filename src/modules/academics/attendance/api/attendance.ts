@@ -1,6 +1,6 @@
 import { weekdayName as schoolWeekday } from "@/common/utils/format";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 import type { GridChoice } from "@/common/ui";
@@ -90,7 +90,7 @@ export const removeFree = ({
   id,
   overrideReason
 }: ApiQuery<"/academics/attendance/free-periods/{freePeriodId}", "delete"> & { id: string }) =>
-  api.delete<FreePeriod>(`${FREE_PERIODS_PATH}/${id}`, { query: { overrideReason } });
+  api.delete<FreePeriod>(`${FREE_PERIODS_PATH}/${segment(id)}`, { query: { overrideReason } });
 
 /* DELETE /register/students/:studentId: one student's mark out of a register (the same
    rules as taking it); the register goes with its last mark */
@@ -99,7 +99,7 @@ export type RemoveMarkInput = ApiQuery<"/academics/attendance/register/students/
 };
 export type RemovedMark = Schemas["AttendanceMarkRemoved"];
 export const removeMark = ({ studentId, ...query }: RemoveMarkInput) =>
-  api.delete<RemovedMark>(`${REGISTER_PATH}/students/${studentId}`, { query });
+  api.delete<RemovedMark>(`${REGISTER_PATH}/students/${segment(studentId)}`, { query });
 
 /* "DAY", "FN", "AN", "P3" */
 export const registerKey = (kind: RegisterKind, periodNumber = 0) =>

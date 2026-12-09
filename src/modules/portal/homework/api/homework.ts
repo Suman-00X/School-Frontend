@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { studentPath } from "../../shared/api/students";
 import type { Schemas } from "@/common/api/contract";
 
@@ -14,11 +14,12 @@ export type Homework = Omit<Schemas["MyHomeworkRow"], "mySubmission"> & {
 };
 
 export const homeworkListPath = (studentId: string) => `${studentPath(studentId)}/homework`;
-export const homeworkPath = (studentId: string, homeworkId: string) => `${homeworkListPath(studentId)}/${homeworkId}`;
+export const homeworkPath = (studentId: string, homeworkId: string) =>
+  `${homeworkListPath(studentId)}/${segment(homeworkId)}`;
 
 export const homeworkFileLink = (studentId: string, homeworkId: string, fileId: string) =>
   api.get<{ url: string; fileName: string }>(
-    `${homeworkPath(studentId, homeworkId)}/attachments/${fileId}/download-url`
+    `${homeworkPath(studentId, homeworkId)}/attachments/${segment(fileId)}/download-url`
   );
 
 /* Multipart: content and/or one file. Only the student themselves can submit. */
@@ -34,7 +35,7 @@ export function submitHomework({
   const form = new FormData();
   if (content.trim()) form.append("content", content.trim());
   if (file) form.append("file", file);
-  return api.upload<Submission>(`/me/homework/${homeworkId}/submission`, form);
+  return api.upload<Submission>(`/me/homework/${segment(homeworkId)}/submission`, form);
 }
 
 export const HOMEWORK_STATUS_LABELS: Record<HomeworkStatus, string> = {

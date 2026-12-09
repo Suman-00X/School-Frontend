@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
+import { api, fetchAll, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
@@ -25,8 +25,8 @@ export const MAX_SLABS = 20;
 
 export const createRule = (body: RuleInput) => api.post<LateFeeRule>(RULES_PATH, body);
 export const updateRule = ({ id, ...body }: RuleChanges & { id: string }) =>
-  api.patch<LateFeeRule>(`${RULES_PATH}/${id}`, body);
-export const removeRule = (id: string) => api.delete<unknown>(`${RULES_PATH}/${id}`);
+  api.patch<LateFeeRule>(`${RULES_PATH}/${segment(id)}`, body);
+export const removeRule = (id: string) => api.delete<unknown>(`${RULES_PATH}/${segment(id)}`);
 
 /* "1–7 d: 50 · 8–30 d: 200 · 31+ d: 10/day" */
 export const slabsSummary = (slabs: Slab[]) =>

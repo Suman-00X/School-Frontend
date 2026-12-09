@@ -105,7 +105,11 @@ export default function BorrowerPage() {
               </Button>
             )}
             {can("library.loans.circulate") && (
-              <ButtonLink variant="primary" icon={<ScanBarcode />} to={`/library/desk?borrower=${userId}`}>
+              <ButtonLink
+                variant="primary"
+                icon={<ScanBarcode />}
+                to={`/library/desk?borrower=${encodeURIComponent(userId)}`}
+              >
                 Open at the desk
               </ButtonLink>
             )}

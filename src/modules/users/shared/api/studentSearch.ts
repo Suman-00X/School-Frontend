@@ -4,6 +4,7 @@ import { useApiGet, useServerSearch } from "@/common/hooks";
 import type { Option } from "@/common/ui";
 import type { Schemas } from "@/common/api/contract";
 import { fullName } from "@/common/utils/format";
+import { segment } from "@/common/api";
 
 /* The fields every module needs to name a student */
 export type StudentRef = Pick<Schemas["Student"], "id" | "userId" | "studentCode" | "admissionNumber" | "user">;
@@ -48,5 +49,7 @@ export function useStudentSearch(chosen: (string | null | undefined)[] = [], ena
 /* One student by id (the chosen one in a form), or undefined */
 export function useStudentRecord(studentId: string | null | undefined) {
   const { can } = useAuth();
-  return useApiGet<StudentRef>(studentId && can("users.students.read") ? `${STUDENTS_PATH}/${studentId}` : null).data;
+  return useApiGet<StudentRef>(
+    studentId && can("users.students.read") ? `${STUDENTS_PATH}/${segment(studentId)}` : null
+  ).data;
 }

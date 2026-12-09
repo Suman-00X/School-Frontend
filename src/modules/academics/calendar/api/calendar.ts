@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { Tone } from "@/common/ui";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
@@ -107,8 +107,8 @@ export const eventTone = (t: EventType): Tone => EVENT_TYPES.find(e => e.value =
 
 export const createEvent = (body: CalendarEventInput) => api.post<CalendarEvent>(EVENTS_PATH, body);
 export const updateEvent = ({ id, ...body }: CalendarEventPatch & { id: string }) =>
-  api.patch<CalendarEvent>(`${EVENTS_PATH}/${id}`, body);
-export const deleteEvent = (id: string) => api.delete<CalendarEvent>(`${EVENTS_PATH}/${id}`);
+  api.patch<CalendarEvent>(`${EVENTS_PATH}/${segment(id)}`, body);
+export const deleteEvent = (id: string) => api.delete<CalendarEvent>(`${EVENTS_PATH}/${segment(id)}`);
 
 /* Events overlapping [from, to] */
 export function useEventsBetween(

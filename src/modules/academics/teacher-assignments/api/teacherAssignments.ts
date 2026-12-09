@@ -12,7 +12,8 @@ export const TEACHER_ASSIGNMENTS_PATH = "/academics/teacher-assignments";
 export const assignTeacher = (body: TeacherAssignmentInput) =>
   api.post<TeacherAssignment>(TEACHER_ASSIGNMENTS_PATH, body);
 
-export const removeAssignment = (id: string) => api.delete<TeacherAssignment>(`${TEACHER_ASSIGNMENTS_PATH}/${id}`);
+export const removeAssignment = (id: string) =>
+  api.delete<TeacherAssignment>(`${TEACHER_ASSIGNMENTS_PATH}/${segment(id)}`);
 
 /* "Change teacher": the API has no edit, so remove the old assignment, then add the new one.
    If the add fails the old one is put back. */

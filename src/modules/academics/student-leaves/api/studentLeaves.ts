@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { formatDate, fullName, plural } from "@/common/utils/format";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -61,7 +61,7 @@ export const decideLeave = ({
   decision,
   note
 }: ApiBody<"/academics/student-leaves/{requestId}/decision", "post"> & { id: string }) =>
-  api.post<StudentLeave>(`${STUDENT_LEAVES_PATH}/${id}/decision`, { decision, ...(note && { note }) });
+  api.post<StudentLeave>(`${STUDENT_LEAVES_PATH}/${segment(id)}/decision`, { decision, ...(note && { note }) });
 
 /* Students on leave in a section on a date, for the register */
 export const useOnLeave = (sectionId: string, date: string, enabled = true) =>

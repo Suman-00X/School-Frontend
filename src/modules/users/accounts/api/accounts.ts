@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, EMPLOYEE_ROLES, type Account, type Query } from "@/common/api";
+import { api, EMPLOYEE_ROLES, type Account, type Query, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
-export const useAccount = (userId: string | undefined) => useApiGet<Account>(userId ? `/users/${userId}` : null);
+export const useAccount = (userId: string | undefined) =>
+  useApiGet<Account>(userId ? `/users/${segment(userId)}` : null);
 
 /* Any subset of the person fields, and username. null clears phone and username, and the email of
    a student or parent (AUD-013; 422 for staff). 409: email or username taken, or another parent
@@ -12,19 +13,19 @@ export const useAccount = (userId: string | undefined) => useApiGet<Account>(use
    version: the account's updatedAt as read (409 VERSION_CONFLICT when someone changed it since) */
 export type AccountPatch = ApiBody<"/users/{userId}", "patch">;
 export const updateAccount = (userId: string, body: AccountPatch, version?: string) =>
-  api.patch<Account>(`/users/${userId}`, body, { version });
+  api.patch<Account>(`/users/${segment(userId)}`, body, { version });
 
 /* Signs the person out of every device at once */
-export const deactivateAccount = (userId: string) => api.delete<null>(`/users/${userId}`);
+export const deactivateAccount = (userId: string) => api.delete<null>(`/users/${segment(userId)}`);
 
 /* A deactivated account active again: same email, password, profile and history */
-export const restoreAccount = (userId: string) => api.post<Account>(`/users/${userId}/restore`, {});
+export const restoreAccount = (userId: string) => api.post<Account>(`/users/${segment(userId)}/restore`, {});
 
 /* An employee's new role; signs them out everywhere. The answer says what happened to the profile. */
 export type RoleChange = Schemas["AccountRoleChange"];
 export type NewRole = ApiBody<"/users/{userId}/role", "put">["role"];
 export const changeRole = ({ userId, role }: { userId: string; role: NewRole }) =>
-  api.put<RoleChange>(`/users/${userId}/role`, { role });
+  api.put<RoleChange>(`/users/${segment(userId)}/role`, { role });
 
 /* ---- the role profile behind an account ---- */
 

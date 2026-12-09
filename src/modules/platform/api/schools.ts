@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isApiError, type ListMeta } from "@/common/api";
+import { isApiError, type ListMeta, segment } from "@/common/api";
 import { platformApi } from "./client";
 import type { ApiBody, ApiQuery } from "@/common/api/contract";
 import type { SystemAdmin } from "./session";
@@ -212,7 +212,7 @@ export const useSchools = (filters: SchoolFilters) =>
 export const useSchool = (id: string) =>
   useQuery({
     queryKey: keys.school(id),
-    queryFn: async () => (await platformApi.get<SchoolDetail>(`/schools/${id}`)).data
+    queryFn: async () => (await platformApi.get<SchoolDetail>(`/schools/${segment(id)}`)).data
   });
 
 export const checkCode = async (code: string) =>
@@ -244,40 +244,42 @@ function useSchoolMutation<V>(id: string, fn: (vars: V) => Promise<{ data: Schoo
 
 export const useSetStudentCount = (id: string) =>
   useSchoolMutation(id, (studentCount: ApiBody<"/platform/schools/{schoolId}", "patch">["studentCount"]) =>
-    platformApi.patch<SchoolDetail>(`/schools/${id}`, { studentCount })
+    platformApi.patch<SchoolDetail>(`/schools/${segment(id)}`, { studentCount })
   );
 
 export const useSetModules = (id: string) =>
   useSchoolMutation(id, (modules: ApiBody<"/platform/schools/{schoolId}/modules", "put">["modules"]) =>
-    platformApi.put<SchoolDetail>(`/schools/${id}/modules`, { modules })
+    platformApi.put<SchoolDetail>(`/schools/${segment(id)}/modules`, { modules })
   );
 
 export const useSuspend = (id: string) =>
   useSchoolMutation(id, (reason: ApiBody<"/platform/schools/{schoolId}/suspension", "post">["reason"]) =>
-    platformApi.post<SchoolDetail>(`/schools/${id}/suspension`, { reason })
+    platformApi.post<SchoolDetail>(`/schools/${segment(id)}/suspension`, { reason })
   );
 
 export const useResume = (id: string) =>
-  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/suspension`));
+  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${segment(id)}/suspension`));
 
 export type DeletionBody = ApiBody<"/platform/schools/{schoolId}/deletion", "post">;
 
 export const useRequestDeletion = (id: string) =>
-  useSchoolMutation(id, (body: DeletionBody) => platformApi.post<SchoolDetail>(`/schools/${id}/deletion`, body));
+  useSchoolMutation(id, (body: DeletionBody) =>
+    platformApi.post<SchoolDetail>(`/schools/${segment(id)}/deletion`, body)
+  );
 
 export const useCancelDeletion = (id: string) =>
-  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${id}/deletion`));
+  useSchoolMutation(id, () => platformApi.delete<SchoolDetail>(`/schools/${segment(id)}/deletion`));
 
 export const useRecode = (id: string) =>
   useSchoolMutation(id, (body: ApiBody<"/platform/schools/{schoolId}/code", "put">) =>
-    platformApi.put<SchoolDetail>(`/schools/${id}/code`, body)
+    platformApi.put<SchoolDetail>(`/schools/${segment(id)}/code`, body)
   );
 
 /* Exports of one school; polled while one is being made */
 export const useExports = (id: string) =>
   useQuery({
     queryKey: keys.exports(id),
-    queryFn: async () => (await platformApi.get<SchoolExport[]>(`/schools/${id}/exports`)).data,
+    queryFn: async () => (await platformApi.get<SchoolExport[]>(`/schools/${segment(id)}/exports`)).data,
     refetchInterval: query =>
       query.state.data?.some(e => e.status === "QUEUED" || e.status === "RUNNING") ? 3000 : false
   });
@@ -285,7 +287,7 @@ export const useExports = (id: string) =>
 export function useRequestExport(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => platformApi.post<SchoolExport>(`/schools/${id}/exports`),
+    mutationFn: () => platformApi.post<SchoolExport>(`/schools/${segment(id)}/exports`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: keys.exports(id) })
   });
 }
@@ -294,7 +296,7 @@ export function useRequestExport(id: string) {
 export const exportDownloadLink = async (schoolId: string, exportId: string) =>
   (
     await platformApi.post<{ url: string; fileName: string; expiresAt: string }>(
-      `/schools/${schoolId}/exports/${exportId}/download-link`
+      `/schools/${segment(schoolId)}/exports/${segment(exportId)}/download-link`
     )
   ).data;
 
@@ -317,7 +319,8 @@ export const useAuditLog = (filters: AuditFilters) =>
 export function useInviteAdmin(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) => platformApi.post<Invitation>(`/schools/${id}/admins/${userId}/invitations`),
+    mutationFn: (userId: string) =>
+      platformApi.post<Invitation>(`/schools/${segment(id)}/admins/${segment(userId)}/invitations`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: keys.school(id) })
   });
 }

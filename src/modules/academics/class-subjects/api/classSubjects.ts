@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -19,10 +19,10 @@ export const addClassSubject = (body: ClassSubjectInput) => api.post<ClassSubjec
 
 /* Made required: added to the sections that lack it; classes a week and the note follow to the sections */
 export const updateClassSubject = ({ id, ...body }: Settings & { id: string }) =>
-  api.patch<ClassSubject>(`${CLASS_SUBJECTS_PATH}/${id}`, body);
+  api.patch<ClassSubject>(`${CLASS_SUBJECTS_PATH}/${segment(id)}`, body);
 
 /* Also takes it off every section of the class */
-export const removeClassSubject = (id: string) => api.delete<null>(`${CLASS_SUBJECTS_PATH}/${id}`);
+export const removeClassSubject = (id: string) => api.delete<null>(`${CLASS_SUBJECTS_PATH}/${segment(id)}`);
 
 /* A class's subjects (a class has a handful, so one page holds them): required first, then by name */
 export function useClassSubjects(classId: string | null | undefined) {

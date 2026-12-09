@@ -15,8 +15,8 @@ export type ItemInput = Omit<ApiBody<"/inventory/items", "post">, ReadOnly>;
 export type ItemChanges = Omit<ApiBody<"/inventory/items/{itemId}", "patch">, ReadOnly>;
 export const createItem = (body: ItemInput) => api.post<Item>(ITEMS_PATH, body);
 export const updateItem = ({ id, ...body }: ItemChanges & { id: string }) =>
-  api.patch<Item>(`${ITEMS_PATH}/${id}`, body);
-export const removeItem = (id: string) => api.delete<null>(`${ITEMS_PATH}/${id}`);
+  api.patch<Item>(`${ITEMS_PATH}/${segment(id)}`, body);
+export const removeItem = (id: string) => api.delete<null>(`${ITEMS_PATH}/${segment(id)}`);
 
 /* Every item, for the movement form's picker (stock and cost shown per option) */
 export function useAllItems(enabled = true) {

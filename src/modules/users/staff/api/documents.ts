@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 
 /* Files uploaded through /files for a staff record (ownerType STAFF, ownerId = staff member id) */
 export type StoredFile = {
@@ -36,6 +36,6 @@ export const uploadStaffFile = (staffId: string, input: { file: File; category: 
 
 /* A signed link valid for 5 minutes; needs no token */
 export const fileDownloadUrl = (fileId: string) =>
-  api.get<{ url: string; fileName: string }>(`/files/${fileId}/download-url`);
+  api.get<{ url: string; fileName: string }>(`/files/${segment(fileId)}/download-url`);
 
-export const deleteFile = (fileId: string) => api.delete<null>(`/files/${fileId}`);
+export const deleteFile = (fileId: string) => api.delete<null>(`/files/${segment(fileId)}`);

@@ -1,4 +1,4 @@
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
@@ -47,7 +47,7 @@ export type GenerateResult = {
   notEligible: number;
 };
 
-export const admitCardsPath = (examId: string) => `/academics/exams/${examId}/admit-cards`;
+export const admitCardsPath = (examId: string) => `/academics/exams/${segment(examId)}/admit-cards`;
 
 export const generateAdmitCards = ({
   examId,
@@ -58,7 +58,7 @@ export const generateAdmitCards = ({
   });
 
 export const downloadAdmitCard = (card: AdmitCard) =>
-  api.download(`${admitCardsPath(card.examId)}/${card.id}/pdf`, undefined, "admit-card.pdf");
+  api.download(`${admitCardsPath(card.examId)}/${segment(card.id)}/pdf`, undefined, "admit-card.pdf");
 
 /* Every issued card of a section, two to a page when they fit */
 export const downloadSectionAdmitCards = (examId: string, sectionId: string) =>

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import type { StudentLeave } from "@/modules/academics";
 import { studentPath } from "../../shared/api/students";
@@ -13,4 +13,4 @@ export const applyLeave = ({ studentId, ...body }: LeaveApplication & { studentI
   api.post<StudentLeave>(leavePath(studentId), body);
 
 export const cancelLeave = ({ studentId, requestId, reason }: CancelInput & { studentId: string; requestId: string }) =>
-  api.post<StudentLeave>(`${leavePath(studentId)}/${requestId}/cancellation`, reason ? { reason } : {});
+  api.post<StudentLeave>(`${leavePath(studentId)}/${segment(requestId)}/cancellation`, reason ? { reason } : {});

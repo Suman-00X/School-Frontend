@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody } from "@/common/api/contract";
 
@@ -89,7 +89,7 @@ export type FormatVersion = {
 
 export const CERTIFICATES_PATH = "/academics/certificates";
 export const FORMATS_PATH = "/academics/certificate-formats";
-export const certificatePath = (id: string) => `${CERTIFICATES_PATH}/${id}`;
+export const certificatePath = (id: string) => `${CERTIFICATES_PATH}/${segment(id)}`;
 const formatPath = (type: FormatType) => `${FORMATS_PATH}/${type}`;
 
 export const TYPE_ORDER: CertificateType[] = ["BONAFIDE", "CHARACTER", "TRANSFER"];

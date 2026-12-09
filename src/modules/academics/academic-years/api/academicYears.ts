@@ -21,15 +21,15 @@ export const createAcademicYear = (body: AcademicYearInput) =>
 
 /* version: the year's updatedAt as read (If-Match; 409 VERSION_CONFLICT when it changed since) */
 export const updateAcademicYear = ({ id, version, ...body }: AcademicYearChanges & { id: string; version?: string }) =>
-  api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}`, body, { ...noYear, version });
+  api.patch<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${segment(id)}`, body, { ...noYear, version });
 
 /* Only a year that is not current and that nothing belongs to (409 names what does) */
-export const deleteAcademicYear = (id: string) => api.delete<null>(`${ACADEMIC_YEARS_PATH}/${id}`, noYear);
+export const deleteAcademicYear = (id: string) => api.delete<null>(`${ACADEMIC_YEARS_PATH}/${segment(id)}`, noYear);
 export const archiveAcademicYear = (id: string) =>
-  api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, undefined, noYear);
+  api.post<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${segment(id)}/archival`, undefined, noYear);
 
 export const restoreAcademicYear = (id: string) =>
-  api.delete<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${id}/archival`, noYear);
+  api.delete<AcademicYearRecord>(`${ACADEMIC_YEARS_PATH}/${segment(id)}/archival`, noYear);
 
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

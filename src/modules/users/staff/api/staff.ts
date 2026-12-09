@@ -1,4 +1,4 @@
-import { api, type Role } from "@/common/api";
+import { api, type Role, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -63,12 +63,12 @@ export type StaffProfileBody = ApiBody<"/users/staff/{staffId}", "patch">;
 
 export const STAFF_PROFILE_KEYS = ["designation", "department"];
 
-export const deactivateStaffMember = (staffId: string) => api.delete<null>(`/users/staff/${staffId}`);
+export const deactivateStaffMember = (staffId: string) => api.delete<null>(`/users/staff/${segment(staffId)}`);
 
 export const useStaffMember = (staffId: string | undefined) =>
-  useApiGet<StaffMember>(staffId ? `/users/staff/${staffId}` : null);
+  useApiGet<StaffMember>(staffId ? `/users/staff/${segment(staffId)}` : null);
 
 export const createStaffMember = (body: NewStaffBody) => api.post<StaffMember>("/users/staff", body);
 
 export const updateStaffMember = (staffId: string, body: StaffProfileBody, version?: string) =>
-  api.patch<StaffProfile>(`/users/staff/${staffId}`, body, { version });
+  api.patch<StaffProfile>(`/users/staff/${segment(staffId)}`, body, { version });

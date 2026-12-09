@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
@@ -88,11 +88,11 @@ export type LinkParentBody = ApiBody<"/users/students/{studentId}/parents", "pos
 export const useStudents = (query: StudentFilters, enabled = true) =>
   useApiList<Student>(STUDENTS_PATH, query, { enabled });
 export const useStudent = (studentId: string | undefined) =>
-  useApiGet<Student>(studentId ? `${STUDENTS_PATH}/${studentId}` : null);
+  useApiGet<Student>(studentId ? `${STUDENTS_PATH}/${segment(studentId)}` : null);
 
 export const useStudentParents = (studentId: string | null | undefined, enabled = true) =>
   useApiList<StudentParent>(
-    `${STUDENTS_PATH}/${studentId}/parents`,
+    `${STUDENTS_PATH}/${studentId ? segment(studentId) : ""}/parents`,
     { limit: 100 },
     { enabled: !!studentId && enabled }
   );
@@ -104,13 +104,13 @@ export const updateStudent = ({
   version,
   ...body
 }: StudentProfileBody & { studentId: string; version?: string }) =>
-  api.patch<StudentProfile>(`${STUDENTS_PATH}/${studentId}`, body, { version });
+  api.patch<StudentProfile>(`${STUDENTS_PATH}/${segment(studentId)}`, body, { version });
 
 export const linkParent = ({ studentId, ...body }: LinkParentBody & { studentId: string }) =>
-  api.post<ParentLink>(`${STUDENTS_PATH}/${studentId}/parents`, body);
+  api.post<ParentLink>(`${STUDENTS_PATH}/${segment(studentId)}/parents`, body);
 
 export const unlinkParent = ({ studentId, parentId }: { studentId: string; parentId: string }) =>
-  api.delete<null>(`${STUDENTS_PATH}/${studentId}/parents/${parentId}`);
+  api.delete<null>(`${STUDENTS_PATH}/${segment(studentId)}/parents/${segment(parentId)}`);
 
 export const emptyStudentProfile = (): StudentProfileValues => ({
   admissionDate: "",

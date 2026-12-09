@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { LoginResult } from "@/common/auth";
 import type { ApiBody } from "@/common/api/contract";
 
@@ -74,4 +74,4 @@ export const looksLikeIndianMobile = (typed: string) => {
   return /^[6-9]\d{9}$/.test(digits);
 };
 
-export const revokeSession = (sessionId: string) => api.delete<null>(`${SESSIONS_PATH}/${sessionId}`);
+export const revokeSession = (sessionId: string) => api.delete<null>(`${SESSIONS_PATH}/${segment(sessionId)}`);

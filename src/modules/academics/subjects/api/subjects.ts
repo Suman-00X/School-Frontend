@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -34,9 +34,9 @@ export const createSubjects = (subjects: ApiBody<"/academics/subjects/bulk", "po
   api.post<Subject[]>(`${SUBJECTS_PATH}/bulk`, { subjects });
 
 /* Only a subject nothing uses yet (409 names what does) */
-export const deleteSubject = (id: string) => api.delete<null>(`${SUBJECTS_PATH}/${id}`);
+export const deleteSubject = (id: string) => api.delete<null>(`${SUBJECTS_PATH}/${segment(id)}`);
 export const updateSubject = ({ id, version, ...body }: SubjectChanges & { id: string; version?: string }) =>
-  api.patch<Subject>(`${SUBJECTS_PATH}/${id}`, body, { version });
+  api.patch<Subject>(`${SUBJECTS_PATH}/${segment(id)}`, body, { version });
 
 /* Every subject the person may see (a teacher: the ones of their sections), by name */
 export function useSubjectOptions(enabled = true) {

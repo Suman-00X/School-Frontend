@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
 import { formatDate } from "@/common/utils/format";
@@ -40,8 +40,8 @@ export const SCHEMES_PATH = "/academics/assessment-schemes";
 
 export const createScheme = (body: SchemeInput) => api.post<AssessmentScheme>(SCHEMES_PATH, body);
 export const updateScheme = ({ id, ...body }: SchemeChanges & { id: string }) =>
-  api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${id}`, body);
-export const deleteScheme = (id: string) => api.delete<AssessmentScheme>(`${SCHEMES_PATH}/${id}`);
+  api.patch<AssessmentScheme>(`${SCHEMES_PATH}/${segment(id)}`, body);
+export const deleteScheme = (id: string) => api.delete<AssessmentScheme>(`${SCHEMES_PATH}/${segment(id)}`);
 
 /* Exams of the header's year, for pickers */
 export type ExamRef = {

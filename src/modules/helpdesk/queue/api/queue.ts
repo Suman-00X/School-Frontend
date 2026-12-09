@@ -1,11 +1,11 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { uploadTo } from "../../shared/api/helpdesk";
 
 /* GET /helpdesk/tickets: the handlers' queue. An anonymous ticket has raiser, raisedBy and
    raiserGroup null; the API never sends who raised it. */
 export const QUEUE_PATH = "/helpdesk/tickets";
-export const ticketPath = (id: string) => `${QUEUE_PATH}/${id}`;
+export const ticketPath = (id: string) => `${QUEUE_PATH}/${segment(id)}`;
 
 /* SLA disabled (D-89): no OVERDUE view, and tickets carry no due times or sla flags */
 export type QueueView = "MINE" | "UNASSIGNED" | "OPEN" | "CLOSED" | "ALL";
@@ -36,4 +36,4 @@ export const replyToTicket = ({ id, body, internal }: { id: string } & TicketRep
 export const uploadToReply = ({ id, file, messageId }: { id: string; file: File; messageId: string }) =>
   uploadTo(`${ticketPath(id)}/attachments`, file, messageId);
 export const ticketFileLink = (id: string, fileId: string) =>
-  api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`);
+  api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${segment(fileId)}/download-url`);

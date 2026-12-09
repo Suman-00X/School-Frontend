@@ -1,4 +1,4 @@
-import { api, isApiError, type ErrorDetail, type Query } from "@/common/api";
+import { api, isApiError, type ErrorDetail, type Query, segment } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 import type { Refund } from "./refunds";
@@ -15,7 +15,7 @@ export type PaymentFilters = ApiQuery<"/finance/payments">;
 export const usePayments = (filters: PaymentFilters) => useApiList<Payment>(PAYMENTS_PATH, filters as Query);
 
 export const usePayment = (paymentId: string | null) =>
-  useApiGet<Payment>(paymentId ? `${PAYMENTS_PATH}/${paymentId}` : null);
+  useApiGet<Payment>(paymentId ? `${PAYMENTS_PATH}/${segment(paymentId)}` : null);
 
 export type OfflinePaymentInput = ApiBody<"/finance/invoices/{invoiceId}/payments", "post"> & {
   invoiceId: string;
@@ -25,7 +25,7 @@ export type OfflinePaymentInput = ApiBody<"/finance/invoices/{invoiceId}/payment
 
 export const recordPayment = ({ invoiceId, idempotencyKey, ...body }: OfflinePaymentInput) =>
   api.post<Payment>(
-    `/finance/invoices/${invoiceId}/payments`,
+    `/finance/invoices/${segment(invoiceId)}/payments`,
     body,
     idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
   );
@@ -43,7 +43,7 @@ export const voidPayment = ({
   paymentId,
   ...body
 }: { paymentId: string } & ApiBody<"/finance/payments/{paymentId}/void", "post">) =>
-  api.post<Payment>(`${PAYMENTS_PATH}/${paymentId}/void`, body);
+  api.post<Payment>(`${PAYMENTS_PATH}/${segment(paymentId)}/void`, body);
 
 /* A counter payment can be voided; an online one is refunded (the gateway holds the money) */
 export const voidable = (p: Pick<Payment, "status" | "method" | "refundedAmount" | "excessAmount">) =>
@@ -51,7 +51,7 @@ export const voidable = (p: Pick<Payment, "status" | "method" | "refundedAmount"
 
 /* The receipt PDF (successful payments; a voided one is marked VOID) */
 export const downloadReceipt = (p: Pick<Payment, "id" | "receiptNumber">) =>
-  api.download(`${PAYMENTS_PATH}/${p.id}/receipt`, undefined, `${p.receiptNumber ?? "receipt"}.pdf`);
+  api.download(`${PAYMENTS_PATH}/${segment(p.id)}/receipt`, undefined, `${p.receiptNumber ?? "receipt"}.pdf`);
 
 export type PaymentRefundInput = ApiBody<"/finance/payments/{paymentId}/refunds", "post"> & {
   paymentId: string;
@@ -60,7 +60,7 @@ export type PaymentRefundInput = ApiBody<"/finance/payments/{paymentId}/refunds"
 
 export const refundPayment = ({ paymentId, idempotencyKey, ...body }: PaymentRefundInput) =>
   api.post<Refund>(
-    `${PAYMENTS_PATH}/${paymentId}/refunds`,
+    `${PAYMENTS_PATH}/${segment(paymentId)}/refunds`,
     body,
     idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
   );

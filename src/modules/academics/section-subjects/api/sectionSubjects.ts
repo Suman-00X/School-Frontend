@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -10,7 +10,8 @@ export const SECTION_SUBJECTS_PATH = "/academics/section-subjects";
 
 export const addSectionSubject = (body: SectionSubjectInput) => api.post<SectionSubject>(SECTION_SUBJECTS_PATH, body);
 
-export const removeSectionSubject = (id: string) => api.delete<SectionSubject>(`${SECTION_SUBJECTS_PATH}/${id}`);
+export const removeSectionSubject = (id: string) =>
+  api.delete<SectionSubject>(`${SECTION_SUBJECTS_PATH}/${segment(id)}`);
 
 /* A section's subjects (a section has a handful, so one page holds them), by name */
 export function useSectionSubjects(sectionId: string | null | undefined) {

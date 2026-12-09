@@ -8,6 +8,7 @@ import { formatBytes, formatDateTime } from "@/common/utils/format";
 import { FILE_RULES, FILES_PATH, kindOf, OWNER_LABELS, type StoredFile } from "../api/documents";
 import { useDownload } from "../hooks/useDownload";
 import { useFileNames } from "../hooks/useFileNames";
+import { segment } from "@/common/api";
 
 /* One file's details (GET /files/:fileId adds the checksum), with Download and Delete */
 export function FileDrawer({
@@ -20,7 +21,7 @@ export function FileDrawer({
   onDelete: (f: StoredFile) => void;
 }) {
   const { can } = useAuth();
-  const q = useApiGet<StoredFile>(`${FILES_PATH}/${id}`);
+  const q = useApiGet<StoredFile>(`${FILES_PATH}/${segment(id)}`);
   const f = q.data;
   const names = useFileNames(f ? [f] : []);
   const download = useDownload();

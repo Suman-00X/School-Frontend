@@ -6,4 +6,7 @@ import type { Schemas } from "@/common/api/contract";
 /* GET /transport/routes/:routeId/roster (selected year) */
 export type Roster = Schemas["TransportRoster"];
 
-export const rosterPath = (routeId: string) => `/transport/routes/${routeId}/roster`;
+/* classSection: "Class 6-B" */
+export type RosterRider = Roster["stops"][number]["students"][number];
+
+export const rosterPath = (routeId: string) => `/transport/routes/${segment(routeId)}/roster`;

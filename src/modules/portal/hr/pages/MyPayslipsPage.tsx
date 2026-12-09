@@ -17,6 +17,7 @@ import {
 import { formatMoney, monthLabel } from "@/common/utils/format";
 import { MY_PAYSLIPS_PATH, downloadPayslip, type PayLine, type Payslip } from "../api/hr";
 import "../../shared/portal.css";
+import { segment } from "@/common/api";
 
 /* PO-11 · My payslips: finalized payslips, newest month first; a row opens the breakdown */
 export default function MyPayslipsPage() {
@@ -76,7 +77,7 @@ export default function MyPayslipsPage() {
 function PayslipDrawer({ id, preview, onClose }: { id: string | null; preview?: Payslip; onClose: () => void }) {
   const currency = useSchoolCurrency();
   const toast = useToast();
-  const detail = useApiGet<Payslip>(id ? `${MY_PAYSLIPS_PATH}/${id}` : null);
+  const detail = useApiGet<Payslip>(id ? `${MY_PAYSLIPS_PATH}/${segment(id)}` : null);
   const p = detail.data ?? preview;
   const [downloading, setDownloading] = useState(false);
   const money = (n: number) => formatMoney(n, currency);

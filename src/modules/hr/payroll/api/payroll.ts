@@ -53,8 +53,8 @@ export type Payslip = Schemas["Payslip"] & Partial<Pick<Schemas["PayslipWithRun"
 
 export const createComponent = (body: ComponentInput) => api.post<SalaryComponent>(COMPONENTS_PATH, body);
 export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string }) =>
-  api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
-export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${id}`);
+  api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${segment(id)}`, body);
+export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${segment(id)}`);
 
 export const createSalary = (body: SalaryInput) => api.post<Schemas["SalaryRevisionSaved"]>(SALARIES_PATH, body);
 /* The same checks as saving, and the arrears it would pay; nothing is saved */
@@ -64,13 +64,14 @@ export const previewSalary = (body: SalaryInput, signal?: AbortSignal) =>
 export const runPayroll = (body: PayrollRunInput) =>
   api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 export const recalculateRun = (id: string) =>
-  api.post<PayrollRun>(`${RUNS_PATH}/${id}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+  api.post<PayrollRun>(`${RUNS_PATH}/${segment(id)}/recalculation`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 /* A draft run made by mistake, with its draft payslips (a finalized run cannot be deleted) */
-export const deleteRun = (id: string) => api.delete<null>(`${RUNS_PATH}/${id}`);
+export const deleteRun = (id: string) => api.delete<null>(`${RUNS_PATH}/${segment(id)}`);
 export const finalizeRun = (id: string) =>
-  api.post<PayrollRun>(`${RUNS_PATH}/${id}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+  api.post<PayrollRun>(`${RUNS_PATH}/${segment(id)}/finalization`, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
 
-export const downloadPayslip = (id: string) => api.download(`${PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");
+export const downloadPayslip = (id: string) =>
+  api.download(`${PAYSLIPS_PATH}/${segment(id)}/pdf`, undefined, "payslip.pdf");
 
 /* Every component (the list is short), for pickers and labels */
 export function useAllComponents() {
@@ -106,7 +107,7 @@ export function useRunPayslips(runId: string | undefined) {
   return useQuery({
     queryKey: [RUNS_PATH, runId, "payslips", "all"],
     enabled: !!runId,
-    queryFn: () => fetchAll<Payslip>(`${RUNS_PATH}/${runId}/payslips`, {}, { maxRows: 5000 })
+    queryFn: () => fetchAll<Payslip>(`${RUNS_PATH}/${segment(runId!)}/payslips`, {}, { maxRows: 5000 })
   });
 }
 

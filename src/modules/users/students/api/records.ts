@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api, type Query } from "@/common/api";
+import { api, type Query, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 
 /* Read-only records of a student kept by other modules (files, finance, academics) */
@@ -80,10 +80,10 @@ export const uploadStudentFile = ({
   return api.upload<StoredFile>("/files", form);
 };
 
-export const deleteFile = (fileId: string) => api.delete<null>(`/files/${fileId}`);
+export const deleteFile = (fileId: string) => api.delete<null>(`/files/${segment(fileId)}`);
 
 export const getDownloadLink = async (fileId: string) =>
-  (await api.get<DownloadLink>(`/files/${fileId}/download-url`)).data;
+  (await api.get<DownloadLink>(`/files/${segment(fileId)}/download-url`)).data;
 
 /* A signed link for showing an image. It lives 5 minutes; an image already shown needs no new
    one, so it is asked for again only when the photo is shown afresh after 4 minutes (each link
@@ -161,7 +161,9 @@ function useKeptGet<T>(path: string, query: Query) {
 }
 
 export const useStatement = (studentId: string, academicYearId: string) =>
-  useKeptGet<Statement>(`/finance/students/${studentId}/statement`, { academicYearId: academicYearId || undefined });
+  useKeptGet<Statement>(`/finance/students/${segment(studentId)}/statement`, {
+    academicYearId: academicYearId || undefined
+  });
 
 /* ---- attendance ---- */
 
@@ -185,7 +187,7 @@ export type AttendanceSummary = {
 };
 
 export const useStudentAttendance = (studentId: string, from: string, to: string) =>
-  useKeptGet<AttendanceSummary>(`/academics/attendance/students/${studentId}`, {
+  useKeptGet<AttendanceSummary>(`/academics/attendance/students/${segment(studentId)}`, {
     from: from || undefined,
     to: to || undefined
   });
@@ -218,7 +220,7 @@ export type StudentReportCards = {
 
 /* Current year unless the header picks another; 404 when not enrolled that year */
 export const useReportCards = (studentId: string, enabled = true) =>
-  useApiGet<StudentReportCards>(`/academics/report-cards/students/${studentId}`, undefined, { enabled });
+  useApiGet<StudentReportCards>(`/academics/report-cards/students/${segment(studentId)}`, undefined, { enabled });
 
 export const downloadReportCard = (studentId: string, examId: string) =>
-  api.download(`/academics/report-cards/students/${studentId}/pdf`, { examId }, "report-card.pdf");
+  api.download(`/academics/report-cards/students/${segment(studentId)}/pdf`, { examId }, "report-card.pdf");

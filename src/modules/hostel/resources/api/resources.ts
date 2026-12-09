@@ -12,5 +12,5 @@ export type ResourcePatch = ApiBody<"/hostel/resources/{resourceId}", "patch">;
 
 export const createResource = (body: ResourceInput) => api.post<Resource>(RESOURCES_PATH, body);
 export const updateResource = ({ id, ...body }: ResourcePatch & { id: string }) =>
-  api.patch<Resource>(`${RESOURCES_PATH}/${id}`, body);
-export const removeResource = (id: string) => api.delete<unknown>(`${RESOURCES_PATH}/${id}`);
+  api.patch<Resource>(`${RESOURCES_PATH}/${segment(id)}`, body);
+export const removeResource = (id: string) => api.delete<unknown>(`${RESOURCES_PATH}/${segment(id)}`);

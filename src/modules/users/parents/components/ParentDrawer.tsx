@@ -27,6 +27,7 @@ import {
   validateParentProfile
 } from "../utils/profile";
 import { ParentProfileFields } from "./ParentProfileFields";
+import { segment } from "@/common/api";
 
 /* PE-04 detail: contact, profile, account, children (gap). Viewing and editing are two drawers
    in the same place; each keeps its layout while its data loads (skeleton values in the same lists). */
@@ -88,7 +89,7 @@ function ParentDetails({ parent: p }: { parent: Parent | undefined }) {
   const { can } = useAuth();
   const currency = useSchoolCurrency();
   const canAccount = can("users.accounts.read");
-  const account = useApiGet<Account>(canAccount && p ? `/users/${p.userId}` : null);
+  const account = useApiGet<Account>(canAccount && p ? `/users/${segment(p.userId)}` : null);
   const a = account.data;
   /* While the account loads its section shows skeletons; it is left out only if it can't be read */
   const accountItems: DLItem[] = [

@@ -11,8 +11,8 @@ export type CategoryChanges = ApiBody<"/inventory/categories/{categoryId}", "pat
 
 export const createCategory = (body: CategoryInput) => api.post<Category>(CATEGORIES_PATH, body);
 export const updateCategory = ({ id, ...body }: CategoryChanges & { id: string }) =>
-  api.patch<Category>(`${CATEGORIES_PATH}/${id}`, body);
-export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
+  api.patch<Category>(`${CATEGORIES_PATH}/${segment(id)}`, body);
+export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${segment(id)}`);
 
 /* Every category (a short list), for filters and pickers */
 export function useAllCategories(enabled = true) {

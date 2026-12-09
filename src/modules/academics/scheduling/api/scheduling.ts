@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, ApiQuery } from "@/common/api/contract";
 import type { GridDay, GridPeriod, GridSlot } from "../../timetable/api/timetable";
@@ -200,9 +200,11 @@ export type ExamApplied = { run: ExamRun; scheduled: number };
 export const SCHEDULING_PATH = "/academics/scheduling";
 export const CLASS_INPUTS_PATH = `${SCHEDULING_PATH}/class-timetable/inputs`;
 export const RUNS_PATH = `${SCHEDULING_PATH}/runs`;
-export const runPath = (runId: string) => `${RUNS_PATH}/${runId}`;
-export const draftSectionPath = (runId: string, sectionId: string) => `${runPath(runId)}/sections/${sectionId}`;
-export const draftTeacherPath = (runId: string, teacherId: string) => `${runPath(runId)}/teachers/${teacherId}`;
+export const runPath = (runId: string) => `${RUNS_PATH}/${segment(runId)}`;
+export const draftSectionPath = (runId: string, sectionId: string) =>
+  `${runPath(runId)}/sections/${segment(sectionId)}`;
+export const draftTeacherPath = (runId: string, teacherId: string) =>
+  `${runPath(runId)}/teachers/${segment(teacherId)}`;
 
 /* The generator page (AC-07b), under Setup › Timetables */
 export const GENERATE_TIMETABLE_PATH = "/academics/timetable/generate";

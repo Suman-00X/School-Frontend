@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
@@ -24,7 +24,7 @@ export type Submission = Schemas["HomeworkSubmissionWithFiles"];
 export type Submissions = Schemas["HomeworkSubmissions"];
 
 export const HOMEWORK_PATH = "/academics/homework";
-export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${id}`;
+export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${segment(id)}`;
 
 export const createHomework = (body: HomeworkInput) => api.post<Homework>(HOMEWORK_PATH, body);
 export const updateHomework = ({ id, version, ...body }: HomeworkChanges & { id: string; version?: string }) =>
@@ -37,18 +37,18 @@ export const uploadAttachment = ({ id, file }: { id: string; file: File }) => {
   return api.upload<StoredFile>(`${homeworkPath(id)}/attachments`, form);
 };
 export const removeAttachment = ({ id, fileId }: { id: string; fileId: string }) =>
-  api.delete<null>(`${homeworkPath(id)}/attachments/${fileId}`);
+  api.delete<null>(`${homeworkPath(id)}/attachments/${segment(fileId)}`);
 /* A signed link valid for 5 minutes; needs no token */
 export const attachmentUrl = (id: string, fileId: string) =>
-  api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${fileId}/download-url`);
+  api.get<{ url: string; fileName: string }>(`${homeworkPath(id)}/attachments/${segment(fileId)}/download-url`);
 /* The same for a file a student attached to their submission */
 export const submissionAttachmentUrl = (id: string, submissionId: string, fileId: string) =>
   api.get<{ url: string; fileName: string }>(
-    `${homeworkPath(id)}/submissions/${submissionId}/attachments/${fileId}/download-url`
+    `${homeworkPath(id)}/submissions/${segment(submissionId)}/attachments/${segment(fileId)}/download-url`
   );
 
 export const gradeSubmission = ({ id, submissionId, ...body }: GradingInput & { id: string; submissionId: string }) =>
-  api.post<Submission>(`${homeworkPath(id)}/submissions/${submissionId}/grading`, body);
+  api.post<Submission>(`${homeworkPath(id)}/submissions/${segment(submissionId)}/grading`, body);
 
 /* What the backend accepts for attachments (files module, category ATTACHMENT) */
 export const ATTACHMENT_RULE = {

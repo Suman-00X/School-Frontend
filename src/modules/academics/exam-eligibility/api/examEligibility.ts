@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 
 /* Who may sit an exam (backend academics/exam-eligibility): the school's rules, and each
@@ -47,16 +47,16 @@ export type ExamEligibility = {
 export const EXAM_ELIGIBILITY_POLICY_PATH = "/academics/exam-eligibility/policy";
 export const EXAM_ELIGIBILITY_PAGE = "/academics/exam-eligibility";
 
-export const eligibilityPath = (examId: string) => `/academics/exams/${examId}/eligibility`;
+export const eligibilityPath = (examId: string) => `/academics/exams/${segment(examId)}/eligibility`;
 
 export const updateExamEligibilityPolicy = (body: ExamEligibilityPolicyChanges) =>
   api.patch<ExamEligibilityPolicy>(EXAM_ELIGIBILITY_POLICY_PATH, body);
 
 export const exemptStudent = ({ examId, studentId, reason }: ExemptionInput & { examId: string }) =>
-  api.post(`/academics/exams/${examId}/eligibility-exemptions`, { studentId, reason });
+  api.post(`/academics/exams/${segment(examId)}/eligibility-exemptions`, { studentId, reason });
 
 export const removeExemption = ({ examId, studentId }: { examId: string; studentId: string }) =>
-  api.delete(`/academics/exams/${examId}/eligibility-exemptions/${studentId}`);
+  api.delete(`/academics/exams/${segment(examId)}/eligibility-exemptions/${segment(studentId)}`);
 
 /* "Attendance at least 75% and no overdue fees" */
 export const rulesSentence = (

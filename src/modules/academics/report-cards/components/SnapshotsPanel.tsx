@@ -15,6 +15,7 @@ import {
 } from "../api/reportCards";
 import { ReportCardView } from "./ReportCardView";
 import { ResultBadge } from "./ResultBits";
+import { segment } from "@/common/api";
 
 /* AC-15 Snapshots: report cards exactly as published, every version (sealed; a changed one is refused) */
 export function SnapshotsPanel({
@@ -41,7 +42,7 @@ export function SnapshotsPanel({
   const sheet = useApiGet<ResultSheet>(sheetQ?.path ?? null, sheetQ?.query);
   const [openId, setOpenId] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
-  const opened = useApiGet<Snapshot>(openId ? `${SNAPSHOTS_PATH}/${openId}` : null);
+  const opened = useApiGet<Snapshot>(openId ? `${SNAPSHOTS_PATH}/${segment(openId)}` : null);
 
   const pdf = async (s: Snapshot) => {
     setDownloading(s.id);

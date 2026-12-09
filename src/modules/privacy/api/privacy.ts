@@ -1,4 +1,4 @@
-import { api, type Query } from "@/common/api";
+import { api, type Query, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody } from "@/common/api/contract";
 
@@ -86,9 +86,9 @@ export const updateNoticeDraft = ({
   id,
   ...changes
 }: ApiBody<"/privacy/notices/{noticeId}", "patch"> & { id: string }) =>
-  api.patch<PrivacyNotice>(`${NOTICES_PATH}/${id}`, changes);
-export const deleteNoticeDraft = (id: string) => api.delete<PrivacyNotice>(`${NOTICES_PATH}/${id}`);
-export const publishNotice = (id: string) => api.post<PrivacyNotice>(`${NOTICES_PATH}/${id}/publication`);
+  api.patch<PrivacyNotice>(`${NOTICES_PATH}/${segment(id)}`, changes);
+export const deleteNoticeDraft = (id: string) => api.delete<PrivacyNotice>(`${NOTICES_PATH}/${segment(id)}`);
+export const publishNotice = (id: string) => api.post<PrivacyNotice>(`${NOTICES_PATH}/${segment(id)}/publication`);
 
 /* ---- consents ---- */
 
@@ -233,7 +233,7 @@ export type StatutoryRecord = {
 };
 export const STATUTORY_PATH = "/privacy/statutory-records";
 export const useStatutoryRecord = (id: string | null) =>
-  useApiGet<StatutoryRecord>(id ? `${STATUTORY_PATH}/${id}` : null);
+  useApiGet<StatutoryRecord>(id ? `${STATUTORY_PATH}/${segment(id)}` : null);
 
 /* ---- the portal: my privacy, a child's consents and data ---- */
 
@@ -249,7 +249,7 @@ export const useMyPrivacy = (enabled = true) => useApiGet<MyPrivacy>(MY_PRIVACY_
 export const acknowledgeNotice = (noticeId: ApiBody<"/me/privacy/acknowledgements", "post">["noticeId"]) =>
   api.post<MyPrivacy>(`${MY_PRIVACY_PATH}/acknowledgements`, { noticeId });
 
-export const childConsentsPath = (studentId: string) => `/me/students/${studentId}/consents`;
+export const childConsentsPath = (studentId: string) => `/me/students/${segment(studentId)}/consents`;
 export const useChildConsents = (studentId: string) => useApiGet<ConsentState[]>(childConsentsPath(studentId));
 export const changeChildConsent = ({
   studentId,
@@ -260,7 +260,7 @@ export const changeChildConsent = ({
 
 /* The data the school holds: JSON to read here, or a file (JSON or a readable HTML page) */
 export const myDataPath = "/me/privacy/data";
-export const childDataPath = (studentId: string) => `/me/students/${studentId}/data`;
+export const childDataPath = (studentId: string) => `/me/students/${segment(studentId)}/data`;
 export const useHeldData = (path: string) => useApiGet<Record<string, unknown>>(path);
 export const downloadHeldData = (path: string, format: "json" | "html", name: string) =>
   api.download(path, { format } satisfies Query, `${name}.${format}`);

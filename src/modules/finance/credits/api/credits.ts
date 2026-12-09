@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { CreditEntryType } from "../../shared/api/records";
@@ -10,7 +10,7 @@ export type CreditEntry = Schemas["StudentCreditEntry"];
 /* GET /finance/students/:studentId/credits */
 export type StudentCredit = Schemas["StudentCredit"];
 
-export const creditsPath = (studentId: string) => `/finance/students/${studentId}/credits`;
+export const creditsPath = (studentId: string) => `/finance/students/${segment(studentId)}/credits`;
 
 export const useStudentCredit = (studentId: string | null, enabled = true) =>
   useApiGet<StudentCredit>(studentId ? creditsPath(studentId) : null, undefined, { enabled });
@@ -22,7 +22,10 @@ export const applyCredit = ({
   invoiceId,
   amount
 }: ApiBody<"/finance/invoices/{invoiceId}/credit-application", "post"> & { invoiceId: string }) =>
-  api.post<CreditApplicationResult>(`/finance/invoices/${invoiceId}/credit-application`, amount ? { amount } : {});
+  api.post<CreditApplicationResult>(
+    `/finance/invoices/${segment(invoiceId)}/credit-application`,
+    amount ? { amount } : {}
+  );
 
 export type CreditRefundInput = ApiBody<"/finance/students/{studentId}/credit-refunds", "post"> & {
   studentId: string;
@@ -31,7 +34,7 @@ export type CreditRefundInput = ApiBody<"/finance/students/{studentId}/credit-re
 };
 export const refundCredit = ({ studentId, idempotencyKey, ...body }: CreditRefundInput) =>
   api.post<Refund>(
-    `/finance/students/${studentId}/credit-refunds`,
+    `/finance/students/${segment(studentId)}/credit-refunds`,
     body,
     idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : undefined
   );

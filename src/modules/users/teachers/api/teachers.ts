@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -13,13 +13,13 @@ export type NewTeacherBody = ApiBody<"/users/teachers", "post">;
 export type TeacherProfileBody = ApiBody<"/users/teachers/{teacherId}", "patch">;
 
 export const useTeacher = (teacherId: string | undefined) =>
-  useApiGet<Teacher>(teacherId ? `/users/teachers/${teacherId}` : null);
+  useApiGet<Teacher>(teacherId ? `/users/teachers/${segment(teacherId)}` : null);
 
 /* employeeCode is generated */
 export const createTeacher = (body: NewTeacherBody) => api.post<Teacher>("/users/teachers", body);
 
 export const updateTeacher = (teacherId: string, body: TeacherProfileBody, version?: string) =>
-  api.patch<TeacherProfile>(`/users/teachers/${teacherId}`, body, { version });
+  api.patch<TeacherProfile>(`/users/teachers/${segment(teacherId)}`, body, { version });
 
 /* ---- teaching (academics module, year-scoped by the header's year) ---- */
 

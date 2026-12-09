@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { fullName } from "@/common/utils/format";
 
@@ -61,4 +61,4 @@ export const studentLine = (s: PortalStudent) =>
     : "Not enrolled this year";
 
 /* The child endpoints all live under this path */
-export const studentPath = (studentId: string) => `/me/students/${studentId}`;
+export const studentPath = (studentId: string) => `/me/students/${segment(studentId)}`;

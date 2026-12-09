@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
@@ -27,21 +27,21 @@ export type TeacherTimetable = Schemas["TeacherTimetable"];
 export type SlotInput = ApiBody<"/academics/timetable/slots", "post">;
 export const PERIODS_PATH = "/academics/periods";
 export const SLOTS_PATH = "/academics/timetable/slots";
-export const sectionGridPath = (sectionId: string) => `/academics/timetable/sections/${sectionId}`;
-export const teacherGridPath = (teacherId: string) => `/academics/timetable/teachers/${teacherId}`;
+export const sectionGridPath = (sectionId: string) => `/academics/timetable/sections/${segment(sectionId)}`;
+export const teacherGridPath = (teacherId: string) => `/academics/timetable/teachers/${segment(teacherId)}`;
 export const MY_TIMETABLE_PATH = "/me/teaching/timetable";
 
 export const createPeriod = (body: PeriodInput) => api.post<Period>(PERIODS_PATH, body);
 export const updatePeriod = ({ id, version, ...body }: PeriodChanges & { id: string; version?: string }) =>
-  api.patch<Period>(`${PERIODS_PATH}/${id}`, body, { version });
-export const deletePeriod = (id: string) => api.delete<Period>(`${PERIODS_PATH}/${id}`);
+  api.patch<Period>(`${PERIODS_PATH}/${segment(id)}`, body, { version });
+export const deletePeriod = (id: string) => api.delete<Period>(`${PERIODS_PATH}/${segment(id)}`);
 
 export const createSlot = (body: SlotInput) => api.post<unknown>(SLOTS_PATH, body);
 /* PATCH: null clears the room */
 export type SlotPatch = ApiBody<"/academics/timetable/slots/{slotId}", "patch">;
 export const updateSlot = ({ id, version, ...body }: SlotPatch & { id: string; version?: string }) =>
-  api.patch<unknown>(`${SLOTS_PATH}/${id}`, body, { version });
-export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${id}`);
+  api.patch<unknown>(`${SLOTS_PATH}/${segment(id)}`, body, { version });
+export const deleteSlot = (id: string) => api.delete<unknown>(`${SLOTS_PATH}/${segment(id)}`);
 
 /* Every write here can change any grid: refresh them all */
 export const TIMETABLE_INVALIDATE = ["/academics/timetable", "/academics/periods", "/me/teaching/timetable"];

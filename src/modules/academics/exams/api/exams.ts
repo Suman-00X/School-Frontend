@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
+import { api, fetchAll, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -42,8 +42,8 @@ export type PaperInput = ApiBody<"/academics/exams/{examId}/papers", "post"> & {
    the date, the times and the room */
 export type PaperPatch = ApiBody<"/academics/exams/{examId}/papers/{paperId}", "patch">;
 export const EXAMS_PATH = "/academics/exams";
-export const examPath = (examId: string) => `${EXAMS_PATH}/${examId}`;
-export const papersPath = (examId: string) => `${EXAMS_PATH}/${examId}/papers`;
+export const examPath = (examId: string) => `${EXAMS_PATH}/${segment(examId)}`;
+export const papersPath = (examId: string) => `${EXAMS_PATH}/${segment(examId)}/papers`;
 
 export const createExam = (body: ExamInput) => api.post<Exam>(EXAMS_PATH, body);
 /* All or nothing, at most 200; names must not repeat */
@@ -62,9 +62,9 @@ export const updatePaper = ({
   version,
   ...body
 }: PaperPatch & { examId: string; paperId: string; version?: string }) =>
-  api.patch<ExamPaper>(`${papersPath(examId)}/${paperId}`, body, { version });
+  api.patch<ExamPaper>(`${papersPath(examId)}/${segment(paperId)}`, body, { version });
 export const deletePaper = ({ examId, paperId }: { examId: string; paperId: string }) =>
-  api.delete<null>(`${papersPath(examId)}/${paperId}`);
+  api.delete<null>(`${papersPath(examId)}/${segment(paperId)}`);
 
 export const useExam = (examId: string | null | undefined) => useApiGet<Exam>(examId ? examPath(examId) : null);
 
@@ -89,7 +89,7 @@ export function useAllExams(enabled = true) {
 /* Every paper of an exam the person may see (a teacher: their sections only), optionally one section */
 export function useExamPapers(examId: string | null | undefined, sectionId?: string) {
   return useQuery({
-    queryKey: [papersPath(examId ?? ""), { all: true, sectionId: sectionId ?? "" }],
+    queryKey: [examId ? papersPath(examId) : "exam-papers", { all: true, sectionId: sectionId ?? "" }],
     enabled: !!examId,
     queryFn: () =>
       fetchAll<ExamPaper>(papersPath(examId!), {

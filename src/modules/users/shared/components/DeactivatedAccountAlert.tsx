@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { Alert, Button, useToast } from "@/common/ui";
 import { deactivatedAccountOf } from "../utils/deactivatedAccount";
@@ -20,7 +20,7 @@ export function DeactivatedAccountAlert({ error }: { error: unknown }) {
   const restore = async () => {
     setBusy(true);
     try {
-      const res = await api.post(`/users/${userId}/restore`, {});
+      const res = await api.post(`/users/${segment(userId)}/restore`, {});
       toast.success(res.message);
       navigate(`/users/${userId}`);
     } catch (e) {

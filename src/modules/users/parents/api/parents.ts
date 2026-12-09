@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
@@ -17,7 +17,7 @@ export type ParentFilters = ApiQuery<"/users/parents">;
 
 export const useParents = (query: ParentFilters) => useApiList<Parent>(PARENTS_PATH, query);
 export const useParent = (parentId: string | null) =>
-  useApiGet<Parent>(parentId ? `${PARENTS_PATH}/${parentId}` : null);
+  useApiGet<Parent>(parentId ? `${PARENTS_PATH}/${segment(parentId)}` : null);
 
 export const createParent = (body: NewParentBody) => api.post<Parent>(PARENTS_PATH, body);
 
@@ -26,4 +26,4 @@ export const updateParent = ({
   version,
   ...body
 }: ParentProfileBody & { parentId: string; version?: string }) =>
-  api.patch<ParentProfile>(`${PARENTS_PATH}/${parentId}`, body, { version });
+  api.patch<ParentProfile>(`${PARENTS_PATH}/${segment(parentId)}`, body, { version });

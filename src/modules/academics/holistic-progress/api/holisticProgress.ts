@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import type { SubjectRef } from "../../report-cards/api/reportCards";
 
@@ -89,9 +89,9 @@ export type HpcSave = ApiBody<"/academics/holistic-progress/exams/{examId}/stude
 };
 
 export const hpcSectionPath = (examId: string, sectionId: string) =>
-  `${HPC_PATH}/exams/${examId}/sections/${sectionId}`;
+  `${HPC_PATH}/exams/${segment(examId)}/sections/${segment(sectionId)}`;
 export const hpcStudentPath = (examId: string, studentId: string) =>
-  `${HPC_PATH}/exams/${examId}/students/${studentId}`;
+  `${HPC_PATH}/exams/${segment(examId)}/students/${segment(studentId)}`;
 
 export const saveHpc = ({ examId, studentId, body }: { examId: string; studentId: string; body: HpcSave }) =>
   api.put<HpcCard>(hpcStudentPath(examId, studentId), body);

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet, useApiMutation } from "@/common/hooks";
 import type { ApiBody, ApiData, ApiQuery } from "@/common/api/contract";
 import type { BorrowerAccount, Loan, LoanDetail, LoanRecovery } from "../../shared/api/types";
@@ -25,36 +25,41 @@ export type WaiveInput = { id: string } & ApiBody<"/library/loans/{loanId}/fine-
 export type FinePaymentResult = ApiData<"/library/loans/{loanId}/fine-payment", "post">;
 export type FineWaiverResult = ApiData<"/library/loans/{loanId}/fine-waiver", "post">;
 
-export const useLoan = (loanId: string | null) => useApiGet<LoanDetail>(loanId ? `${LOANS_PATH}/${loanId}` : null);
+export const useLoan = (loanId: string | null) =>
+  useApiGet<LoanDetail>(loanId ? `${LOANS_PATH}/${segment(loanId)}` : null);
 
 export const useAccount = (userId: string | null, enabled = true) =>
-  useApiGet<BorrowerAccount>(userId ? `/library/borrowers/${userId}/account` : null, undefined, { enabled });
+  useApiGet<BorrowerAccount>(userId ? `/library/borrowers/${segment(userId)}/account` : null, undefined, { enabled });
 
 const opts = { invalidate: CIRCULATION_INVALIDATES };
 
 export const useIssue = () => useApiMutation((body: IssueInput) => api.post<LoanDetail>(LOANS_PATH, body), opts);
 
 export const useReturn = () =>
-  useApiMutation(({ id, ...body }: ReturnInput) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/return`, body), opts);
+  useApiMutation(
+    ({ id, ...body }: ReturnInput) => api.post<LoanDetail>(`${LOANS_PATH}/${segment(id)}/return`, body),
+    opts
+  );
 
-export const useRenew = () => useApiMutation((id: string) => api.post<LoanDetail>(`${LOANS_PATH}/${id}/renewal`), opts);
+export const useRenew = () =>
+  useApiMutation((id: string) => api.post<LoanDetail>(`${LOANS_PATH}/${segment(id)}/renewal`), opts);
 
 export const useRecordFound = () =>
   useApiMutation(
     ({ id, notes }: { id: string; notes?: string }) =>
-      api.post<LoanRecovery>(`${LOANS_PATH}/${id}/recovery`, notes ? { notes } : {}),
+      api.post<LoanRecovery>(`${LOANS_PATH}/${segment(id)}/recovery`, notes ? { notes } : {}),
     opts
   );
 
 export const usePayFine = () =>
   useApiMutation(
-    ({ id, ...body }: PayInput) => api.post<FinePaymentResult>(`${LOANS_PATH}/${id}/fine-payment`, body),
+    ({ id, ...body }: PayInput) => api.post<FinePaymentResult>(`${LOANS_PATH}/${segment(id)}/fine-payment`, body),
     opts
   );
 
 export const useWaiveFine = () =>
   useApiMutation(
-    ({ id, ...body }: WaiveInput) => api.post<FineWaiverResult>(`${LOANS_PATH}/${id}/fine-waiver`, body),
+    ({ id, ...body }: WaiveInput) => api.post<FineWaiverResult>(`${LOANS_PATH}/${segment(id)}/fine-waiver`, body),
     opts
   );
 

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { Person, RaiserGroup } from "../../shared/api/helpdesk";
 
 /* /helpdesk/categories: what tickets are about, who may raise in each, its handlers (any
@@ -31,7 +31,7 @@ export type CategoryInput = {
 
 export const createCategory = (body: CategoryInput) => api.post<HelpdeskCategory>(CATEGORIES_PATH, body);
 export const updateCategory = ({ id, ...body }: Partial<CategoryInput> & { id: string }) =>
-  api.patch<HelpdeskCategory>(`${CATEGORIES_PATH}/${id}`, body);
-export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
+  api.patch<HelpdeskCategory>(`${CATEGORIES_PATH}/${segment(id)}`, body);
+export const removeCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${segment(id)}`);
 export const reorderCategories = (categoryIds: string[]) =>
   api.put<HelpdeskCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });

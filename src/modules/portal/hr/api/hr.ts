@@ -29,9 +29,10 @@ export const cancelLeave = ({
   id,
   reason
 }: ApiBody<"/hr/leave-requests/{requestId}/cancellation", "post"> & { id: string }) =>
-  api.post<LeaveRequest>(`/hr/leave-requests/${id}/cancellation`, reason ? { reason } : {});
+  api.post<LeaveRequest>(`/hr/leave-requests/${segment(id)}/cancellation`, reason ? { reason } : {});
 
-export const downloadPayslip = (id: string) => api.download(`${MY_PAYSLIPS_PATH}/${id}/pdf`, undefined, "payslip.pdf");
+export const downloadPayslip = (id: string) =>
+  api.download(`${MY_PAYSLIPS_PATH}/${segment(id)}/pdf`, undefined, "payslip.pdf");
 
 export const STAFF_STATUS_LABELS: Record<StaffAttendanceStatus, string> = {
   PRESENT: "Present",

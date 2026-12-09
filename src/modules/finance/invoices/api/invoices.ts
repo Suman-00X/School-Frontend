@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api, LONG_REQUEST_TIMEOUT_MS, type Query } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, type Query, segment } from "@/common/api";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
@@ -30,7 +30,7 @@ export const useInvoices = (filters: InvoiceFilters, enabled = true) =>
   useApiList<Invoice>(INVOICES_PATH, filters as Query, { enabled });
 
 export const useInvoice = (invoiceId: string | null) =>
-  useApiGet<InvoiceDetail>(invoiceId ? `${INVOICES_PATH}/${invoiceId}` : null);
+  useApiGet<InvoiceDetail>(invoiceId ? `${INVOICES_PATH}/${segment(invoiceId)}` : null);
 
 /* Every finance read can change after a money write (invoice, payments, statement, credit, ledger) */
 export const FINANCE_READS = ["/finance/"];
@@ -76,7 +76,7 @@ export const useGenerationRun = (runId: string | null) =>
     queryKey: [`${INVOICES_PATH}/generation-runs/${runId}`],
     enabled: !!runId,
     queryFn: async ({ signal }) =>
-      (await api.get<GenerationRun>(`${INVOICES_PATH}/generation-runs/${runId}`, undefined, { signal })).data,
+      (await api.get<GenerationRun>(`${INVOICES_PATH}/generation-runs/${segment(runId!)}`, undefined, { signal })).data,
     refetchInterval: q => (q.state.data && RUNNING_GENERATION.includes(q.state.data.status) ? 2000 : false)
   });
 
@@ -105,16 +105,16 @@ export const cancelInvoice = ({
   invoiceId,
   ...body
 }: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/cancellation", "post">) =>
-  api.post<CancelledInvoice>(`${INVOICES_PATH}/${invoiceId}/cancellation`, body);
+  api.post<CancelledInvoice>(`${INVOICES_PATH}/${segment(invoiceId)}/cancellation`, body);
 
 export const waiveLateFee = ({
   invoiceId,
   ...body
 }: { invoiceId: string } & ApiBody<"/finance/invoices/{invoiceId}/late-fee-waiver", "post">) =>
-  api.post<InvoiceDetail>(`${INVOICES_PATH}/${invoiceId}/late-fee-waiver`, body);
+  api.post<InvoiceDetail>(`${INVOICES_PATH}/${segment(invoiceId)}/late-fee-waiver`, body);
 
 export const reinstateLateFee = (invoiceId: string) =>
-  api.delete<InvoiceDetail>(`${INVOICES_PATH}/${invoiceId}/late-fee-waiver`);
+  api.delete<InvoiceDetail>(`${INVOICES_PATH}/${segment(invoiceId)}/late-fee-waiver`);
 
 export const useInvoiceMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message: string }>) =>
   useApiMutation(fn, { invalidate: FINANCE_READS });
@@ -136,7 +136,7 @@ export const useStatement = (studentId: string | null, academicYearId?: string) 
     queryFn: async ({ signal }) =>
       (
         await api.get<Statement>(
-          `/finance/students/${studentId}/statement`,
+          `/finance/students/${segment(studentId!)}/statement`,
           { academicYearId: academicYearId || undefined },
           { signal }
         )

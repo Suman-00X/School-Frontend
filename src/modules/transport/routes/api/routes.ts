@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -30,9 +30,9 @@ export type RouteChanges = ApiBody<"/transport/routes/{routeId}", "patch">;
 export const createRoute = (body: RouteInput) => api.post<RouteDetail>(ROUTES_PATH, body);
 
 export const updateRoute = ({ id, ...body }: RouteChanges & { id: string }) =>
-  api.patch<RouteDetail>(`${ROUTES_PATH}/${id}`, body);
+  api.patch<RouteDetail>(`${ROUTES_PATH}/${segment(id)}`, body);
 
-export const removeRoute = (id: string) => api.delete<unknown>(`${ROUTES_PATH}/${id}`);
+export const removeRoute = (id: string) => api.delete<unknown>(`${ROUTES_PATH}/${segment(id)}`);
 
 /* Every route (a school runs a handful): pickers, filters and "which route a vehicle serves" */
 export function useAllRoutes(enabled = true) {

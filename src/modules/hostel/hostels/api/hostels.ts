@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 
@@ -24,7 +24,7 @@ export const updateHostel = ({ id, ...body }: HostelChanges & { id: string }) =>
   api.patch<Hostel>(`${HOSTELS_PATH}/${segment(id)}`, body);
 export const removeHostel = (id: string) => api.delete<null>(`${HOSTELS_PATH}/${segment(id)}`);
 
-export const occupancyPath = (hostelId: string) => `${HOSTELS_PATH}/${hostelId}/occupancy`;
+export const occupancyPath = (hostelId: string) => `${HOSTELS_PATH}/${segment(hostelId)}/occupancy`;
 
 /* Every hostel (a school has a few): switchers and pickers */
 export function useAllHostels(enabled = true) {

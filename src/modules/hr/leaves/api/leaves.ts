@@ -31,7 +31,7 @@ export const updateLeaveType = ({ id, ...body }: LeaveTypeChanges & { id: string
 export const removeLeaveType = (id: string) => api.delete<null>(`${LEAVE_TYPES_PATH}/${segment(id)}`);
 
 export const decideLeave = ({ id, ...body }: DecisionInput & { id: string }) =>
-  api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/decision`, body);
+  api.post<LeaveDecided>(`${LEAVE_REQUESTS_PATH}/${segment(id)}/decision`, body);
 
 export const cancelLeave = ({ id, ...body }: CancelInput & { id: string }) =>
-  api.post<LeaveRequest>(`${LEAVE_REQUESTS_PATH}/${id}/cancellation`, body);
+  api.post<LeaveCancelled>(`${LEAVE_REQUESTS_PATH}/${segment(id)}/cancellation`, body);

@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Tone } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
@@ -125,11 +125,11 @@ export const raiserApi = (base: string) => {
     upload: ({ id, file, messageId }: { id: string; file: File; messageId?: string }) =>
       uploadTo(`${ticketPath(id)}/attachments`, file, messageId),
     fileLink: (id: string, fileId: string) =>
-      api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${fileId}/download-url`),
+      api.get<Schemas["HelpdeskAttachmentLink"]>(`${ticketPath(id)}/attachments/${segment(fileId)}/download-url`),
     /* The published FAQs for the person's group (HD-08, PO-16, the raise drawer's suggestions) */
     faqsPath: `${base}/faqs`,
     vote: ({ id, helpful }: { id: string; helpful: boolean }) =>
-      api.put<ReaderFaq>(`${base}/faqs/${id}/vote`, { helpful }),
+      api.put<ReaderFaq>(`${base}/faqs/${segment(id)}/vote`, { helpful }),
     /* Employees only: the students a ticket may be about */
     studentsPath: `${base}/students`
   };

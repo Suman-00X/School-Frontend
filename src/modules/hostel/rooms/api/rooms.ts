@@ -12,5 +12,5 @@ export type RoomInput = ApiBody<"/hostel/rooms", "post">;
 export type RoomChanges = ApiBody<"/hostel/rooms/{roomId}", "patch">;
 export const createRoom = (body: RoomInput) => api.post<Room>(ROOMS_PATH, body);
 export const updateRoom = ({ id, ...body }: RoomChanges & { id: string }) =>
-  api.patch<Room>(`${ROOMS_PATH}/${id}`, body);
-export const removeRoom = (id: string) => api.delete<unknown>(`${ROOMS_PATH}/${id}`);
+  api.patch<Room>(`${ROOMS_PATH}/${segment(id)}`, body);
+export const removeRoom = (id: string) => api.delete<unknown>(`${ROOMS_PATH}/${segment(id)}`);

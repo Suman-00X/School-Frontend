@@ -1,4 +1,4 @@
-import { api } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
 import type { ApiBody, Schemas } from "@/common/api/contract";
@@ -109,8 +109,8 @@ export type LeaderboardRow = {
 export const BEHAVIOUR_PATH = "/academics/behaviour-remarks";
 export const CATEGORIES_PATH = "/academics/behaviour-categories";
 export const FOLLOW_UPS_PATH = "/academics/behaviour-follow-ups";
-export const remarkPath = (id: string) => `${BEHAVIOUR_PATH}/${id}`;
-export const summaryPath = (studentId: string) => `${BEHAVIOUR_PATH}/students/${studentId}/summary`;
+export const remarkPath = (id: string) => `${BEHAVIOUR_PATH}/${segment(id)}`;
+export const summaryPath = (studentId: string) => `${BEHAVIOUR_PATH}/students/${segment(studentId)}/summary`;
 export const TRENDS_PATH = `${BEHAVIOUR_PATH}/trends`;
 export const LEADERBOARD_PATH = `${BEHAVIOUR_PATH}/leaderboard`;
 
@@ -209,14 +209,14 @@ export const addNote = ({
 }: ApiBody<"/academics/behaviour-remarks/{remarkId}/notes", "post"> & { remarkId: string }) =>
   api.post<StaffNote>(`${remarkPath(remarkId)}/notes`, { body });
 export const removeNote = ({ remarkId, noteId }: { remarkId: string; noteId: string }) =>
-  api.delete<null>(`${remarkPath(remarkId)}/notes/${noteId}`);
+  api.delete<null>(`${remarkPath(remarkId)}/notes/${segment(noteId)}`);
 
 export type FollowUpInput = ApiBody<"/academics/behaviour-remarks/{remarkId}/follow-ups", "post">;
 export type FollowUpChanges = ApiBody<"/academics/behaviour-follow-ups/{followUpId}", "patch">;
 export const addFollowUp = ({ remarkId, ...body }: FollowUpInput & { remarkId: string }) =>
   api.post<FollowUp>(`${remarkPath(remarkId)}/follow-ups`, body);
 export const updateFollowUp = ({ id, ...body }: FollowUpChanges & { id: string }) =>
-  api.patch<FollowUp>(`${FOLLOW_UPS_PATH}/${id}`, body);
+  api.patch<FollowUp>(`${FOLLOW_UPS_PATH}/${segment(id)}`, body);
 
 /* The page always says the polarity and default points */
 export type CategoryInput = ApiBody<"/academics/behaviour-categories", "post"> & {
@@ -226,8 +226,8 @@ export type CategoryInput = ApiBody<"/academics/behaviour-categories", "post"> &
 export type CategoryChanges = ApiBody<"/academics/behaviour-categories/{categoryId}", "patch">;
 export const createCategory = (body: CategoryInput) => api.post<BehaviourCategory>(CATEGORIES_PATH, body);
 export const updateCategory = ({ id, ...body }: CategoryChanges & { id: string }) =>
-  api.patch<BehaviourCategory>(`${CATEGORIES_PATH}/${id}`, body);
+  api.patch<BehaviourCategory>(`${CATEGORIES_PATH}/${segment(id)}`, body);
 export const reorderCategories = (
   categoryIds: ApiBody<"/academics/behaviour-categories/order", "put">["categoryIds"]
 ) => api.put<BehaviourCategory[]>(`${CATEGORIES_PATH}/order`, { categoryIds });
-export const deleteCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${id}`);
+export const deleteCategory = (id: string) => api.delete<null>(`${CATEGORIES_PATH}/${segment(id)}`);

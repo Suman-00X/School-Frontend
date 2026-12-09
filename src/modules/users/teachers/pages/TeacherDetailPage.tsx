@@ -42,6 +42,7 @@ import {
   type TeacherTimetable
 } from "../api/teachers";
 import { experienceError } from "../utils/teacher";
+import { segment } from "@/common/api";
 
 /* PE-05 · Teacher detail: drill-in header (name, Profile / Assignments / Timetable), a header
    card with the key facts and actions, then the open tab */
@@ -210,7 +211,7 @@ function AssignmentsPanel({ teacherId }: { teacherId: string }) {
           size="sm"
           variant="ghost"
           icon={<ExternalLink />}
-          to={`/academics/curriculum?tab=teacher&teacher=${teacherId}`}
+          to={`/academics/curriculum?tab=teacher&teacher=${encodeURIComponent(teacherId)}`}
         >
           Open in Academics
         </ButtonLink>
@@ -251,7 +252,7 @@ function AssignmentsPanel({ teacherId }: { teacherId: string }) {
 }
 
 function TimetablePanel({ teacherId }: { teacherId: string }) {
-  const grid = useApiGet<TeacherTimetable>(`/academics/timetable/teachers/${teacherId}`);
+  const grid = useApiGet<TeacherTimetable>(`/academics/timetable/teachers/${segment(teacherId)}`);
   const g = grid.data;
   return (
     <Card

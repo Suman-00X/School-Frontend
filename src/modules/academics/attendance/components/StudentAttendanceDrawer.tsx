@@ -3,6 +3,7 @@ import { Badge, Drawer, ErrorState, GridEditor, Kpi, SkeletonBlock } from "@/com
 import { formatDate } from "@/common/utils/format";
 import { STATUS_CHOICES, STATUS_LABELS, type StudentAttendance } from "../api/attendance";
 import { AttendanceBadge, Percent } from "./Percent";
+import { segment } from "@/common/api";
 
 /* AC-09 student drawer: one student's totals over the range, per subject (period-wise),
    and each day with every register's mark */
@@ -17,10 +18,13 @@ export function StudentAttendanceDrawer({
   to?: string;
   onClose: () => void;
 }) {
-  const q = useApiGet<StudentAttendance>(student ? `/academics/attendance/students/${student.studentId}` : null, {
-    from,
-    to
-  });
+  const q = useApiGet<StudentAttendance>(
+    student ? `/academics/attendance/students/${segment(student.studentId)}` : null,
+    {
+      from,
+      to
+    }
+  );
   const d = q.data;
   const days = d ? [...d.days].reverse() : [];
   /* Every register seen in the range, in bell order, as the day grid's columns */

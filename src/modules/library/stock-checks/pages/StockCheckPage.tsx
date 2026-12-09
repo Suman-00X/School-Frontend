@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Lock, Send } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { isApiError } from "@/common/api";
+import { isApiError, segment } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiList, useListParams } from "@/common/hooks";
 import { DrillHeader } from "@/common/layout/ShellHeader";
@@ -174,7 +174,8 @@ function ScanPanel({
   const refreshLists = useCallback(() => {
     void qc.invalidateQueries({
       predicate: q =>
-        typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(`${STOCK_CHECKS_PATH}/${checkId}/`)
+        typeof q.queryKey[0] === "string" &&
+        (q.queryKey[0] as string).startsWith(`${STOCK_CHECKS_PATH}/${segment(checkId)}/`)
     });
   }, [qc, checkId]);
 
@@ -340,7 +341,7 @@ function ScanPanel({
 
 function MissingTab({ checkId, isOpen }: { checkId: string; isOpen: boolean }) {
   const { params, setPage } = useListParams({});
-  const list = useApiList<MissingCopy>(`${STOCK_CHECKS_PATH}/${checkId}/missing`, {
+  const list = useApiList<MissingCopy>(`${STOCK_CHECKS_PATH}/${segment(checkId)}/missing`, {
     page: params.page,
     limit: params.limit
   });
@@ -376,7 +377,7 @@ function MissingTab({ checkId, isOpen }: { checkId: string; isOpen: boolean }) {
 
 function UnexpectedTab({ checkId }: { checkId: string }) {
   const { params, setPage } = useListParams({});
-  const list = useApiList<UnexpectedScan>(`${STOCK_CHECKS_PATH}/${checkId}/unexpected`, {
+  const list = useApiList<UnexpectedScan>(`${STOCK_CHECKS_PATH}/${segment(checkId)}/unexpected`, {
     page: params.page,
     limit: params.limit
   });

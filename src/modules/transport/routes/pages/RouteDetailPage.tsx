@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { isApiError } from "@/common/api";
+import { isApiError, segment } from "@/common/api";
 import { useNavigate, useParams } from "react-router-dom";
 import { ClipboardList, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -45,7 +45,7 @@ export default function RouteDetailPage() {
   const toast = useToast();
   const confirm = useConfirm();
   const navigate = useNavigate();
-  const q = useApiGet<RouteDetail>(`${ROUTES_PATH}/${routeId}`);
+  const q = useApiGet<RouteDetail>(`${ROUTES_PATH}/${segment(routeId)}`);
   /* Leaves for the routes list before the refresh, which skips the removed route (B23) */
   const remove = useApiMutation(removeRoute, {
     invalidate: ["/transport"],
@@ -146,7 +146,7 @@ export default function RouteDetailPage() {
           </div>
           <div className="row">
             {can("transport.roster.read") && (
-              <ButtonLink icon={<ClipboardList />} to={`/transport/rosters?routeId=${routeId}`}>
+              <ButtonLink icon={<ClipboardList />} to={`/transport/rosters?routeId=${encodeURIComponent(routeId)}`}>
                 Roster
               </ButtonLink>
             )}

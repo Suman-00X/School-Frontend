@@ -1,4 +1,4 @@
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
+import { api, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
 import type { ApiBody } from "@/common/api/contract";
 import type { PolicySettings, ResultPolicy } from "../../exams/api/grading";
 
@@ -302,27 +302,28 @@ export const SNAPSHOTS_PATH = "/academics/report-cards/snapshots";
 export const sourcePaths = ({ kind, id }: Pick<Source, "kind" | "id">) => {
   const publication =
     kind === "exam"
-      ? `/academics/exams/${id}/result-publication`
-      : `/academics/assessment-schemes/${id}/result-publication`;
+      ? `/academics/exams/${segment(id)}/result-publication`
+      : `/academics/assessment-schemes/${segment(id)}/result-publication`;
   return {
     /* Query keys start with these, so invalidating them refreshes the page */
     sheet: (sectionId: string) =>
       kind === "exam"
-        ? { path: `/academics/report-cards/sections/${sectionId}`, query: { examId: id } }
-        : { path: `/academics/assessment-schemes/${id}/results`, query: { sectionId } },
+        ? { path: `/academics/report-cards/sections/${segment(sectionId)}`, query: { examId: id } }
+        : { path: `/academics/assessment-schemes/${segment(id)}/results`, query: { sectionId } },
     student: (studentId: string) =>
       kind === "exam"
-        ? { path: `/academics/report-cards/students/${studentId}`, query: { examId: id } }
-        : { path: `/academics/assessment-schemes/${id}/students/${studentId}`, query: {} },
+        ? { path: `/academics/report-cards/students/${segment(studentId)}`, query: { examId: id } }
+        : { path: `/academics/assessment-schemes/${segment(id)}/students/${segment(studentId)}`, query: {} },
     pdf: (studentId: string) =>
       kind === "exam"
-        ? { path: `/academics/report-cards/students/${studentId}/pdf`, query: { examId: id } }
-        : { path: `/academics/assessment-schemes/${id}/students/${studentId}/pdf`, query: {} },
+        ? { path: `/academics/report-cards/students/${segment(studentId)}/pdf`, query: { examId: id } }
+        : { path: `/academics/assessment-schemes/${segment(id)}/students/${segment(studentId)}/pdf`, query: {} },
     publication,
     versions: `${publication}/versions`,
     integrity: (version: number) => `${publication}/versions/${version}/integrity`,
     comparison: `${publication}/comparison`,
-    preview: kind === "exam" ? "/academics/report-cards/previews" : `/academics/assessment-schemes/${id}/previews`,
+    preview:
+      kind === "exam" ? "/academics/report-cards/previews" : `/academics/assessment-schemes/${segment(id)}/previews`,
     snapshotFilter: kind === "exam" ? { examId: id } : { schemeId: id }
   };
 };
@@ -375,7 +376,7 @@ export const downloadPdf = (s: Source, studentId: string) => {
   return api.download(path, query, "report-card.pdf");
 };
 export const downloadSnapshotPdf = (snapshotId: string) =>
-  api.download(`${SNAPSHOTS_PATH}/${snapshotId}/pdf`, undefined, "report-card.pdf");
+  api.download(`${SNAPSHOTS_PATH}/${segment(snapshotId)}/pdf`, undefined, "report-card.pdf");
 
 /* Every key of the policy settings (an inline preview sends a full copy of the policy in force) */
 export const POLICY_SETTING_KEYS: (keyof PolicySettings)[] = [

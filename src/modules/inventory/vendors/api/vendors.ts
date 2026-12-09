@@ -13,8 +13,8 @@ export type VendorChanges = ApiBody<"/inventory/vendors/{vendorId}", "patch">;
 
 export const createVendor = (body: VendorInput) => api.post<Vendor>(VENDORS_PATH, body);
 export const updateVendor = ({ id, ...body }: VendorChanges & { id: string }) =>
-  api.patch<Vendor>(`${VENDORS_PATH}/${id}`, body);
-export const removeVendor = (id: string) => api.delete<null>(`${VENDORS_PATH}/${id}`);
+  api.patch<Vendor>(`${VENDORS_PATH}/${segment(id)}`, body);
+export const removeVendor = (id: string) => api.delete<null>(`${VENDORS_PATH}/${segment(id)}`);
 
 /* Every vendor, for the receipt form's picker */
 export function useAllVendors(enabled = true) {
