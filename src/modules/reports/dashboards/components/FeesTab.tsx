@@ -15,7 +15,7 @@ import {
   TextInput,
   useToast
 } from "@/common/ui";
-import { enumLabel, formatDate, formatMoney, monthLabel } from "@/common/utils/format";
+import { enumLabel, formatDate, formatMoney, monthLabel, numberLocale } from "@/common/utils/format";
 import { DASHBOARDS_PATH, type FeesReport } from "../api/dashboards";
 import { ChartCard, DashboardError, MiniTable } from "./ChartCard";
 
@@ -38,7 +38,7 @@ export function FeesTab() {
   const money = (n: number) => formatMoney(n, currency);
   const compactMoney = (n: number) => {
     try {
-      return new Intl.NumberFormat(undefined, {
+      return new Intl.NumberFormat(numberLocale(), {
         style: "currency",
         currency,
         notation: "compact",

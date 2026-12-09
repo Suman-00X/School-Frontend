@@ -1,3 +1,4 @@
+import { formatDayParts } from "@/common/utils/format";
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
@@ -98,7 +99,6 @@ export const deleteEntry = (id: string) => api.delete<null>(`${DIARY_PATH}/entri
 
 /* Monday of the date's week */
 export const weekStart = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
-export const dayLabel = (
-  date: string,
-  options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }
-) => new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { ...options, timeZone: "UTC" });
+/* "Thursday, 22 October", or "Thu, 22 Oct" with style "short" */
+export const dayLabel = (date: string, style: "long" | "short" = "long") =>
+  formatDayParts(date, { weekday: style, month: style });

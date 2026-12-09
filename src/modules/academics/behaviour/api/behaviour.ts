@@ -2,7 +2,7 @@ import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
 import type { ApiBody } from "@/common/api/contract";
-import { fullName } from "@/common/utils/format";
+import { fullName, monthLabel } from "@/common/utils/format";
 
 /* GET /academics/behaviour-remarks (header's year) and the portal's /me/students/:id/behaviour-remarks */
 export type RemarkKind = "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
@@ -252,8 +252,7 @@ export const pointsSign = (kind: RemarkKind) => (kind === "APPRECIATION" ? 1 : k
 export const formatPoints = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
 /* "2026-07" -> "Jul" */
-const MONTH = new Intl.DateTimeFormat(undefined, { month: "short" });
-export const monthShort = (month: string) => MONTH.format(new Date(`${month}-01T00:00:00`));
+export const monthShort = (month: string) => monthLabel(month, "short").split(" ")[0];
 
 export const FOLLOW_UP_STATUSES: { value: FollowUpStatus; label: string; tone: Tone }[] = [
   { value: "OPEN", label: "Open", tone: "warning" },

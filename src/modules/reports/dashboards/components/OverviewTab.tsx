@@ -1,6 +1,6 @@
 import { useApiGet } from "@/common/hooks";
 import { Card, DescriptionList, StatTile, StatTiles, formatCompact } from "@/common/ui";
-import { formatDate, formatMoney, monthLabel, pct } from "@/common/utils/format";
+import { formatDate, formatMoney, monthLabel, pct, formatNumber } from "@/common/utils/format";
 import { DASHBOARDS_PATH, type Overview } from "../api/dashboards";
 import { DashboardError } from "./ChartCard";
 
@@ -52,26 +52,26 @@ export function OverviewTab() {
         <StatTile
           loading={loading}
           label="Students"
-          value={h?.students.toLocaleString()}
+          value={h && formatNumber(h.students)}
           hint={h && `${h.admissionsLast30Days} admitted in the last 30 days`}
         />
-        <StatTile loading={loading} label="Teachers" value={h?.teachers.toLocaleString()} hint="Teaching accounts" />
+        <StatTile loading={loading} label="Teachers" value={h && formatNumber(h.teachers)} hint="Teaching accounts" />
         <StatTile
           loading={loading}
           label="Staff"
-          value={h?.staff.toLocaleString()}
+          value={h && formatNumber(h.staff)}
           hint="Office, accounts and managers"
         />
         <StatTile
           loading={loading}
           label="Sections"
-          value={h?.sections.toLocaleString()}
+          value={h && formatNumber(h.sections)}
           hint={h && `${h.classes} classes`}
         />
         <StatTile
           loading={loading}
           label="New admissions"
-          value={h?.admissionsLast30Days.toLocaleString()}
+          value={h && formatNumber(h.admissionsLast30Days)}
           hint="Last 30 days"
         />
       </StatTiles>
@@ -95,13 +95,13 @@ export function OverviewTab() {
         <StatTile
           loading={loading}
           label="Absent today"
-          value={a?.absent.toLocaleString()}
+          value={a && formatNumber(a.absent)}
           hint={a && `${a.partlyAbsent} absent part of the day`}
         />
         <StatTile
           loading={loading}
           label="Exam papers"
-          value={d?.exams.papersInNext14Days.toLocaleString()}
+          value={d && formatNumber(d.exams.papersInNext14Days)}
           hint="In the next 14 days"
         />
       </StatTiles>

@@ -1,12 +1,12 @@
 import { Alert, Card, DataTable, ErrorState, StatTile, StatTiles, type Column } from "@/common/ui";
-import { monthLabel } from "@/common/utils/format";
+import { monthLabel, formatNumber } from "@/common/utils/format";
 import { CHANNEL_META, OUTBOUND_CHANNELS, type OutboundChannel } from "../../shared/utils/channels";
 import { useMessagingUsage, type MessagingUsage } from "../api/messaging";
 
 /* From this share of a limit the tile warns */
 const NEAR = 0.8;
 
-const count = (n: number) => n.toLocaleString();
+const count = (n: number) => formatNumber(n);
 
 type Row = MessagingUsage["months"][number];
 

@@ -17,7 +17,7 @@ import {
   Tabs,
   type Column
 } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, formatNumber } from "@/common/utils/format";
 import {
   useModuleCatalogue,
   useSchools,
@@ -34,7 +34,7 @@ const SORTS: { value: SchoolSort; label: string }[] = [
   { value: "students", label: "Most students" }
 ];
 
-const number = (n: number) => n.toLocaleString();
+const number = (n: number) => formatNumber(n);
 
 /* PL-02. Every tenant (school) on the platform: search by name or code, filter by status
    and module, sort; the filters are kept in the URL */

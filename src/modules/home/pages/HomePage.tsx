@@ -4,7 +4,7 @@ import { LowAttendanceHighlight, MyDutiesCard, SubstitutionHighlight, TeacherTod
 import { LatestNotices } from "@/modules/communication";
 import { AttendanceWarning, FamilyHome } from "@/modules/portal";
 import { Page, PageHeader } from "@/common/ui";
-import { todayIso } from "@/common/utils/format";
+import { todayIso, formatDayParts } from "@/common/utils/format";
 import { OVERVIEW_PATH, type Overview } from "../api/overview";
 import { GetStartedCard } from "../components/GetStartedCard";
 import { OverviewKpis } from "../components/OverviewKpis";
@@ -27,13 +27,7 @@ const SETUP_PERMISSIONS = [
   "users.students.admit"
 ];
 
-const longDate = (iso: string) =>
-  new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
+const longDate = (iso: string) => formatDayParts(iso, { weekday: "long", month: "long", year: true });
 
 /* SH-05 · Home, by what the person does (UX-010): families get a card per child (attendance
    today, fees with Pay, homework, diary), teachers their day (classes, registers to take,

@@ -1,3 +1,4 @@
+import { formatTime } from "@/common/utils/format";
 import { BookDown, BookUp, HandCoins, Info } from "lucide-react";
 
 export type LogEntry = {
@@ -23,9 +24,7 @@ export function DeskLog({ entries }: { entries: LogEntry[] }) {
             <span className="lib-log-text" title={e.text}>
               {e.text}
             </span>
-            <span className="small muted nowrap">
-              {new Date(e.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
-            </span>
+            <span className="small muted nowrap">{formatTime(e.at)}</span>
           </li>
         );
       })}

@@ -6,8 +6,9 @@ export type ChartSeries = { key: string; label: string; color?: string };
 
 export const colorOf = (s: ChartSeries, i: number) => s.color ?? seriesColor(i);
 
-const compactFmt = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-export const formatCompact = (n: number) => compactFmt.format(n);
+/* "1.7L" (Indian grouping) or "175K" (international) */
+export const formatCompact = (n: number) =>
+  new Intl.NumberFormat(numberLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
 /* A clean upper bound and four ticks: 0 … max */
 export function niceScale(maxValue: number, ticks = 4) {
@@ -35,3 +36,4 @@ export const tickWidth = (labels: string[]) => Math.max(...labels.map(l => l.len
 /* Every n-th x label so they don't collide */
 export const labelEvery = (count: number, plotWidth: number, longest: number) =>
   Math.max(1, Math.ceil((count * (longest * 6.5 + 12)) / Math.max(plotWidth, 1)));
+import { numberLocale } from "@/common/utils/format";

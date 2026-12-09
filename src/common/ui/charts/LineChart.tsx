@@ -1,3 +1,4 @@
+import { formatNumber } from "@/common/utils/format";
 import { useId, type PointerEvent, type ReactNode } from "react";
 import { ChartEmpty } from "./ChartEmpty";
 import { ChartTooltip } from "./ChartTooltip";
@@ -19,7 +20,7 @@ export function LineChart({
   height = 220,
   domain,
   area,
-  formatValue = v => v.toLocaleString(),
+  formatValue = v => formatNumber(v),
   formatTick = formatCompact,
   ariaLabel,
   empty

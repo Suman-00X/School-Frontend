@@ -1,3 +1,4 @@
+import { weekdayName as schoolWeekday } from "@/common/utils/format";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
@@ -112,8 +113,7 @@ export const parseRegisterKey = (key: string): { kind: RegisterKind; periodNumbe
   return m ? { kind: "PERIOD", periodNumber: Number(m[1]) } : null;
 };
 
-export const weekdayName = (date: string) =>
-  new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
+export const weekdayName = (date: string) => schoolWeekday(date);
 
 /* The policy: everyone who reads attendance may read it */
 export function useAttendancePolicy() {

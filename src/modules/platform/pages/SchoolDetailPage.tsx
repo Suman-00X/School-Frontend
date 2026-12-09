@@ -17,7 +17,7 @@ import {
   TextInput,
   useToast
 } from "@/common/ui";
-import { formatDate, formatDateTime, fullName } from "@/common/utils/format";
+import { formatDate, formatDateTime, fullName, formatNumber } from "@/common/utils/format";
 import {
   useInviteAdmin,
   useModuleCatalogue,
@@ -197,11 +197,11 @@ function StudentsCard({ school }: { school: SchoolDetail }) {
         <div className="stack-sm">
           <div className="student-figures">
             <div>
-              <div className="student-figure">{school.studentCount?.toLocaleString() ?? "—"}</div>
+              <div className="student-figure">{formatNumber(school.studentCount) || "—"}</div>
               <div className="small muted">Charged for</div>
             </div>
             <div>
-              <div className="student-figure">{school.enrolledStudents?.toLocaleString() ?? "—"}</div>
+              <div className="student-figure">{formatNumber(school.enrolledStudents) || "—"}</div>
               <div className="small muted">On the roll now</div>
             </div>
           </div>

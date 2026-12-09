@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Badge, Kpi } from "@/common/ui";
-import { formatDate, hhmm } from "@/common/utils/format";
+import { formatDate, hhmm, weekdayName } from "@/common/utils/format";
 import { componentLabel, type ExamPaper } from "../../../exams/api/exams";
 import type { ExamRun } from "../../api/scheduling";
 import { seconds } from "../../utils/links";
@@ -61,7 +61,7 @@ export function ExamDraft({
       }));
   }, [run, paperById, sectionName]);
 
-  const weekday = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { weekday: "long" });
+  const weekday = (d: string) => weekdayName(d);
 
   return (
     <div className="stack">

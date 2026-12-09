@@ -142,5 +142,5 @@ export const DASHBOARD_TABS = [
 ] as const;
 
 /* "2026-06-01" -> "1 Jun" */
-export const shortDate = (d: string) =>
-  new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
+export const shortDate = (d: string) => formatDayParts(d, { month: "short" });
+import { formatDayParts } from "@/common/utils/format";

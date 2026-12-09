@@ -1,3 +1,4 @@
+import { formatNumber } from "@/common/utils/format";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChartEmpty } from "./ChartEmpty";
@@ -21,7 +22,7 @@ export function BarList({
   items,
   max,
   mark,
-  formatValue = v => v.toLocaleString(),
+  formatValue = v => formatNumber(v),
   color = seriesColor(0),
   ariaLabel,
   empty

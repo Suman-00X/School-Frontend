@@ -77,7 +77,7 @@ export default function DiaryPage() {
                         >
                           <div className="dy-line-body">
                             <span style={{ fontWeight: d.date === date ? 600 : undefined }}>
-                              {diaryDayLabel(d.date, { weekday: "short", day: "numeric", month: "short" })}
+                              {diaryDayLabel(d.date, "short")}
                             </span>
                             <span className="small muted">
                               {d.entries ? `${d.entries} line${d.entries === 1 ? "" : "s"}` : "A note to the teacher"}

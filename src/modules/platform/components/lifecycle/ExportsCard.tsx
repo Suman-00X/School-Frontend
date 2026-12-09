@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, FileArchive } from "lucide-react";
 import { errorMessage } from "@/common/api";
 import { Alert, Badge, Button, Card, EmptyState, useToast } from "@/common/ui";
-import { formatBytes, formatDate, formatDateTime } from "@/common/utils/format";
+import { formatBytes, formatDate, formatDateTime, formatNumber } from "@/common/utils/format";
 import {
   exportDownloadLink,
   useExports,
@@ -74,7 +74,7 @@ export function ExportsCard({ school }: { school: SchoolDetail }) {
                 </span>
                 <span className="small muted">
                   {item.status === "READY" && item.contents
-                    ? `${formatBytes(item.sizeBytes ?? 0)} · ${item.contents.tables} tables, ${item.contents.rows.toLocaleString()} rows, ${item.contents.files} files · until ${formatDate(item.expiresAt)}`
+                    ? `${formatBytes(item.sizeBytes ?? 0)} · ${item.contents.tables} tables, ${formatNumber(item.contents.rows)} rows, ${item.contents.files} files · until ${formatDate(item.expiresAt)}`
                     : item.status === "FAILED"
                       ? (item.error ?? "The export failed")
                       : `Asked by ${item.requestedBy}`}

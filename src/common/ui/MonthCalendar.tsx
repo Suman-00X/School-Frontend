@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { todayIso as deviceToday } from "@/common/utils/format";
+import { todayIso as deviceToday, formatDayParts, weekdayName } from "@/common/utils/format";
 import type { Tone } from "./Badge";
 import { Button } from "./Button";
 import { monthLabel } from "../utils/format";
@@ -52,9 +52,8 @@ export type MonthCalendarProps = {
   today?: string;
 };
 
-const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i =>
-  new Date(2026, 1, 1 + i).toLocaleDateString(undefined, { weekday: "short" })
-);
+/* Sun … Sat (1 Feb 2026 was a Sunday) */
+const WEEKDAY_NAMES = [0, 1, 2, 3, 4, 5, 6].map(i => weekdayName(`2026-02-0${1 + i}`, "short"));
 
 export function MonthCalendar({
   month,
@@ -167,7 +166,7 @@ export function MonthCalendar({
             .filter(Boolean)
             .join(" ");
           /* The day's name says what is on it (a screen reader hears "Monday 3 November, Absent") */
-          const label = `${new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}${closed ? `, closed: ${closed}` : ""}${items.length ? `, ${items.map(i => i.title).join(", ")}` : ""}`;
+          const label = `${formatDayParts(d, { weekday: "long", month: "long" })}${closed ? `, closed: ${closed}` : ""}${items.length ? `, ${items.map(i => i.title).join(", ")}` : ""}`;
           return (
             <div
               key={d}

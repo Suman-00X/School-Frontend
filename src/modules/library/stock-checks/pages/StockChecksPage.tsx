@@ -18,7 +18,7 @@ import {
   useToast,
   type Column
 } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, monthLabel, todayIso } from "@/common/utils/format";
 import type { StockCheck } from "../../shared/api/types";
 import { LibraryIntro } from "../../shared/components/LibraryBits";
 import { STOCK_CHECKS_PATH, useStartStockCheck } from "../api/stockChecks";
@@ -121,7 +121,7 @@ function StartDialog({ open, onClose, openCheck }: { open: boolean; onClose: () 
   /* Start afresh each time the dialog opens: this month's title, and no conflict from last time
      (cleared while rendering, so the first frame does not show it) */
   const fill = useEffectEvent(() => {
-    const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const month = monthLabel(todayIso().slice(0, 7));
     form.reset({ title: `Stock check ${month}`, notes: "" });
   });
   useEffect(() => {

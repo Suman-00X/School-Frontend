@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { CalendarDays } from "lucide-react";
 import { Card, EmptyState, ErrorState, SkeletonBlock } from "@/common/ui";
-import { formatDate } from "@/common/utils/format";
+import { formatDate, weekdayName } from "@/common/utils/format";
 import { useSectionOptions } from "../../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../../shared/utils/sectionTitle";
 import { componentLabel, timeRange, useExamPapers, type Exam, type ExamPaper } from "../../api/exams";
@@ -52,10 +52,7 @@ export function DateSheetTab({ exam }: { exam: Exam }) {
       </Card>
     );
 
-  const weekday = (d: string) =>
-    new Date(`${d}T00:00:00`).toLocaleDateString(undefined, {
-      weekday: "short"
-    });
+  const weekday = (d: string) => weekdayName(d, "short");
   return (
     <Card flush>
       <div className="table-wrap">

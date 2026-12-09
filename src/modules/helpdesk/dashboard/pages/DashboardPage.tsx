@@ -12,7 +12,7 @@ import {
   TextInput,
   seriesColor
 } from "@/common/ui";
-import { formatDate, monthLabel } from "@/common/utils/format";
+import { formatDate, monthLabel, formatNumber } from "@/common/utils/format";
 import { priorityLabel, typeLabel } from "../../shared/api/helpdesk";
 import "../../shared/components/helpdesk.css";
 import { ChartCard, MiniTable } from "../components/ChartCard";
@@ -81,7 +81,7 @@ export default function DashboardPage() {
               <StatTile
                 loading={loading}
                 label="Open now"
-                value={o?.total.toLocaleString()}
+                value={o && formatNumber(o.total)}
                 hint={
                   o && (o.unassigned ? `${o.unassigned} not assigned` : o.total ? "All assigned" : "Nothing waiting")
                 }
@@ -90,13 +90,13 @@ export default function DashboardPage() {
               <StatTile
                 loading={loading}
                 label="Raised in range"
-                value={d?.volume.raised.toLocaleString()}
+                value={d && formatNumber(d.volume.raised)}
                 hint={d && `${d.volume.anonymous} anonymous`}
               />
               <StatTile
                 loading={loading}
                 label="Resolved in range"
-                value={d?.volume.resolved.toLocaleString()}
+                value={d && formatNumber(d.volume.resolved)}
                 hint={d && `${d.volume.closed} closed · ${d.volume.withdrawn} withdrawn`}
               />
               <StatTile
