@@ -1,4 +1,4 @@
-import { hhmm } from "@/common/utils/format";
+import { formatClock, hhmm } from "@/common/utils/format";
 import type { RouteStop, StopInput } from "../api/routes";
 
 /* One row of the editor. `key` is local (new rows have no id yet). */
@@ -74,6 +74,36 @@ export function validateStops(rows: StopRow[]): Record<string, string> {
       if (!Number.isFinite(fee) || fee < 0) e[`stops.${i}.monthlyFee`] = "0 or more";
       else if (Math.round(fee * 100) !== fee * 100) e[`stops.${i}.monthlyFee`] = "At most 2 decimals";
     }
+  });
+  Object.assign(e, stopTimeProblems(rows));
+  return e;
+}
+
+/* Same rule as the server: pickups never go back along the stop order; drops may run either
+   way (back down the route, or round it again) but keep to one direction */
+export function stopTimeProblems(rows: Pick<StopRow, "pickupTime" | "dropTime">[]): Record<string, string> {
+  const e: Record<string, string> = {};
+  let pickup: { time: string; i: number } | null = null;
+  rows.forEach((r, i) => {
+    if (!r.pickupTime) return;
+    if (pickup && r.pickupTime < pickup.time)
+      e[`stops.${i}.pickupTime`] = `Before stop ${pickup.i + 1} (${formatClock(pickup.time)})`;
+    pickup = { time: r.pickupTime, i };
+  });
+  let direction = 0;
+  let drop: { time: string; i: number } | null = null;
+  rows.forEach((r, i) => {
+    if (!r.dropTime) return;
+    if (drop) {
+      const step = Math.sign(r.dropTime.localeCompare(drop.time));
+      if (step && direction && step !== direction) {
+        e[`stops.${i}.dropTime`] =
+          `${direction > 0 ? "Before" : "After"} stop ${drop.i + 1} (${formatClock(drop.time)}): keep drops in one direction`;
+        return;
+      }
+      direction ||= step;
+    }
+    drop = { time: r.dropTime, i };
   });
   return e;
 }
