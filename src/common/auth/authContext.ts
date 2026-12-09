@@ -10,11 +10,13 @@ export type Me = {
   formats?: SchoolFormats;
 };
 
-/* The body of POST /auth/login */
+/* The body of POST /auth/login (and the other sign-in steps). The refresh token is not in it:
+   the API sets it as an httpOnly cookie (AUD-044). */
 export type LoginResult = {
   accessToken: string;
   expiresIn: number;
-  refreshToken: string;
+  /* Signed out after this many minutes without activity; 0: never */
+  idleTimeoutMinutes?: number;
   user: Session["user"];
   school: Session["school"];
 };

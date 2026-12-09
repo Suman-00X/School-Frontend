@@ -2,8 +2,9 @@ import { useCallback } from "react";
 import { useAuth } from "@/common/auth";
 
 /* The child a parent last looked at, per account and device, so the portal's fixed links
-   (/me/school/…) open that child again. A convenience only: the URL is what counts. */
-const keyFor = (userId: string) => `school.portal.student.${userId}`;
+   (/me/school/…) open that child again. A convenience only: the URL is what counts. Under
+   "school.user.", so signing out forgets it (common/api/session.ts, AUD-128). */
+const keyFor = (userId: string) => `school.user.portalStudent.${userId}`;
 
 export function useRememberedStudent() {
   const { session } = useAuth();

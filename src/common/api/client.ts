@@ -3,7 +3,8 @@ import { sessionStore, type Session } from "./session";
 import { deadline, LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./timeout";
 
 /* One client for the whole app: base URL, bearer token, token refresh,
-   the academic-year header and the response envelope live here only. */
+   the academic-year header and the response envelope live here only. The access token is in
+   memory (session.ts); the refresh token is an httpOnly cookie only the API sees (AUD-044). */
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
 
@@ -42,8 +43,9 @@ export const onClientEvent = (fn: (e: ClientEvent) => void) => {
 };
 const emit = (e: ClientEvent) => listeners.forEach(fn => fn(e));
 
+/* Signed out (or the session ended): forget the token and the device's traces */
 export function endSession(message?: string) {
-  sessionStore.clear();
+  sessionStore.forgetDevice();
   emit({ type: "session-ended", message });
 }
 
@@ -58,6 +60,29 @@ export const setAcademicYearHeader = (id: string | null) => {
 
 const SESSION_ENDED = "Your session has ended. Please sign in again.";
 
+/* The browser flow (AUD-044): the API keeps the refresh token in an httpOnly cookie sent only
+   to /auth/refresh, and asks for this header wherever the cookie is used (CSRF) */
+const COOKIE_MODE = { "X-Session-Cookie": "1" };
+
+/* The body of a session answer (sign-in, refresh) */
+export type SessionAnswer = {
+  accessToken: string;
+  expiresIn: number;
+  idleTimeoutMinutes?: number;
+  user: Session["user"];
+  school?: Session["school"];
+};
+
+/* Session from an answer, keeping what the answer leaves out from the current one */
+export const sessionFrom = (d: SessionAnswer, current: Session | null = null): Session => ({
+  accessToken: d.accessToken,
+  accessExpiresAt: Date.now() + d.expiresIn * 1000,
+  refreshedAt: Date.now(),
+  idleTimeoutMinutes: d.idleTimeoutMinutes ?? current?.idleTimeoutMinutes ?? 0,
+  user: { ...current?.user, ...d.user } as Session["user"],
+  school: d.school ?? current?.school ?? { id: "", name: "", code: "" }
+});
+
 let inflight: Promise<boolean> | null = null;
 
 const withLock = <T>(fn: () => Promise<T>): Promise<T> =>
@@ -65,58 +90,89 @@ const withLock = <T>(fn: () => Promise<T>): Promise<T> =>
     ? (navigator.locks.request("school-session-refresh", fn) as Promise<T>)
     : fn();
 
-/* Returns true when a usable access token is in storage afterwards */
-function refreshSession(staleRefreshToken: string): Promise<boolean> {
+const postRefresh = (body: Record<string, string>) => {
+  const limit = deadline("POST", REQUEST_TIMEOUT_MS);
+  return fetch(`${BASE}/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...COOKIE_MODE },
+    credentials: "include",
+    body: JSON.stringify(body),
+    signal: limit.signal
+  }).catch(err => {
+    throw limit.explain(err);
+  });
+};
+
+/* A new access token from the refresh cookie. Returns true when this page has a usable
+   access token afterwards; a refused refresh ends the session (saying why). A token an older
+   version left in localStorage is sent once instead, and the API moves it into the cookie. */
+function refreshSession(): Promise<boolean> {
   if (inflight) return inflight;
   inflight = withLock(async () => {
-    const current = sessionStore.get();
-    if (!current) return false;
-    /* Another tab refreshed while we waited for the lock */
-    if (current.refreshToken !== staleRefreshToken) return true;
-
-    const limit = deadline("POST", REQUEST_TIMEOUT_MS);
-    const res = await fetch(`${BASE}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ refreshToken: current.refreshToken }),
-      signal: limit.signal
-    }).catch(err => {
-      throw limit.explain(err);
-    });
-    const json = await res.json().catch(() => null);
-    if (res.ok) {
-      const d = json.data;
-      const next: Session = {
-        ...current,
-        accessToken: d.accessToken,
-        accessExpiresAt: Date.now() + d.expiresIn * 1000,
-        refreshToken: d.refreshToken,
-        user: { ...current.user, ...d.user }
-      };
-      sessionStore.set(next);
-      return true;
+    const legacy = sessionStore.takeLegacyRefreshToken();
+    /* Two tabs at once: the other one's rotation wins; with the newest cookie, try once more */
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await postRefresh(legacy && attempt === 0 ? { refreshToken: legacy } : {});
+      const json = await res.json().catch(() => null);
+      if (res.ok) {
+        sessionStore.set(sessionFrom(json.data as SessionAnswer, sessionStore.get()));
+        return true;
+      }
+      const message: string | undefined = json?.message;
+      if (res.status === 401 && message && /just replaced/i.test(message) && attempt === 0) continue;
+      if (res.status >= 400 && res.status < 500) {
+        /* 401/403 explain why (signed out elsewhere, password changed, inactivity); anything else is just a dead session */
+        endSession(res.status === 401 || res.status === 403 ? message : SESSION_ENDED);
+        return false;
+      }
+      throw toApiError(res, json);
     }
-    const message: string | undefined = json?.message;
-    if (res.status === 401 && message && /just replaced/i.test(message)) {
-      const latest = sessionStore.get();
-      return !!latest && latest.refreshToken !== current.refreshToken;
-    }
-    if (res.status >= 400 && res.status < 500) {
-      /* 401/403 explain why (signed out elsewhere, password changed); anything else is just a dead token */
-      endSession(res.status === 401 || res.status === 403 ? message : SESSION_ENDED);
-      return false;
-    }
-    throw toApiError(res, json);
+    endSession(SESSION_ENDED);
+    return false;
   }).finally(() => {
     inflight = null;
   });
   return inflight;
 }
 
+/* After a reload: is this device still signed in? (one refresh from the cookie) */
+export async function restoreSession(): Promise<boolean> {
+  if (sessionStore.get()) return true;
+  if (!sessionStore.maybeSignedIn()) return false;
+  return refreshSession();
+}
+
 /* Refresh shortly before the access token expires */
 async function ensureFresh() {
   const s = sessionStore.get();
-  if (s && s.accessExpiresAt - Date.now() < 30_000) await refreshSession(s.refreshToken);
+  if (s && s.accessExpiresAt - Date.now() < 30_000) await refreshSession();
+}
+
+/* While the person is active, refresh now and then (every third of the inactivity limit), so the
+   API never ends a session that is in use as unused (AUD-128) */
+export function keepSessionAlive() {
+  const s = sessionStore.get();
+  if (!s || !s.idleTimeoutMinutes) return;
+  if (Date.now() - s.refreshedAt > (s.idleTimeoutMinutes * 60_000) / 3) void refreshSession().catch(() => undefined);
+}
+
+/* Sign out this device: the API ends the session the cookie names and clears the cookie.
+   Signing out locally is what matters, so a failure here is ignored. */
+export async function signOutDevice(message?: string) {
+  /* No call from this page uses the session from now on */
+  sessionStore.clear();
+  const limit = deadline("DELETE", REQUEST_TIMEOUT_MS);
+  try {
+    await fetch(`${BASE}/auth/refresh`, {
+      method: "DELETE",
+      headers: { Accept: "application/json", ...COOKIE_MODE },
+      credentials: "include",
+      signal: limit.signal
+    });
+  } catch {
+    /* offline or the API is down: the cookie's session ends at its idle limit or expiry */
+  }
+  endSession(message);
 }
 
 /* ---- requests ---- */
@@ -151,9 +207,12 @@ async function sendOnce(method: string, path: string, opts: RequestOptions): Pro
     if (auth && session) headers.Authorization = `Bearer ${session.accessToken}`;
     const year = opts.academicYearId === undefined ? academicYearId : opts.academicYearId;
     if (auth && year) headers["X-Academic-Year-Id"] = year;
+    /* Public calls (sign-in steps) ask for the refresh token as a cookie, never in the body */
+    if (!auth) Object.assign(headers, COOKIE_MODE);
     return fetch(buildUrl(path, opts.query), {
       method,
       headers,
+      ...(!auth && { credentials: "include" as const }),
       body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       signal: opts.signal
     });
@@ -166,12 +225,11 @@ async function sendOnce(method: string, path: string, opts: RequestOptions): Pro
   if (!sessionStore.get()) throw new ApiError({ status: 401, code: "UNAUTHORIZED", message: SESSION_ENDED });
   let res = await doFetch();
   if (res.status === 401) {
-    const session = sessionStore.get();
-    if (!session) {
+    if (!sessionStore.get()) {
       endSession(SESSION_ENDED);
       return res;
     }
-    if (await refreshSession(session.refreshToken)) {
+    if (await refreshSession()) {
       res = await doFetch();
       /* Still 401 after a good refresh: signed out remotely, password changed, deactivated */
       if (res.status === 401) {

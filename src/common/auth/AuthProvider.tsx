@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, endSession, isApiError, onClientEvent, sessionStore, type AccessView, type Session } from "@/common/api";
+import {
+  api,
+  endSession,
+  isApiError,
+  onClientEvent,
+  restoreSession,
+  sessionFrom,
+  sessionStore,
+  signOutDevice,
+  SIGNED_IN_KEY,
+  type AccessView,
+  type Session
+} from "@/common/api";
 import { setSchoolFormats } from "@/common/utils/format";
 import { AuthContext, type AuthContextValue, type LoginResult, type Me, type Status } from "./authContext";
+import { useIdleSignOut } from "./useIdleSignOut";
 
 const ACCESS_REFETCH_MS = 2 * 60_000;
+const NOT_SIGNED_IN = new Error("Not signed in");
 
 /* The modules a school can be without (the platform switches them on per school) */
 const ADD_ON_MODULES = [
@@ -22,7 +36,10 @@ const ADD_ON_MODULES = [
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [status, setStatus] = useState<Status>(() => (sessionStore.get() ? "loading" : "signedOut"));
+  /* After a reload the session is in the refresh cookie: "loading" while it is asked for */
+  const [status, setStatus] = useState<Status>(() =>
+    sessionStore.get() || sessionStore.maybeSignedIn() ? "loading" : "signedOut"
+  );
   const [session, setSession] = useState<Session | null>(() => sessionStore.get());
   const [me, setMe] = useState<Me | null>(null);
   const [access, setAccess] = useState<AccessView | null>(null);
@@ -47,19 +64,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  /* Load the profile and access; the status says "loading" meanwhile (boot sets it) */
+  /* Load the profile and access (after a reload, first a new access token from the cookie);
+     the status says "loading" meanwhile (boot sets it) */
   const load = useCallback(
     () =>
-      Promise.all([loadMe(), loadAccess()])
+      restoreSession()
+        .then(signedIn => {
+          if (!signedIn) throw NOT_SIGNED_IN;
+          return Promise.all([loadMe(), loadAccess()]);
+        })
         .then(() => {
           setSession(sessionStore.get());
           setStatus(sessionStore.get() ? "ready" : "signedOut");
         })
         .catch((e: unknown) => {
-          /* A 401 has already ended the session. Any other refusal (e.g. "School not found")
-             means this session can't be used either; a network or server error can be retried. */
-          if (!sessionStore.get()) setStatus("signedOut");
-          else if (isApiError(e) && e.status < 500) endSession(e.message);
+          /* No session (or the refresh ended it, saying why). A 401 has already ended the session.
+             Any other refusal (e.g. "School not found") means this session can't be used either;
+             a network or server error can be retried (the cookie is still there). */
+          if (e === NOT_SIGNED_IN) setStatus("signedOut");
+          else if (isApiError(e) && e.status < 500) {
+            if (sessionStore.get()) endSession(e.message);
+            else setStatus("signedOut");
+          } else if (!sessionStore.get() && !sessionStore.maybeSignedIn()) setStatus("signedOut");
           else {
             setBootError(e);
             setStatus("error");
@@ -74,9 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await load();
   }, [load]);
 
-  /* First load with a stored session: the status already starts as "loading" */
+  /* First load with a session (or a device that was signed in): the status already starts as "loading" */
   useEffect(() => {
-    if (sessionStore.get()) void load();
+    if (sessionStore.get() || sessionStore.maybeSignedIn()) void load();
   }, [load]);
 
   /* The client tells us when the session ends or a call was refused */
@@ -107,32 +133,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("focus", onFocus);
   }, [loadAccess, status]);
 
-  /* Another tab signed in or out */
+  /* Another tab signed in (the cookie now holds that session: take it up) or out */
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== "school.session") return;
+      if (e.key !== SIGNED_IN_KEY) return;
       if (!e.newValue) {
-        queryClient.clear();
-        setSession(null);
-        setStatus("signedOut");
-      } else if (!session) {
+        if (sessionStore.get()) endSession();
+      } else {
+        sessionStore.clear();
         void boot();
       }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [boot, queryClient, session]);
+  }, [boot]);
+
+  /* Inactivity sign-out (AUD-128), when the session has a limit */
+  useIdleSignOut(status === "ready" ? (session?.idleTimeoutMinutes ?? 0) : 0);
 
   const signIn = useCallback(
     async (r: LoginResult) => {
-      const next: Session = {
-        accessToken: r.accessToken,
-        accessExpiresAt: Date.now() + r.expiresIn * 1000,
-        refreshToken: r.refreshToken,
-        user: r.user,
-        school: r.school
-      };
+      const next: Session = sessionFrom(r);
       sessionStore.set(next);
+      sessionStore.markSignedIn();
       sessionStore.lastSchoolCode = r.school.code;
       setEndedMessage(null);
       setSession(next);
@@ -141,13 +164,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [boot]
   );
 
+  /* The API ends this device's session (the refresh cookie) and clears the cookie */
   const signOut = useCallback(async () => {
-    try {
-      await api.post("/auth/logout");
-    } catch {
-      /* signing out locally is what matters */
-    }
-    endSession();
+    await signOutDevice();
     setEndedMessage(null);
   }, []);
 

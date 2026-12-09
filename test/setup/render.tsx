@@ -48,15 +48,18 @@ export const accessView = (keys: string[], owners: string[] = []): AccessView =>
   return { asOf: "2026-12-05", modules: [...modules.values()], assignments: [] };
 };
 
-/* A stored session for this person, as after signing in */
-export function signInAs(user: Person) {
+/* A session for this person in the page's memory, as after signing in (the refresh token is a
+   cookie the page never sees) */
+export function signInAs(user: Person, { idleTimeoutMinutes = 0 }: { idleTimeoutMinutes?: number } = {}) {
   sessionStore.set({
     accessToken: `access-${user.id}`,
     accessExpiresAt: Date.now() + 15 * 60_000,
-    refreshToken: `refresh-${user.id}`,
+    refreshedAt: Date.now(),
+    idleTimeoutMinutes,
     user,
     school: SCHOOL
   });
+  sessionStore.markSignedIn();
 }
 
 /* /me, the access view and the academic years for this person */

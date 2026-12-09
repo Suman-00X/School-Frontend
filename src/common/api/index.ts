@@ -1,5 +1,17 @@
-export { api, request, buildUrl, saveBlob, endSession, onClientEvent, setAcademicYearHeader } from "./client";
-export type { ApiResponse, ListMeta, Query, RequestOptions } from "./client";
+export {
+  api,
+  request,
+  buildUrl,
+  saveBlob,
+  endSession,
+  keepSessionAlive,
+  onClientEvent,
+  restoreSession,
+  sessionFrom,
+  setAcademicYearHeader,
+  signOutDevice
+} from "./client";
+export type { ApiResponse, ListMeta, Query, RequestOptions, SessionAnswer } from "./client";
 export { fetchAll } from "./fetchAll";
 export {
   ApiError,
@@ -14,6 +26,6 @@ export {
 } from "./errors";
 export { LONG_REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from "./timeout";
 export type { ErrorDetail } from "./errors";
-export { sessionStore } from "./session";
+export { sessionStore, SIGNED_IN_KEY } from "./session";
 export type { Session, SessionUser, SchoolRef } from "./session";
 export * from "./types";

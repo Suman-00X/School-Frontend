@@ -1,10 +1,10 @@
 /* AUD-024: the API client, the session and the route guards */
-import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { api, onClientEvent, sessionStore } from "@/common/api";
 import { RequirePermission } from "@/common/auth";
 import { fail, http, ok, server, url } from "../setup/server";
-import { person, renderScreen, signInAs } from "../setup/render";
+import { answerProfile, person, renderScreen, SCHOOL, signInAs } from "../setup/render";
 
 describe("API client", () => {
   it("sends the bearer token and the year header, and unwraps the envelope", async () => {
@@ -32,7 +32,7 @@ describe("API client", () => {
     expect(seen?.get("x-academic-year-id")).toBe("year-2025");
   });
 
-  it("refreshes an expired token once and repeats the call", async () => {
+  it("refreshes an expired token once from the cookie and repeats the call", async () => {
     signInAs(person("ADMIN"));
     let refreshes = 0;
     server.use(
@@ -41,13 +41,33 @@ describe("API client", () => {
       ),
       http.post(url("/auth/refresh"), async ({ request }) => {
         refreshes++;
-        expect(await request.json()).toEqual({ refreshToken: "refresh-user-admin" });
-        return ok({ accessToken: "fresh-token", refreshToken: "refresh-2", expiresIn: 900, user: {} });
+        /* AUD-044: no token in the page; the cookie goes along, with the header the API asks for */
+        expect(await request.json()).toEqual({});
+        expect(request.headers.get("x-session-cookie")).toBe("1");
+        return ok({ accessToken: "fresh-token", expiresIn: 900, user: {}, idleTimeoutMinutes: 30 });
       })
     );
     await expect(api.get("/me/notifications")).resolves.toMatchObject({ data: [] });
     expect(refreshes).toBe(1);
-    expect(sessionStore.get()?.refreshToken).toBe("refresh-2");
+    expect(sessionStore.get()?.accessToken).toBe("fresh-token");
+    expect(sessionStore.get()?.idleTimeoutMinutes).toBe(30);
+    expect(JSON.stringify({ ...localStorage })).not.toMatch(/fresh-token|access-/);
+  });
+
+  it("moves a refresh token an older version stored into the cookie, once, and keeps nothing", async () => {
+    localStorage.setItem("school.session", JSON.stringify({ accessToken: "old", refreshToken: "legacy-token" }));
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(url("/auth/refresh"), async ({ request }) => {
+        bodies.push(await request.json());
+        return ok({ accessToken: "moved", expiresIn: 900, user: person("ADMIN"), school: SCHOOL });
+      }),
+      http.get(url("/me/notifications"), () => ok([]))
+    );
+    renderScreen(<h1>Home</h1>, { as: null });
+    await waitFor(() => expect(sessionStore.get()?.accessToken).toBe("moved"));
+    expect(bodies[0]).toEqual({ refreshToken: "legacy-token" });
+    expect(localStorage.getItem("school.session")).toBeNull();
   });
 
   it("ends the session, saying why, when the refresh is refused", async () => {
@@ -124,5 +144,106 @@ describe("route guards", () => {
     renderScreen(<h1>Home</h1>, { as: null });
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(sessionStore.get()).toBeNull();
+  });
+});
+
+describe("signing out and inactivity (AUD-128)", () => {
+  it("signs out through the cookie and forgets the device's traces", async () => {
+    const admin = person("ADMIN");
+    signInAs(admin);
+    answerProfile(admin, ["administration.settings.read"]);
+    localStorage.setItem("school.lastSchoolCode", "TST");
+    localStorage.setItem("school.academicYearId", "year-2025");
+    localStorage.setItem("school.user.portalStudent.user-admin", "student-1");
+    localStorage.setItem("school.portal.student.user-admin", "student-1");
+    localStorage.setItem("school.signInMethod", "mobile");
+    let signedOut = 0;
+    server.use(
+      http.delete(url("/auth/refresh"), ({ request }) => {
+        expect(request.headers.get("x-session-cookie")).toBe("1");
+        signedOut++;
+        return ok(null, { message: "Signed out" });
+      })
+    );
+    const { signOutDevice } = await import("@/common/api");
+    await signOutDevice();
+    expect(signedOut).toBe(1);
+    expect(sessionStore.get()).toBeNull();
+    for (const key of [
+      "school.lastSchoolCode",
+      "school.academicYearId",
+      "school.user.portalStudent.user-admin",
+      "school.portal.student.user-admin",
+      "school.signedIn"
+    ])
+      expect(localStorage.getItem(key)).toBeNull();
+    expect(localStorage.getItem("school.signInMethod")).toBe("mobile");
+  });
+
+  it("refreshes now and then while the person is active, so the API keeps the session", async () => {
+    const teacher = person("TEACHER");
+    signInAs(teacher, { idleTimeoutMinutes: 30 });
+    answerProfile(teacher, ["academics.attendance.mark"]);
+    /* The access token was issued 11 minutes ago (over a third of the limit) */
+    sessionStore.set({ ...sessionStore.get()!, refreshedAt: Date.now() - 11 * 60_000 });
+    let keptAlive = 0;
+    server.use(
+      http.post(url("/auth/refresh"), () => {
+        keptAlive++;
+        return ok({ accessToken: "kept", expiresIn: 900, user: teacher, school: SCHOOL, idleTimeoutMinutes: 30 });
+      })
+    );
+    renderScreen(<h1>Home</h1>, { as: null });
+    expect(await screen.findByRole("heading", { name: "Home" })).toBeInTheDocument();
+    window.dispatchEvent(new Event("keydown"));
+    await waitFor(() => expect(sessionStore.get()?.accessToken).toBe("kept"));
+    expect(keptAlive).toBe(1);
+  });
+
+  it("signs out after the session's minutes without activity", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const teacher = person("TEACHER");
+      signInAs(teacher, { idleTimeoutMinutes: 30 });
+      answerProfile(teacher, ["academics.attendance.mark"]);
+      let signedOut = 0;
+      server.use(
+        http.delete(url("/auth/refresh"), () => {
+          signedOut++;
+          return ok(null);
+        }),
+        http.post(url("/auth/refresh"), () =>
+          ok({ accessToken: "kept", expiresIn: 900, user: teacher, school: SCHOOL, idleTimeoutMinutes: 30 })
+        )
+      );
+      const ended: (string | undefined)[] = [];
+      const stop = onClientEvent(e => e.type === "session-ended" && ended.push(e.message));
+      renderScreen(<h1>Home</h1>, { as: null });
+      expect(await screen.findByRole("heading", { name: "Home" })).toBeInTheDocument();
+
+      /* Activity keeps it open */
+      await act(async () => {
+        vi.advanceTimersByTime(20 * 60_000);
+        window.dispatchEvent(new Event("pointerdown"));
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(20 * 60_000);
+      });
+      expect(signedOut).toBe(0);
+      expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument();
+
+      /* Past the limit since the last activity: the next check (every 15 s) signs out */
+      await act(async () => {
+        vi.advanceTimersByTime(10 * 60_000 + 20_000);
+      });
+      expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+      await waitFor(() => expect(ended.length).toBe(1));
+      stop();
+      expect(ended).toEqual(["You were signed out after 30 minutes without activity. Please sign in again."]);
+      expect(signedOut).toBe(1);
+      expect(sessionStore.get()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
