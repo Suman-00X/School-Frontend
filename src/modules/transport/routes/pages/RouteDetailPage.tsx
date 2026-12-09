@@ -293,7 +293,7 @@ function StopsCard({ route, canManage }: { route: RouteDetail; canManage: boolea
     <Card
       flush
       title="Stops"
-      subtitle="In the order the bus reaches them in the morning. Fees are stored for reference; they don't create invoices."
+      subtitle="In the order the bus reaches them in the morning. The transport fee structure bills each rider their stop's monthly fee (its fee slab's, when it has one)."
       actions={
         canManage && (
           <Button size="sm" icon={<Pencil />} onClick={start}>

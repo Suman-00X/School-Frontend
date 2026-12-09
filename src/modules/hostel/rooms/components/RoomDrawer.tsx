@@ -238,7 +238,7 @@ export function RoomDrawer({
             inputMode="decimal"
             min={0}
             step="0.01"
-            hint="Stored for reference; not invoiced"
+            hint="Billed per month of stay by the hostel fee structure"
             {...form.text("monthlyFee")}
           />
         </div>
