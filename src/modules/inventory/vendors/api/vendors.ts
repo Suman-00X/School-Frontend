@@ -1,21 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
+import { api, fetchAll, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const VENDORS_PATH = "/inventory/vendors";
 
-export type Vendor = {
-  id: string;
-  name: string;
-  contactPerson: string | null;
-  phone: string | null;
-  email: string | null;
-  /* GSTIN for schools in India */
-  taxId: string | null;
-  address: string | null;
-  notes: string | null;
-  createdAt: string;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types). taxId: GSTIN for
+   schools in India */
+export type Vendor = Schemas["InventoryVendor"];
 
 export type VendorInput = ApiBody<"/inventory/vendors", "post">;
 export type VendorChanges = ApiBody<"/inventory/vendors/{vendorId}", "patch">;

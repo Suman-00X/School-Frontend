@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { hhmm } from "@/common/utils/format";
 
 /* Exams of an academic year and their papers (backend academics/exams) */
@@ -14,21 +14,7 @@ export const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   FINAL: "Final"
 };
 
-export type Exam = {
-  id: string;
-  academicYearId: string;
-  examName: string;
-  examType: ExamType | null;
-  startDate: string | null;
-  endDate: string | null;
-  /* Grades use this scale, else the result policy's, else the school default */
-  gradeScaleId: string | null;
-  /* Students and parents see results only after publication */
-  resultsPublishedAt: string | null;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Exam = Schemas["Exam"];
 
 export type ExamInput = ApiBody<"/academics/exams", "post">;
 
@@ -47,28 +33,7 @@ export const COMPONENT_LABELS: Record<PaperComponent, string> = {
 /* MARKS: marked out of maxMarks. GRADE: a grade only (Art, Conduct), no marks */
 export type GradingType = "MARKS" | "GRADE";
 
-export type ExamPaper = {
-  id: string;
-  academicYearId: string;
-  examId: string;
-  sectionId: string;
-  subjectId: string;
-  component: PaperComponent | null;
-  gradingType: GradingType;
-  displayCode: string;
-  examDate: string | null;
-  /* "09:00:00" */
-  startTime: string | null;
-  endTime: string | null;
-  room: string | null;
-  maxMarks: number | null;
-  passMarks: number | null;
-  description: string | null;
-  section: { id: string; sectionName: string };
-  subject: { id: string; subjectName: string; subjectCode: string };
-  /* The record's version (If-Match when editing it) */
-  updatedAt: string;
-};
+export type ExamPaper = Schemas["ExamPaperRow"];
 
 /* The page always says how the paper is graded */
 export type PaperInput = ApiBody<"/academics/exams/{examId}/papers", "post"> & { gradingType: GradingType };

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* Teachers' own marked work counted in assessment-scheme buckets (backend academics/assessments).
    Per subject, a student's counted items are averaged (each item's percentage counts equally)
@@ -28,59 +28,16 @@ export const STATUS_LABELS: Record<EntryStatus, string> = {
   MEDICAL: "Medical"
 };
 
-export type Bucket = {
-  id: string;
-  name: string;
-  weight: number;
-  scheme: { id: string; name: string; resultsPublishedAt: string | null };
-  /* The scheme's results are published: its items can't change */
-  locked: boolean;
-};
+export type Bucket = Schemas["AssessmentBucket"];
 
-export type Assessment = {
-  id: string;
-  academicYearId: string;
-  bucketId: string;
-  sectionId: string;
-  subjectId: string;
-  assessmentType: AssessmentType;
-  title: string;
-  assessedOn: string | null;
-  maxMarks: number;
-  counts: boolean;
-  homeworkId: string | null;
-  description: string | null;
-  createdBy: string;
-  section?: { id: string; sectionName: string; classId: string };
-  subject?: { id: string; subjectName: string; subjectCode: string };
-  bucket: Bucket | null;
-  /* List only: students with an entry */
-  entries?: number;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Assessment = Schemas["AssessmentItem"] &
+  Partial<Pick<Schemas["AssessmentRow"], "section" | "subject" | "entries">>;
 
 export type AssessmentInput = ApiBody<"/academics/assessments", "post">;
 
 export type AssessmentPatch = ApiBody<"/academics/assessments/{assessmentId}", "patch">;
 /* GET /academics/assessments/:id/marks: every student of the section */
-export type ItemMarks = {
-  assessment: Assessment;
-  students: {
-    studentId: string;
-    rollNumber: string | null;
-    firstName?: string;
-    lastName?: string;
-    enrollmentStatus: string;
-    status: EntryStatus | null;
-    /* Homework: the graded submission's marks */
-    marksObtained: number | null;
-    remarks: string | null;
-    percentage: number | null;
-    /* The entry's version (null: no entry): sent back as MarksEntry.version */
-    version?: string | null;
-  }[];
-};
+export type ItemMarks = Schemas["AssessmentMarks"];
 
 /* version: the entry's version as loaded (null: none); 409 VERSION_CONFLICT when someone saved it since */
 export type MarksEntry = ApiBody<"/academics/assessments/{assessmentId}/marks", "post">["marks"][number];

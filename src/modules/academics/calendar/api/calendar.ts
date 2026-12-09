@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import type { Tone } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* School calendar of one academic year (the header's year) */
@@ -29,30 +29,8 @@ export type EventCategory =
   | "STAFF"
   | "MANAGEMENT";
 
-export type CalendarEvent = {
-  id: string;
-  academicYearId: string;
-  /* An exam's is the exam's name */
-  title: string;
-  eventType: EventType;
-  category: EventCategory | null;
-  /* EXAM: the exam whose timetable this is (its dates are the first and last paper's) */
-  examId: string | null;
-  startDate: string;
-  /* Inclusive; equals startDate for a one-day event */
-  endDate: string;
-  /* The school is closed on these days */
-  isHoliday: boolean;
-  /* "09:00:00": a meeting's hours (required), an event's (optional) */
-  startTime: string | null;
-  endTime: string | null;
-  venue: string | null;
-  /* Events and parent meetings: the classes taking part; null for the whole school */
-  classIds: string[] | null;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+/* category is free text in the API; the app only writes the categories of the event's type */
+export type CalendarEvent = Omit<Schemas["CalendarEvent"], "category"> & { category: EventCategory | null };
 
 /* title: not for an exam (named after the exam); startDate / endDate: not for an exam (its
    timetable sets them); classIds: [] for the whole school */
@@ -64,8 +42,8 @@ export type TimetableRow = NonNullable<CalendarEventInput["timetable"]>[number];
 /* The type and exam are fixed once the event exists; startTime / endTime null and venue or
    description "" clear them */
 export type CalendarEventPatch = ApiBody<"/academics/calendar/events/{eventId}", "patch">;
-export type ClosedDay = { date: string; reason: "WEEKLY_OFF" | EventType; title?: string };
-export type WorkingDays = { from: string; to: string; workingDays: string[]; closedDays: ClosedDay[] };
+export type ClosedDay = Schemas["WorkingDays"]["closedDays"][number];
+export type WorkingDays = Schemas["WorkingDays"];
 
 export const EVENTS_PATH = "/academics/calendar/events";
 export const WORKING_DAYS_PATH = "/academics/calendar/working-days";

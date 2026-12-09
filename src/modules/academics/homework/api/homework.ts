@@ -1,48 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* GET /academics/homework rows (header's year) and GET /academics/homework/:homeworkId */
-export type Homework = {
-  id: string;
-  academicYearId: string;
-  sectionId: string;
-  subjectId: string;
-  assignedBy: string;
-  teacherId: string | null;
-  title: string;
-  description: string | null;
-  assignedOn: string;
-  dueDate: string;
-  /* null: feedback only, no marks */
-  maxMarks: number | null;
-  allowLateSubmission: boolean;
-  subject: { id: string; subjectName: string; subjectCode: string } | null;
-  /* List only */
-  submissions?: { submitted: number; graded: number };
-  /* Detail only */
-  attachments?: StoredFile[];
-  /* Detail only: the teacher-assessment bucket it counts toward (null: none) */
-  assessment?: {
-    id: string;
-    bucketId: string;
-    counts: boolean;
-    bucket: { id: string; name: string; weight: number; scheme: { name: string } } | null;
-  } | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Homework = Omit<Schemas["HomeworkRow"], "submissions"> &
+  Partial<Pick<Schemas["HomeworkRow"], "submissions">> &
+  Partial<Pick<Schemas["HomeworkDetail"], "attachments" | "assessment">>;
 
-export type StoredFile = {
-  id: string;
-  fileName: string;
-  contentType: string;
-  size: number;
-  createdAt: string;
-  uploadedBy: string | null;
-};
+export type StoredFile = Schemas["StoredFile"];
 
 /* bucketId: counts toward a scheme bucket (needs maxMarks) */
 export type HomeworkInput = ApiBody<"/academics/homework", "post">;
@@ -51,32 +18,10 @@ export type HomeworkChanges = ApiBody<"/academics/homework/{homeworkId}", "patch
 type GradingInput = ApiBody<"/academics/homework/{homeworkId}/submissions/{submissionId}/grading", "post">;
 export type SubmissionStatus = "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "GRADED" | "RETURNED";
 
-export type Submission = {
-  id: string;
-  content: string | null;
-  submittedAt: string;
-  isLate: boolean;
-  status: "SUBMITTED" | "GRADED" | "RETURNED";
-  marksAwarded: number | null;
-  feedback: string | null;
-  gradedBy: string | null;
-  gradedAt: string | null;
-  /* What the student attached (open one with submissionAttachmentUrl) */
-  attachments: StoredFile[];
-};
+export type Submission = Schemas["HomeworkSubmissionWithFiles"];
 
 /* GET /academics/homework/:homeworkId/submissions: every student of the section */
-export type Submissions = {
-  homework: { id: string; title: string; dueDate: string; maxMarks: number | null };
-  students: {
-    studentId: string;
-    rollNumber: string | null;
-    firstName?: string;
-    lastName?: string;
-    status: SubmissionStatus;
-    submission: Submission | null;
-  }[];
-};
+export type Submissions = Schemas["HomeworkSubmissions"];
 
 export const HOMEWORK_PATH = "/academics/homework";
 export const homeworkPath = (id: string) => `${HOMEWORK_PATH}/${id}`;

@@ -1,7 +1,7 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fullName, monthLabel } from "@/common/utils/format";
 
 /* GET /academics/behaviour-remarks (header's year) and the portal's /me/students/:id/behaviour-remarks */
@@ -10,7 +10,7 @@ export type RemarkSeverity = "LOW" | "MODERATE" | "HIGH" | "CRITICAL";
 export type CategoryPolarity = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 export type FollowUpStatus = "OPEN" | "DONE" | "CANCELLED";
 
-export type RemarkPerson = { id: string; firstName: string; lastName: string; role: string };
+export type RemarkPerson = Schemas["BehaviourPerson"];
 
 /* A follow-up shared with the family (portal): no note, no outcome */
 export type SharedFollowUp = {
@@ -64,73 +64,18 @@ export type BehaviourRemark = {
   updatedAt: string;
 };
 
-export type FollowUp = {
-  id: string;
-  remarkId: string;
-  studentId: string;
-  actionType: string;
-  note: string | null;
-  assignedTo: string;
-  assignee: RemarkPerson | null;
-  dueDate: string | null;
-  status: FollowUpStatus;
-  outcome: string | null;
-  completedAt: string | null;
-  completer: RemarkPerson | null;
-  sharedWithFamily: boolean;
-  createdBy: string;
-  creator: RemarkPerson | null;
-  overdue: boolean;
-  canChange: boolean;
-  createdAt: string;
-  /* The follow-ups list only */
-  student?: { id: string; admissionNumber: string; user: { firstName: string; lastName: string } } | null;
-  remark?: {
-    id: string;
-    kind: RemarkKind;
-    severity: RemarkSeverity | null;
-    occurredOn: string;
-    sectionId: string;
-    staffOnly: boolean;
-    remark: string;
-    category: { id: string; label: string } | null;
-  } | null;
-};
+export type FollowUp = Schemas["BehaviourFollowUpRow"];
 
-export type StaffNote = {
-  id: string;
-  body: string;
-  writtenBy: string;
-  writer: RemarkPerson | null;
-  createdAt: string;
-  canRemove: boolean;
-};
+export type StaffNote = Schemas["BehaviourNote"];
 
 /* GET /academics/behaviour-remarks/:id: the entry with its follow-ups and staff notes */
 export type RemarkDetail = Omit<BehaviourRemark, "followUps"> & { followUps: FollowUp[]; notes: StaffNote[] };
 
 export type Points = { net: number; earned: number; lost: number };
 
-export type BehaviourSummary = {
-  counts: Record<RemarkKind, number>;
-  total: number;
-  unacknowledged: number;
-  lastOn: string | null;
-  points: Points;
-};
+export type BehaviourSummary = Schemas["BehaviourSummary"];
 
-export type BehaviourCategory = {
-  id: string;
-  key: string | null;
-  label: string;
-  description: string | null;
-  polarity: CategoryPolarity;
-  defaultPoints: number;
-  sortOrder: number;
-  active: boolean;
-  /* Entries using it (in use: deactivate, don't remove) */
-  inUse: number;
-};
+export type BehaviourCategory = Schemas["BehaviourCategory"];
 
 export type RemarkInput = ApiBody<"/academics/behaviour-remarks", "post">;
 export type RemarkChanges = ApiBody<"/academics/behaviour-remarks/{remarkId}", "patch">;
@@ -143,44 +88,7 @@ export type MonthPoint = {
   net: number;
 };
 
-export type BehaviourTrends = {
-  scope: "SCHOOL" | "CLASS" | "SECTION" | "STUDENT";
-  from: string;
-  to: string;
-  totals: { counts: Record<RemarkKind, number>; total: number; points: Points };
-  monthly: MonthPoint[];
-  byCategory: {
-    categoryId: string;
-    label: string;
-    polarity: CategoryPolarity;
-    count: number;
-    appreciations: number;
-    notes: number;
-    concerns: number;
-    incidents: number;
-    earned: number;
-    lost: number;
-    net: number;
-  }[];
-  bySeverity: Record<RemarkSeverity, number>;
-  /* Staff only, not for one student */
-  studentsToWatch?: {
-    from: string;
-    to: string;
-    days: number;
-    students: {
-      studentId: string;
-      name: string;
-      admissionNumber: string | null;
-      sectionId: string;
-      sectionName: string | null;
-      recent: number;
-      previous: number;
-      change: number;
-      lastOn: string;
-    }[];
-  } | null;
-};
+export type BehaviourTrends = Schemas["BehaviourTrends"];
 
 export type LeaderboardRow = {
   rank: number;

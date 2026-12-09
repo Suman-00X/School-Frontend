@@ -1,60 +1,23 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const ROUTES_PATH = "/transport/routes";
 
-export type RouteStop = {
-  id: string;
-  routeId: string;
-  name: string;
-  sequence: number;
-  /* "07:05:00" */
-  pickupTime: string | null;
-  dropTime: string | null;
-  landmark: string | null;
-  monthlyFee: number;
-  /* AUD-032: a stop on a fee slab charges the slab's fee (effectiveMonthlyFee) instead of its own */
-  feeSlabId?: string | null;
-  feeSlab?: { id: string; name: string; monthlyFee: number } | null;
-  effectiveMonthlyFee?: number;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
-export type RouteVehicle = {
-  id: string;
-  registrationNumber: string;
-  make: string | null;
-  model: string | null;
-  capacity: number;
-  status: string;
-  driverName: string | null;
-  driverPhone: string | null;
-  attendantName: string | null;
-  attendantPhone: string | null;
-};
+/* A stop; times are "07:05:00". AUD-032: a stop on a fee slab charges the slab's fee
+   (effectiveMonthlyFee) instead of its own */
+export type RouteStop = Schemas["TransportRouteStop"];
+
+/* The route's vehicle; expiredDocuments ran out before today (seats can still be given, with a warning) */
+export type RouteVehicle = NonNullable<TransportRoute["vehicle"]>;
 
 /* Seats in the selected year; capacity and available are null when the route has no vehicle */
-export type Occupancy = {
-  academicYearId: string | null;
-  yearName: string | null;
-  capacity: number | null;
-  assigned: number;
-  available: number | null;
-};
+export type Occupancy = TransportRoute["occupancy"];
 
 /* GET /transport/routes rows */
-export type TransportRoute = {
-  id: string;
-  name: string;
-  code: string;
-  vehicleId: string | null;
-  description: string | null;
-  vehicle: RouteVehicle | null;
-  stops: RouteStop[];
-  occupancy: Occupancy;
-  createdAt: string;
-  updatedAt: string;
-};
+export type TransportRoute = Schemas["TransportRoute"];
 
 /* GET /transport/routes/:routeId: stops carry the students using them in the year */
 export type RouteDetail = TransportRoute & { stops: (RouteStop & { assignedCount: number })[] };

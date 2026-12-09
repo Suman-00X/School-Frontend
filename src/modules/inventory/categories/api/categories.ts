@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
+import { api, fetchAll, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const CATEGORIES_PATH = "/inventory/categories";
 
-export type Category = { id: string; name: string; description: string | null; createdAt: string; updatedAt: string };
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+export type Category = Schemas["InventoryCategory"];
 export type CategoryInput = ApiBody<"/inventory/categories", "post">;
 export type CategoryChanges = ApiBody<"/inventory/categories/{categoryId}", "patch">;
 

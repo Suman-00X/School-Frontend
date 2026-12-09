@@ -3,20 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
-/* What a fee is for: Tuition, Transport, Exam… (school-wide) */
-export type FeeHead = {
-  id: string;
-  name: string;
-  /* Upper case, 2–20 letters, digits, - or _ */
-  code: string;
-  description: string | null;
-  /* A fee structure, concession or invoice names it: it can't be removed */
-  inUse: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+/* What a fee is for: Tuition, Transport, Exam… (school-wide). code: upper case, 2–20 letters,
+   digits, - or _; inUse: a fee structure, concession or invoice names it, so it can't be removed */
+export type FeeHead = Schemas["FeeHeadUsage"];
 
 export type FeeHeadInput = ApiBody<"/finance/fee-heads", "post">;
 export type FeeHeadChanges = ApiBody<"/finance/fee-heads/{feeHeadId}", "patch">;
@@ -25,8 +16,8 @@ export const FEE_HEADS_PATH = "/finance/fee-heads";
 
 export const createFeeHead = (body: FeeHeadInput) => api.post<FeeHead>(FEE_HEADS_PATH, body);
 export const updateFeeHead = ({ id, ...body }: FeeHeadChanges & { id: string }) =>
-  api.patch<FeeHead>(`${FEE_HEADS_PATH}/${id}`, body);
-export const removeFeeHead = (id: string) => api.delete<unknown>(`${FEE_HEADS_PATH}/${id}`);
+  api.patch<Schemas["FeeHead"]>(`${FEE_HEADS_PATH}/${segment(id)}`, body);
+export const removeFeeHead = (id: string) => api.delete<null>(`${FEE_HEADS_PATH}/${segment(id)}`);
 
 /* Every fee head, for pickers (a school has a handful) */
 export function useFeeHeadOptions(enabled = true) {

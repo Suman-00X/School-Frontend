@@ -1,24 +1,17 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
-/* The school's finance settings (a singleton, created on first change) */
-export type FinanceSettings = {
-  /* Accountants' refunds up to this amount need no administrator. 0: every refund needs one */
-  refundApprovalLimit: number;
-  /* A counter payment may be dated up to this many days back (older: an administrator, with a reason) */
-  paymentBackdateDays: number;
-  /* Transport and hostel billing (AUD-032): how a month used only in part is charged */
-  prorataRule: ProrataRule;
-  /* At the school, now: the latest and the earliest date a counter payment may carry */
-  today: string;
-  earliestPaymentDate: string;
-  updatedBy: string | null;
-  updatedByName: string | null;
-  updatedAt: string | null;
-};
+/* The school's finance settings (a singleton, created on first change; types generated from the
+   API's OpenAPI document).
+   refundApprovalLimit: accountants' refunds up to it need no administrator (0: every refund does).
+   paymentBackdateDays: a counter payment may be dated this many days back (older: an
+   administrator, with a reason). prorataRule: how transport and hostel bill a month used only in
+   part (AUD-032). today / earliestPaymentDate: at the school, now, the latest and earliest date a
+   counter payment may carry */
+export type FinanceSettings = Schemas["FinanceSettings"];
 
-export type ProrataRule = "FULL_MONTH" | "HALF_MONTH" | "DAILY" | "NO_CHARGE";
+export type ProrataRule = FinanceSettings["prorataRule"];
 
 export type FinanceSettingsChanges = ApiBody<"/finance/settings", "patch">;
 

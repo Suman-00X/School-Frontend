@@ -1,106 +1,24 @@
-import { api, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { Phase } from "../../shared/utils/format";
+import { api, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const ALLOCATIONS_PATH = "/hostel/allocations";
 export const AVAILABILITY_PATH = "/hostel/bed-availability";
 export const ROLLOVERS_PATH = "/hostel/allocation-rollovers";
 
-/* GET /hostel/allocations rows (and …/:allocationId). toDate is the last night; null = open-ended. */
-export type Allocation = {
-  id: string;
-  studentId: string;
-  hostelId: string;
-  roomId: string;
-  bedNumber: number;
-  fromDate: string;
-  toDate: string | null;
-  status: "ACTIVE" | "CANCELLED";
-  source: "DIRECT" | "TRANSFER" | "ROLLOVER";
-  previousAllocationId: string | null;
-  endReason: string | null;
-  endedAt: string | null;
-  notes: string | null;
-  phase: Phase;
-  student: {
-    id: string;
-    userId: string;
-    studentCode: string;
-    admissionNumber: string;
-    user: { firstName: string; lastName: string };
-  };
-  hostel: { id: string; name: string; code: string; residentGender: string };
-  room: {
-    id: string;
-    roomNumber: string;
-    floor: number | null;
-    roomType: string | null;
-    monthlyFee: number | null;
-    status: string;
-  };
-  createdAt: string;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
-export type AvailabilityRoom = {
-  id: string;
-  roomNumber: string;
-  floor: number | null;
-  roomType: string | null;
-  monthlyFee: number | null;
-  capacity: number;
-  free: number;
-  freeBeds: number[];
-};
+/* GET /hostel/allocations rows (and …/:allocationId). toDate is the last night; null = open-ended. */
+export type Allocation = Schemas["HostelAllocation"];
 
 /* GET /hostel/bed-availability: beds free for the whole range, in rooms that take residents
-   (?studentId= or ?gender=: only hostels that take them) */
-export type Availability = {
-  fromDate: string;
-  toDate: string | null;
-  studentId: string | null;
-  /* The gender filtered by (the student's recorded one), or null */
-  gender: string | null;
-  totals: { hostels: number; rooms: number; capacity: number; free: number };
-  hostels: {
-    id: string;
-    name: string;
-    code: string;
-    residentGender: string;
-    capacity: number;
-    free: number;
-    byRoomType: { roomType: string | null; rooms: number; capacity: number; free: number }[];
-    rooms: AvailabilityRoom[];
-  }[];
-};
-
-export type RolloverEntry = {
-  allocationId: string;
-  student: { id: string; studentCode: string; name: string };
-  bed: string | null;
-};
+   (?studentId= or ?gender=: only hostels that take them). gender: the one filtered by (the
+   student's recorded one), or null */
+export type Availability = Schemas["HostelBedAvailability"];
+export type AvailabilityRoom = Availability["hostels"][number]["rooms"][number];
 
 /* POST /hostel/allocation-rollovers result (dry run or real) */
-export type RolloverResult = {
-  fromAcademicYear: { id: string; yearName: string; startDate: string; endDate: string };
-  toAcademicYear: { id: string; yearName: string; startDate: string; endDate: string };
-  dryRun: boolean;
-  continued: (RolloverEntry & { newAllocationId: string })[];
-  skipped: (RolloverEntry & { reason: string })[];
-  resources: {
-    continued: {
-      assignmentId: string;
-      resource: { id: string; name: string } | null;
-      student: RolloverEntry["student"];
-      newAssignmentId: string;
-    }[];
-    skipped: {
-      assignmentId: string;
-      resource: { id: string; name: string } | null;
-      student: RolloverEntry["student"];
-      reason: string;
-    }[];
-  } | null;
-};
+export type RolloverResult = Schemas["HostelRollover"];
+export type RolloverEntry = Omit<RolloverResult["skipped"][number], "reason">;
 
 export type AllocateInput = ApiBody<"/hostel/allocations", "post">;
 type AllocationChanges = ApiBody<"/hostel/allocations/{allocationId}", "patch">;
@@ -123,7 +41,7 @@ export const vacateBed = ({ id, ...body }: VacateInput & { id: string }) =>
 
 /* A transfer's booking gives back the bed the student moved from, unless restorePrevious is false */
 export const cancelAllocation = ({ id, reason, restorePrevious }: CancelInput & { id: string }) =>
-  api.post<Allocation & { restoredAllocation: Allocation | null }>(`${ALLOCATIONS_PATH}/${id}/cancellation`, {
+  api.post<Schemas["HostelAllocationCancelled"]>(`${ALLOCATIONS_PATH}/${segment(id)}/cancellation`, {
     ...(reason && { reason }),
     ...(restorePrevious === false && { restorePrevious })
   });

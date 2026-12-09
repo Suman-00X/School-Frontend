@@ -1,34 +1,21 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { CreditEntryType } from "../../shared/api/records";
-import type { Invoice } from "../../invoices/api/invoices";
 import type { Refund } from "../../payments/api/refunds";
 
-export type CreditEntry = {
-  id: string;
-  studentId: string;
-  entryType: CreditEntryType;
-  amount: number;
-  paymentId: string | null;
-  invoiceId: string | null;
-  method: string | null;
-  reference: string | null;
-  notes: string | null;
-  createdBy: string | null;
-  createdAt: string;
-  invoice: { id: string; invoiceNumber: string } | null;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+export type CreditEntry = Schemas["StudentCreditEntry"];
 
 /* GET /finance/students/:studentId/credits */
-export type StudentCredit = { studentId: string; balance: number; entries: CreditEntry[] };
+export type StudentCredit = Schemas["StudentCredit"];
 
 export const creditsPath = (studentId: string) => `/finance/students/${studentId}/credits`;
 
 export const useStudentCredit = (studentId: string | null, enabled = true) =>
   useApiGet<StudentCredit>(studentId ? creditsPath(studentId) : null, undefined, { enabled });
 
-export type CreditApplicationResult = { applied: number; remainingCredit: number; invoice: Invoice };
+export type CreditApplicationResult = Schemas["CreditApplied"];
 
 /* amount left out: as much as the credit and the invoice balance allow */
 export const applyCredit = ({

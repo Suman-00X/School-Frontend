@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
 
 export const CATEGORIES = ["SIBLING", "STAFF_WARD", "MERIT", "SCHOLARSHIP", "FINANCIAL_AID", "OTHER"] as const;
@@ -30,47 +30,24 @@ export const CATEGORY_OPTIONS: Option[] = [
 /* PERCENT: 0–100 of each matching fee item. FIXED: an amount per year, spread over the installments */
 export type ConcessionType = "PERCENT" | "FIXED";
 
-export type Concession = {
-  id: string;
-  name: string;
-  category: Category;
-  concessionType: ConcessionType;
-  value: number;
-  description: string | null;
-  /* Empty: every fee head */
-  feeHeadIds: string[];
-  feeHeads: { id: string; name: string; code: string }[];
-  /* Active grants in every year; once granted, type, value and fee heads are frozen */
-  grantCount: number;
-  createdAt: string;
-  updatedAt: string;
-};
+/* feeHeadIds empty: every fee head. grantCount: active grants in every year; once granted,
+   type, value and fee heads are frozen (types generated from the API's OpenAPI document) */
+export type Concession = Schemas["ConcessionWithGrants"];
 
 export type ConcessionInput = ApiBody<"/finance/concessions", "post">;
 export type ConcessionChanges = ApiBody<"/finance/concessions/{concessionId}", "patch">;
 export type GrantInput = ApiBody<"/finance/concession-grants", "post">;
-export type Grant = {
-  id: string;
-  studentId: string;
-  concessionId: string;
-  academicYearId: string;
-  reason: string | null;
-  grantedBy: string;
-  grantedByName: string | null;
-  createdAt: string;
-  concession: Concession;
-  student: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
-};
+export type Grant = Schemas["ConcessionGrant"];
 
-export type GrantResult = Grant & { studentName: string; recalculatedInvoices: string[] };
+export type GrantResult = Schemas["ConcessionGrantChange"];
 
 export const CONCESSIONS_PATH = "/finance/concessions";
 export const GRANTS_PATH = "/finance/concession-grants";
 
 export const createConcession = (body: ConcessionInput) => api.post<Concession>(CONCESSIONS_PATH, body);
 export const updateConcession = ({ id, version, ...body }: ConcessionChanges & { id: string; version?: string }) =>
-  api.patch<Concession>(`${CONCESSIONS_PATH}/${id}`, body, { version });
-export const removeConcession = (id: string) => api.delete<unknown>(`${CONCESSIONS_PATH}/${id}`);
+  api.patch<Concession>(`${CONCESSIONS_PATH}/${segment(id)}`, body, { version });
+export const removeConcession = (id: string) => api.delete<null>(`${CONCESSIONS_PATH}/${segment(id)}`);
 
 /* academicYearId: default the current year */
 export const grantConcession = (body: GrantInput) => api.post<GrantResult>(GRANTS_PATH, body);

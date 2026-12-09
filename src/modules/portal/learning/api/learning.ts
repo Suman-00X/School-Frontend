@@ -1,15 +1,10 @@
-import { api } from "@/common/api";
-import type { TimetableDay, TimetablePeriod } from "../../shared/components/WeekTimetable";
+import { api, segment } from "@/common/api";
 import { studentPath } from "../../shared/api/students";
+import type { Schemas } from "@/common/api/contract";
 
 /* ---- PO-02 timetable ---- */
 
-export type StudentTimetable = {
-  section: { id: string; name: string };
-  academicYearId: string;
-  periods: TimetablePeriod[];
-  days: TimetableDay[];
-};
+export type StudentTimetable = Schemas["SectionTimetable"];
 export const timetablePath = (studentId: string) => `${studentPath(studentId)}/timetable`;
 
 /* ---- PO-03 attendance ---- */
@@ -17,42 +12,9 @@ export const timetablePath = (studentId: string) => `${studentPath(studentId)}/t
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED";
 export type Tally = { held: number; attended: number; excused: number; percentage: number | null };
 
-export type AttendanceDay = {
-  date: string;
-  status: AttendanceStatus;
-  remarks: string | null;
-  attended: number;
-  periods?: Tally;
-  breakdown: {
-    kind: string;
-    periodNumber: number;
-    label: string;
-    subject: { id: string; subjectName: string } | null;
-    status: AttendanceStatus | null;
-    remarks: string | null;
-  }[];
-};
+export type AttendanceDay = Schemas["StudentAttendance"]["days"][number];
 
-export type StudentAttendance = {
-  studentId: string;
-  academicYearId: string;
-  from: string;
-  to: string;
-  mode: string | null;
-  periodPresenceThreshold: number;
-  workingDays: number;
-  marked: number;
-  unmarked: number;
-  counts: Record<AttendanceStatus, number>;
-  attendedDays: number;
-  countableDays: number;
-  dayPercentage: number | null;
-  periods: Tally | null;
-  subjects: ({ subjectId: string; name: string | null; daysAttended: number } & Tally)[] | null;
-  basis: "DAYS" | "PERIODS";
-  percentage: number | null;
-  days: AttendanceDay[];
-};
+export type StudentAttendance = Schemas["StudentAttendance"];
 export const attendancePath = (studentId: string) => `${studentPath(studentId)}/attendance`;
 
 export const ATTENDANCE_STATUSES: AttendanceStatus[] = ["PRESENT", "ABSENT", "LATE", "HALF_DAY", "EXCUSED"];
@@ -81,19 +43,8 @@ export const ATTENDANCE_SHORT: Record<AttendanceStatus, string> = {
 
 /* ---- Home warning: children (or the student) under the school's low-attendance threshold (D-85) ---- */
 
-export type AttendanceAlert = {
-  studentId: string;
-  firstName: string;
-  lastName: string;
-  section: string;
-  percentage: number;
-  basis: "DAYS" | "PERIODS";
-  attendedDays: number;
-  countedDays: number;
-  /* Full days (or periods) in a row that bring the attendance back to the threshold */
-  toRecover: { unit: "DAYS" | "PERIODS"; count: number } | null;
-};
-export type AttendanceAlerts = { asOf: string; threshold: number; minDays: number; students: AttendanceAlert[] };
+export type AttendanceAlert = Schemas["FamilyAttendanceAlerts"]["students"][number];
+export type AttendanceAlerts = Schemas["FamilyAttendanceAlerts"];
 export const ATTENDANCE_ALERTS_PATH = "/me/attendance-alerts";
 
 /* ---- PO-05 report cards ---- */
@@ -233,15 +184,7 @@ export const downloadPortalAdmitCard = (studentId: string, card: PortalAdmitCard
 /* ---- PO-09 calendar ---- */
 
 export type EventType = "HOLIDAY" | "VACATION" | "EXAM" | "EVENT" | "MEETING" | "OTHER";
-export type CalendarEvent = {
-  id: string;
-  title: string;
-  eventType: EventType;
-  startDate: string;
-  endDate: string | null;
-  isHoliday: boolean;
-  description: string | null;
-};
+export type CalendarEvent = Schemas["CalendarEvent"];
 export const CALENDAR_PATH = "/me/calendar";
 export const EVENT_TYPES: EventType[] = ["HOLIDAY", "VACATION", "EXAM", "EVENT", "MEETING", "OTHER"];
 export const EVENT_LABELS: Record<EventType, string> = {
@@ -263,20 +206,8 @@ export const EVENT_TONES = {
 
 /* ---- PO-10 teaching ---- */
 
-export type TeachingSection = {
-  sectionId: string;
-  section: string;
-  isClassTeacher: boolean;
-  isDeputyClassTeacher: boolean;
-  subjectIds: string[];
-};
-export type TeacherTimetable = {
-  teacherId: string;
-  academicYearId: string;
-  weeklyLessons: number;
-  periods: TimetablePeriod[];
-  days: TimetableDay[];
-};
+export type TeachingSection = Schemas["TeachingSection"];
+export type TeacherTimetable = Schemas["TeacherTimetable"];
 export const TEACHING_SECTIONS_PATH = "/me/teaching/sections";
 export const TEACHING_TIMETABLE_PATH = "/me/teaching/timetable";
 export type Subject = { id: string; subjectName: string; subjectCode: string };

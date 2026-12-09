@@ -1,26 +1,11 @@
-import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { ResourceStatus, ResourceType } from "../../shared/utils/format";
+import { api, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const RESOURCES_PATH = "/hostel/resources";
 
-/* GET /hostel/resources rows: today's holders (inUse) and capacity left (available) */
-export type Resource = {
-  id: string;
-  hostelId: string;
-  roomId: string | null;
-  resourceType: ResourceType;
-  customType: string | null;
-  name: string;
-  capacity: number;
-  monthlyFee: number | null;
-  status: ResourceStatus;
-  description: string | null;
-  hostel: { id: string; name: string; code: string };
-  room: { id: string; roomNumber: string } | null;
-  inUse: number;
-  available: number;
-};
+/* GET /hostel/resources rows: today's holders (inUse) and capacity left (available) (types
+   generated from the API's OpenAPI document, npm run api:types) */
+export type Resource = Schemas["HostelResource"];
 
 export type ResourceInput = ApiBody<"/hostel/resources", "post">;
 export type ResourcePatch = ApiBody<"/hostel/resources/{resourceId}", "patch">;

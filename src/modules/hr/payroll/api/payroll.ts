@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll, LONG_REQUEST_TIMEOUT_MS } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { AttendanceStatus } from "../../shared/utils/format";
+import { api, fetchAll, LONG_REQUEST_TIMEOUT_MS, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const COMPONENTS_PATH = "/hr/salary-components";
 export const SALARIES_PATH = "/hr/employee-salaries";
@@ -13,156 +12,51 @@ export const CALCULATIONS = ["FIXED", "PERCENT_OF_BASIC"] as const;
 export type ComponentKind = (typeof COMPONENT_KINDS)[number];
 export type Calculation = (typeof CALCULATIONS)[number];
 
-export type SalaryComponent = {
-  id: string;
-  code: string;
-  name: string;
-  kind: ComponentKind;
-  calculation: Calculation;
-  /* An amount (FIXED) or a percent of basic */
-  defaultValue: number;
-  description: string | null;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types).
+   defaultValue: an amount (FIXED) or a percent of basic. usedInRevisions (lists and the detail):
+   salary revisions using it, so it can't be removed */
+export type SalaryComponent = Schemas["SalaryComponent"] &
+  Partial<Pick<Schemas["SalaryComponentUsage"], "usedInRevisions">>;
 
 export type ComponentInput = ApiBody<"/hr/salary-components", "post">;
 export type ComponentChanges = ApiBody<"/hr/salary-components/{componentId}", "patch">;
 
-export type SalaryLine = {
-  id: string;
-  componentId: string;
-  value: number;
-  component: Pick<SalaryComponent, "id" | "code" | "name" | "kind" | "calculation">;
-};
-
-export type SalaryRevision = {
-  id: string;
-  userId: string;
-  /* Always the 1st of a month */
-  effectiveFrom: string;
-  monthlyBasic: number;
-  lines: SalaryLine[];
-  /* Masked: XXXXXXXX9012 */
-  bankAccountNumber: string | null;
-  bankIfsc: string | null;
-  panNumber: string | null;
-  notes: string | null;
-  createdAt: string;
-  user: { id: string; firstName: string; lastName: string; role: string } | null;
-  /* The revision in force today (by the school's date): the employee's current salary */
-  isCurrent: boolean;
-  /* Arrears it owes for finalized months (B13): amount once a run includes them, paidAt once
-     that run is finalized */
-  arrears?: {
-    id: string;
-    fromMonth: string;
-    toMonth: string;
-    amount: number | null;
-    paidAt: string | null;
-    run: { id: string; month: string; status: "DRAFT" | "FINALIZED" } | null;
-  } | null;
-};
+/* A revision: effectiveFrom is always the 1st of a month; bank account and PAN are masked
+   (XXXXXXXX9012); isCurrent: the revision in force today; arrears: what it owes for finalized
+   months (amount once a run includes them, paidAt once that run is finalized) */
+export type SalaryRevision = Schemas["SalaryRevision"];
+export type SalaryLine = SalaryRevision["lines"][number];
 
 /* One finalized month of an arrears working: its payslip under the new salary (due, same days
    and loss of pay) against what it paid */
-export type ArrearsMonth = {
-  month: string;
-  payslipNumber: string | null;
-  dueGross: number;
-  paidGross: number;
-  dueDeductions: number;
-  paidDeductions: number;
-};
+export type ArrearsMonth = Schemas["ArrearsMonth"];
 
 /* Arrears as a dry run previews them: earning − deduction = amount paid */
-export type ArrearsPreview = {
-  fromMonth: string;
-  toMonth: string;
-  label: string;
-  months: ArrearsMonth[];
-  earning: number;
-  deduction: number;
-  amount: number;
-};
+export type ArrearsPreview = Schemas["ArrearsPreview"];
 
-export type SalaryPreview = {
-  dryRun: true;
-  userId: string;
-  effectiveFrom: string;
-  monthlyBasic: number;
-  arrears: ArrearsPreview | null;
-};
+export type SalaryPreview = Schemas["SalaryPreview"];
 
 export type SalaryInput = ApiBody<"/hr/employee-salaries", "post">;
 export type PayrollRunInput = ApiBody<"/hr/payroll-runs", "post">;
-export type PayrollRun = {
-  id: string;
-  month: string;
-  /* Only on single-run responses */
-  monthLabel?: string;
-  periodStart: string;
-  periodEnd: string;
-  status: "DRAFT" | "FINALIZED";
-  employeeCount: number;
-  totalGross: number;
-  totalDeductions: number;
-  totalNet: number;
-  computedAt: string | null;
-  finalizedAt: string | null;
-  notes: string | null;
-  createdAt: string;
-  /* Only after a run or a recalculation */
-  withoutSalary?: { userId: string; name: string }[];
-};
+/* monthLabel and unmarked (working days its payslips have no attendance mark for; unmarked
+   days are paid) are on single-run answers; withoutSalary after a run or a recalculation */
+export type PayrollRun = Schemas["PayrollRun"] &
+  Partial<Pick<Schemas["PayrollRunComputed"], "monthLabel" | "unmarked" | "withoutSalary">>;
 
-export type PayLine = {
-  code: string;
-  name: string;
-  kind: ComponentKind;
-  calculation: Calculation;
-  value: number;
-  amount: number;
-  componentId: string | null;
-  /* On an "Arrears …" line (code ARREARS): the revision and the months it pays for */
-  arrears?: { salaryId: string; fromMonth: string; toMonth: string; months: ArrearsMonth[] };
-};
+/* On an "Arrears …" line (code ARREARS): the revision and the months it pays for */
+export type PayLine = Schemas["PayLine"];
 
 export const ARREARS_CODE = "ARREARS";
 
-export type Payslip = {
-  id: string;
-  runId: string;
-  userId: string;
-  month: string;
-  payslipNumber: string | null;
-  employeeName: string;
-  employeeCode: string | null;
-  role: string;
-  designation: string | null;
-  daysInMonth: number;
-  paidDays: number;
-  lopDays: number;
-  attendance: Record<AttendanceStatus, number>;
-  monthlyBasic: number;
-  earnings: PayLine[];
-  deductions: PayLine[];
-  totalEarnings: number;
-  lopAmount: number;
-  grossPay: number;
-  totalDeductions: number;
-  netPay: number;
-  bankAccountMasked: string | null;
-  bankIfsc: string | null;
-  panMasked: string | null;
-  /* On GET /hr/payslips/:id */
-  run?: { id: string; month: string; status: "DRAFT" | "FINALIZED"; finalizedAt: string | null };
-};
+/* run: on GET /hr/payslips/:id and the employee's own payslips */
+export type Payslip = Schemas["Payslip"] & Partial<Pick<Schemas["PayslipWithRun"], "run">>;
 
 export const createComponent = (body: ComponentInput) => api.post<SalaryComponent>(COMPONENTS_PATH, body);
 export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string }) =>
   api.patch<SalaryComponent>(`${COMPONENTS_PATH}/${id}`, body);
 export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${id}`);
 
-export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALARIES_PATH, body);
+export const createSalary = (body: SalaryInput) => api.post<Schemas["SalaryRevisionSaved"]>(SALARIES_PATH, body);
 /* The same checks as saving, and the arrears it would pay; nothing is saved */
 export const previewSalary = (body: SalaryInput, signal?: AbortSignal) =>
   api.post<SalaryPreview>(SALARIES_PATH, { ...body, dryRun: true }, { signal });

@@ -1,15 +1,9 @@
 import { useApiGet } from "@/common/hooks";
 import { useAuth } from "@/common/auth";
+import type { Schemas } from "@/common/api/contract";
 
 /* GET /finance/settings (FI-06 owns the page; refunds read the approval limit, the counter the dates a payment may carry) */
-export type FinanceSettings = {
-  refundApprovalLimit: number;
-  paymentBackdateDays: number;
-  today: string;
-  earliestPaymentDate: string;
-  updatedBy: string | null;
-  updatedAt: string | null;
-};
+export type FinanceSettings = Schemas["FinanceSettings"];
 
 const useSettings = () => {
   const { can } = useAuth();

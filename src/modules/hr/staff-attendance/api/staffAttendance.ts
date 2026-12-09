@@ -1,47 +1,24 @@
 import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { AttendanceStatus } from "../../shared/utils/format";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const STAFF_ATTENDANCE_PATH = "/hr/staff-attendance";
 
-export type StatusCounts = Record<AttendanceStatus, number>;
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+export type StatusCounts = Schemas["StaffAttendanceCounts"];
 
-export type RegisterRow = {
-  userId: string;
-  name: string;
-  email: string | null;
-  role: string;
-  employeeCode: string | null;
-  designation: string | null;
-  department: string | null;
-  status: AttendanceStatus | null;
-  /* "09:15:00" */
-  checkIn: string | null;
-  checkOut: string | null;
-  remarks: string | null;
-  /* Set when an approved leave wrote the mark */
-  leaveRequestId: string | null;
-};
-
-export type Register = {
-  date: string;
-  closure: "WEEKLY_OFF" | "HOLIDAY" | "VACATION" | null;
-  summary: { employees: number; marked: number; unmarked: number; counts: StatusCounts };
-  employees: RegisterRow[];
-};
+/* An employee's mark for the day (fields null when unmarked; times "09:15:00"; leaveRequestId
+   set when an approved leave wrote the mark). closure: why the school is shut that day, or null;
+   payrollFinalized: the month's payroll is finalized, its marks can no longer change */
+export type Register = Schemas["StaffAttendanceRegister"];
+export type RegisterRow = Register["employees"][number];
 
 export type RecordInput = ApiBody<"/hr/staff-attendance", "post">;
 export type MarkInput = RecordInput["records"][number];
 
-export type RecordResult = { date: string; created: number; updated: number; counts: StatusCounts };
+export type RecordResult = Schemas["StaffAttendanceRecorded"];
 
-export type SummaryRow = Omit<RegisterRow, "status" | "checkIn" | "checkOut" | "remarks" | "leaveRequestId"> & {
-  counts: StatusCounts;
-  marked: number;
-  /* PRESENT + ON_DUTY + half of HALF_DAY */
-  daysPresent: number;
-};
-
-export type Summary = { from: string; to: string; workingDays: number; employees: SummaryRow[] };
+/* daysPresent: PRESENT + ON_DUTY + half of HALF_DAY */
+export type Summary = Schemas["StaffAttendanceSummary"];
+export type SummaryRow = Summary["employees"][number];
 
 export const recordAttendance = (body: RecordInput) => api.post<RecordResult>(STAFF_ATTENDANCE_PATH, body);

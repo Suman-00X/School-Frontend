@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, fetchAll } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { formatAmount } from "../../shared";
 
 /* FIXED: the slab's amount is the fee. PER_DAY: the amount is added for each day of the slab */
@@ -12,19 +12,9 @@ export type ChargeType = (typeof CHARGE_TYPES)[number];
 /* Days fromDay..toDay of delay after the grace period (toDay null: and beyond) */
 export type Slab = { id?: string; fromDay: number; toDay: number | null; chargeType: ChargeType; amount: number };
 
-export type LateFeeRule = {
-  id: string;
-  name: string;
-  description: string | null;
-  graceDays: number;
-  /* Most an invoice can be charged under the rule */
-  maxAmount: number | null;
-  /* One per school: used by structures without a rule of their own */
-  isDefault: boolean;
-  slabs: Slab[];
-  createdAt: string;
-  updatedAt: string;
-};
+/* maxAmount: most an invoice can be charged under the rule; isDefault: one per school, used by
+   structures without a rule of their own (types generated from the API's OpenAPI document) */
+export type LateFeeRule = Schemas["LateFeeRule"];
 
 /* Omit toDay on the last slab for "and beyond" */
 export type RuleInput = ApiBody<"/finance/late-fee-rules", "post">;

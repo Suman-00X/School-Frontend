@@ -1,47 +1,13 @@
-import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { Phase, ResourceType } from "../../shared/utils/format";
+import { api, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const RESOURCE_ASSIGNMENTS_PATH = "/hostel/resource-assignments";
 
-/* GET /hostel/resource-assignments rows (and …/:assignmentId). toDate null = open-ended. */
-export type ResourceAssignment = {
-  id: string;
-  resourceId: string;
-  studentId: string;
-  hostelId: string;
-  allocationId: string | null;
-  planType: string | null;
-  fromDate: string;
-  toDate: string | null;
-  status: "ACTIVE" | "CANCELLED";
-  previousAssignmentId: string | null;
-  endReason: string | null;
-  notes: string | null;
-  phase: Phase;
-  resource: {
-    id: string;
-    hostelId: string;
-    roomId: string | null;
-    name: string;
-    resourceType: ResourceType;
-    customType: string | null;
-    capacity: number;
-    monthlyFee: number | null;
-  };
-  student: { id: string; studentCode: string; admissionNumber: string; user: { firstName: string; lastName: string } };
-  allocation: {
-    id: string;
-    roomId: string;
-    bedNumber: number;
-    fromDate: string;
-    toDate: string | null;
-    status: string;
-  } | null;
-  /* The room of the bed it is tied to, else the resource's room; null for a standalone hostel-wide one */
-  room: { id: string; roomNumber: string; floor: number | null } | null;
-  createdAt: string;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+
+/* GET /hostel/resource-assignments rows (and …/:assignmentId). toDate null = open-ended. room:
+   the room of the bed it is tied to, else the resource's room; null for a standalone hostel-wide one */
+export type ResourceAssignment = Schemas["HostelResourceAssignment"];
 
 export type GiveInput = ApiBody<"/hostel/resource-assignments", "post">;
 type AssignmentChanges = ApiBody<"/hostel/resource-assignments/{assignmentId}", "patch">;

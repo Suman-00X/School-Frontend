@@ -26,7 +26,7 @@ const GENDER_OPTIONS = RESIDENT_GENDERS.map(g => ({
 const toPerson = (w: NonNullable<Hostel["warden"]>): Person => ({
   id: w.id,
   name: wardenName(w),
-  email: w.email,
+  email: w.email ?? undefined,
   role: w.role
 });
 

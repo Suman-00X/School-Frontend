@@ -1,33 +1,14 @@
 import { api } from "@/common/api";
 import { studentPath } from "../../shared/api/students";
+import type { Schemas } from "@/common/api/contract";
 
 export type HomeworkStatus = "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "RETURNED" | "GRADED";
 
-export type StoredFile = { id: string; fileName: string; contentType: string; size: number; createdAt?: string };
+export type StoredFile = Schemas["StoredFile"];
 
-export type Submission = {
-  id: string;
-  content: string | null;
-  submittedAt: string;
-  isLate: boolean;
-  status: "SUBMITTED" | "RETURNED" | "GRADED";
-  marksAwarded: number | null;
-  feedback: string | null;
-  gradedAt: string | null;
-  attachments?: StoredFile[];
-};
+export type Submission = Schemas["HomeworkSubmission"] & { attachments?: StoredFile[] };
 
-export type Homework = {
-  id: string;
-  academicYearId: string;
-  title: string;
-  description: string | null;
-  subject: { id: string; subjectName: string; subjectCode?: string } | null;
-  assignedOn: string;
-  dueDate: string;
-  maxMarks: number | null;
-  allowLateSubmission: boolean;
-  myStatus: HomeworkStatus;
+export type Homework = Omit<Schemas["MyHomeworkRow"], "mySubmission"> & {
   mySubmission: Submission | null;
   attachments?: StoredFile[];
 };

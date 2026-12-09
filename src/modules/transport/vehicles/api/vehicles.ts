@@ -1,44 +1,19 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
-import type { VehicleStatus } from "../../shared/utils/format";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const VEHICLES_PATH = "/transport/vehicles";
 
-/* A compliance document expiring within the asked window (30 days when none is asked) */
-export type ExpiringDocument = {
-  document: "INSURANCE" | "FITNESS_CERTIFICATE" | "PERMIT";
-  label: string;
-  expiresOn: string;
-  daysLeft: number;
-  isExpired: boolean;
-};
-
-/* The route a vehicle serves (at most one) */
-export type VehicleRoute = { id: string; name: string; code: string };
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
 /* GET /transport/vehicles rows (and …/:vehicleId), with the route each one serves */
-export type Vehicle = {
-  id: string;
-  registrationNumber: string;
-  make: string | null;
-  model: string | null;
-  capacity: number;
-  driverName: string | null;
-  driverPhone: string | null;
-  driverLicenseNumber: string | null;
-  attendantName: string | null;
-  attendantPhone: string | null;
-  insuranceExpiresOn: string | null;
-  fitnessCertificateExpiresOn: string | null;
-  permitExpiresOn: string | null;
-  status: VehicleStatus;
-  notes: string | null;
-  expiringDocuments: ExpiringDocument[];
-  route: VehicleRoute | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Vehicle = Schemas["TransportVehicle"];
+
+/* A compliance document expiring within the asked window (30 days when none is asked) */
+export type ExpiringDocument = Vehicle["expiringDocuments"][number];
+
+/* The route a vehicle serves (at most one) */
+export type VehicleRoute = NonNullable<Vehicle["route"]>;
 
 export type VehicleDetail = Vehicle;
 

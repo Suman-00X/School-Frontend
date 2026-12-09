@@ -2,34 +2,16 @@ import { formatDayParts } from "@/common/utils/format";
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import type { Tone } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, ApiData, Schemas } from "@/common/api/contract";
 import { addDays } from "@/common/utils/dates";
 
 /* /academics/diary (header's year): a section's daily diary, and the portal's
    /me/students/:id/diary. Dates are "YYYY-MM-DD". */
 export type DiaryKind = "CLASSWORK" | "HOMEWORK" | "REMINDER" | "NOTE";
 
-export type DiaryPerson = { id: string; firstName: string; lastName: string; role: string };
+export type DiaryPerson = NonNullable<Schemas["DiaryEntry"]["writer"]>;
 
-export type DiaryEntry = {
-  id: string;
-  academicYearId: string;
-  sectionId: string;
-  entryDate: string;
-  kind: DiaryKind;
-  subjectId: string | null;
-  subject: { id: string; subjectName: string; subjectCode: string } | null;
-  /* A note to this student's family only */
-  studentId: string | null;
-  student: { id: string; admissionNumber: string; user: { firstName: string; lastName: string } } | null;
-  body: string;
-  writtenBy: string;
-  writer: DiaryPerson | null;
-  /* Staff API only: the author, the principal or an admin */
-  canEdit?: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+export type DiaryEntry = Schemas["DiaryEntryStaff"];
 
 /* Online homework set that day (academics/homework) */
 export type DiaryHomework = {
@@ -39,34 +21,13 @@ export type DiaryHomework = {
   subject: { id: string; subjectName: string } | null;
 };
 
-export type DiarySignature = {
-  id: string;
-  studentId: string;
-  entryDate: string;
-  signedAt: string;
-  signer: DiaryPerson | null;
-  parentNote: string | null;
-};
+export type DiarySignature = Schemas["DiarySignature"];
 
-export type SectionDiaryDay = {
-  date: string;
-  sectionId: string;
-  entries: DiaryEntry[];
-  homework: DiaryHomework[];
-  signatures: { students: number; signed: number; notes: number };
-};
+export type SectionDiaryDay = Schemas["DiaryDay"];
 
-export type SignatureRow = {
-  studentId: string;
-  rollNumber: string;
-  admissionNumber: string | null;
-  firstName: string;
-  lastName: string;
-  signature: DiarySignature | null;
-  changedSinceSigned: boolean;
-};
+export type SignatureRow = Schemas["DiarySignatureRow"];
 
-export type SectionDiarySummary = { date: string; entries: number; signed: number };
+export type SectionDiarySummary = ApiData<"/academics/diary/sections/{sectionId}/days">[number];
 
 export type EntryInput = ApiBody<"/academics/diary/entries", "post">;
 export type EntryPatch = ApiBody<"/academics/diary/entries/{entryId}", "patch"> & { id: string };

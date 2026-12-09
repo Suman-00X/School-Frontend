@@ -3,25 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useAuth } from "@/common/auth";
 import type { Option } from "@/common/ui";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fetchAll } from "../../shared/api/fetchAll";
 
 /* A subject is school-wide (shared by every year), added under School structure › Subjects;
    classes and sections are given theirs under Curriculum (class and section subjects) */
 export type SubjectType = "THEORY" | "PRACTICAL";
 
-export type Subject = {
-  id: string;
-  subjectName: string;
-  /* 2–10 letters, digits or -, starting with a letter; stored upper-case */
-  subjectCode: string;
-  subjectType: SubjectType | null;
-  /* The default when a class is given it: optional subjects go only to the sections picked */
-  isOptional: boolean;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Subject = Schemas["Subject"];
 
 export type SubjectInput = ApiBody<"/academics/subjects", "post">;
 export type SubjectChanges = ApiBody<"/academics/subjects/{subjectId}", "patch">;

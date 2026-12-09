@@ -14,128 +14,31 @@ export type FineDayBasis = "ACADEMIC_DAYS" | "CALENDAR_DAYS";
 export type StockCheckStatus = "OPEN" | "CLOSED";
 export type ScanResult = "FOUND" | "UNEXPECTED" | "UNKNOWN";
 
-type Stamped = { id: string; createdAt: string; updatedAt: string };
-
 /* GET /library/policy */
-export type LibraryPolicy = Stamped & {
-  blockOnFines: boolean;
-  fineBlockThreshold: number | null;
-  blockOnOverdue: boolean;
-  fineDayBasis: FineDayBasis;
-  capFineAtPrice: boolean;
-  lostProcessingFee: number;
-  lostMinimumCharge: number;
-  lostIncludesLateFine: boolean;
-  lostFoundRefundDays: number;
-  holdPickupDays: number;
-  maxHoldsPerBorrower: number;
-  dueSoonDays: number;
-  overdueReminderEveryDays: number;
-  notifyParents: boolean;
-  /* Fields the school still has to set, e.g. ["fineBlockThreshold"] */
-  setupNeeded: string[];
-};
+export type LibraryPolicy = Schemas["LibraryPolicy"];
 
 /* GET /library/circulation-rules */
-export type CirculationRule = Stamped & {
-  borrowerRole: string | null;
-  classId: string | null;
-  itemType: LoanableItemType | null;
-  loanDays: number;
-  maxLoans: number;
-  maxRenewals: number;
-  finePerDay: number;
-  fineGraceDays: number;
-  maxFine: number | null;
-  class: { id: string; className: string } | null;
-  /* "students of Class 6 borrowing books" */
-  appliesTo: string;
-};
+export type CirculationRule = Schemas["CirculationRule"];
 
 /* GET /library/closures */
-export type Closure = Stamped & { fromDate: string; toDate: string; reason: string; createdBy: string };
+export type Closure = Schemas["LibraryClosure"];
 
-export type CopyCounts = {
-  total: number;
-  available: number;
-  issued: number;
-  onHold: number;
-  lost: number;
-  damaged: number;
-  withdrawn: number;
-  missing: number;
-};
+export type CopyCounts = Schemas["LibraryCopyCounts"];
 
 /* GET /library/books (staff view) */
-export type Book = Stamped & {
-  title: string;
-  subtitle: string | null;
-  authors: string[];
-  isbn: string | null;
-  publisher: string | null;
-  publishedYear: number | null;
-  edition: string | null;
-  language: string | null;
-  category: string | null;
-  itemType: ItemType;
-  subjectId: string | null;
-  shelfLocation: string | null;
-  description: string | null;
-  internalNotes: string | null;
-  subject: { id: string; subjectName: string } | null;
-  copies: CopyCounts;
-  holdsWaiting: number;
-};
+export type Book = Schemas["LibraryBook"];
 
 /* POST /library/books; BookChanges is the PATCH body */
 export type BookInput = ApiBody<"/library/books", "post">;
 export type BookChanges = ApiBody<"/library/books/{bookId}", "patch">;
 
-export type Availability = { total: number; available: number; onLoan: number; onHold: number; holdsWaiting: number };
+export type Availability = Schemas["CatalogueEntry"]["availability"];
 
 /* GET /library/catalogue (browse view: no prices, sources or notes) */
-export type CatalogueEntry = {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  authors: string[];
-  isbn: string | null;
-  publisher: string | null;
-  publishedYear: number | null;
-  edition: string | null;
-  language: string | null;
-  category: string | null;
-  itemType: ItemType;
-  subject: { id: string; subjectName: string } | null;
-  shelfLocation: string | null;
-  description: string | null;
-  availability: Availability;
-  canBeBorrowed: boolean;
-  /* GET /library/catalogue/:bookId only */
-  copies?: { accessionNumber: string; status: CopyStatus; itemType: ItemType; dueDate?: string | null }[];
-};
+export type CatalogueEntry = Schemas["CatalogueEntry"] & { copies?: Schemas["CatalogueEntryDetail"]["copies"] };
 
 /* GET /library/copies, /library/books/:bookId/copies */
-export type Copy = Stamped & {
-  bookId: string;
-  accessionNumber: string;
-  barcode: string | null;
-  status: CopyStatus;
-  /* null: the book's own type */
-  itemType: ItemType | null;
-  price: number | null;
-  acquiredOn: string | null;
-  source: string | null;
-  conditionNotes: string | null;
-  book?: {
-    id: string;
-    title: string;
-    authors: string[];
-    isbn: string | null;
-    shelfLocation: string | null;
-    itemType: ItemType;
-  };
-};
+export type Copy = Schemas["LibraryCopy"] & { book?: Schemas["LibraryCopyWithBook"]["book"] };
 
 /* Loans, fines and borrower accounts: types generated from the API's OpenAPI document */
 
@@ -153,77 +56,17 @@ export type Block = Schemas["LibraryBorrowerBlock"];
 export type BorrowerAccount = Schemas["LibraryAccount"];
 
 /* GET /library/holds */
-export type Hold = Stamped & {
-  bookId: string;
-  borrowerUserId: string;
-  status: HoldStatus;
-  requestedAt: string;
-  notNeededAfter: string | null;
-  copyId: string | null;
-  readyOn: string | null;
-  pickupBy: string | null;
-  fulfilledLoanId: string | null;
-  closedAt: string | null;
-  closedReason: string | null;
-  book: { id: string; title: string; authors: string[]; itemType: ItemType };
-  copy: { id: string; accessionNumber: string } | null;
-  borrower: BorrowerRef;
-  /* Waiting holds only */
-  queuePosition: number | null;
-};
+export type Hold = Schemas["LibraryHold"];
 
-export type StockCheckSummary = {
-  expected: number;
-  found: number;
-  missing: number;
-  unexpected: number;
-  unknown: number;
-};
+export type StockCheckSummary = Schemas["StockCheckSummary"];
 
 /* GET /library/stock-checks */
-export type StockCheck = Stamped & {
-  title: string;
-  notes: string | null;
-  status: StockCheckStatus;
-  startedOn: string;
-  closedOn: string | null;
-  expectedCount: number | null;
-  foundCount: number | null;
-  missingCount: number | null;
-  unexpectedCount: number | null;
-  /* GET /library/stock-checks/:id only */
-  summary?: StockCheckSummary;
-};
+export type StockCheck = Schemas["StockCheck"] & { summary?: Schemas["StockCheckSummary"] };
 
-export type ScanOutcome = {
-  code: string;
-  result: ScanResult;
-  repeated: boolean;
-  accessionNumber: string | null;
-  title: string | null;
-  copyStatus: CopyStatus | null;
-};
+export type ScanOutcome = Schemas["StockCheckScanResult"]["results"][number];
 
 /* GET …/missing */
-export type MissingCopy = {
-  id: string;
-  bookId: string;
-  accessionNumber: string;
-  barcode: string | null;
-  status: CopyStatus;
-  /* Open checks: from the book; closed checks list copies (with book) */
-  title?: string;
-  shelfLocation?: string | null;
-  book?: { title: string; shelfLocation?: string | null };
-};
+export type MissingCopy = Schemas["StockCheckMissingCopy"];
 
 /* GET …/unexpected */
-export type UnexpectedScan = {
-  id: string;
-  code: string;
-  result: ScanResult;
-  copyStatus: CopyStatus | null;
-  scannedAt?: string;
-  createdAt?: string;
-  copy: { id: string; accessionNumber: string; status: CopyStatus; book: { id: string; title: string } | null } | null;
-};
+export type UnexpectedScan = Schemas["StockCheckScan"];

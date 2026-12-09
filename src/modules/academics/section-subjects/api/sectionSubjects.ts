@@ -1,19 +1,9 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* A subject taught in one section in one year (the header's year) */
-export type SectionSubject = {
-  id: string;
-  academicYearId: string;
-  sectionId: string;
-  subjectId: string;
-  /* Generated: "MAT-6A" */
-  displayCode: string;
-  weeklyNoOfClasses: number | null;
-  description: string | null;
-  subject: { id: string; subjectName: string; subjectCode: string };
-};
+export type SectionSubject = Schemas["SectionSubjectRow"];
 
 export type SectionSubjectInput = ApiBody<"/academics/section-subjects", "post">;
 export const SECTION_SUBJECTS_PATH = "/academics/section-subjects";

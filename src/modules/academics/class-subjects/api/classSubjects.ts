@@ -1,24 +1,10 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
-import type { SubjectType } from "../../subjects/api/subjects";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* A subject a class is taught in one year (the header's year). A required one goes to every
    section of the class (a section may drop it); an optional one to the sections given it. */
-export type ClassSubject = {
-  id: string;
-  academicYearId: string;
-  classId: string;
-  subjectId: string;
-  isOptional: boolean;
-  /* MA221: subject code, the class's stage and position (Policy › Subject codes), 1 required / 0 optional */
-  code: string;
-  weeklyNoOfClasses: number | null;
-  description: string | null;
-  subject: { id: string; subjectName: string; subjectCode: string; subjectType: SubjectType | null };
-  /* The class's sections in the year; sectionSubjectId is null where the section is not taught it */
-  sections: { id: string; sectionName: string; sectionSubjectId: string | null }[];
-};
+export type ClassSubject = Schemas["ClassSubject"];
 
 /* weeklyNoOfClasses: 1–50 */
 type Settings = ApiBody<"/academics/class-subjects/{classSubjectId}", "patch">;

@@ -1,62 +1,18 @@
 import { api } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { formatDate, fullName, plural } from "@/common/utils/format";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* GET /academics/student-leaves (header's year) and the portal's /me/students/:id/leave-requests:
    leave a parent asked for their child, decided by the class teacher */
 export type StudentLeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export type StudentLeaveSession = "FULL_DAY" | "FORENOON" | "AFTERNOON";
 
-type Person = { id: string; firstName: string; lastName: string; role: string };
-
-export type StudentLeave = {
-  id: string;
-  academicYearId: string;
-  studentId: string;
-  sectionId: string;
-  fromDate: string;
-  toDate: string;
-  session: StudentLeaveSession;
-  /* School days in the range, fixed when applying (0.5 for a half day) */
-  days: number;
-  reasonCategory: string;
-  reason: string;
-  status: StudentLeaveStatus;
-  requestedBy: string;
-  requester: Person | null;
-  decidedAt: string | null;
-  decider: Person | null;
-  decisionNote: string | null;
-  cancelledAt: string | null;
-  canceller: Person | null;
-  cancelReason: string | null;
-  student: {
-    id: string;
-    admissionNumber: string;
-    studentCode: string;
-    user: { firstName: string; lastName: string };
-  } | null;
-  section: { id: string; sectionName: string; class: { id: string; className: string } | null } | null;
-  createdAt: string;
-  /* Staff API: pending, and the caller is the class teacher or deputy, the principal or an admin */
-  canDecide?: boolean;
-  /* Portal: pending, or approved and not started */
-  canCancel?: boolean;
-  /* After approving: absences changed to excused */
-  excusedMarks?: number;
-};
+/* canDecide: the staff API; canCancel: the portal's */
+export type StudentLeave = Omit<Schemas["StudentLeave"], "canDecide"> & { canDecide?: boolean; canCancel?: boolean };
 
 /* GET …/on-leave: a section's students with a pending or approved leave on a date */
-export type OnLeave = {
-  requestId: string;
-  studentId: string;
-  status: "PENDING" | "APPROVED";
-  session: StudentLeaveSession;
-  reasonCategory: string;
-  fromDate: string;
-  toDate: string;
-};
+export type OnLeave = Schemas["StudentOnLeave"];
 
 export const STUDENT_LEAVES_PATH = "/academics/student-leaves";
 export const ON_LEAVE_PATH = `${STUDENT_LEAVES_PATH}/on-leave`;

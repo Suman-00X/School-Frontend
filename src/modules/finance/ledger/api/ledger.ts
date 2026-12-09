@@ -1,10 +1,9 @@
 import { useMemo } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { api, fetchAll, type ListMeta, type Query } from "@/common/api";
+import { api, fetchAll, type Query, segment } from "@/common/api";
 import { useApiGet, useApiList, useApiMutation } from "@/common/hooks";
 import type { Option } from "@/common/ui";
-import type { ApiBody, ApiQuery } from "@/common/api/contract";
-import type { ActorBrief, StudentBrief } from "../../shared/api/records";
+import type { ApiBody, ApiQuery, Schemas } from "@/common/api/contract";
 
 export const LEDGER_PATH = "/finance/ledger";
 
@@ -30,21 +29,9 @@ export const ACCOUNT_TYPE_HINTS: Record<AccountType, string> = {
 /* Kept by their sub-ledgers (invoices, student credit): no manual journal lines */
 export const CONTROL_KEYS = ["RECEIVABLES", "STUDENT_CREDIT"];
 
-export type LedgerAccount = {
-  id: string;
-  code: string;
-  name: string;
-  accountType: AccountType;
-  isContra: boolean;
-  systemKey: string | null;
-  feeHeadId: string | null;
-  description: string | null;
-  feeHead: { id: string; name: string; code: string } | null;
-  isSystem: boolean;
-  normalBalance: "DEBIT" | "CREDIT";
-  /* It has journal lines: it can't be removed (name and description stay editable) */
-  inUse: boolean;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types). inUse: it has journal
+   lines, so it can't be removed (name and description stay editable) */
+export type LedgerAccount = Schemas["LedgerAccount"];
 
 export const accountLabel = (a: Pick<LedgerAccount, "code" | "name">) => `${a.code} ${a.name}`;
 
@@ -92,38 +79,10 @@ export const useLedgerMutation = <V, D>(fn: (v: V) => Promise<{ data: D; message
 
 /* ---- account ledger ---- */
 
-export type LedgerLine = {
-  entryId: string;
-  entryNumber: string;
-  entryDate: string;
-  narration: string;
-  sourceType: string;
-  sourceId: string;
-  lineId: string;
-  debit: number;
-  credit: number;
-  studentId: string | null;
-  memo: string | null;
-  /* Running balance, in the account's normal direction */
-  balance: number;
-};
+/* balance: the running balance, in the account's normal direction */
+export type LedgerLine = Schemas["AccountLedgerLine"];
 
-export type LedgerMeta = ListMeta & {
-  account: {
-    accountId: string;
-    code: string;
-    name: string;
-    accountType: AccountType;
-    isContra: boolean;
-    normalBalance: "DEBIT" | "CREDIT";
-  };
-  from: string | null;
-  to: string;
-  openingBalance: number;
-  debits: number;
-  credits: number;
-  closingBalance: number;
-};
+export type LedgerMeta = Schemas["AccountLedgerMeta"];
 
 export type AccountLedgerFilters = ApiQuery<"/finance/ledger/accounts/{accountId}/ledger">;
 
@@ -154,35 +113,9 @@ export const SOURCE_LABELS: Record<string, string> = {
 
 export const sourceLabel = (t: string) => SOURCE_LABELS[t] ?? t.charAt(0) + t.slice(1).toLowerCase().replace(/_/g, " ");
 
-export type JournalLine = {
-  id: string;
-  accountId: string;
-  debit: number;
-  credit: number;
-  studentId: string | null;
-  memo: string | null;
-  account: { id: string; code: string; name: string; accountType: AccountType };
-  student: StudentBrief | null;
-};
-
-export type JournalEntry = {
-  id: string;
-  sequence: number;
-  entryNumber: string;
-  entryDate: string;
-  narration: string;
-  sourceType: string;
-  sourceId: string;
-  event: string;
-  total: number;
-  reversalOfId: string | null;
-  /* The entry that reversed this one */
-  reversedBy: { id: string; entryNumber: string } | null;
-  postedBy: string | null;
-  lines: JournalLine[];
-  poster: ActorBrief | null;
-  createdAt: string;
-};
+/* reversedBy: the entry that reversed this one */
+export type JournalEntry = Schemas["JournalEntry"];
+export type JournalLine = JournalEntry["lines"][number];
 
 export type JournalFilters = ApiQuery<"/finance/ledger/journal-entries">;
 
@@ -202,20 +135,7 @@ export const reverseEntry = ({ entryId, reason, date }: ReversalInput & { entryI
 
 /* ---- reports ---- */
 
-export type TrialBalance = {
-  asOf: string;
-  accounts: {
-    accountId: string;
-    code: string;
-    name: string;
-    accountType: AccountType;
-    isContra: boolean;
-    debit: number;
-    credit: number;
-  }[];
-  totals: { debit: number; credit: number };
-  balanced: boolean;
-};
+export type TrialBalance = Schemas["TrialBalance"];
 
 export const useTrialBalance = (asOf: string) =>
   useQuery({
@@ -225,27 +145,8 @@ export const useTrialBalance = (asOf: string) =>
       (await api.get<TrialBalance>(`${LEDGER_PATH}/trial-balance`, { asOf: asOf || undefined }, { signal })).data
   });
 
-type SummaryAccount = {
-  accountId: string;
-  code: string;
-  name: string;
-  accountType: AccountType;
-  isContra: boolean;
-  amount: number;
-};
-
-export type IncomeSummary = {
-  from: string;
-  to: string;
-  feeIncome: { byFeeHead: SummaryAccount[]; total: number };
-  lateFees: number;
-  /* Negative: contra-income */
-  concessions: number;
-  otherIncome: { accounts: SummaryAccount[]; total: number };
-  netIncome: number;
-  expenses: { accounts: SummaryAccount[]; total: number };
-  surplus: number;
-};
+/* concessions: negative, contra-income */
+export type IncomeSummary = Schemas["IncomeSummary"];
 
 export const useIncomeSummary = (from: string, to: string) =>
   useQuery({

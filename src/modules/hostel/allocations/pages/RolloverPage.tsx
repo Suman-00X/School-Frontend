@@ -27,7 +27,8 @@ const STEPS = ["Target year", "Preview", "Done"];
 type Skipped = RolloverEntry & { reason: string };
 type ResourceRow = {
   assignmentId: string;
-  resource: { name: string } | null;
+  /* Left out when the resource no longer exists */
+  resource?: { name: string } | null;
   student: RolloverEntry["student"];
   reason?: string;
 };

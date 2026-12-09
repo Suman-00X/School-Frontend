@@ -1,20 +1,12 @@
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const FEE_SLABS_PATH = "/transport/fee-slabs";
 
 /* A fee band ("Up to 5 km", "Zone B"): stops on it charge its monthly fee instead of their own,
    so one change re-prices every stop in the band (AUD-032). stops: how many stops it prices. */
-export type FeeSlab = {
-  id: string;
-  name: string;
-  monthlyFee: number;
-  description: string | null;
-  stops: number;
-  createdAt: string;
-  updatedAt: string;
-};
+export type FeeSlab = Schemas["TransportFeeSlab"] & { stops: number };
 
 export type FeeSlabInput = ApiBody<"/transport/fee-slabs", "post">;
 export type FeeSlabChanges = ApiBody<"/transport/fee-slabs/{feeSlabId}", "patch">;

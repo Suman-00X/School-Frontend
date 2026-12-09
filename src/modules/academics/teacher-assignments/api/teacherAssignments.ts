@@ -1,19 +1,9 @@
-import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
+import { api, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 import { fullName } from "@/common/utils/format";
 
 /* Who teaches a subject in a section, in one year (the header's year). No edit: remove and add again. */
-export type TeacherAssignment = {
-  id: string;
-  academicYearId: string;
-  teacherId: string;
-  sectionId: string;
-  subjectId: string;
-  description: string | null;
-  teacher: { id: string; employeeCode: string; user: { firstName: string; lastName: string } };
-  section: { id: string; sectionName: string };
-  subject: { id: string; subjectName: string; subjectCode: string };
-};
+export type TeacherAssignment = Schemas["TeacherAssignmentRow"];
 
 export type TeacherAssignmentInput = ApiBody<"/academics/teacher-assignments", "post">;
 

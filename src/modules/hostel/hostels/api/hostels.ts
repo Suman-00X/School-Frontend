@@ -1,67 +1,28 @@
 import { api } from "@/common/api";
 import { useApiGet, useApiList } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
-import type { ResidentGender, RoomStatus } from "../../shared/utils/format";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const HOSTELS_PATH = "/hostel/hostels";
 
-export type Warden = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string | null;
-  role: string;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types) */
 
 /* GET /hostel/hostels rows (and …/:hostelId) */
-export type Hostel = {
-  id: string;
-  name: string;
-  code: string;
-  residentGender: ResidentGender;
-  wardenUserId: string | null;
-  address: string | null;
-  contactPhone: string | null;
-  description: string | null;
-  warden: Warden | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Hostel = Schemas["Hostel"];
+export type Warden = NonNullable<Hostel["warden"]>;
 
 /* contactPhone: null clears it */
 export type HostelInput = ApiBody<"/hostel/hostels", "post">;
 export type HostelChanges = ApiBody<"/hostel/hostels/{hostelId}", "patch">;
-export type Occupant = {
-  bedNumber: number;
-  allocationId: string;
-  toDate: string | null;
-  student: { id: string; studentCode: string; name: string };
-};
-
-/* GET /hostel/hostels/:hostelId/occupancy?on= : beds taken and free on one day */
-export type Occupancy = {
-  hostel: { id: string; name: string; code: string; residentGender: ResidentGender };
-  on: string;
-  totals: { rooms: number; capacity: number; occupied: number; free: number; allocatable: number };
-  rooms: {
-    id: string;
-    roomNumber: string;
-    floor: number | null;
-    roomType: string | null;
-    status: RoomStatus;
-    capacity: number;
-    occupied: number;
-    free: number;
-    freeBeds: number[];
-    occupants: Occupant[];
-  }[];
-};
+/* GET /hostel/hostels/:hostelId/occupancy?on= : beds taken and free on one day. allocatable:
+   free from the day on, open-ended (0 in a room that takes no residents); bookedLater: free
+   beds already booked from a later day */
+export type Occupancy = Schemas["HostelOccupancy"];
+export type Occupant = Occupancy["rooms"][number]["occupants"][number];
 
 export const createHostel = (body: HostelInput) => api.post<Hostel>(HOSTELS_PATH, body);
 export const updateHostel = ({ id, ...body }: HostelChanges & { id: string }) =>
-  api.patch<Hostel>(`${HOSTELS_PATH}/${id}`, body);
-export const removeHostel = (id: string) => api.delete<unknown>(`${HOSTELS_PATH}/${id}`);
+  api.patch<Hostel>(`${HOSTELS_PATH}/${segment(id)}`, body);
+export const removeHostel = (id: string) => api.delete<null>(`${HOSTELS_PATH}/${segment(id)}`);
 
 export const occupancyPath = (hostelId: string) => `${HOSTELS_PATH}/${hostelId}/occupancy`;
 

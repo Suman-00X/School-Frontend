@@ -1,21 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { api, type AcademicYear } from "@/common/api";
+import { api, segment } from "@/common/api";
 import { academicYearsQueryKey } from "@/common/academic-year/useAcademicYear";
 import { useApiMutation } from "@/common/hooks";
-import type { ApiBody } from "@/common/api/contract";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 /* GET /academics/academic-years rows */
-export type AcademicYearRecord = AcademicYear & {
-  /* 0 = Sunday … 6 = Saturday */
-  weeklyOffDays: number[];
-  /* Saturdays of the month that are off: 1 = first … 5 = fifth ([2] = second Saturday) */
-  offSaturdays: number[];
-  description: string | null;
-  /* When it stopped being current; its teachers keep it for a month after */
-  currentUntil: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type AcademicYearRecord = Schemas["AcademicYear"];
 
 /* No name: the server derives it from the dates ("2026-27") and re-derives it when they change.
    description: "" clears it (the API refuses null) */

@@ -1,24 +1,11 @@
-import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { RoomStatus } from "../../shared/utils/format";
+import { api, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const ROOMS_PATH = "/hostel/rooms";
 
-/* GET /hostel/rooms rows: today's occupied count and free bed numbers */
-export type Room = {
-  id: string;
-  hostelId: string;
-  roomNumber: string;
-  floor: number | null;
-  capacity: number;
-  roomType: string | null;
-  monthlyFee: number | null;
-  status: RoomStatus;
-  description: string | null;
-  hostel: { id: string; name: string; code: string; residentGender: string };
-  occupied: number;
-  freeBeds: number[];
-};
+/* GET /hostel/rooms rows: today's occupied count and free bed numbers (types generated from
+   the API's OpenAPI document, npm run api:types) */
+export type Room = Schemas["HostelRoom"];
 
 /* floor: null clears it */
 export type RoomInput = ApiBody<"/hostel/rooms", "post">;

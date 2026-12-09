@@ -1,94 +1,21 @@
-import { api } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
+import { api, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
-export type StaffAttendanceStatus = "PRESENT" | "ABSENT" | "HALF_DAY" | "LEAVE" | "ON_DUTY";
+/* Types generated from the API's OpenAPI document (npm run api:types) */
+export type MyAttendance = Schemas["MyStaffAttendance"];
+export type StaffAttendanceStatus = MyAttendance["days"][number]["status"];
 
-export type MyAttendance = {
-  userId: string;
-  from: string;
-  to: string;
-  counts: Record<StaffAttendanceStatus, number>;
-  marked: number;
-  daysPresent: number;
-  days: {
-    date: string;
-    status: StaffAttendanceStatus;
-    checkIn: string | null;
-    checkOut: string | null;
-    remarks: string | null;
-    leaveRequestId: string | null;
-  }[];
-};
+export type MyLeaveBalances = Schemas["LeaveBalances"];
+export type LeaveBalance = MyLeaveBalances["balances"][number];
 
-export type LeaveBalance = {
-  leaveTypeId: string;
-  code: string;
-  name: string;
-  isPaid: boolean;
-  quota: number;
-  used: number;
-  pending: number;
-  remaining: number;
-};
-export type MyLeaveBalances = { userId: string; year: number; balances: LeaveBalance[] };
+export type LeaveRequest = Schemas["LeaveRequest"];
+export type LeaveStatus = LeaveRequest["status"];
 
-export type LeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
-export type LeaveRequest = {
-  id: string;
-  leaveTypeId: string;
-  fromDate: string;
-  toDate: string;
-  halfDay: boolean;
-  days: number;
-  reason: string;
-  status: LeaveStatus;
-  decidedAt: string | null;
-  decisionNote: string | null;
-  cancelledAt: string | null;
-  cancelReason: string | null;
-  createdAt: string;
-  leaveType: { id: string; name: string; code: string; isPaid: boolean } | null;
-};
+export type LeaveType = Schemas["LeaveType"];
 
-export type LeaveType = {
-  id: string;
-  name: string;
-  code: string;
-  annualQuotaDays: number;
-  isPaid: boolean;
-  requiresApproval: boolean;
-  description: string | null;
-};
-
-export type PayLine = {
-  code: string;
-  name: string;
-  kind: "EARNING" | "DEDUCTION";
-  calculation: string;
-  value: number;
-  amount: number;
-};
-export type Payslip = {
-  id: string;
-  month: string;
-  payslipNumber: string;
-  employeeName: string;
-  employeeCode: string | null;
-  designation: string | null;
-  daysInMonth: number;
-  paidDays: number;
-  lopDays: number;
-  earnings: PayLine[];
-  deductions: PayLine[];
-  totalEarnings: number;
-  lopAmount: number;
-  grossPay: number;
-  totalDeductions: number;
-  netPay: number;
-  bankAccountMasked: string | null;
-  bankIfsc?: string | null;
-  panMasked: string | null;
-};
+export type PayLine = Schemas["PayLine"];
+/* The employee's own payslips, with their run */
+export type Payslip = Schemas["PayslipWithRun"];
 
 export const MY_ATTENDANCE_PATH = "/hr/me/attendance";
 export const MY_BALANCES_PATH = "/hr/me/leave-balances";

@@ -1,29 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, fetchAll } from "@/common/api";
-import type { ApiBody } from "@/common/api/contract";
-import type { Unit } from "../../shared/utils/format";
+import { api, fetchAll, segment } from "@/common/api";
+import type { ApiBody, Schemas } from "@/common/api/contract";
 
 export const ITEMS_PATH = "/inventory/items";
 
-export type Item = {
-  id: string;
-  sku: string;
-  name: string;
-  categoryId: string;
-  category: { id: string; name: string } | null;
-  unit: Unit;
-  stockOnHand: number;
-  reorderLevel: number;
-  averageUnitCost: number;
-  /* stock × average cost */
-  stockValue: number;
-  isLowStock: boolean;
-  location: string | null;
-  description: string | null;
-  discontinued: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+/* Types generated from the API's OpenAPI document (npm run api:types). stockValue is stock ×
+   average cost; GET /inventory/items/:itemId adds hasMovements (stock has moved, so the unit
+   can't change) */
+export type Item = Schemas["InventoryItem"] & { hasMovements?: boolean };
 
 /* Stock on hand and average cost are kept by movements: the API refuses them here */
 type ReadOnly = "stockOnHand" | "averageUnitCost";
