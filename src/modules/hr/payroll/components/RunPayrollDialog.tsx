@@ -20,9 +20,13 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
     queryFn: () => fetchAll<PayrollRun>(RUNS_PATH, {}, { maxRows: 500 })
   });
   const byMonth = new Map((runs.data ?? []).map(r => [r.month, r]));
-  const firstFree = monthRange(addMonths(thisMonth, -18), thisMonth)
-    .reverse()
-    .find(m => !byMonth.has(m) && m >= (runs.data?.[0]?.month ?? ""));
+  /* Newest first. The default: the month after the latest run (payroll goes month by month, so
+     a skipped month comes up next), else the newest month with no run. B12: the first run used
+     to default to the oldest month offered, 18 months back. */
+  const months = monthRange(addMonths(thisMonth, -18), thisMonth);
+  const free = months.filter(m => !byMonth.has(m));
+  const latest = runs.data?.[0]?.month;
+  const firstFree = (latest ? free.filter(m => m > latest).at(-1) : undefined) ?? free[0];
 
   const [month, setMonth] = useState("");
   const [notes, setNotes] = useState("");
@@ -30,9 +34,8 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
   const [formError, setFormError] = useState<string | null>(null);
   const run = useApiMutation(runPayroll, { invalidate: [RUNS_PATH] });
 
-  /* On opening the fields start afresh, and each time the runs load the month defaults to the
-     oldest month after the latest run, else this month (while rendering, so the first frame
-     already shows them) */
+  /* On opening the fields start afresh, and each time the runs load the month takes its default
+     (while rendering, so the first frame already shows them) */
   const [shown, setShown] = useState<{ open: boolean; runs: PayrollRun[] | undefined } | null>(null);
   if (!shown || shown.open !== open || shown.runs !== runs.data) {
     setShown({ open, runs: runs.data });
@@ -44,7 +47,7 @@ export function RunPayrollDialog({ open, onClose }: { open: boolean; onClose: ()
     if (open && runs.data) setMonth(firstFree ?? thisMonth);
   }
 
-  const options = monthRange(addMonths(thisMonth, -18), thisMonth).map(m => {
+  const options = months.map(m => {
     const existing = byMonth.get(m);
     return {
       value: m,
