@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { endSession, errorMessage, isApiError, sessionStore } from "@/common/api";
 import { useForm } from "@/common/hooks";
@@ -9,12 +9,27 @@ import { AuthStatus } from "../../shared/components/AuthStatus";
 import { formatWait, retryAfterSeconds, useCooldown } from "../../shared/hooks/useCooldown";
 import { resetPassword } from "../api/passwords";
 
-/* mode "reset": /reset-password (SH-02 step 2); mode "invite": /set-password (SH-03) */
+/* The link's token: in the fragment (#token=, never sent to a server), or in the query for links
+   sent before (AUD-125) */
+const tokenOf = (hash: string, search: URLSearchParams) =>
+  new URLSearchParams(hash.replace(/^#/, "")).get("token") ?? search.get("token") ?? "";
+
+/* mode "reset": /reset-password (SH-02 step 2); mode "invite": /set-password (SH-03).
+   The token is read once and kept in memory; the address bar (and so the tab's history) keeps
+   only ?school=, so the link cannot be recovered from this device afterwards. */
 export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "invite" }) {
   const [search] = useSearchParams();
-  const token = search.get("token") ?? "";
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [token] = useState(() => tokenOf(location.hash, search));
   const school = search.get("school")?.trim() ?? "";
   const withSchool = (path: string) => (school ? `${path}?school=${encodeURIComponent(school)}` : path);
+  const hasTokenInUrl = Boolean(location.hash) || search.has("token");
+  useEffect(() => {
+    if (!hasTokenInUrl) return;
+    const rest = school ? `?school=${encodeURIComponent(school)}` : "";
+    navigate({ pathname: location.pathname, search: rest, hash: "" }, { replace: true });
+  }, [hasTokenInUrl, location.pathname, navigate, school]);
 
   const form = useForm({ password: "", confirm: "" });
   const [busy, setBusy] = useState(false);
