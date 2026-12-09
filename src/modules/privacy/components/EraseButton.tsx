@@ -3,7 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { Eraser } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { useApiMutation } from "@/common/hooks";
-import { Alert, Button, Checkbox, Dialog, Field, Select, SkeletonBlock, TextInput, useToast } from "@/common/ui";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Dialog,
+  Field,
+  MenuItem,
+  Select,
+  SkeletonBlock,
+  TextInput,
+  useToast
+} from "@/common/ui";
 import {
   ERASURE_REASONS,
   eraseSubject,
@@ -14,26 +25,38 @@ import {
 
 /* AUD-016: erase a person's data (ADMIN). Not the same as disabling sign-in (the account) or
    leaving the school (the enrolment): what goes, what the law makes the school keep, and what
-   stops it now come from the server's preview; the administrator types ERASE. */
+   stops it now come from the server's preview; the administrator types ERASE. menuItem: the
+   last item of a <Menu keepMounted>, set apart by a line. */
 export function EraseButton({
   subjectType,
   subjectId,
   name,
-  backTo
+  backTo,
+  menuItem
 }: {
   subjectType: ErasureSubjectType;
   subjectId: string;
   name: string;
   backTo: string;
+  menuItem?: boolean;
 }) {
   const { can } = useAuth();
   const [open, setOpen] = useState(false);
   if (!can("privacy.erasures.erase") || !subjectId) return null;
   return (
     <>
-      <Button variant="danger" icon={<Eraser />} onClick={() => setOpen(true)}>
-        Erase data
-      </Button>
+      {menuItem ? (
+        <>
+          <div className="menu-sep" role="separator" />
+          <MenuItem danger icon={<Eraser />} onClick={() => setOpen(true)}>
+            Erase data
+          </MenuItem>
+        </>
+      ) : (
+        <Button variant="danger" icon={<Eraser />} onClick={() => setOpen(true)}>
+          Erase data
+        </Button>
+      )}
       {open && (
         <EraseDialog
           subjectType={subjectType}

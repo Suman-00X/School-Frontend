@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { useAuth } from "@/common/auth";
-import { Button, DataTable, Dialog, useToast, type ButtonProps } from "@/common/ui";
+import { Button, DataTable, Dialog, MenuItem, useToast, type ButtonProps } from "@/common/ui";
 import { sendInvitations, type InvitationResult } from "../api/invitations";
 
-/* "Send invitation(s)" for one or many accounts (by user id). Shows the skipped ones with reasons.
-   Hidden without auth.credentials.invite. `names` labels user ids in the skipped table. */
+/* "Send invitations" for one or many accounts (by user id). Shows the skipped ones with reasons.
+   Hidden without auth.credentials.invite. `names` labels user ids in the skipped table.
+   menuItem: an item of a <Menu keepMounted> instead of a button. */
 export function InviteButton({
   userIds,
   names = {},
   label,
   onDone,
+  menuItem,
   ...buttonProps
 }: {
   userIds: string[];
   names?: Record<string, string>;
   label?: string;
   onDone?: (result: InvitationResult) => void;
+  menuItem?: boolean;
 } & Omit<ButtonProps, "onClick">) {
   const { can } = useAuth();
   const toast = useToast();
@@ -50,11 +53,18 @@ export function InviteButton({
     }
   };
 
+  const text = label ?? (userIds.length > 1 ? `Send ${userIds.length} invitations` : "Send invitation");
   return (
     <>
-      <Button icon={<Mail />} loading={busy} disabled={!userIds.length} onClick={() => void run()} {...buttonProps}>
-        {label ?? (userIds.length > 1 ? `Send ${userIds.length} invitations` : "Send invitation")}
-      </Button>
+      {menuItem ? (
+        <MenuItem icon={<Mail />} disabled={busy || !userIds.length} onClick={() => void run()}>
+          {text}
+        </MenuItem>
+      ) : (
+        <Button icon={<Mail />} loading={busy} disabled={!userIds.length} onClick={() => void run()} {...buttonProps}>
+          {text}
+        </Button>
+      )}
       <Dialog
         open={!!skipped}
         onClose={() => setSkipped(null)}

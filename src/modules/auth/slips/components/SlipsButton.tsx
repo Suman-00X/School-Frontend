@@ -9,6 +9,7 @@ import {
   Checkbox,
   DataTable,
   Dialog,
+  MenuItem,
   roleLabel,
   useConfirm,
   useToast,
@@ -18,18 +19,21 @@ import { formatDate } from "@/common/utils/format";
 import { hasPasswordSkip, issueSlips, SLIP_BATCH_MAX, type Slip, type SlipBatch } from "../api/slips";
 import "./slips.css";
 
-/* "Print first sign-in slip(s)" for students and parents (AUD-013), one account or the rows
+/* "Print first sign-in slips" for students and parents (AUD-013), one account or the rows
    selected in a list. Hidden without auth.slips.issue. The codes come back once: the sheet says
-   so, prints through the browser, and asks before it is closed. */
+   so, prints through the browser, and asks before it is closed. menuItem: an item of a
+   <Menu keepMounted> instead of a button. */
 export function SlipsButton({
   userIds,
   label,
   onDone,
+  menuItem,
   ...buttonProps
 }: {
   userIds: string[];
   label?: string;
   onDone?: () => void;
+  menuItem?: boolean;
 } & Omit<ButtonProps, "onClick">) {
   const { can } = useAuth();
   const toast = useToast();
@@ -50,23 +54,30 @@ export function SlipsButton({
   };
 
   const many = userIds.length > 1;
+  const text =
+    label ?? (many ? `Print ${Math.min(userIds.length, SLIP_BATCH_MAX)} sign-in slips` : "Print first sign-in slip");
   return (
     <>
-      <Button
-        icon={<Ticket />}
-        loading={issue.isPending && !batch}
-        disabled={!userIds.length}
-        title={
-          userIds.length > SLIP_BATCH_MAX
-            ? `At most ${SLIP_BATCH_MAX} at a time: the first ${SLIP_BATCH_MAX} are issued`
-            : undefined
-        }
-        onClick={() => void run()}
-        {...buttonProps}
-      >
-        {label ??
-          (many ? `Print ${Math.min(userIds.length, SLIP_BATCH_MAX)} sign-in slips` : "Print first sign-in slip")}
-      </Button>
+      {menuItem ? (
+        <MenuItem icon={<Ticket />} disabled={issue.isPending || !userIds.length} onClick={() => void run()}>
+          {text}
+        </MenuItem>
+      ) : (
+        <Button
+          icon={<Ticket />}
+          loading={issue.isPending && !batch}
+          disabled={!userIds.length}
+          title={
+            userIds.length > SLIP_BATCH_MAX
+              ? `At most ${SLIP_BATCH_MAX} at a time: the first ${SLIP_BATCH_MAX} are issued`
+              : undefined
+          }
+          onClick={() => void run()}
+          {...buttonProps}
+        >
+          {text}
+        </Button>
+      )}
       {batch && (
         <SlipSheet
           batch={batch}

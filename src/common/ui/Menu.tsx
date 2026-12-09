@@ -14,16 +14,19 @@ import { focusFirstMenuItem, menuKeyDown } from "./focus";
    Keyboard (WAI-ARIA menu button): Enter, Space or ArrowDown on the trigger opens it with focus on
    the first item; arrows, Home and End move; Escape closes it and returns to the trigger; Tab
    closes it and goes on from the trigger. Choosing an item that closes the menu returns focus to
-   the trigger too. */
+   the trigger too. keepMounted: the items stay mounted (hidden) while it is closed, for items
+   that open their own dialog (an "Erase data" item with its confirm). */
 export function Menu({
   trigger,
   children,
-  align = "right"
+  align = "right",
+  keepMounted = false
 }: {
   trigger: (toggle: () => void, open: boolean) => ReactNode;
   children: (close: () => void) => ReactNode;
   /* right: below, right edges aligned; left: below, left edges aligned; side: to the left of the trigger */
   align?: "left" | "right" | "side";
+  keepMounted?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<CSSProperties>();
@@ -98,12 +101,13 @@ export function Menu({
   return (
     <div className="menu-wrap" ref={ref} onKeyDown={onTriggerKey}>
       {trigger(() => setOpen(o => !o), open)}
-      {open &&
+      {(open || keepMounted) &&
         createPortal(
           <div
             ref={menuRef}
             className={`menu${align === "left" ? " menu-left" : align === "side" ? " menu-side" : ""}`}
             role="menu"
+            hidden={!open}
             style={place ?? { visibility: "hidden" }}
             onKeyDown={e => {
               /* Inside the portal, but React still bubbles it to the wrapper: stop it there */

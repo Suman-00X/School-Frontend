@@ -1,9 +1,19 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Mail, Pencil, Phone, UserCog } from "lucide-react";
+import { Mail, MoreHorizontal, Pencil, Phone, UserCog } from "lucide-react";
 import { useAuth } from "@/common/auth";
 import { DrillHeader } from "@/common/layout/ShellHeader";
-import { Badge, Button, ButtonLink, ErrorState, Page, SkeletonBlock, useTabParam, type TabItem } from "@/common/ui";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  ErrorState,
+  Menu,
+  Page,
+  SkeletonBlock,
+  useTabParam,
+  type TabItem
+} from "@/common/ui";
 import { fullName } from "@/common/utils/format";
 import { InviteButton, SlipsButton } from "@/modules/auth";
 import { StudentBehaviourTab } from "@/modules/academics";
@@ -92,6 +102,12 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
   const photo = files.data?.find(f => f.category === "PHOTO");
   const photoLink = useFileLink(photo?.id);
   const name = s ? fullName(s.user) : "";
+  /* The menu's items, each shown with its own permission */
+  const more =
+    can("finance.invoices.read") ||
+    can("auth.credentials.invite") ||
+    can("auth.slips.issue") ||
+    can("privacy.erasures.erase");
 
   return (
     <>
@@ -134,12 +150,40 @@ function ProfileHeader({ student: s }: { student: Student | undefined }) {
                 Edit account
               </ButtonLink>
             )}
-            {/* FI-11: the student's invoices, payments and balance (shown with finance.invoices.read) */}
-            <StudentAccountLink studentId={studentId} />
-            <InviteButton userIds={s ? [s.userId] : []} names={s ? { [s.userId]: name } : {}} />
-            <SlipsButton userIds={s ? [s.userId] : []} label="Print slip" />
-            {/* AUD-016: not "deactivate" (sign-in) or "left" (enrolment): erases the data */}
-            <EraseButton subjectType="STUDENT" subjectId={s?.id ?? ""} name={name} backTo="/users/students" />
+            {/* U3: the less common actions in one menu; erasing the data last, set apart. Kept
+                mounted, so an item's dialog (the slip sheet, the erase confirm) outlives the menu. */}
+            {more && (
+              <Menu
+                keepMounted
+                trigger={(toggle, open) => (
+                  <Button
+                    icon={<MoreHorizontal />}
+                    onClick={toggle}
+                    aria-label="More actions"
+                    aria-haspopup="menu"
+                    aria-expanded={open}
+                    title="More actions"
+                  />
+                )}
+              >
+                {close => (
+                  <div role="none" onClick={close}>
+                    {/* FI-11: the student's invoices, payments and balance (shown with finance.invoices.read) */}
+                    <StudentAccountLink menuItem studentId={studentId} />
+                    <InviteButton menuItem userIds={s ? [s.userId] : []} names={s ? { [s.userId]: name } : {}} />
+                    <SlipsButton menuItem userIds={s ? [s.userId] : []} label="Print slip" />
+                    {/* AUD-016: not "deactivate" (sign-in) or "left" (enrolment): erases the data */}
+                    <EraseButton
+                      menuItem
+                      subjectType="STUDENT"
+                      subjectId={s?.id ?? ""}
+                      name={name}
+                      backTo="/users/students"
+                    />
+                  </div>
+                )}
+              </Menu>
+            )}
             {can("users.students.update") && (
               <Button variant="primary" icon={<Pencil />} disabled={!s} onClick={() => setEditing(true)}>
                 Edit

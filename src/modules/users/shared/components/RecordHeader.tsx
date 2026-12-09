@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Avatar, Card } from "@/common/ui";
 
-/* The header card of a person's page (the name is in the drill-in header above it):
-   avatar, key facts (codes, role, status), contact line and the record's actions.
-   It has one height whether loading or loaded: the avatar sets it, and the lines are single. */
+/* The header card of a person's page: avatar, name (also the drill-in header's title), key
+   facts (codes, role, status; they wrap when they don't fit), contact line and the record's
+   actions. Loading keeps the same lines, so the card doesn't jump when the record arrives. */
 export function RecordHeader({
   name,
   photo,
@@ -25,7 +25,12 @@ export function RecordHeader({
         <div className="row" style={{ gap: 16, flexWrap: "nowrap", minWidth: 0, flex: 1 }}>
           <Avatar name={loading ? "" : name} src={photo} size="lg" />
           <div className="stack-sm" style={{ minWidth: 0, gap: 6 }}>
-            <div className="row" style={{ gap: 8, minHeight: 22, flexWrap: "nowrap", overflow: "hidden" }}>
+            {/* The name here too: the header's title is far from the facts and actions (U3) */}
+            <div style={{ fontSize: 17, fontWeight: 650, minHeight: 24, overflowWrap: "anywhere" }}>
+              {loading ? <InlineSkeleton width={200} height={18} /> : name}
+            </div>
+            {/* The chips wrap rather than being cut off */}
+            <div className="row" style={{ gap: 8, minHeight: 22 }}>
               {loading ? <InlineSkeleton width={180} /> : facts}
             </div>
             <div
