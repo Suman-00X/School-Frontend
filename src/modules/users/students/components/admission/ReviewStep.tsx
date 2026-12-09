@@ -38,7 +38,7 @@ export function ReviewStep({
           columns={3}
           items={[
             { label: "Name", value: fullName(person, true) },
-            { label: "Email", value: person.email || <span className="muted">None</span> },
+            { label: "Email", value: person.email },
             { label: "Phone", value: person.phone },
             { label: "Gender", value: enumLabel(person.gender) },
             { label: "Date of birth", value: formatDate(person.dob) },
