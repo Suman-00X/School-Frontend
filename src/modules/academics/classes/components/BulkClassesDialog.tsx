@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage, isApiError } from "@/common/api";
 import { useApiMutation } from "@/common/hooks";
-import { Button, Dialog, Field, useToast } from "@/common/ui";
+import { Button, Dialog, Field, Switch, useToast } from "@/common/ui";
 import { CLASS_LEVELS_PATH, CLASSES_PATH, createClasses, type ClassLevel, type LevelRow } from "../api/classes";
 import { LevelPicker } from "./LevelPicker";
 
@@ -24,6 +24,8 @@ export function BulkClassesDialog({
   /* Nothing ticked to start with: classes can't be deleted */
   const [picked, setPicked] = useState<ClassLevel[]>([]);
   const [error, setError] = useState<string | null>(null);
+  /* Students' own sign-in: off unless the school turns it on (the higher classes) */
+  const [studentLogin, setStudentLogin] = useState(false);
   const mutation = useApiMutation(createClasses, { invalidate: [CLASSES_PATH] });
 
   const chosen = picked.filter(l => missing.includes(l));
@@ -32,7 +34,7 @@ export function BulkClassesDialog({
   const submit = () => {
     setError(null);
     mutation.mutate(
-      ordered.map(l => ({ level: l.level })),
+      ordered.map(l => ({ level: l.level, studentLogin })),
       {
         onSuccess: res => {
           toast.success(res.message);
@@ -85,6 +87,16 @@ export function BulkClassesDialog({
         </div>
         <Field hint={hint}>
           <LevelPicker label="Levels to create" mode="many" levels={levels} value={chosen} onChange={setPicked} />
+        </Field>
+        <Field
+          label="Sign-in"
+          hint="Leave off for young children: their parents follow them through their own account. Each class can be changed later (Edit)."
+        >
+          <Switch
+            label="Students of these classes have their own sign-in"
+            checked={studentLogin}
+            onChange={setStudentLogin}
+          />
         </Field>
       </div>
     </Dialog>
