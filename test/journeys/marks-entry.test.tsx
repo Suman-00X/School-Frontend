@@ -1,6 +1,7 @@
 /* AUD-024: marks entry (AC-14): a subject teacher marks their paper, the grid checks the
    marks before saving, and the server's refusals land on the rows */
 import { screen, within } from "@testing-library/react";
+import { delay } from "msw";
 import { describe, expect, it } from "vitest";
 import MarksEntryPage from "@/modules/academics/marks/pages/MarksEntryPage";
 import { fail, http, list, server, url, ok } from "../setup/server";
@@ -108,12 +109,12 @@ const PERMISSIONS = [
   "academics.academicYears.read"
 ];
 
-async function openGrid() {
+async function openGrid(permissions = PERMISSIONS) {
   const view = renderScreen(<MarksEntryPage />, {
     route: "/academics/marks?examId=e1&sectionId=sec-8b",
     path: "/academics/marks",
     as: person("TEACHER"),
-    permissions: PERMISSIONS
+    permissions
   });
   const tara = await screen.findByRole("textbox", { name: "Mathematics marks for Tara Iyer, out of 50" });
   return { ...view, tara, arjun: screen.getByRole("textbox", { name: "Mathematics marks for Arjun Rao, out of 50" }) };
@@ -127,6 +128,25 @@ describe("marks entry", () => {
     expect(arjun).toHaveValue("");
     expect(screen.queryByRole("textbox", { name: /English marks/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save marks/ })).toBeDisabled();
+  });
+
+  it("loads the saved marks once, even when the teacher's sections arrive after the papers (AUD-155)", async () => {
+    marksApi(() => ok({ created: 0, updated: 0 }));
+    let markReads = 0;
+    server.use(
+      http.get(url("/academics/marks"), () => {
+        markReads++;
+        return list(SAVED);
+      }),
+      /* The teaching sections (which papers this teacher marks) come in last */
+      http.get(url("/me/teaching/sections"), async () => {
+        await delay(150);
+        return ok([{ sectionId: "sec-8b", isClassTeacher: false, subjectIds: ["sub-math"] }]);
+      })
+    );
+    const { tara } = await openGrid();
+    expect(tara).toHaveValue("40");
+    expect(markReads).toBe(1);
   });
 
   it("saves the typed marks with each saved entry's version", async () => {

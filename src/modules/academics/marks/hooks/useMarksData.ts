@@ -86,26 +86,36 @@ export function useMarksData(examId: string, sectionId: string, requestedPaperId
   );
 
   /* Marks already saved in the section for the exam (with each entry's id, to clear it, and
-     version, so a save over marks someone else saved meanwhile is refused) */
-  const saved = useQuery({
-    queryKey: [MARKS_PATH, "grid", { examId, sectionId, papers: sectionPapers.map(p => p.id) }],
+     version, so a save over marks someone else saved meanwhile is refused). Fetched once per
+     exam and section; the papers only shape the cells, so papers arriving later (or this
+     person's teaching sections) do not fetch them again (AUD-155). */
+  const records = useQuery({
+    queryKey: [MARKS_PATH, "grid", { examId, sectionId }],
     enabled: !!examId && !!sectionId && students.length > 0,
-    queryFn: async () => {
-      const byId = new Map(sectionPapers.map(p => [p.id, p]));
-      const cells: Record<string, Cell> = {};
-      const ids: Record<string, string> = {};
-      const versions: Record<string, string> = {};
-      for (const m of await fetchSectionMarks(sectionId, examId)) {
-        const p = byId.get(m.examPaperId);
-        if (!p) continue;
-        cells[cellKey(m.studentId, m.examPaperId)] = cellFromRecord(m, p);
-        ids[cellKey(m.studentId, m.examPaperId)] = m.id;
-        versions[cellKey(m.studentId, m.examPaperId)] = m.updatedAt;
-      }
-      return { cells, ids, versions };
-    }
+    queryFn: () => fetchSectionMarks(sectionId, examId)
   });
-  const originals = useMemo(() => saved.data?.cells ?? {}, [saved.data]);
+  const savedData = useMemo(() => {
+    if (!records.data) return undefined;
+    const byId = new Map(sectionPapers.map(p => [p.id, p]));
+    const cells: Record<string, Cell> = {};
+    const ids: Record<string, string> = {};
+    const versions: Record<string, string> = {};
+    for (const m of records.data) {
+      const p = byId.get(m.examPaperId);
+      if (!p) continue;
+      cells[cellKey(m.studentId, m.examPaperId)] = cellFromRecord(m, p);
+      ids[cellKey(m.studentId, m.examPaperId)] = m.id;
+      versions[cellKey(m.studentId, m.examPaperId)] = m.updatedAt;
+    }
+    return { cells, ids, versions };
+  }, [records.data, sectionPapers]);
+  const saved = {
+    data: savedData,
+    error: records.error,
+    isLoading: records.isLoading,
+    refetch: records.refetch
+  };
+  const originals = useMemo(() => savedData?.cells ?? {}, [savedData]);
 
   /* Which grades a graded paper takes: the policy's co-scholastic scale, else the exam's or policy's scale */
   const hasGraded = sectionPapers.some(p => p.gradingType === "GRADE");
