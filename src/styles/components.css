@@ -1858,3 +1858,25 @@ button.step {
     font-size: 16px !important;
   }
 }
+
+/* ---------- Reduced motion (AUD-160) ----------
+   With "reduce motion" set in the system, nothing slides, pops, fades or shimmers: menus,
+   drawers, dialogs and toasts appear at once and skeletons stand still. A spinner keeps
+   turning (slower), since it is the only sign that something is loading. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton {
+    animation: none !important;
+  }
+  .spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
