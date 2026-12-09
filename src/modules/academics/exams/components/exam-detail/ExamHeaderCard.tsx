@@ -3,6 +3,7 @@ import { useAuth } from "@/common/auth";
 import { Badge, Button, ButtonLink, Card } from "@/common/ui";
 import { EXAM_TYPE_LABELS, type Exam } from "../../api/exams";
 import { useGradeScales } from "../../api/grading";
+import { removeBlockedReason } from "../../hooks/useRemoveExam";
 import { examDates } from "../../utils/dates";
 import { ResultsBadge } from "../ExamBits";
 
@@ -67,9 +68,16 @@ export function ExamHeaderCard({
             </Button>
           )}
           {onRemove && (
-            <Button icon={<Trash2 />} variant="danger" disabled={!exam} onClick={onRemove}>
-              Remove
-            </Button>
+            <span title={(exam && removeBlockedReason(exam)) ?? undefined}>
+              <Button
+                icon={<Trash2 />}
+                variant="danger"
+                disabled={!exam || !!removeBlockedReason(exam)}
+                onClick={onRemove}
+              >
+                Remove
+              </Button>
+            </span>
           )}
         </div>
       </div>

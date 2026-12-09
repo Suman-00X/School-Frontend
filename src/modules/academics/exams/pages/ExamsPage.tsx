@@ -11,7 +11,7 @@ import { useGradeScales } from "../api/grading";
 import { BulkExamsDialog } from "../components/BulkExamsDialog";
 import { ExamDrawer } from "../components/ExamDrawer";
 import { ResultsBadge } from "../components/ExamBits";
-import { useRemoveExam } from "../hooks/useRemoveExam";
+import { removeBlockedReason, useRemoveExam } from "../hooks/useRemoveExam";
 import { examDates } from "../utils/dates";
 
 export default function ExamsPage() {
@@ -126,12 +126,22 @@ export default function ExamsPage() {
                         <MenuItem
                           icon={<Trash2 />}
                           danger
+                          disabled={!!removeBlockedReason(e)}
                           onClick={() => {
                             close();
                             void removeExam(e);
                           }}
                         >
-                          Remove exam
+                          {removeBlockedReason(e) ? (
+                            <span>
+                              Remove exam
+                              <span className="small muted" style={{ display: "block" }}>
+                                {removeBlockedReason(e)}
+                              </span>
+                            </span>
+                          ) : (
+                            "Remove exam"
+                          )}
                         </MenuItem>
                       )}
                     </>
