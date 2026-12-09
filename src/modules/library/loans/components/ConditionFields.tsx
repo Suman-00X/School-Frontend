@@ -28,7 +28,7 @@ export function ConditionFields({
           onChange={onCondition}
           disabled={disabled}
           options={[
-            { value: "OK", label: "Fine", description: "Back on the shelf, or held for the next reader" },
+            { value: "OK", label: "Good", description: "Back on the shelf, or held for the next reader" },
             { value: "DAMAGED", label: "Damaged", description: "Charge for repair or replacement" },
             { value: "LOST", label: "Lost", description: "Charges the replacement cost (price, fees, late fine)" }
           ]}

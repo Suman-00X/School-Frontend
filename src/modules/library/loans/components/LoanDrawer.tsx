@@ -94,7 +94,7 @@ export function LoanDrawer({ loanId, onClose }: { loanId: string | null; onClose
                 { label: "Found", value: formatDate(loan.foundOn), hidden: !loan.foundOn },
                 {
                   label: "Condition on return",
-                  value: loan.returnCondition === "OK" ? "Fine" : loan.returnCondition?.toLowerCase(),
+                  value: loan.returnCondition === "OK" ? "Good" : loan.returnCondition?.toLowerCase(),
                   hidden: !loan.returnCondition
                 }
               ]}
