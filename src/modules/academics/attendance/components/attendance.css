@@ -7,6 +7,26 @@
   border-top: 1px solid var(--border);
   padding: 12px 14px 4px;
 }
+.reg-actions {
+  padding: 0 14px 12px;
+}
+/* Phones: the count and Save stay at the bottom of the screen while the register scrolls */
+@media (max-width: 600px) {
+  .reg-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-wrap: wrap;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .reg-actions > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 .reg-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -42,6 +62,10 @@
 }
 .reg-date .input {
   width: 150px;
+}
+/* The date keeps its own width, so the next-day arrow sits right beside it */
+.reg-bar .reg-date .field {
+  min-width: 0;
 }
 
 /* Register chips: Day / Forenoon / Afternoon / Period n */

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCheck, Coffee, Lock } from "lucide-react";
+import { CheckCheck, Coffee, Lock, MessageSquarePlus } from "lucide-react";
 import { isApiError, isVersionConflict } from "@/common/api";
 import { useAuth } from "@/common/auth";
-import { useApiGet, useApiMutation } from "@/common/hooks";
+import { useApiGet, useApiMutation, useMediaQuery } from "@/common/hooks";
 import {
   Badge,
   Button,
@@ -39,6 +39,29 @@ import { studentName } from "../utils/studentName";
 import "./attendance.css";
 
 type Mark = { status: AttendanceStatus | null; remarks: string };
+
+/* A student's remark. On a phone (where the register rows are cards) an empty remark is a
+   small "Add remark" button until tapped, so the list stays short. */
+function RemarkInput({ value, onChange, compact }: { value: string; onChange: (v: string) => void; compact: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (compact && !open && !value)
+    return (
+      <Button size="sm" variant="ghost" icon={<MessageSquarePlus />} onClick={() => setOpen(true)}>
+        Add remark
+      </Button>
+    );
+  return (
+    <input
+      className="input input-sm reg-remark"
+      value={value}
+      maxLength={300}
+      placeholder={compact ? "Remark" : "Optional"}
+      aria-label="Remark"
+      autoFocus={compact && open}
+      onChange={e => onChange(e.target.value)}
+    />
+  );
+}
 
 /* A full-day leave covers every register of the day; a half day, its own session */
 const leaveCovers = (leave: OnLeave, kind: RegisterKind) => leave.session === "FULL_DAY" || leave.session === kind;
@@ -100,6 +123,8 @@ export function RegisterEditor({
   const toast = useToast();
   const { session, can } = useAuth();
   const lock = useLockRules();
+  /* Phones: the grid shows one card per student (GridEditor.css), the save bar stays in view */
+  const phone = useMediaQuery("(max-width: 600px)");
   const query = { sectionId, date, kind, ...(kind === "PERIOD" && { periodNumber }) };
   const reg = useApiGet<RegisterDay>(REGISTER_PATH, query);
   const leaves = useOnLeave(sectionId, date, can("academics.studentLeaves.read"));
@@ -360,7 +385,7 @@ export function RegisterEditor({
       ) : students.length === 0 ? (
         <EmptyState title="No students in this section" message="Students appear here once they are enrolled." />
       ) : (
-        <>
+        <div className="reg-body">
           <GridEditor
             aria-label={title}
             rows={rows}
@@ -377,15 +402,14 @@ export function RegisterEditor({
                 key: "remarks",
                 header: "Remark",
                 width: 220,
+                /* The button or input says what it is */
+                stackLabel: !editable,
                 render: row =>
                   editable ? (
-                    <input
-                      className="input input-sm reg-remark"
+                    <RemarkInput
                       value={marks[row.id]?.remarks ?? ""}
-                      maxLength={300}
-                      placeholder="Optional"
-                      aria-label="Remark"
-                      onChange={e => setRemark(row.id, e.target.value)}
+                      onChange={v => setRemark(row.id, v)}
+                      compact={phone}
                     />
                   ) : (
                     <span className="small muted">{marks[row.id]?.remarks || "—"}</span>
@@ -436,22 +460,26 @@ export function RegisterEditor({
                   />
                 )}
               </div>
-              <div className="form-actions-bar">
-                <FooterStatus>{error}</FooterStatus>
-                <div className="row">
-                  <span className="small muted nowrap">
-                    {marked} of {students.length} marked
-                    {cleared.length > 0 && ` · ${cleared.length} to remove`}
-                  </span>
-                  {conflict && (
-                    <Button onClick={showSaved} disabled={save.isPending || reg.isFetching}>
-                      Show their marks
-                    </Button>
-                  )}
-                  <Button variant="primary" loading={save.isPending} onClick={submit} disabled={!dirty && data.taken}>
-                    {data.taken ? "Save changes" : "Save register"}
+            </div>
+          )}
+          {editable && (
+            /* Outside .reg-footer so that on a phone it can stick to the bottom of the screen
+               while the whole register scrolls (attendance.css) */
+            <div className="form-actions-bar reg-actions">
+              <FooterStatus>{error}</FooterStatus>
+              <div className="row">
+                <span className="small muted nowrap">
+                  {marked} of {students.length} marked
+                  {cleared.length > 0 && ` · ${cleared.length} to remove`}
+                </span>
+                {conflict && (
+                  <Button onClick={showSaved} disabled={save.isPending || reg.isFetching}>
+                    Show their marks
                   </Button>
-                </div>
+                )}
+                <Button variant="primary" loading={save.isPending} onClick={submit} disabled={!dirty && data.taken}>
+                  {data.taken ? "Save changes" : "Save register"}
+                </Button>
               </div>
             </div>
           )}
@@ -461,7 +489,7 @@ export function RegisterEditor({
               {lock.policy?.overrideRoles.map(roleLabel).join(" or ") || "an administrator"} can change it now.
             </div>
           )}
-        </>
+        </div>
       )}
     </Card>
   );

@@ -12,7 +12,9 @@ import "./GridEditor.css";
    - Keyboard: arrows move between cells, a choice's key sets it and moves down, Space cycles,
      Delete clears (with allowClear). Only the active cell is in the tab order.
    - Without onChange (or with readOnly) nothing can be changed.
-   - A row's `error` replaces its `sub` line, so an error never moves the rows below. */
+   - A row's `error` replaces its `sub` line, so an error never moves the rows below.
+   - Phones (one-column "buttons" grids): each row becomes a card, the name above full-width
+     buttons, then the extra columns, each with its header beside it (GridEditor.css). */
 
 export type GridChoice = { value: string; label: string; short: string; key?: string; tone?: Tone };
 export type GridRow = { id: string; label: ReactNode; sub?: ReactNode; error?: string | null };
@@ -23,6 +25,8 @@ export type GridExtraColumn = {
   render: (row: GridRow) => ReactNode;
   width?: number | string;
   align?: "left" | "right" | "center";
+  /* Phones, where rows stack: the header is shown beside the value, unless false */
+  stackLabel?: boolean;
 };
 
 export function GridEditor({
@@ -177,17 +181,29 @@ export function GridEditor({
   return (
     <div className="grid-editor">
       <div className="table-wrap">
-        <table className="table ge-table" role="grid" aria-label={ariaLabel}>
+        {/* Explicit roles: on phones the rows are restyled as cards, which drops a table's own */}
+        <table
+          className={`table ge-table${layout === "buttons" ? " ge-stack" : ""}`}
+          role="grid"
+          aria-label={ariaLabel}
+        >
           <thead>
-            <tr>
-              <th className="ge-rowhead">{rowHeader}</th>
+            <tr role="row">
+              <th role="columnheader" className="ge-rowhead">
+                {rowHeader}
+              </th>
               {columns.map(col => (
-                <th key={col.key} className="ge-colhead" title={col.title}>
+                <th key={col.key} role="columnheader" className="ge-colhead" title={col.title}>
                   {col.label}
                 </th>
               ))}
               {extraColumns.map(x => (
-                <th key={x.key} style={{ width: x.width }} className={x.align ? `align-${x.align}` : undefined}>
+                <th
+                  key={x.key}
+                  role="columnheader"
+                  style={{ width: x.width }}
+                  className={x.align ? `align-${x.align}` : undefined}
+                >
                   {x.header}
                 </th>
               ))}
@@ -195,20 +211,25 @@ export function GridEditor({
           </thead>
           <tbody>
             {rows.map((row, r) => (
-              <tr key={row.id} className={row.error ? "ge-row-error" : undefined}>
-                <td className="ge-rowhead">
+              <tr key={row.id} role="row" className={row.error ? "ge-row-error" : undefined}>
+                <td role="rowheader" className="ge-rowhead">
                   <div className="ge-name">{row.label}</div>
                   <div className={`ge-sub${row.error ? " ge-sub-error" : ""}`} title={row.error ?? undefined}>
                     {row.error ?? row.sub}
                   </div>
                 </td>
                 {columns.map((col, c) => (
-                  <td key={col.key} className="ge-td">
+                  <td key={col.key} role="gridcell" className="ge-td">
                     {cell(row, r, c)}
                   </td>
                 ))}
                 {extraColumns.map(x => (
-                  <td key={x.key} className={x.align ? `align-${x.align}` : undefined}>
+                  <td
+                    key={x.key}
+                    role="gridcell"
+                    className={[x.align && `align-${x.align}`, "ge-extra"].filter(Boolean).join(" ")}
+                    data-label={x.stackLabel !== false && typeof x.header === "string" ? x.header : undefined}
+                  >
                     {x.render(row)}
                   </td>
                 ))}
