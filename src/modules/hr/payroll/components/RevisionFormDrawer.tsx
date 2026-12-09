@@ -261,14 +261,14 @@ export function RevisionFormDrawer({
       open={open}
       onClose={onClose}
       wide
-      title={from ? `Revise salary` : "New salary"}
+      title={from ? "Revise salary" : "New salary"}
       subtitle={employeeName ?? (from?.user ? `${from.user.firstName} ${from.user.lastName}` : undefined)}
       footerStatus={form.formError}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" form="revision-form" variant="primary" loading={save.isPending}>
-            Save revision
+            {from ? "Save revision" : "Save salary"}
           </Button>
         </>
       }

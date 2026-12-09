@@ -18,7 +18,7 @@ import { formatMoney, monthLabel } from "@/common/utils/format";
 import { MY_PAYSLIPS_PATH, downloadPayslip, type PayLine, type Payslip } from "../api/hr";
 import "../../shared/portal.css";
 
-/* PO-11 · My payslips: finalised payslips, newest month first; a row opens the breakdown */
+/* PO-11 · My payslips: finalized payslips, newest month first; a row opens the breakdown */
 export default function MyPayslipsPage() {
   const currency = useSchoolCurrency();
   const { params, setPage } = useListParams({});
@@ -28,7 +28,7 @@ export default function MyPayslipsPage() {
 
   return (
     <Page>
-      <PageHeader title="My payslips" subtitle="Payslips appear once HR finalises the month's payroll" />
+      <PageHeader title="My payslips" subtitle="Payslips appear once HR finalizes the month's payroll" />
       <Card flush>
         <DataTable
           rows={list.rows}
