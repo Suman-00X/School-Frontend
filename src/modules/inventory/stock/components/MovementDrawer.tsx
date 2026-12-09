@@ -7,7 +7,15 @@ import { Button, Drawer, Field, RadioGroup, Select, TextInput, useConfirm, useTo
 import { todayIso } from "@/common/utils/format";
 import { useEmployees } from "@/modules/administration";
 import { StudentSelect, studentName, useStudentRecord } from "@/modules/users";
-import { qty, quantityProblem, round2, signed, weightedAverage, type MovementType } from "../../shared/utils/format";
+import {
+  changeValue,
+  qty,
+  quantityProblem,
+  round2,
+  signed,
+  weightedAverage,
+  type MovementType
+} from "../../shared/utils/format";
 import { useAllItems, type Item } from "../../items/api/items";
 import { useAllVendors } from "../../vendors/api/vendors";
 import { MOVEMENTS_PATH, recordMovement, type Movement, type MovementInput } from "../api/stock";
@@ -112,8 +120,13 @@ export function MovementDrawer({
       type === "RECEIPT" && Number.isFinite(cost) && values.unitCost !== ""
         ? weightedAverage(item.stockOnHand, item.averageUnitCost, Math.abs(n), cost)
         : item.averageUnitCost;
-    const unitValue = type === "RECEIPT" ? cost : item.averageUnitCost;
-    return { change, after, avgAfter, value: Number.isFinite(unitValue) ? round2(Math.abs(change) * unitValue) : null };
+    const value =
+      type === "RECEIPT"
+        ? Number.isFinite(cost)
+          ? round2(Math.abs(change) * cost)
+          : null
+        : changeValue(item.stockOnHand, change, item.averageUnitCost);
+    return { change, after, avgAfter, value };
   }, [item, values.quantity, values.unitCost, n, cost, type]);
 
   const problem = !item

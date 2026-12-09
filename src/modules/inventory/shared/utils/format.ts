@@ -49,6 +49,15 @@ export const quantityProblem = (n: number, unit: string | undefined, { allowNega
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/* Value of an issue, return or adjustment: stock value before minus after, at the average
+   cost (same rule as the server), so issued + remaining always adds up to what was held */
+export const changeValue = (stock: number, change: number, cost: number) => {
+  const paise = Math.round(cost * 100);
+  const value = (milli: number) => Math.round((milli * paise) / 1000);
+  const before = Math.round(stock * 1000);
+  return Math.abs(value(before + Math.round(change * 1000)) - value(before)) / 100;
+};
+
 /* New weighted average cost after receiving `q` at `cost` (same rule as the server) */
 export const weightedAverage = (stock: number, average: number, q: number, cost: number) =>
   stock <= 0 ? round2(cost) : round2((stock * average + q * cost) / (stock + q));
