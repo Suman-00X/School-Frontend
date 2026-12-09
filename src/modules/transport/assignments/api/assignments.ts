@@ -29,6 +29,9 @@ export type SeatAssignment = {
     dropTime: string | null;
     landmark: string | null;
     monthlyFee: number;
+    /* AUD-032: a stop on a fee slab is billed at the slab's fee (effectiveMonthlyFee) */
+    feeSlab?: { id: string; name: string; monthlyFee: number } | null;
+    effectiveMonthlyFee?: number;
   };
   createdAt: string;
 };

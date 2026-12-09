@@ -142,7 +142,13 @@ function TransportBody({ entry }: { entry: MyTransport | undefined }) {
             ) : null,
             wide: true
           },
-          { label: "Monthly fee", value: t.stop.monthlyFee !== null ? formatMoney(t.stop.monthlyFee, currency) : null },
+          {
+            label: "Monthly fee",
+            value:
+              t.stop.monthlyFee !== null
+                ? `${formatMoney(t.stop.monthlyFee, currency)}${t.stop.feeSlabName ? ` (${t.stop.feeSlabName})` : ""}`
+                : null
+          },
           {
             label: "Valid",
             value: `${formatDate(t.startDate)} – ${t.endDate ? formatDate(t.endDate) : "end of the year"}`

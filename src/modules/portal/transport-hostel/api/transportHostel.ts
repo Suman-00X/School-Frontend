@@ -19,7 +19,9 @@ export type MyTransport = {
       landmark: string | null;
       pickupTime: string | null;
       dropTime: string | null;
+      /* What the stop is billed at a month (its fee slab's fee when it has one) */
       monthlyFee: number | null;
+      feeSlabName?: string | null;
     };
     vehicle: { registrationNumber: string; make: string | null; model: string | null; status: string } | null;
     driver: Contact;

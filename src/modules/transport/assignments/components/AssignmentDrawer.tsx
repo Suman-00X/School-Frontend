@@ -29,6 +29,8 @@ export function AssignmentDrawer({
   const a = q.data;
   const canManage = can("transport.assignments.manage") && !readOnly;
   const active = a?.status === "ACTIVE";
+  /* What billing charges: the stop's fee slab's fee when it has one */
+  const stopFee = a ? (a.stop.effectiveMonthlyFee ?? a.stop.monthlyFee) : 0;
 
   return (
     <>
@@ -95,7 +97,9 @@ export function AssignmentDrawer({
                 { label: "Direction", value: directionLabel(a.direction) },
                 {
                   label: "Stop fee",
-                  value: a.stop.monthlyFee ? `${formatMoney(a.stop.monthlyFee, currency)} a month` : null
+                  value: stopFee
+                    ? `${formatMoney(stopFee, currency)} a month${a.stop.feeSlab ? ` (${a.stop.feeSlab.name})` : ""}`
+                    : null
                 },
                 { label: "From", value: formatDate(a.startDate) },
                 { label: "To", value: a.endDate ? formatDate(a.endDate) : active ? "Open" : null },
