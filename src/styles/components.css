@@ -493,6 +493,32 @@
     padding: 16px 16px 40px;
   }
 }
+/* PageIntro: one line beside the actions; on a phone it wraps (U42) */
+.page-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.page-intro-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-intro-actions {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .page-intro {
+    flex-wrap: wrap;
+  }
+  .page-intro-text {
+    white-space: normal;
+    overflow: visible;
+  }
+}
 .page-header {
   display: flex;
   align-items: flex-start;

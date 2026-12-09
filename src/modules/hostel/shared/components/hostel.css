@@ -57,6 +57,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (max-width: 640px) {
+  .room-card-head {
+    align-items: flex-start;
+  }
+  .room-card-title {
+    white-space: normal;
+  }
+}
 .bed-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));

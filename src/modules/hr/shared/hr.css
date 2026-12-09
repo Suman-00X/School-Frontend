@@ -80,6 +80,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (max-width: 640px) {
+  .hr-status-line {
+    white-space: normal;
+  }
+}
 
 /* Payslip */
 .hr-payslip-cols {
