@@ -11,6 +11,7 @@ export function ReviewStep({
   person,
   profile,
   cards,
+  noGuardianReason,
   enrollment,
   years,
   onEdit
@@ -18,6 +19,8 @@ export function ReviewStep({
   person: PersonValues;
   profile: StudentProfileValues;
   cards: ParentCard[];
+  /* With no cards: why the student has no parent or guardian on record (AUD-136) */
+  noGuardianReason: string;
   enrollment: EnrollmentValues;
   years: AcademicYear[];
   onEdit: (step: number) => void;
@@ -58,7 +61,10 @@ export function ReviewStep({
       </Card>
       <Card title="Parents" actions={edit(1)}>
         {cards.length === 0 ? (
-          <EmptyState title="No parents" message="They can be linked later from the student's profile." />
+          <EmptyState
+            title="No parent or guardian on record"
+            message={noGuardianReason ? `Reason: ${noGuardianReason}` : undefined}
+          />
         ) : (
           <div className="stack-sm">
             {cards.map(c => (

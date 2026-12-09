@@ -37,6 +37,7 @@ import { EnrollmentStep } from "../components/admission/EnrollmentStep";
 import { ReviewStep } from "../components/admission/ReviewStep";
 import { AdmissionSuccess } from "../components/admission/AdmissionSuccess";
 import {
+  NO_PARENTS_MESSAGE,
   REVIEW_STEP,
   STEPS,
   cardName,
@@ -44,9 +45,12 @@ import {
   routeAdmissionError,
   validateCards,
   type EnrollmentValues,
+  type NoGuardian,
   type ParentCard
 } from "../components/admission/state";
 import { ConsentsStep, admissionConsentsPayload, emptyAdmissionConsents } from "@/modules/privacy";
+
+const FIX_FIELDS = "Please correct the highlighted fields.";
 
 /* PE-03, in the User Management list area: student → parents → enrollment → review, then one POST
    (a single transaction) */
@@ -121,6 +125,7 @@ function Wizard({
   const person = useForm(emptyPerson());
   const profile = useForm({ ...emptyStudentProfile(), admissionDate: todayIso() });
   const [cards, setCards] = useState<ParentCard[]>([]);
+  const [noGuardian, setNoGuardian] = useState<NoGuardian>({ on: false, reason: "" });
   const [enrollment, setEnrollment] = useState<EnrollmentValues>({
     academicYearId: defaultYearId,
     classId: "",
@@ -145,20 +150,30 @@ function Wizard({
     document.querySelector(".content")?.scrollTo({ top: 0 });
   };
 
-  /* Next runs the step's own checks before moving on */
-  const validateStep = (s: number): boolean => {
+  /* Next runs the step's own checks before moving on: true, or what to say (a message of the
+     step's own, else the highlighted fields) */
+  const validateStep = (s: number): true | string => {
     if (s === 0) {
       /* AUD-013: a student needs no email (they may sign in with a slip, a mobile code or not at all) */
       const pe = validatePerson(person.values, "none");
       const pr = validateStudentProfile(profile.values);
       person.setErrors(pe);
       profile.setErrors(pr);
-      return !Object.keys(pe).length && !Object.keys(pr).length;
+      return (!Object.keys(pe).length && !Object.keys(pr).length) || FIX_FIELDS;
     }
     if (s === 1) {
+      /* AUD-136: at least one parent or guardian, or a recorded reason why there is none */
+      if (!cards.length) {
+        if (!noGuardian.on) return NO_PARENTS_MESSAGE;
+        if (!noGuardian.reason.trim()) {
+          setNoGuardian(g => ({ ...g, error: "is required" }));
+          return FIX_FIELDS;
+        }
+        return true;
+      }
       const checked = validateCards(cards, person.values.email);
       setCards(checked.cards);
-      return checked.ok;
+      return checked.ok || FIX_FIELDS;
     }
     if (s === 2) {
       const e: Record<string, string> = {};
@@ -166,23 +181,26 @@ function Wizard({
       if (!enrollment.classId) e.classId = "is required";
       if (!enrollment.sectionId) e.sectionId = "is required";
       setEnrollmentErrors(e);
-      return !Object.keys(e).length;
+      return !Object.keys(e).length || FIX_FIELDS;
     }
     return true;
   };
 
   const next = () => {
-    if (validateStep(step)) go(step + 1);
-    else setMessage("Please correct the highlighted fields.");
+    const checked = validateStep(step);
+    if (checked === true) go(step + 1);
+    else setMessage(checked);
   };
 
   const submit = () => {
-    for (let s = 0; s < REVIEW_STEP; s++)
-      if (!validateStep(s)) {
+    for (let s = 0; s < REVIEW_STEP; s++) {
+      const checked = validateStep(s);
+      if (checked !== true) {
         setStep(s);
-        setMessage("Please correct the highlighted fields.");
+        setMessage(checked);
         return;
       }
+    }
     send();
   };
 
@@ -193,6 +211,7 @@ function Wizard({
         user: personPayload(person.values),
         profile: Object.fromEntries(Object.entries(profile.values).filter(([, v]) => v.trim() !== "")),
         parents: cardsPayload(cards),
+        ...(!cards.length && noGuardian.on && { noGuardianReason: noGuardian.reason.trim() }),
         enrollment: {
           academicYearId: enrollment.academicYearId,
           sectionId: enrollment.sectionId,
@@ -256,7 +275,17 @@ function Wizard({
           </Card>
         </>
       )}
-      {step === 1 && <ParentsStep cards={cards} onChange={setCards} />}
+      {step === 1 && (
+        <ParentsStep
+          cards={cards}
+          onChange={setCards}
+          noGuardian={noGuardian}
+          onNoGuardian={value => {
+            setNoGuardian(value);
+            setMessage(null);
+          }}
+        />
+      )}
       {step === 2 && (
         <Card title="Enrollment">
           <EnrollmentStep
@@ -285,6 +314,7 @@ function Wizard({
           person={person.values}
           profile={profile.values}
           cards={cards}
+          noGuardianReason={noGuardian.on ? noGuardian.reason.trim() : ""}
           enrollment={enrollment}
           years={years}
           onEdit={go}
@@ -300,14 +330,6 @@ function Wizard({
         ) : (
           <ButtonLink to="/users/students">Cancel</ButtonLink>
         )}
-        {/* Always in the bar (hidden unless it applies), so Back and Next keep their places */}
-        <Button
-          variant="ghost"
-          onClick={() => go(2)}
-          style={{ visibility: step === 1 && cards.length === 0 ? undefined : "hidden" }}
-        >
-          Skip
-        </Button>
         {step < REVIEW_STEP ? (
           <Button variant="primary" onClick={next} style={{ minWidth: 132 }}>
             Next <ChevronRight size={16} />

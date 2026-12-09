@@ -36,6 +36,11 @@ export type ParentCard = {
 
 export type EnrollmentValues = { academicYearId: string; classId: string; sectionId: string; admissionType: string };
 
+/* A student admitted with no parent or guardian (AUD-136): only with a reason, kept on the record */
+export type NoGuardian = { on: boolean; reason: string; error?: string };
+export const NO_PARENTS_MESSAGE =
+  "Add a parent or guardian, or switch on “No parent or guardian on record” and say why.";
+
 let seq = 0;
 export const newCard = (mode: ParentCard["mode"], init: Partial<ParentCard> = {}): ParentCard => ({
   key: `p${++seq}`,
@@ -148,6 +153,9 @@ export function routeAdmissionError(
       } else if ((m = /^enrollment\.(\w+)$/.exec(d.field))) {
         r.enrollment[m[1]] ??= d.message;
         at(2);
+      } else if (d.field === "parents" || d.field === "noGuardianReason") {
+        unplaced.push(NO_PARENTS_MESSAGE);
+        at(1);
       } else if (/^consents/.test(d.field)) {
         unplaced.push(`Consents: ${d.message}`);
         at(3);

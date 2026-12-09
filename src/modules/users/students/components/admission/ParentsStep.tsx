@@ -16,19 +16,31 @@ import {
   SearchInput,
   Select,
   SkeletonBlock,
-  Switch
+  Switch,
+  Textarea
 } from "@/common/ui";
 import { enumLabel, enumOptions, fullName } from "@/common/utils/format";
 import { PARENT_RELATIONS, PersonFields, type PersonValues } from "@/modules/users/shared";
 import { ParentPicker, ParentProfileFields, type ParentProfileValues } from "@/modules/users/parents";
 import { STUDENTS_PATH, useStudentParents, type Student } from "../../api/students";
-import { MAX_PARENTS, cardName, newCard, type ParentCard, type PickedParent } from "./state";
+import { MAX_PARENTS, cardName, newCard, type NoGuardian, type ParentCard, type PickedParent } from "./state";
 
 const relationOptions = enumOptions(PARENT_RELATIONS);
 /* The sibling search's result box: a fixed height, so typing never resizes the dialog */
 const PICK_HEIGHT = 300;
 
-export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange: (cards: ParentCard[]) => void }) {
+export function ParentsStep({
+  cards,
+  onChange,
+  noGuardian,
+  onNoGuardian
+}: {
+  cards: ParentCard[];
+  onChange: (cards: ParentCard[]) => void;
+  /* With no cards: the recorded "no parent or guardian on record" and its reason (AUD-136) */
+  noGuardian: NoGuardian;
+  onNoGuardian: (value: NoGuardian) => void;
+}) {
   const { can } = useAuth();
   const [sibling, setSibling] = useState(false);
   const full = cards.length >= MAX_PARENTS;
@@ -57,7 +69,7 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
           </div>
         ) : (
           <div className="small muted">
-            Up to {MAX_PARENTS} parents or guardians. You can skip this step and link parents later from the profile.
+            Up to {MAX_PARENTS} parents or guardians. Add at least one, or record why the student has none.
           </div>
         )}
         <Menu
@@ -106,11 +118,34 @@ export function ParentsStep({ cards, onChange }: { cards: ParentCard[]; onChange
       </div>
 
       {cards.length === 0 && (
-        <EmptyState
-          icon={<UsersRound />}
-          title="No parents added"
-          message="Add a new parent, pick an existing one, or copy a sibling's parents."
-        />
+        <>
+          <EmptyState
+            icon={<UsersRound />}
+            title="No parents added"
+            message="Add a new parent, pick an existing one, or copy a sibling's parents."
+          />
+          <Card>
+            <div className="stack-sm">
+              <Switch
+                label="No parent or guardian on record"
+                checked={noGuardian.on}
+                onChange={on => onNoGuardian({ ...noGuardian, on, error: undefined })}
+              />
+              {noGuardian.on && (
+                <Textarea
+                  label="Why there is none"
+                  required
+                  rows={2}
+                  maxLength={500}
+                  value={noGuardian.reason}
+                  error={noGuardian.error}
+                  hint="Kept on the student's record. A parent can still be linked later from the profile."
+                  onChange={e => onNoGuardian({ ...noGuardian, reason: e.target.value, error: undefined })}
+                />
+              )}
+            </div>
+          </Card>
+        </>
       )}
 
       {cards.map((c, i) => (
