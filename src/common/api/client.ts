@@ -61,6 +61,16 @@ export const setAcademicYearHeader = (id: string | null) => {
   academicYearId = id;
 };
 
+/* ---- headers a module adds to its own paths (signed-in calls only) ---- */
+
+/* A provider returns the headers for a path, or nothing. The request's own headers win. */
+export type HeaderProvider = (path: string) => Record<string, string> | undefined;
+const headerProviders = new Set<HeaderProvider>();
+export const addHeaderProvider = (fn: HeaderProvider) => {
+  headerProviders.add(fn);
+  return () => void headerProviders.delete(fn);
+};
+
 /* ---- token refresh: one at a time across every tab ---- */
 
 const SESSION_ENDED = "Your session has ended. Please sign in again.";
@@ -254,7 +264,9 @@ async function send(method: string, path: string, opts: RequestOptions): Promise
 async function sendOnce(method: string, path: string, opts: RequestOptions): Promise<Response> {
   const auth = opts.auth !== false;
   const doFetch = () => {
-    const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
+    const provided: Record<string, string> = {};
+    if (auth) for (const provide of headerProviders) Object.assign(provided, provide(path));
+    const headers: Record<string, string> = { Accept: "application/json", ...provided, ...opts.headers };
     if (opts.version) headers["If-Match"] = `"${opts.version}"`;
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
     const session = sessionStore.get();

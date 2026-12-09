@@ -18,6 +18,7 @@ import {
 } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
 import { personName, studentLabel, typeLabel, type RaiserApi, type RaiserTicketDetail } from "../api/helpdesk";
+import { FollowUpCodeCard } from "./FollowUpCode";
 import { ReplyBox } from "./ReplyBox";
 import { PriorityBadge, StarPicker, Stars, TicketStatusBadge } from "./TicketBadges";
 import { TicketThread } from "./TicketThread";
@@ -121,7 +122,9 @@ export function RaiserTicketView({ rapi, ticketId }: { rapi: RaiserApi; ticketId
               { label: "About", value: studentLabel(t.student), hidden: !t.student },
               {
                 label: "Who sees your name",
-                value: t.isAnonymous ? "Nobody handling it: you raised it anonymously" : "The people handling it"
+                value: t.isAnonymous
+                  ? "Nobody: you raised it anonymously, and the school doesn't record who raised it"
+                  : "The people handling it"
               },
               { label: "Being handled by", value: personName(t.assignee) || "Not picked up yet" },
               { label: "Raised", value: formatDateTime(t.createdAt) },
@@ -135,6 +138,7 @@ export function RaiserTicketView({ rapi, ticketId }: { rapi: RaiserApi; ticketId
             ]}
           />
         </Card>
+        {t.isAnonymous && <FollowUpCodeCard ticketId={t.id} />}
         <Card title="History">
           <TicketTimeline events={t.timeline} raiserName="You" />
         </Card>

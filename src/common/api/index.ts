@@ -1,4 +1,5 @@
 export {
+  addHeaderProvider,
   api,
   request,
   buildUrl,
@@ -11,7 +12,7 @@ export {
   setAcademicYearHeader,
   signOutDevice
 } from "./client";
-export type { ApiResponse, ListMeta, Query, RequestOptions, SessionAnswer } from "./client";
+export type { ApiResponse, HeaderProvider, ListMeta, Query, RequestOptions, SessionAnswer } from "./client";
 export { fetchAll } from "./fetchAll";
 export { apiPath, assertSafePath, segment } from "./paths";
 export {

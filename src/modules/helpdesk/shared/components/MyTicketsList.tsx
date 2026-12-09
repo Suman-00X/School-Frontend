@@ -4,6 +4,8 @@ import { useApiList, useDebounce, useListParams } from "@/common/hooks";
 import { Badge, Card, DataTable, EmptyState, SearchInput, Tabs, type Column } from "@/common/ui";
 import { formatDate, relativeTime } from "@/common/utils/format";
 import { personName, studentLabel, typeLabel, type RaiserApi, type RaiserTicket } from "../api/helpdesk";
+import { keepFollowUpCode } from "../api/followUp";
+import { AddFollowUpCode } from "./FollowUpCode";
 import { Stars, TicketStatusBadge } from "./TicketBadges";
 import "./helpdesk.css";
 
@@ -37,6 +39,10 @@ export function MyTicketsList({
     limit: params.limit
   });
   const filtered = !!params.status || !!params.q;
+  /* An anonymous ticket raised before follow-up codes gets one in the list: keep it (AUD-141) */
+  useEffect(() => {
+    for (const row of list.rows ?? []) if (row.reporterToken) keepFollowUpCode(row.id, row.reporterToken);
+  }, [list.rows]);
   const [search, setSearch] = useState(params.q);
   const debounced = useDebounce(search.trim());
   /* The typed text goes to the URL after a pause; a URL change (back, a link) does not push it back */
@@ -115,13 +121,16 @@ export function MyTicketsList({
     <Card flush>
       <div className="row-between" style={{ padding: "0 14px", flexWrap: "nowrap", gap: 12 }}>
         <Tabs tabs={TABS} value={params.status} onChange={id => setParams({ status: id })} />
-        <div style={{ width: 260, flexShrink: 0 }}>
-          <SearchInput
-            placeholder="Number or subject"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            aria-label="Search your tickets"
-          />
+        <div className="row" style={{ gap: 8, flexWrap: "nowrap", flexShrink: 0 }}>
+          <AddFollowUpCode rapi={rapi} />
+          <div style={{ width: 260 }}>
+            <SearchInput
+              placeholder="Number or subject"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search your tickets"
+            />
+          </div>
         </div>
       </div>
       <DataTable

@@ -23245,6 +23245,8 @@ export interface components {
       canReopen: boolean;
       reopenUntil: string | null;
       canRate: boolean;
+      /** Anonymous tickets (AUD-141): the follow-up token, returned once (on the raise, or in the list for a ticket raised before it existed). Keep it and send it back in the X-Helpdesk-Follow-Up header: the ticket stores no raiser */
+      reporterToken?: string;
     };
     HelpdeskMyTicketDetail: {
       id: string;
@@ -23295,6 +23297,8 @@ export interface components {
       canReopen: boolean;
       reopenUntil: string | null;
       canRate: boolean;
+      /** Anonymous tickets (AUD-141): the follow-up token, returned once (on the raise, or in the list for a ticket raised before it existed). Keep it and send it back in the X-Helpdesk-Follow-Up header: the ticket stores no raiser */
+      reporterToken?: string;
       attachments: components["schemas"]["HelpdeskAttachment"][];
       messages: components["schemas"]["HelpdeskMyMessage"][];
       timeline: components["schemas"]["HelpdeskMyEvent"][];

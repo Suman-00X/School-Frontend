@@ -2,6 +2,7 @@ import { api, segment } from "@/common/api";
 import type { ApiBody, Schemas } from "@/common/api/contract";
 import type { Tone } from "@/common/ui";
 import { fullName } from "@/common/utils/format";
+import { FOLLOW_UP_HEADER, keepFollowUpCode } from "./followUp";
 
 /* The helpdesk (D-89): queries, requests, complaints, grievances and suggestions. Everyone raises
    tickets in a category; the category's handlers work them. Employees raise at /helpdesk/me,
@@ -113,7 +114,16 @@ export const raiserApi = (base: string) => {
     categoriesPath: `${base}/categories`,
     ticketsPath: `${base}/tickets`,
     ticketPath,
-    raise: (body: RaiseInput) => api.post<RaiserTicketDetail>(`${base}/tickets`, body),
+    /* An anonymous ticket's follow-up code is kept at once (the files are sent with it next) */
+    raise: async (body: RaiseInput) => {
+      const res = await api.post<RaiserTicketDetail>(`${base}/tickets`, body);
+      if (res.data.reporterToken) keepFollowUpCode(res.data.id, res.data.reporterToken);
+      return res;
+    },
+    /* The anonymous tickets a follow-up code (from another device) opens, besides those known */
+    ticketsOfCode: async (code: string) =>
+      (await api.get<RaiserTicket[]>(`${base}/tickets`, { limit: 100 }, { headers: { [FOLLOW_UP_HEADER]: code } }))
+        .data,
     reply: ({ id, body }: { id: string; body: string }) =>
       api.post<RaiserTicketDetail>(`${ticketPath(id)}/replies`, { body }),
     reopen: ({ id, reason }: { id: string; reason: string }) =>
