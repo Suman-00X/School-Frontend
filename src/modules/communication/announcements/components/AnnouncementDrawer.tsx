@@ -40,6 +40,7 @@ import {
   type AnnouncementInput
 } from "../api/announcements";
 import { AnnouncementStatusBadge } from "./audience";
+import { isSending } from "../utils/sending";
 import { audienceScope } from "../utils/audienceScope";
 import { useAuthorName } from "../hooks/useAuthorName";
 import { useAudienceOptions } from "../hooks/useAudienceOptions";
@@ -133,7 +134,7 @@ export function AnnouncementDrawer({
       </Drawer>
     );
   const a = detail.data;
-  if (canManage && isEditable(a))
+  if (canManage && isEditable(a) && !isSending(a))
     return (
       <Editor key={a.id + a.updatedAt} announcement={a} onClose={onClose} onPublish={onPublish} onDelete={onDelete} />
     );
@@ -225,8 +226,8 @@ function Editor({
       subtitle={
         announcement && (
           <span className="row" style={{ gap: 6 }}>
-            <AnnouncementStatusBadge status={announcement.status} />
-            {announcement.status === "SCHEDULED" && announcement.publishAt && (
+            <AnnouncementStatusBadge status={announcement.status} publishAt={announcement.publishAt} />
+            {announcement.status === "SCHEDULED" && announcement.publishAt && !isSending(announcement) && (
               <span>Goes out {formatDateTime(announcement.publishAt)}. Edits are sent then.</span>
             )}
           </span>
@@ -360,7 +361,13 @@ function AnnouncementView({ a, onClose }: { a: AnnouncementDetail; onClose: () =
   const author = useAuthorName()(a.createdBy);
   const scope = audienceScope(a, names);
   return (
-    <Drawer open wide onClose={onClose} title={a.title} subtitle={<AnnouncementStatusBadge status={a.status} />}>
+    <Drawer
+      open
+      wide
+      onClose={onClose}
+      title={a.title}
+      subtitle={<AnnouncementStatusBadge status={a.status} publishAt={a.publishAt} />}
+    >
       <div className="stack">
         <p className="announcement-body">{a.body}</p>
         <DescriptionList

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Megaphone, MoreHorizontal, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useAuth } from "@/common/auth";
@@ -22,6 +22,7 @@ import { ChannelIcons } from "../../shared/components/ChannelPicker";
 import { ANNOUNCEMENTS_PATH, deleteAnnouncement, isEditable, type Announcement } from "../api/announcements";
 import { AnnouncementDrawer } from "../components/AnnouncementDrawer";
 import { AnnouncementStatusBadge, AudienceBadges } from "../components/audience";
+import { isSending } from "../utils/sending";
 import { audienceScope } from "../utils/audienceScope";
 import { useAudienceOptions } from "../hooks/useAudienceOptions";
 import { PublishDialog } from "../components/PublishDialog";
@@ -53,6 +54,14 @@ export default function AnnouncementsPage() {
     page: params.page,
     limit: params.limit
   });
+  /* While one is being sent, look again every few seconds so it turns Published by itself */
+  const sending = list.rows?.some(isSending) ?? false;
+  const { refetch } = list;
+  useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(() => void refetch(), 5000);
+    return () => clearInterval(timer);
+  }, [sending, refetch]);
   const names = useAudienceOptions();
   const [search, setSearch] = useSearchParams();
   /* ?new=1 (the quick-add shortcut) opens the empty editor */
@@ -99,7 +108,7 @@ export default function AnnouncementsPage() {
   };
 
   const rowActions = (a: Announcement) => {
-    if (!canManage || !isEditable(a)) return null;
+    if (!canManage || !isEditable(a) || isSending(a)) return null;
     return (
       <div className="row-actions" onClick={e => e.stopPropagation()}>
         <Button
@@ -179,7 +188,11 @@ export default function AnnouncementsPage() {
       }
     },
     { key: "channels", header: "Channels", render: a => <ChannelIcons channels={a.channels} /> },
-    { key: "status", header: "Status", render: a => <AnnouncementStatusBadge status={a.status} /> },
+    {
+      key: "status",
+      header: "Status",
+      render: a => <AnnouncementStatusBadge status={a.status} publishAt={a.publishAt} />
+    },
     {
       key: "when",
       header: "Sent / scheduled",
@@ -187,7 +200,7 @@ export default function AnnouncementsPage() {
         const at = a.status === "PUBLISHED" ? a.publishedAt : a.status === "SCHEDULED" ? a.publishAt : null;
         return at ? (
           <span className="nowrap" title={formatDateTime(at)}>
-            {a.status === "SCHEDULED" ? formatDateTime(at) : relativeTime(at)}
+            {a.status === "SCHEDULED" && !isSending(a) ? formatDateTime(at) : relativeTime(at)}
           </span>
         ) : (
           <span className="muted">—</span>

@@ -1,5 +1,6 @@
 import { Badge, roleLabel } from "@/common/ui";
 import type { AnnouncementStatus } from "../api/announcements";
+import { isSending } from "../utils/sending";
 
 export function AudienceBadges({ roles }: { roles: string[] }) {
   return (
@@ -19,7 +20,19 @@ const STATUS: Record<AnnouncementStatus, { label: string; tone: "neutral" | "inf
   PUBLISHED: { label: "Published", tone: "success" }
 };
 
-export function AnnouncementStatusBadge({ status }: { status: AnnouncementStatus }) {
+export function AnnouncementStatusBadge({
+  status,
+  publishAt
+}: {
+  status: AnnouncementStatus;
+  publishAt?: string | null;
+}) {
+  if (isSending({ status, publishAt }))
+    return (
+      <Badge tone="info" dot>
+        Sending…
+      </Badge>
+    );
   return (
     <Badge tone={STATUS[status].tone} dot>
       {STATUS[status].label}

@@ -52,11 +52,12 @@ export function ChannelPicker({
   );
 }
 
-/* Channel icons for a table cell */
+/* Channel icons for a table cell. In-app is always on, so it shows even when the record does
+   not list it (B5: the cell was never empty for a message on its way) */
 export function ChannelIcons({ channels }: { channels: string[] }) {
   return (
     <span className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-      {CHANNELS.filter(c => channels.includes(c)).map(c => {
+      {CHANNELS.filter(c => c === "IN_APP" || channels.includes(c)).map(c => {
         const Icon = CHANNEL_META[c].icon;
         return (
           <span
