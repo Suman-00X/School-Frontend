@@ -84,3 +84,27 @@ export const focusFirstMenuItem = (menu: HTMLElement | null) =>
   [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
     .find(el => isVisible(el) && !el.hasAttribute("disabled"))
     ?.focus({ preventScroll: true });
+
+/* Arrow keys in a tablist (AUD-161), on its onKeyDown: Left and Right move to the previous and
+   next tab (wrapping), Home and End to the first and last, and open it. Give the open tab
+   tabIndex 0 and the others -1, so Tab enters the list at the open tab and then leaves it. */
+const TAB_KEYS: Record<string, (at: number, count: number) => number> = {
+  ArrowRight: (at, count) => (at + 1) % count,
+  ArrowLeft: (at, count) => (at - 1 + count) % count,
+  Home: () => 0,
+  End: (_, count) => count - 1
+};
+export const onTablistKeyDown = (e: { key: string; currentTarget: HTMLElement; preventDefault: () => void }) => {
+  const move = TAB_KEYS[e.key];
+  if (!move) return;
+  const tabs = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])')].filter(isVisible);
+  const at = tabs.indexOf(document.activeElement as HTMLElement);
+  if (at < 0) return;
+  e.preventDefault();
+  const next = tabs[move(at, tabs.length)]!;
+  next.focus();
+  next.click();
+};
+
+/* The tabIndex of a tab in a list handled by onTablistKeyDown */
+export const tabIndexOf = (selected: boolean) => (selected ? 0 : -1);

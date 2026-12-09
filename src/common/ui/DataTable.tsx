@@ -137,7 +137,7 @@ export function DataTable<T>({
           <thead>
             <tr>
               {selection && (
-                <th className="cell-check">
+                <th scope="col" className="cell-check">
                   <input
                     type="checkbox"
                     checked={allChecked}
@@ -151,7 +151,12 @@ export function DataTable<T>({
                 const sortKey = onSortChange && c.sortKey;
                 if (!sortKey)
                   return (
-                    <th key={c.key} className={c.align ? `align-${c.align}` : undefined} style={{ width: c.width }}>
+                    <th
+                      key={c.key}
+                      scope="col"
+                      className={c.align ? `align-${c.align}` : undefined}
+                      style={{ width: c.width }}
+                    >
                       {c.header}
                     </th>
                   );
@@ -160,6 +165,7 @@ export function DataTable<T>({
                 return (
                   <th
                     key={c.key}
+                    scope="col"
                     className={[c.align && `align-${c.align}`, "th-sortable", state !== "none" && "is-sorted"]
                       .filter(Boolean)
                       .join(" ")}

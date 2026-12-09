@@ -189,11 +189,11 @@ export function GridEditor({
         >
           <thead>
             <tr role="row">
-              <th role="columnheader" className="ge-rowhead">
+              <th role="columnheader" scope="col" className="ge-rowhead">
                 {rowHeader}
               </th>
               {columns.map(col => (
-                <th key={col.key} role="columnheader" className="ge-colhead" title={col.title}>
+                <th key={col.key} role="columnheader" scope="col" className="ge-colhead" title={col.title}>
                   {col.label}
                 </th>
               ))}
@@ -201,6 +201,7 @@ export function GridEditor({
                 <th
                   key={x.key}
                   role="columnheader"
+                  scope="col"
                   style={{ width: x.width }}
                   className={x.align ? `align-${x.align}` : undefined}
                 >

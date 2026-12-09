@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TabItem } from "@/common/ui/Tabs";
+import { tabIndexOf } from "@/common/ui/focus";
 import { HeaderTabs } from "./HeaderTabs";
 import { ShellHeaderContext } from "./shellHeaderSlot";
 
@@ -58,6 +59,9 @@ export function DrillHeader({
                   type="button"
                   role="tab"
                   aria-selected={t.id === value}
+                  tabIndex={tabIndexOf(
+                    t.id === (tabs.some(x => x.id === value && !x.hidden) ? value : tabs.find(x => !x.hidden)?.id)
+                  )}
                   className={className}
                   onClick={() => onChange?.(t.id)}
                 >

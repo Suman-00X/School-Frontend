@@ -64,7 +64,7 @@ export function Field({
       )}
       <FieldContext.Provider value={slot}>{children}</FieldContext.Provider>
       {/* Always rendered: an error appearing replaces the hint in the same reserved line (a long
-          error wraps; a hint stays on one line, in full in its tooltip) */}
+          error wraps; a hint stays on one line, in full while the field has focus and in its tooltip) */}
       <div
         id={fieldMessageId(base)}
         className={`field-message${error ? " field-error" : " field-hint"}`}

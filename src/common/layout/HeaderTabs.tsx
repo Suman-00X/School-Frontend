@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Menu, MenuItem } from "@/common/ui/Menu";
+import { onTablistKeyDown } from "@/common/ui/focus";
 import { fitTabs } from "./fitTabs";
 
 export type HeaderTab = {
@@ -87,6 +88,7 @@ export function HeaderTabs({
       <div
         className="header-tabs-list"
         role={tablist ? "tablist" : undefined}
+        onKeyDown={tablist ? onTablistKeyDown : undefined}
         ref={listRef}
       >
         {visible.map(i => (

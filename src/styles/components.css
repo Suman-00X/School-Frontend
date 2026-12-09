@@ -1672,6 +1672,12 @@ button.step {
 .field-message.field-hint {
   color: var(--text-3);
 }
+/* A long hint is cut to its line, and read in full while the field is in use (AUD-161): not
+   only in a tooltip, which touch screens and keyboards never show */
+.field:focus-within > .field-message.field-hint {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .field-message.field-error {
   color: var(--danger);
 }

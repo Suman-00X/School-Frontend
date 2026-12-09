@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { onTablistKeyDown, tabIndexOf } from "./focus";
 
 export type FormTab = {
   id: string;
@@ -29,7 +30,7 @@ export function FormTabs({ tabs, attempt = 0 }: { tabs: FormTab[]; attempt?: num
 
   return (
     <section className="card form-tabs">
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" onKeyDown={onTablistKeyDown}>
         {tabs.map(t => (
           <button
             key={t.id}
@@ -37,6 +38,7 @@ export function FormTabs({ tabs, attempt = 0 }: { tabs: FormTab[]; attempt?: num
             role="tab"
             type="button"
             aria-selected={t.id === value}
+            tabIndex={tabIndexOf(t.id === value)}
             aria-controls={`form-panel-${t.id}`}
             className={`tab${t.id === value ? " active" : ""}`}
             onClick={() => setValue(t.id)}
