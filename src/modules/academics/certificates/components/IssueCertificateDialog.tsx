@@ -77,11 +77,15 @@ export function IssueCertificateDialog({
   }
 
   const ready = !!draft.data && draft.data.type === type && draft.data.studentId === studentId;
-  const missing = (info?.inputs ?? []).filter(i => i.required && !inputs[i.key]?.trim());
+  const missingIn = (values: Record<string, string>) =>
+    (info?.inputs ?? []).filter(i => i.required && !values[i.key]?.trim());
+  const missing = missingIn(inputs);
+  /* The preview sends the debounced inputs, so it waits until those are complete too (B15):
+     no request goes out with a required field that is filled in only on screen */
   const debounced = useDebounce(inputs, 400);
   const preview = useQuery({
     queryKey: [`${CERTIFICATES_PATH}/preview`, type, studentId, debounced],
-    enabled: open && ready && !missing.length,
+    enabled: open && ready && !missing.length && !missingIn(debounced).length,
     placeholderData: keepPreviousData,
     retry: false,
     queryFn: async ({ signal }) =>
