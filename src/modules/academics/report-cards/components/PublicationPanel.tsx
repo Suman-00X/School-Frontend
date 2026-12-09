@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, EyeOff, Megaphone, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BellRing, CheckCircle2, EyeOff, Megaphone, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isApiError } from "@/common/api";
 import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
@@ -8,6 +8,7 @@ import { Badge, Button, Card, DataTable, EmptyState, useConfirm, useToast, type 
 import { formatDateTime } from "@/common/utils/format";
 import {
   checkIntegrity,
+  notifyRevision,
   PUBLICATION_STATUS_LABELS,
   PUBLICATION_STATUS_TONES,
   publish,
@@ -37,7 +38,7 @@ export function PublicationPanel({
   const confirm = useConfirm();
   const qc = useQueryClient();
   const { readOnly } = useAcademicYear();
-  const [busy, setBusy] = useState<"publish" | "version" | "withdraw" | null>(null);
+  const [busy, setBusy] = useState<"publish" | "version" | "withdraw" | "notify" | null>(null);
   const [checks, setChecks] = useState<Record<number, Integrity | "checking">>({});
   const rows = versions.rows ?? [];
   const current = rows.find(v => v.status === "CURRENT");
@@ -53,13 +54,13 @@ export function PublicationPanel({
 
   /* fn(allowIncomplete): with report cards still waiting for marks the server refuses
      (RESULTS_INCOMPLETE, the sections in its details); the user may then publish anyway */
-  const run = async (
+  const run = async <R extends { message: string }>(
     kind: "publish" | "version" | "withdraw",
-    fn: (allowIncomplete: boolean) => Promise<{ message: string }>
-  ) => {
+    fn: (allowIncomplete: boolean) => Promise<R>
+  ): Promise<R | undefined> => {
     setBusy(kind);
     try {
-      let res;
+      let res: R;
       try {
         res = await fn(false);
       } catch (err) {
@@ -71,7 +72,7 @@ export function PublicationPanel({
             <>
               <p style={{ marginTop: 0 }}>
                 These report cards are waiting for marks. Families see "Incomplete (marks pending)", and{" "}
-                {kind === "publish" ? "they are notified now" : "the corrected version is not sent again"}.
+                {kind === "publish" ? "they are notified now" : "you can then tell the families whose cards changed"}.
               </p>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {sections.map(s => (
@@ -88,6 +89,7 @@ export function PublicationPanel({
         res = await fn(true);
       }
       toast.success(res.message);
+      return res;
     } catch (err) {
       toast.error(err);
     } finally {
@@ -109,11 +111,39 @@ export function PublicationPanel({
   const doVersion = async () => {
     const ok = await confirm({
       title: `Publish a new version of ${source.name}?`,
-      message: `Today's results replace version ${current?.version ?? latest?.version ?? ""} on the portal. Earlier versions are kept for staff. Families are not notified again.`,
+      message: `Today's results replace version ${current?.version ?? latest?.version ?? ""} on the portal. Earlier versions are kept for staff. Afterwards you can tell the families whose results changed.`,
       confirmLabel: "Publish new version",
       tone: "primary"
     });
-    if (ok) await run("version", allowIncomplete => publishVersion(source, { allowIncomplete }));
+    if (!ok) return;
+    const res = await run("version", allowIncomplete => publishVersion(source, { allowIncomplete }));
+    const affected = res?.data.affectedStudents ?? 0;
+    if (res && affected > 0) await offerNotify(res.data.version, affected);
+  };
+
+  /* U24: a new version reaches families only when someone says so, and only those whose card changed */
+  const offerNotify = async (version: number, affected?: number) => {
+    const ok = await confirm({
+      title: affected
+        ? `Notify the ${plural(affected, "affected family", "affected families")}?`
+        : `Notify the families whose results changed in version ${version}?`,
+      message: affected
+        ? `${plural(affected, "student's", "students'")} report card changed in version ${version}. Their families get a message to look again; nobody else is told.`
+        : "Only the families of students whose report card changed are told, once.",
+      confirmLabel: "Notify families",
+      cancelLabel: "Not now",
+      tone: "primary"
+    });
+    if (!ok) return;
+    setBusy("notify");
+    try {
+      const res = await notifyRevision(source, version);
+      toast.success(res.message);
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(null);
+    }
   };
 
   const doWithdraw = async () => {
@@ -174,6 +204,28 @@ export function PublicationPanel({
       align: "right",
       render: v => (v.changedCount === null ? <span className="muted">First</span> : v.changedCount)
     },
+    ...(actions && source.kind === "exam"
+      ? [
+          {
+            key: "notify",
+            header: "",
+            width: 150,
+            render: (v: Publication) =>
+              v.status === "CURRENT" && v.version > 1 ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<BellRing />}
+                  loading={busy === "notify"}
+                  disabled={!!busy}
+                  onClick={() => void offerNotify(v.version)}
+                >
+                  Notify families
+                </Button>
+              ) : null
+          }
+        ]
+      : []),
     {
       key: "end",
       header: "Ended",

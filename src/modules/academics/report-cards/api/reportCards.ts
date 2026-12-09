@@ -350,10 +350,18 @@ export const publish = (s: Source, { allowIncomplete = false } = {}) =>
   api.post<unknown>(sourcePaths(s).publication, allowIncomplete ? { allowIncomplete } : undefined, {
     timeoutMs: LONG_REQUEST_TIMEOUT_MS
   });
+/* affectedStudents (exams): students whose own report card changed, whose families may be told */
 export const publishVersion = (s: Source, { allowIncomplete = false } = {}) =>
-  api.post<Publication>(sourcePaths(s).versions, allowIncomplete ? { allowIncomplete } : undefined, {
-    timeoutMs: LONG_REQUEST_TIMEOUT_MS
-  });
+  api.post<Publication & { affectedStudents?: number }>(
+    sourcePaths(s).versions,
+    allowIncomplete ? { allowIncomplete } : undefined,
+    { timeoutMs: LONG_REQUEST_TIMEOUT_MS }
+  );
+/* Tell the families of the students whose card changed in this (current) version, once (U24; exams) */
+export const notifyRevision = (s: Source, version: number) =>
+  api.post<{ examId: string; version: number; students: number }>(
+    `${sourcePaths(s).versions}/${version}/notifications`
+  );
 export const withdraw = (s: Source) => api.delete<unknown>(sourcePaths(s).publication);
 export const checkIntegrity = (s: Source, version: number) => api.get<Integrity>(sourcePaths(s).integrity(version));
 
