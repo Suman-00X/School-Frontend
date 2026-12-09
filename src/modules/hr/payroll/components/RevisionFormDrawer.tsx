@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { isApiError } from "@/common/api";
-import { useApiMutation, useForm, useMoney } from "@/common/hooks";
+import { useApiMutation, useDebounce, useForm, useMoney } from "@/common/hooks";
 import { Button, Drawer, Field, Select, TextInput, Textarea, useToast } from "@/common/ui";
 import { monthLabel, todayIso } from "@/common/utils/format";
 import { addMonths, monthOf } from "@/common/utils/dates";
@@ -10,12 +11,15 @@ import { monthRange } from "../../shared/utils/format";
 import {
   createSalary,
   lineAmount,
+  previewSalary,
   revisionTotals,
   SALARIES_PATH,
   useAllComponents,
+  useLastFinalizedMonth,
   type SalaryInput,
   type SalaryRevision
 } from "../api/payroll";
+import { ArrearsField } from "./ArrearsField";
 import { KindBadge } from "./SalaryBits";
 import "../../shared/hr.css";
 
@@ -29,6 +33,9 @@ type Values = {
   bankIfsc: string;
   panNumber: string;
   notes: string;
+  /* B13: also pay arrears for finalized months, from arrearsFrom */
+  payArrears: boolean;
+  arrearsFrom: string;
 };
 
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
@@ -73,7 +80,9 @@ export function RevisionFormDrawer({
     bankAccountNumber: "",
     bankIfsc: "",
     panNumber: "",
-    notes: ""
+    notes: "",
+    payArrears: false,
+    arrearsFrom: ""
   });
   const form = useForm<Values>(initial());
   const { values, errors } = form;
@@ -84,20 +93,41 @@ export function RevisionFormDrawer({
     if (open) fill();
   }, [open, userId, from?.id]);
 
+  /* A month whose payroll is finalized has issued payslips: revisions start after it, and a
+     raise for those months is paid as arrears (B13) */
+  const finalized = useLastFinalizedMonth(open);
+  const closed = finalized.data ?? null;
+  const firstOpen = closed ? addMonths(closed, 1) : null;
+  const moveOffClosed = useEffectEvent(() => {
+    if (firstOpen && values.month && values.month < firstOpen) form.set("month", firstOpen);
+  });
+  useEffect(() => {
+    if (open) moveOffClosed();
+  }, [open, closed]);
+
   const byId = useMemo(() => new Map((components.data ?? []).map(c => [c.id, c])), [components.data]);
   const taken = new Set(history.filter(h => h.userId === values.userId).map(h => monthOf(h.effectiveFrom)));
-  const months = monthRange(addMonths(thisMonth, -24), addMonths(thisMonth, 12)).map(m => ({
-    value: m,
-    label: monthLabel(m),
-    disabled: taken.has(m),
-    description: taken.has(m)
-      ? "Already has a revision"
-      : m === thisMonth
-        ? "This month"
-        : m > thisMonth
-          ? "Upcoming"
-          : undefined
-  }));
+  const months = monthRange(addMonths(thisMonth, -24), addMonths(thisMonth, 12)).map(m => {
+    const locked = !!closed && m <= closed;
+    return {
+      value: m,
+      label: monthLabel(m),
+      disabled: locked || taken.has(m),
+      description: locked
+        ? "Payroll finalized"
+        : taken.has(m)
+          ? "Already has a revision"
+          : m === thisMonth
+            ? "This month"
+            : m > thisMonth
+              ? "Upcoming"
+              : undefined
+    };
+  });
+
+  /* Arrears go with a revision from the first open month, for finalized months up to it */
+  const canPayArrears = !!closed && values.month === firstOpen;
+  const arrearsFrom = values.arrearsFrom || closed || "";
 
   const basic = Number(values.monthlyBasic) || 0;
   const resolved = values.lines
@@ -108,6 +138,29 @@ export function RevisionFormDrawer({
     resolved.map(({ line, c }) => ({ kind: c.kind, calculation: c.calculation, value: Number(line.value) || 0 }))
   );
   const unused = (components.data ?? []).filter(c => !values.lines.some(l => l.componentId === c.id));
+
+  const bodyOf = (): SalaryInput => ({
+    userId: values.userId,
+    effectiveFrom: `${values.month}-01`,
+    monthlyBasic: basic,
+    lines: values.lines.map(l => ({ componentId: l.componentId, value: Number(l.value) || 0 })),
+    ...(canPayArrears && values.payArrears && arrearsFrom ? { arrearsFrom } : {})
+  });
+
+  /* The server works the arrears out from the issued payslips (a dry run: nothing is saved).
+     Debounced as text: a new object every render would restart the timer for ever. */
+  const previewKey = useDebounce(
+    canPayArrears && values.payArrears && UUID.test(values.userId) && values.monthlyBasic.trim() !== ""
+      ? JSON.stringify(bodyOf())
+      : "",
+    400
+  );
+  const preview = useQuery({
+    queryKey: [SALARIES_PATH, "preview", previewKey],
+    enabled: open && !!previewKey,
+    retry: false,
+    queryFn: async ({ signal }) => (await previewSalary(JSON.parse(previewKey) as SalaryInput, signal)).data
+  });
 
   const setLine = (i: number, patch: Partial<Line>) => {
     form.set(
@@ -154,16 +207,18 @@ export function RevisionFormDrawer({
     return Object.keys(e).length === 0;
   };
 
+  const clearArrearsError = () =>
+    form.setErrors(e => {
+      const next = { ...e };
+      delete next.arrearsFrom;
+      return next;
+    });
+
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     form.setFormError(null);
     if (!validate()) return;
-    const body: SalaryInput = {
-      userId: values.userId,
-      effectiveFrom: `${values.month}-01`,
-      monthlyBasic: basic,
-      lines: values.lines.map(l => ({ componentId: l.componentId, value: Number(l.value) }))
-    };
+    const body = bodyOf();
     if (values.bankAccountNumber.trim()) body.bankAccountNumber = values.bankAccountNumber.trim();
     if (values.bankIfsc.trim()) body.bankIfsc = values.bankIfsc.trim().toUpperCase();
     if (values.panNumber.trim()) body.panNumber = values.panNumber.trim().toUpperCase();
@@ -176,6 +231,12 @@ export function RevisionFormDrawer({
       },
       onError: err => {
         if (isApiError(err) && err.status === 409) {
+          form.setErrors({ month: err.message });
+          form.setFormError(null);
+        } else if (isApiError(err) && err.status === 422 && /arrears/i.test(err.message) && body.arrearsFrom) {
+          form.setErrors({ arrearsFrom: err.message });
+          form.setFormError(null);
+        } else if (isApiError(err) && err.status === 422 && /is finalized/i.test(err.message)) {
           form.setErrors({ month: err.message });
           form.setFormError(null);
         } else if (isApiError(err) && err.status === 422 && /userId|employee/i.test(err.message)) {
@@ -229,7 +290,11 @@ export function RevisionFormDrawer({
             required
             value={values.month}
             error={errors.month}
-            hint="Pay changes from the 1st of this month"
+            hint={
+              closed
+                ? `Pay changes from the 1st of this month. Payroll is finalized up to ${monthLabel(closed)}.`
+                : "Pay changes from the 1st of this month"
+            }
             options={months}
             onChange={e => form.set("month", e.target.value)}
           />
@@ -347,6 +412,24 @@ export function RevisionFormDrawer({
             <strong>{money(totals.net)}</strong>
           </div>
         </div>
+
+        {canPayArrears && closed && (
+          <ArrearsField
+            closed={closed}
+            checked={values.payArrears}
+            from={arrearsFrom}
+            error={errors.arrearsFrom}
+            preview={preview}
+            onCheck={checked => {
+              form.set("payArrears", checked);
+              clearArrearsError();
+            }}
+            onFrom={month => {
+              form.set("arrearsFrom", month);
+              clearArrearsError();
+            }}
+          />
+        )}
 
         <div className="form-grid">
           <TextInput

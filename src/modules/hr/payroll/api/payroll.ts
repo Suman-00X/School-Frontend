@@ -50,6 +50,46 @@ export type SalaryRevision = {
   user: { id: string; firstName: string; lastName: string; role: string } | null;
   /* The revision in force today (by the school's date): the employee's current salary */
   isCurrent: boolean;
+  /* Arrears it owes for finalized months (B13): amount once a run includes them, paidAt once
+     that run is finalized */
+  arrears?: {
+    id: string;
+    fromMonth: string;
+    toMonth: string;
+    amount: number | null;
+    paidAt: string | null;
+    run: { id: string; month: string; status: "DRAFT" | "FINALIZED" } | null;
+  } | null;
+};
+
+/* One finalized month of an arrears working: its payslip under the new salary (due, same days
+   and loss of pay) against what it paid */
+export type ArrearsMonth = {
+  month: string;
+  payslipNumber: string | null;
+  dueGross: number;
+  paidGross: number;
+  dueDeductions: number;
+  paidDeductions: number;
+};
+
+/* Arrears as a dry run previews them: earning − deduction = amount paid */
+export type ArrearsPreview = {
+  fromMonth: string;
+  toMonth: string;
+  label: string;
+  months: ArrearsMonth[];
+  earning: number;
+  deduction: number;
+  amount: number;
+};
+
+export type SalaryPreview = {
+  dryRun: true;
+  userId: string;
+  effectiveFrom: string;
+  monthlyBasic: number;
+  arrears: ArrearsPreview | null;
 };
 
 export type SalaryInput = ApiBody<"/hr/employee-salaries", "post">;
@@ -82,7 +122,11 @@ export type PayLine = {
   value: number;
   amount: number;
   componentId: string | null;
+  /* On an "Arrears …" line (code ARREARS): the revision and the months it pays for */
+  arrears?: { salaryId: string; fromMonth: string; toMonth: string; months: ArrearsMonth[] };
 };
+
+export const ARREARS_CODE = "ARREARS";
 
 export type Payslip = {
   id: string;
@@ -119,6 +163,9 @@ export const updateComponent = ({ id, ...body }: ComponentChanges & { id: string
 export const removeComponent = (id: string) => api.delete<null>(`${COMPONENTS_PATH}/${id}`);
 
 export const createSalary = (body: SalaryInput) => api.post<SalaryRevision>(SALARIES_PATH, body);
+/* The same checks as saving, and the arrears it would pay; nothing is saved */
+export const previewSalary = (body: SalaryInput, signal?: AbortSignal) =>
+  api.post<SalaryPreview>(SALARIES_PATH, { ...body, dryRun: true }, { signal });
 
 export const runPayroll = (body: PayrollRunInput) =>
   api.post<PayrollRun>(RUNS_PATH, body, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
@@ -147,6 +194,16 @@ export function useAllSalaries(enabled = true) {
     queryKey: [SALARIES_PATH, "all"],
     enabled,
     queryFn: () => fetchAll<SalaryRevision>(SALARIES_PATH, {}, { maxRows: 5000 })
+  });
+}
+
+/* The latest month whose payroll is finalized ("2026-11"), or null: salary revisions start after it */
+export function useLastFinalizedMonth(enabled = true) {
+  return useQuery({
+    queryKey: [RUNS_PATH, "last-finalized"],
+    enabled,
+    queryFn: async ({ signal }) =>
+      (await api.get<PayrollRun[]>(RUNS_PATH, { status: "FINALIZED", limit: 1 }, { signal })).data[0]?.month ?? null
   });
 }
 

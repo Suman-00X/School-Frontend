@@ -107,6 +107,15 @@ export function SalaryDrawer({
               },
               { label: "IFSC", value: shown.bankIfsc && <span className="mono">{shown.bankIfsc}</span> },
               { label: "PAN", value: shown.panNumber && <span className="mono">{shown.panNumber}</span> },
+              ...(shown.arrears
+                ? [
+                    {
+                      label: "Arrears",
+                      wide: true,
+                      value: arrearsText(shown.arrears, money)
+                    }
+                  ]
+                : []),
               { label: "Notes", value: shown.notes, wide: true },
               { label: "Added", value: formatDateTime(shown.createdAt) }
             ]}
@@ -162,4 +171,13 @@ export function SalaryDrawer({
       )}
     </Drawer>
   );
+}
+
+/* B13: arrears for finalized months, paid once by the next payroll run */
+function arrearsText(a: NonNullable<SalaryRevision["arrears"]>, money: (n: number) => string) {
+  const months =
+    a.fromMonth === a.toMonth ? monthLabel(a.fromMonth) : `${monthLabel(a.fromMonth)} to ${monthLabel(a.toMonth)}`;
+  if (a.paidAt && a.run) return `${months}: ${money(a.amount ?? 0)} paid with ${monthLabel(a.run.month)} payroll`;
+  if (a.run) return `${months}: ${money(a.amount ?? 0)} in the ${monthLabel(a.run.month)} draft payroll`;
+  return `${months}: to be paid with the next payroll run`;
 }

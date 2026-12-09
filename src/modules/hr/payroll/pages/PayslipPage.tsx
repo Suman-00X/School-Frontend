@@ -7,7 +7,15 @@ import { DrillHeader } from "@/common/layout/ShellHeader";
 import { Button, Card, DescriptionList, ErrorState, Page, RoleBadge, SkeletonBlock, useToast } from "@/common/ui";
 import { formatDateTime, monthLabel } from "@/common/utils/format";
 import { ATTENDANCE_LABELS, ATTENDANCE_STATUSES } from "../../shared/utils/format";
-import { downloadPayslip, PAYSLIPS_PATH, RUNS_PATH, useRunPayslips, type PayLine, type Payslip } from "../api/payroll";
+import {
+  ARREARS_CODE,
+  downloadPayslip,
+  PAYSLIPS_PATH,
+  RUNS_PATH,
+  useRunPayslips,
+  type PayLine,
+  type Payslip
+} from "../api/payroll";
 import { RunStatusBadge } from "../components/SalaryBits";
 import "../../shared/hr.css";
 
@@ -78,11 +86,22 @@ export default function PayslipPage() {
   const draft = p?.run?.status !== "FINALIZED";
 
   const lines = (items: PayLine[], negative = false) =>
-    items.map(l => (
-      <tr key={l.code}>
+    items.map((l, i) => (
+      <tr key={`${l.code}-${i}`}>
         <td>
           {l.name}
           {l.calculation === "PERCENT_OF_BASIC" && <span className="small muted"> ({l.value}% of basic)</span>}
+          {/* Arrears (B13): each finalized month's gross under the revised salary less what it paid */}
+          {l.code === ARREARS_CODE && l.arrears && !negative && (
+            <div className="small muted">
+              {l.arrears.months
+                .map(m => `${monthLabel(m.month, "short")}: ${money(m.dueGross)} due − ${money(m.paidGross)} paid`)
+                .join(" · ")}
+            </div>
+          )}
+          {l.code === ARREARS_CODE && negative && (
+            <div className="small muted">Deductions the revised salary adds for those months</div>
+          )}
         </td>
         <td>
           {negative ? "−" : ""}

@@ -26,6 +26,7 @@ import { formatDateTime, monthLabel } from "@/common/utils/format";
 import { useHrEmployees } from "../../shared/api/employees";
 import { DeleteRecordButton } from "@/common/components/delete-record";
 import {
+  ARREARS_CODE,
   deleteRun,
   downloadPayslip,
   finalizeRun,
@@ -149,7 +150,19 @@ export default function PayrollRunDetailPage() {
       key: "gross",
       header: "Gross",
       align: "right",
-      render: s => <span className="hr-num nowrap">{money(s.grossPay)}</span>
+      render: s => {
+        const arrears = s.earnings.filter(l => l.code === ARREARS_CODE);
+        return (
+          <span className="hr-num nowrap">
+            {money(s.grossPay)}
+            {arrears.length > 0 && (
+              <div className="small muted" title={arrears.map(l => l.name).join(", ")}>
+                incl. arrears {money(arrears.reduce((total, l) => total + l.amount, 0))}
+              </div>
+            )}
+          </span>
+        );
+      }
     },
     {
       key: "deductions",
