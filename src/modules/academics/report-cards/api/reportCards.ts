@@ -342,10 +342,15 @@ export const sourcePerms = (kind: SourceKind, can: (key: string) => boolean) =>
         snapshots: can("academics.reportCards.read")
       };
 
-export const publish = (s: Source) =>
-  api.post<unknown>(sourcePaths(s).publication, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
-export const publishVersion = (s: Source) =>
-  api.post<Publication>(sourcePaths(s).versions, undefined, { timeoutMs: LONG_REQUEST_TIMEOUT_MS });
+/* allowIncomplete: publish even with report cards waiting for marks (else 409 RESULTS_INCOMPLETE) */
+export const publish = (s: Source, { allowIncomplete = false } = {}) =>
+  api.post<unknown>(sourcePaths(s).publication, allowIncomplete ? { allowIncomplete } : undefined, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS
+  });
+export const publishVersion = (s: Source, { allowIncomplete = false } = {}) =>
+  api.post<Publication>(sourcePaths(s).versions, allowIncomplete ? { allowIncomplete } : undefined, {
+    timeoutMs: LONG_REQUEST_TIMEOUT_MS
+  });
 export const withdraw = (s: Source) => api.delete<unknown>(sourcePaths(s).publication);
 export const checkIntegrity = (s: Source, version: number) => api.get<Integrity>(sourcePaths(s).integrity(version));
 

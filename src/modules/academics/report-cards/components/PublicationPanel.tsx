@@ -51,10 +51,42 @@ export function PublicationPanel({
         typeof q.queryKey[0] === "string" && RESULT_QUERY_PREFIXES.some(p => (q.queryKey[0] as string).startsWith(p))
     });
 
-  const run = async (kind: "publish" | "version" | "withdraw", fn: () => Promise<{ message: string }>) => {
+  /* fn(allowIncomplete): with report cards still waiting for marks the server refuses
+     (RESULTS_INCOMPLETE, the sections in its details); the user may then publish anyway */
+  const run = async (
+    kind: "publish" | "version" | "withdraw",
+    fn: (allowIncomplete: boolean) => Promise<{ message: string }>
+  ) => {
     setBusy(kind);
     try {
-      const res = await fn();
+      let res;
+      try {
+        res = await fn(false);
+      } catch (err) {
+        if (!(isApiError(err) && err.code === "RESULTS_INCOMPLETE")) throw err;
+        const sections = err.details.map(d => d.message).filter(Boolean);
+        const anyway = await confirm({
+          title: "Some report cards are incomplete",
+          message: (
+            <>
+              <p style={{ marginTop: 0 }}>
+                These report cards are waiting for marks. Families see "Incomplete (marks pending)", and{" "}
+                {kind === "publish" ? "they are notified now" : "the corrected version is not sent again"}.
+              </p>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                {sections.map(s => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </>
+          ),
+          confirmLabel: "Publish anyway",
+          cancelLabel: "Enter marks first",
+          focusCancel: true
+        });
+        if (!anyway) return;
+        res = await fn(true);
+      }
       toast.success(res.message);
     } catch (err) {
       toast.error(err);
@@ -71,7 +103,7 @@ export function PublicationPanel({
       confirmLabel: "Publish results",
       tone: "primary"
     });
-    if (ok) await run("publish", () => publish(source));
+    if (ok) await run("publish", allowIncomplete => publish(source, { allowIncomplete }));
   };
 
   const doVersion = async () => {
@@ -81,7 +113,7 @@ export function PublicationPanel({
       confirmLabel: "Publish new version",
       tone: "primary"
     });
-    if (ok) await run("version", () => publishVersion(source));
+    if (ok) await run("version", allowIncomplete => publishVersion(source, { allowIncomplete }));
   };
 
   const doWithdraw = async () => {
