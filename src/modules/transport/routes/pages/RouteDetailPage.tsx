@@ -46,7 +46,15 @@ export default function RouteDetailPage() {
   const confirm = useConfirm();
   const navigate = useNavigate();
   const q = useApiGet<RouteDetail>(`${ROUTES_PATH}/${routeId}`);
-  const remove = useApiMutation(removeRoute, { invalidate: ["/transport"] });
+  /* Leaves for the routes list before the refresh, which skips the removed route (B23) */
+  const remove = useApiMutation(removeRoute, {
+    invalidate: ["/transport"],
+    removes: id => [`${ROUTES_PATH}/${id}`],
+    onSuccess: res => {
+      toast.success(res.message || `${q.data ? routeLabel(q.data) : "Route"} removed`);
+      navigate("/transport/routes");
+    }
+  });
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
 
@@ -98,14 +106,7 @@ export default function RouteDetailPage() {
       message: `${r.name} and its ${r.stops.length} stop(s) are removed. A route with students on it can't be removed: end or move their seats first.`,
       confirmLabel: "Remove route"
     });
-    if (ok)
-      remove.mutate(r.id, {
-        onSuccess: res => {
-          toast.success(res.message || `${routeLabel(r)} removed`);
-          navigate("/transport/routes");
-        },
-        onError: e => toast.error(e)
-      });
+    if (ok) remove.mutate(r.id, { onError: e => toast.error(e) });
   };
 
   const full = !!r && r.occupancy.capacity !== null && (r.occupancy.available ?? 0) <= 0;
