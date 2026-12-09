@@ -135,7 +135,7 @@ export interface paths {
     };
   };
   "/api/v1/auth/refresh": {
-    /** POST /api/v1/auth/refresh */
+    /** New tokens for a refresh token */
     post: {
       parameters: {
         query?: never;
@@ -144,13 +144,29 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            refreshToken: string;
+            refreshToken?: string;
           };
         };
       };
       responses: {
-        /** Success */
-        201: {
+        /** accessToken, expiresIn, user, school, idleTimeoutMinutes (refreshToken unless cookie) */
+        200: {
+          content: {
+            "application/json": components["schemas"]["Success"];
+          };
+        };
+      };
+    };
+    /** Sign out with the web app's refresh cookie */
+    delete: {
+      parameters: {
+        query?: never;
+        path?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** Signed out */
+        200: {
           content: {
             "application/json": components["schemas"]["Success"];
           };
@@ -485,10 +501,12 @@ export interface paths {
               address: string;
               contactEmail: string;
               contactPhone: string;
-              description?: string;
+              description?: string | null;
               timezone?: string;
               currency?: string;
               country?: string;
+              timeFormat?: "12_HOUR" | "24_HOUR";
+              numberGrouping?: "INDIAN" | "INTERNATIONAL";
             };
             admin: {
               firstName: string;
@@ -759,9 +777,9 @@ export interface paths {
         content: {
           "application/json": {
             confirmCode: string;
-            reason?: string;
+            reason?: string | null;
             overrideExport?: boolean;
-            overrideReason?: string;
+            overrideReason?: string | null;
           };
         };
       };
@@ -1056,7 +1074,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1076,7 +1099,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -1122,22 +1149,22 @@ export interface paths {
             role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER";
             user: {
               firstName: string;
-              middleName?: string;
+              middleName?: string | null;
               lastName: string;
               email: string;
               phone?: string;
               gender?: "MALE" | "FEMALE" | "OTHER";
               dob?: string;
-              address?: string;
+              address?: string | null;
             };
             profile?: {
-              qualification?: string;
+              qualification?: string | null;
               joiningDate?: string;
               employmentType?: "FULL_TIME" | "PART_TIME";
-              bloodGroup?: string;
-              description?: string;
-              designation?: string;
-              department?: string;
+              bloodGroup?: string | null;
+              description?: string | null;
+              designation?: string | null;
+              department?: string | null;
             };
           };
         };
@@ -1212,13 +1239,13 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            qualification?: string;
+            qualification?: string | null;
             joiningDate?: string;
             employmentType?: "FULL_TIME" | "PART_TIME";
-            bloodGroup?: string;
-            description?: string;
-            designation?: string;
-            department?: string;
+            bloodGroup?: string | null;
+            description?: string | null;
+            designation?: string | null;
+            department?: string | null;
           };
         };
       };
@@ -1274,23 +1301,23 @@ export interface paths {
           "application/json": {
             user: {
               firstName: string;
-              middleName?: string;
+              middleName?: string | null;
               lastName: string;
               email: string;
               phone?: string;
               gender?: "MALE" | "FEMALE" | "OTHER";
               dob?: string;
-              address?: string;
+              address?: string | null;
             };
             profile?: {
-              qualification?: string;
+              qualification?: string | null;
               joiningDate?: string;
               employmentType?: "FULL_TIME" | "PART_TIME";
-              bloodGroup?: string;
-              description?: string;
+              bloodGroup?: string | null;
+              description?: string | null;
               experienceYears?: number | null;
-              department?: string;
-              designation?: string;
+              department?: string | null;
+              designation?: string | null;
             };
           };
         };
@@ -1343,14 +1370,14 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            qualification?: string;
+            qualification?: string | null;
             joiningDate?: string;
             employmentType?: "FULL_TIME" | "PART_TIME";
-            bloodGroup?: string;
-            description?: string;
+            bloodGroup?: string | null;
+            description?: string | null;
             experienceYears?: number | null;
-            department?: string;
-            designation?: string;
+            department?: string | null;
+            designation?: string | null;
           };
         };
       };
@@ -1406,18 +1433,18 @@ export interface paths {
           "application/json": {
             user: {
               firstName: string;
-              middleName?: string;
+              middleName?: string | null;
               lastName: string;
               email?: string;
               phone?: string;
               gender?: "MALE" | "FEMALE" | "OTHER";
               dob?: string;
-              address?: string;
+              address?: string | null;
             };
             profile?: {
-              occupation?: string;
+              occupation?: string | null;
               annualIncome?: number | null;
-              description?: string;
+              description?: string | null;
             };
           };
         };
@@ -1470,9 +1497,9 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            occupation?: string;
+            occupation?: string | null;
             annualIncome?: number | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -1528,24 +1555,24 @@ export interface paths {
           "application/json": {
             user: {
               firstName: string;
-              middleName?: string;
+              middleName?: string | null;
               lastName: string;
               email?: string;
               phone?: string;
               gender?: "MALE" | "FEMALE" | "OTHER";
               dob?: string;
-              address?: string;
+              address?: string | null;
             };
             profile?: {
               admissionDate?: string;
-              bloodGroup?: string;
-              category?: string;
-              religion?: string;
+              bloodGroup?: string | null;
+              category?: ("GENERAL" | "SC" | "ST" | "OBC") | null;
+              religion?: ("HINDU" | "MUSLIM" | "CHRISTIAN" | "SIKH" | "BUDDHIST" | "PARSI" | "JAIN" | "OTHER") | null;
               pen?: string | null;
               apaarId?: string | null;
               apaarConsentOn?: string | null;
-              motherTongue?: string;
-              description?: string;
+              motherTongue?: string | null;
+              description?: string | null;
               studentLogin?: "CLASS" | "ALLOWED" | "NONE";
             };
             parents?: (({
@@ -1555,22 +1582,23 @@ export interface paths {
             }) | ({
               user: {
                 firstName: string;
-                middleName?: string;
+                middleName?: string | null;
                 lastName: string;
                 email?: string;
                 phone?: string;
                 gender?: "MALE" | "FEMALE" | "OTHER";
                 dob?: string;
-                address?: string;
+                address?: string | null;
               };
               profile?: {
-                occupation?: string;
+                occupation?: string | null;
                 annualIncome?: number | null;
-                description?: string;
+                description?: string | null;
               };
               relation: "FATHER" | "MOTHER" | "GUARDIAN";
               isPrimaryContact?: boolean;
             }))[];
+            noGuardianReason?: string;
             enrollment: {
               academicYearId: string;
               sectionId: string;
@@ -1634,14 +1662,14 @@ export interface paths {
         content: {
           "application/json": {
             admissionDate?: string;
-            bloodGroup?: string;
-            category?: string;
-            religion?: string;
+            bloodGroup?: string | null;
+            category?: ("GENERAL" | "SC" | "ST" | "OBC") | null;
+            religion?: ("HINDU" | "MUSLIM" | "CHRISTIAN" | "SIKH" | "BUDDHIST" | "PARSI" | "JAIN" | "OTHER") | null;
             pen?: string | null;
             apaarId?: string | null;
             apaarConsentOn?: string | null;
-            motherTongue?: string;
-            description?: string;
+            motherTongue?: string | null;
+            description?: string | null;
             studentLogin?: "CLASS" | "ALLOWED" | "NONE";
           };
         };
@@ -1830,13 +1858,13 @@ export interface paths {
         content: {
           "application/json": {
             firstName?: string;
-            middleName?: string;
+            middleName?: string | null;
             lastName?: string;
             email?: string | null;
             phone?: string | null;
             gender?: "MALE" | "FEMALE" | "OTHER";
             dob?: string;
-            address?: string;
+            address?: string | null;
             username?: string | null;
           };
         };
@@ -1932,7 +1960,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1952,7 +1985,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -1973,7 +2010,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -1993,7 +2035,7 @@ export interface paths {
             isCurrent?: boolean;
             weeklyOffDays?: number[];
             offSaturdays?: number[];
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2001,7 +2043,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2019,7 +2065,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2039,7 +2089,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2057,7 +2111,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2078,7 +2136,7 @@ export interface paths {
             endDate?: string;
             weeklyOffDays?: number[];
             offSaturdays?: number[];
-            description?: string;
+            description?: string | null;
             isCurrent?: boolean;
           };
         };
@@ -2087,7 +2145,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2105,9 +2167,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2125,7 +2191,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AcademicYear"];
+            };
           };
         };
       };
@@ -2167,7 +2237,7 @@ export interface paths {
           "application/json": {
             level?: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
             className?: string;
-            description?: string;
+            description?: string | null;
             studentLogin?: boolean;
           };
         };
@@ -2199,7 +2269,7 @@ export interface paths {
             classes: {
               level?: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
               className?: string;
-              description?: string;
+              description?: string | null;
               studentLogin?: boolean;
             }[];
           };
@@ -2299,7 +2369,7 @@ export interface paths {
           "application/json": {
             level?: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
             className?: string;
-            description?: string;
+            description?: string | null;
             studentLogin?: boolean;
           };
         };
@@ -2333,7 +2403,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Subject"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2351,7 +2426,7 @@ export interface paths {
             subjectCode: string;
             subjectType?: "THEORY" | "PRACTICAL";
             isOptional?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2359,7 +2434,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Subject"];
+            };
           };
         };
       };
@@ -2380,7 +2459,7 @@ export interface paths {
               subjectCode: string;
               subjectType?: "THEORY" | "PRACTICAL";
               isOptional?: boolean;
-              description?: string;
+              description?: string | null;
             }[];
           };
         };
@@ -2389,7 +2468,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Subject"][];
+            };
           };
         };
       };
@@ -2409,7 +2492,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Subject"];
+            };
           };
         };
       };
@@ -2427,7 +2514,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2447,7 +2538,7 @@ export interface paths {
             subjectCode?: string;
             subjectType?: "THEORY" | "PRACTICAL";
             isOptional?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2455,7 +2546,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Subject"];
+            };
           };
         };
       };
@@ -2509,7 +2604,7 @@ export interface paths {
             capacity?: number;
             classTeacherId?: string;
             deputyClassTeacherId?: string | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2547,7 +2642,7 @@ export interface paths {
               capacity?: number;
               classTeacherId?: string;
               deputyClassTeacherId?: string | null;
-              description?: string;
+              description?: string | null;
             }[];
           };
         };
@@ -2627,7 +2722,7 @@ export interface paths {
             capacity?: number;
             classTeacherId?: string;
             deputyClassTeacherId?: string | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2665,7 +2760,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionSubjectRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2686,7 +2786,7 @@ export interface paths {
             sectionId: string;
             subjectId: string;
             weeklyNoOfClasses?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2694,7 +2794,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionSubject"];
+            };
           };
         };
       };
@@ -2714,7 +2818,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2740,7 +2848,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ClassSubject"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2760,14 +2873,14 @@ export interface paths {
           "application/json": {
             isOptional?: boolean;
             weeklyNoOfClasses?: number;
-            description?: string;
+            description?: string | null;
             classId: string;
             subjectId?: string;
             subject?: {
               subjectName: string;
               subjectCode: string;
               subjectType?: "THEORY" | "PRACTICAL";
-              description?: string;
+              description?: string | null;
             };
           };
         };
@@ -2776,7 +2889,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ClassSubjectSaved"];
+            };
           };
         };
       };
@@ -2796,7 +2913,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2814,7 +2935,7 @@ export interface paths {
           "application/json": {
             isOptional?: boolean;
             weeklyNoOfClasses?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2822,7 +2943,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ClassSubjectSaved"];
+            };
           };
         };
       };
@@ -2893,7 +3018,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeacherAssignmentRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -2914,7 +3044,7 @@ export interface paths {
             teacherId: string;
             sectionId: string;
             subjectId: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -2922,7 +3052,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeacherAssignment"];
+            };
           };
         };
       };
@@ -2942,7 +3076,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -2995,7 +3133,7 @@ export interface paths {
             sectionId: string;
             rollNumber?: string;
             admissionType?: "NEW" | "PROMOTED" | "REPEAT";
-            description?: string;
+            description?: string | null;
             capacityOverrideReason?: string;
           };
         };
@@ -3120,7 +3258,7 @@ export interface paths {
             rollNumber?: string;
             status?: "ACTIVE" | "LEFT";
             admissionType?: "NEW" | "PROMOTED" | "REPEAT";
-            description?: string;
+            description?: string | null;
             capacityOverrideReason?: string;
           };
         };
@@ -3282,7 +3420,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Exam"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -3305,7 +3448,7 @@ export interface paths {
             startDate?: string;
             endDate?: string;
             gradeScaleId?: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -3313,7 +3456,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Exam"];
+            };
           };
         };
       };
@@ -3339,7 +3486,7 @@ export interface paths {
               startDate?: string;
               endDate?: string;
               gradeScaleId?: string;
-              description?: string;
+              description?: string | null;
             }[];
           };
         };
@@ -3348,7 +3495,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Exam"][];
+            };
           };
         };
       };
@@ -3368,7 +3519,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Exam"];
+            };
           };
         };
       };
@@ -3386,7 +3541,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -3407,7 +3566,7 @@ export interface paths {
             startDate?: string | null;
             endDate?: string | null;
             gradeScaleId?: string | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -3415,7 +3574,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Exam"];
+            };
           };
         };
       };
@@ -3439,7 +3602,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ExamPaperRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -3465,7 +3633,7 @@ export interface paths {
             room?: string;
             maxMarks?: number;
             passMarks?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -3473,7 +3641,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ExamPaper"];
+            };
           };
         };
       };
@@ -3494,7 +3666,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -3517,7 +3693,7 @@ export interface paths {
             room?: string | null;
             maxMarks?: number;
             passMarks?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -3525,7 +3701,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ExamPaper"];
+            };
           };
         };
       };
@@ -3540,7 +3720,13 @@ export interface paths {
           examId: string;
         };
       };
-      requestBody?: never;
+      requestBody: {
+        content: {
+          "application/json": {
+            allowIncomplete?: boolean;
+          };
+        };
+      };
       responses: {
         /** Success */
         201: {
@@ -3599,7 +3785,13 @@ export interface paths {
           examId: string;
         };
       };
-      requestBody?: never;
+      requestBody: {
+        content: {
+          "application/json": {
+            allowIncomplete?: boolean;
+          };
+        };
+      };
       responses: {
         /** Success */
         201: {
@@ -3624,6 +3816,27 @@ export interface paths {
       responses: {
         /** Success */
         200: {
+          content: {
+            "application/json": components["schemas"]["Success"];
+          };
+        };
+      };
+    };
+  };
+  "/api/v1/academics/exams/{examId}/result-publication/versions/{version}/notifications": {
+    /** Publish — result publications. Permission academics.resultPublications.publish */
+    post: {
+      parameters: {
+        query?: never;
+        path: {
+          examId: string;
+          version: number;
+        };
+      };
+      requestBody?: never;
+      responses: {
+        /** Success */
+        201: {
           content: {
             "application/json": components["schemas"]["Success"];
           };
@@ -3770,6 +3983,28 @@ export interface paths {
       };
     };
   };
+  "/api/v1/academics/exams/{examId}/admit-cards/holders": {
+    /** Holders — admit cards. Permission academics.admitCards.holders */
+    get: {
+      parameters: {
+        query: {
+          sectionId: string;
+        };
+        path: {
+          examId: string;
+        };
+      };
+      requestBody?: never;
+      responses: {
+        /** Success */
+        200: {
+          content: {
+            "application/json": components["schemas"]["Success"];
+          };
+        };
+      };
+    };
+  };
   "/api/v1/academics/exams/{examId}/admit-cards/pdf": {
     /** Read — admit cards. Permission academics.admitCards.read */
     get: {
@@ -3903,13 +4138,23 @@ export interface paths {
             marksObtained?: number;
             isAbsent?: boolean;
             absenceReason?: "ABSENT" | "MEDICAL" | "EXEMPT";
-            grade?: string;
-            remarks?: string;
+            grade?: string | null;
+            remarks?: string | null;
             version?: string | null;
           };
         };
       };
       responses: {
+        /** 201 for a new entry, 200 when an existing one was updated */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MarksEntry"];
+            };
+          };
+        };
         /** 201 for a new entry, 200 when an existing one was updated */
         201: {
           content: {
@@ -3939,8 +4184,8 @@ export interface paths {
               marksObtained?: number;
               isAbsent?: boolean;
               absenceReason?: "ABSENT" | "MEDICAL" | "EXEMPT";
-              grade?: string;
-              remarks?: string;
+              grade?: string | null;
+              remarks?: string | null;
               version?: string | null;
             }[];
           };
@@ -4003,7 +4248,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["WorkingDays"];
+            };
           };
         };
       };
@@ -4031,7 +4280,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CalendarEvent"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -4067,7 +4321,7 @@ export interface paths {
             endTime?: string;
             venue?: string;
             classIds?: string[];
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -4075,7 +4329,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CalendarEvent"];
+            };
           };
         };
       };
@@ -4095,7 +4353,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CalendarEvent"];
+            };
           };
         };
       };
@@ -4113,7 +4375,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -4145,7 +4411,7 @@ export interface paths {
             endTime?: string | null;
             venue?: string;
             classIds?: string[];
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -4153,7 +4419,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CalendarEvent"];
+            };
           };
         };
       };
@@ -4229,18 +4499,28 @@ export interface paths {
             kind?: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
             periodNumber?: number;
             subjectId?: string;
-            remarks?: string;
-            overrideReason?: string;
+            remarks?: string | null;
+            overrideReason?: string | null;
             version?: string | null;
             records: {
               studentId: string;
               status: "PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "EXCUSED";
-              remarks?: string;
+              remarks?: string | null;
             }[];
           };
         };
       };
       responses: {
+        /** 201 for a new register, 200 when one was retaken */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceRecorded"];
+            };
+          };
+        };
         /** 201 for a new register, 200 when one was retaken */
         201: {
           content: {
@@ -4290,7 +4570,7 @@ export interface paths {
           date: string;
           kind?: "DAY" | "FORENOON" | "AFTERNOON" | "PERIOD";
           periodNumber?: number;
-          overrideReason?: string;
+          overrideReason?: string | null;
         };
         path: {
           studentId: string;
@@ -4455,11 +4735,21 @@ export interface paths {
             date: string;
             periodNumber: number;
             reason: string;
-            overrideReason?: string;
+            overrideReason?: string | null;
           };
         };
       };
       responses: {
+        /** 201 for a new free period, 200 when its reason was changed */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AttendanceFreePeriod"];
+            };
+          };
+        };
         /** 201 for a new free period, 200 when its reason was changed */
         201: {
           content: {
@@ -4478,7 +4768,7 @@ export interface paths {
     delete: {
       parameters: {
         query?: {
-          overrideReason?: string;
+          overrideReason?: string | null;
         };
         path: {
           freePeriodId: string;
@@ -4570,7 +4860,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Period"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -4600,7 +4895,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Period"];
+            };
           };
         };
       };
@@ -4620,7 +4919,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -4648,7 +4951,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Period"];
+            };
           };
         };
       };
@@ -4677,7 +4984,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TimetableSlot"];
+            };
           };
         };
       };
@@ -4697,7 +5008,13 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                substitutionsCancelled: number;
+              };
+            };
           };
         };
       };
@@ -4725,7 +5042,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TimetableSlot"];
+            };
           };
         };
       };
@@ -4745,7 +5066,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionTimetable"];
+            };
           };
         };
       };
@@ -4769,7 +5094,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeacherTimetable"];
+            };
           };
         };
       };
@@ -4790,7 +5119,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GradeScale"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -4805,14 +5139,14 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             isDefault?: boolean;
             bands?: {
               grade: string;
               minPercent: number;
               maxPercent: number;
               gradePoint?: number;
-              remark?: string;
+              remark?: string | null;
               isPassing?: boolean;
             }[];
             templateKey?: "CBSE_9_POINT" | "CBSE_CO_SCHOLASTIC" | "IB_1_7" | "US_LETTER_4_0" | "UGC_10_POINT";
@@ -4823,7 +5157,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GradeScale"];
+            };
           };
         };
       };
@@ -4841,7 +5179,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GradeScaleTemplate"][];
+            };
           };
         };
       };
@@ -4861,7 +5203,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GradeScale"];
+            };
           };
         };
       };
@@ -4879,7 +5225,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -4896,14 +5246,14 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             isDefault?: boolean;
             bands?: {
               grade: string;
               minPercent: number;
               maxPercent: number;
               gradePoint?: number;
-              remark?: string;
+              remark?: string | null;
               isPassing?: boolean;
             }[];
           };
@@ -4913,7 +5263,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GradeScale"];
+            };
           };
         };
       };
@@ -4935,7 +5289,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ResultPolicy"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -4981,7 +5340,7 @@ export interface paths {
               minPercent?: number | null;
             }[];
             name: string;
-            description?: string;
+            description?: string | null;
             isDefault?: boolean;
           };
         };
@@ -4990,7 +5349,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ResultPolicy"];
+            };
           };
         };
       };
@@ -5032,7 +5395,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ResultPolicy"];
+            };
           };
         };
       };
@@ -5050,7 +5417,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -5098,7 +5469,7 @@ export interface paths {
               minPercent?: number | null;
             }[];
             name?: string;
-            description?: string;
+            description?: string | null;
             isDefault?: boolean;
           };
         };
@@ -5107,7 +5478,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ResultPolicy"];
+            };
           };
         };
       };
@@ -5454,7 +5829,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            description?: string;
+            description?: string | null;
             policyId?: string | null;
             exams: {
               examId: string;
@@ -5527,7 +5902,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             policyId?: string | null;
             exams?: {
               examId: string;
@@ -5685,7 +6060,13 @@ export interface paths {
           schemeId: string;
         };
       };
-      requestBody?: never;
+      requestBody: {
+        content: {
+          "application/json": {
+            allowIncomplete?: boolean;
+          };
+        };
+      };
       responses: {
         /** Success */
         201: {
@@ -5744,7 +6125,13 @@ export interface paths {
           schemeId: string;
         };
       };
-      requestBody?: never;
+      requestBody: {
+        content: {
+          "application/json": {
+            allowIncomplete?: boolean;
+          };
+        };
+      };
       responses: {
         /** Success */
         201: {
@@ -5822,7 +6209,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -5839,7 +6231,7 @@ export interface paths {
             sectionId: string;
             subjectId: string;
             title: string;
-            description?: string;
+            description?: string | null;
             dueDate: string;
             maxMarks?: number;
             allowLateSubmission?: boolean;
@@ -5851,7 +6243,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Homework"];
+            };
           };
         };
       };
@@ -5871,7 +6267,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkDetail"];
+            };
           };
         };
       };
@@ -5889,7 +6289,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -5906,7 +6310,7 @@ export interface paths {
         content: {
           "application/json": {
             title?: string;
-            description?: string;
+            description?: string | null;
             dueDate?: string;
             maxMarks?: number | null;
             allowLateSubmission?: boolean;
@@ -5918,7 +6322,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Homework"];
+            };
           };
         };
       };
@@ -5944,7 +6352,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StoredFile"];
+            };
           };
         };
       };
@@ -5965,7 +6377,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FileDownloadLink"];
+            };
           };
         };
       };
@@ -5986,7 +6402,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -6006,7 +6426,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkSubmissions"];
+            };
           };
         };
       };
@@ -6027,15 +6451,19 @@ export interface paths {
           "application/json": {
             status?: "GRADED" | "RETURNED";
             marksAwarded?: number;
-            feedback?: string;
+            feedback?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkSubmission"];
+            };
           };
         };
       };
@@ -6057,7 +6485,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FileDownloadLink"];
+            };
           };
         };
       };
@@ -6079,7 +6511,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentBucket"][];
+            };
           };
         };
       };
@@ -6107,7 +6543,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -6129,7 +6570,7 @@ export interface paths {
             assessedOn?: string;
             maxMarks: number;
             counts?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -6137,7 +6578,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentDetail"];
+            };
           };
         };
       };
@@ -6157,7 +6602,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentDetail"];
+            };
           };
         };
       };
@@ -6175,7 +6624,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -6196,7 +6649,7 @@ export interface paths {
             assessedOn?: string;
             maxMarks?: number;
             counts?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -6204,7 +6657,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentDetail"];
+            };
           };
         };
       };
@@ -6224,7 +6681,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AssessmentMarks"];
+            };
           };
         };
       };
@@ -6244,7 +6705,7 @@ export interface paths {
               studentId: string;
               status?: "MARKED" | "ABSENT" | "EXEMPT" | "MEDICAL";
               marksObtained?: number;
-              remarks?: string;
+              remarks?: string | null;
               clear?: boolean;
               version?: string | null;
             }[];
@@ -6253,9 +6714,17 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                created: number;
+                updated: number;
+                cleared: number;
+              };
+            };
           };
         };
       };
@@ -6685,7 +7154,7 @@ export interface paths {
             substituteTeacherId?: string;
             subjectId?: string;
             activity?: string;
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -6823,13 +7292,13 @@ export interface paths {
               creativity?: ("BEGINNER" | "PROFICIENT" | "ADVANCED") | null;
               selfAssessment?: ("BEGINNER" | "PROFICIENT" | "ADVANCED") | null;
               peerAssessment?: ("BEGINNER" | "PROFICIENT" | "ADVANCED") | null;
-              remark?: string | null;
+              remark?: (string | null) | null;
             }[];
-            interests?: string | null;
-            strengths?: string | null;
-            areasToImprove?: string | null;
-            teacherRemark?: string | null;
-            parentFeedback?: string | null;
+            interests?: (string | null) | null;
+            strengths?: (string | null) | null;
+            areasToImprove?: (string | null) | null;
+            teacherRemark?: (string | null) | null;
+            parentFeedback?: (string | null) | null;
           };
         };
       };
@@ -7136,7 +7605,7 @@ export interface paths {
             name: string;
             html: string;
             css?: string;
-            note?: string;
+            note?: string | null;
             baseVersion?: number;
           };
         };
@@ -7279,7 +7748,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourRemarkRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -7305,7 +7779,7 @@ export interface paths {
             points?: number;
             staffOnly?: boolean;
             remark: string;
-            actionTaken?: string;
+            actionTaken?: string | null;
           };
         };
       };
@@ -7313,7 +7787,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourRemark"];
+            };
           };
         };
       };
@@ -7341,7 +7819,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourTrends"];
+            };
           };
         };
       };
@@ -7366,7 +7848,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourLeaderboard"];
+            };
           };
         };
       };
@@ -7390,7 +7876,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourSummary"];
+            };
           };
         };
       };
@@ -7410,7 +7900,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourRemarkDetail"];
+            };
           };
         };
       };
@@ -7432,7 +7926,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -7467,7 +7965,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourRemark"];
+            };
           };
         };
       };
@@ -7497,7 +7999,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourNote"];
+            };
           };
         };
       };
@@ -7522,7 +8028,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -7545,7 +8055,7 @@ export interface paths {
         content: {
           "application/json": {
             actionType: string;
-            note?: string;
+            note?: string | null;
             assignedTo?: string;
             dueDate?: string | null;
             sharedWithFamily?: boolean;
@@ -7556,7 +8066,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourFollowUpRow"];
+            };
           };
         };
       };
@@ -7576,7 +8090,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourCategory"][];
+            };
           };
         };
       };
@@ -7591,7 +8109,7 @@ export interface paths {
         content: {
           "application/json": {
             label: string;
-            description?: string;
+            description?: string | null;
             polarity?: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
             defaultPoints?: number;
             sortOrder?: number;
@@ -7602,7 +8120,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourCategory"];
+            };
           };
         };
       };
@@ -7626,7 +8148,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourCategory"][];
+            };
           };
         };
       };
@@ -7646,7 +8172,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -7675,7 +8205,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourCategory"];
+            };
           };
         };
       };
@@ -7706,7 +8240,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourFollowUpRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -7724,7 +8263,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourPerson"][];
+            };
           };
         };
       };
@@ -7760,7 +8303,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourFollowUpRow"];
+            };
           };
         };
       };
@@ -7793,7 +8340,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["DiaryEntryStaff"];
+            };
           };
         };
       };
@@ -7817,7 +8368,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -7847,7 +8402,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["DiaryEntryStaff"];
+            };
           };
         };
       };
@@ -7874,7 +8433,15 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                date: string;
+                entries: number;
+                signed: number;
+              }[];
+            };
           };
         };
       };
@@ -7900,7 +8467,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["DiaryDay"];
+            };
           };
         };
       };
@@ -7926,7 +8497,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["DiarySignatureRow"][];
+            };
           };
         };
       };
@@ -7956,7 +8531,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentLeave"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -7977,7 +8557,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentOnLeave"][];
+            };
           };
         };
       };
@@ -7997,7 +8581,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentLeave"];
+            };
           };
         };
       };
@@ -8016,15 +8604,19 @@ export interface paths {
         content: {
           "application/json": {
             decision: "APPROVED" | "REJECTED";
-            note?: string;
+            note?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentLeaveDecision"];
+            };
           };
         };
       };
@@ -8042,7 +8634,33 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyOverviewStudent"][];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/api/v1/me/overview": {
+    /** Students — learning. Permission portal.learning.students */
+    get: {
+      parameters: {
+        query?: never;
+        path?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** Success */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyOverview"];
+            };
           };
         };
       };
@@ -8060,7 +8678,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyAttendanceAlerts"];
+            };
           };
         };
       };
@@ -8084,7 +8706,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SectionTimetable"];
+            };
           };
         };
       };
@@ -8111,7 +8737,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentAttendance"];
+            };
           };
         };
       };
@@ -8235,7 +8865,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CalendarEvent"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -8253,7 +8888,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeacherTimetable"];
+            };
           };
         };
       };
@@ -8271,7 +8910,33 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TeachingSection"][];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/api/v1/me/home-counts": {
+    /** Counts — home. Permission portal.home.counts */
+    get: {
+      parameters: {
+        query?: never;
+        path?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** Success */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeCounts"];
+            };
           };
         };
       };
@@ -8451,7 +9116,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyHomeworkRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -8472,7 +9142,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyHomeworkDetail"];
+            };
           };
         };
       };
@@ -8494,7 +9168,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FileDownloadLink"];
+            };
           };
         };
       };
@@ -8521,10 +9199,24 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** The submission: 201 the first time, 200 when submitted again */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkSubmissionWithFiles"];
+            };
+          };
+        };
+        /** The submission: 201 the first time, 200 when submitted again */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HomeworkSubmissionWithFiles"];
+            };
           };
         };
       };
@@ -8557,7 +9249,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyBehaviourRemark"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -8581,7 +9278,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["BehaviourSummary"];
+            };
           };
         };
       };
@@ -8608,7 +9309,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyBehaviourTrends"];
+            };
           };
         };
       };
@@ -8631,9 +9336,51 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                id: string;
+                tenantId: string;
+                isActive: boolean;
+                createdAt: string;
+                updatedAt: string;
+                academicYearId: string;
+                studentId: string;
+                sectionId: string;
+                occurredOn: string;
+                kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+                severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+                categoryId: string;
+                points: number;
+                staffOnly: boolean;
+                remark: string;
+                actionTaken: string | null;
+                recordedBy: string;
+                acknowledgedAt: string | null;
+                acknowledgedBy: string | null;
+                student: {
+                  id: string;
+                  admissionNumber: string;
+                  studentCode: string;
+                  user: {
+                    firstName: string;
+                    lastName: string;
+                  };
+                } | null;
+                category: ({
+                  id: string;
+                  key: string | null;
+                  label: string;
+                  polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+                  deactivatedAt: string | null;
+                }) | null;
+                recorder: components["schemas"]["BehaviourPerson"] | null;
+                acknowledger: components["schemas"]["BehaviourPerson"] | null;
+              };
+            };
           };
         };
       };
@@ -8660,7 +9407,16 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: {
+                date: string;
+                entries: number;
+                signedAt: string | null;
+                changedSinceSigned: boolean;
+              }[];
+            };
           };
         };
       };
@@ -8686,7 +9442,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyDiaryDay"];
+            };
           };
         };
       };
@@ -8709,7 +9469,7 @@ export interface paths {
         content: {
           "application/json": {
             date: string;
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -8717,7 +9477,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["DiarySignature"];
+            };
           };
         };
       };
@@ -8813,7 +9577,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyStudentLeave"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -8845,7 +9614,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyStudentLeave"];
+            };
           };
         };
       };
@@ -8868,15 +9641,19 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FamilyStudentLeave"];
+            };
           };
         };
       };
@@ -9063,7 +9840,7 @@ export interface paths {
         content: {
           "application/json": {
             rating: number;
-            comment?: string;
+            comment?: string | null;
           };
         };
       };
@@ -9093,7 +9870,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
@@ -9514,7 +10291,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -9534,7 +10316,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -9992,13 +10778,15 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            address?: string;
+            address?: string | null;
             contactEmail?: string;
             contactPhone?: string;
-            description?: string;
+            description?: string | null;
             timezone?: string;
             currency?: string;
             country?: string;
+            timeFormat?: "12_HOUR" | "24_HOUR";
+            numberGrouping?: "INDIAN" | "INTERNATIONAL";
           };
         };
       };
@@ -10060,7 +10848,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10080,7 +10873,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -10140,7 +10937,7 @@ export interface paths {
           "application/json": {
             module: "library" | "transport" | "hostel" | "hr" | "inventory" | "helpdesk";
             name: string;
-            description?: string;
+            description?: string | null;
             permissions: string[];
           };
         };
@@ -10204,7 +11001,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             permissions?: string[];
           };
         };
@@ -10259,7 +11056,7 @@ export interface paths {
             userId: string;
             validFrom?: string;
             validTo?: string;
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -10323,7 +11120,7 @@ export interface paths {
           "application/json": {
             validFrom?: string | null;
             validTo?: string | null;
-            note?: string | null;
+            note?: (string | null) | null;
           };
         };
       };
@@ -10350,7 +11147,7 @@ export interface paths {
             module: "library" | "transport" | "hostel" | "hr" | "inventory" | "helpdesk";
             fromUserId: string;
             toUserId: string;
-            note?: string;
+            note?: string | null;
             includeOwnership?: boolean;
           };
         };
@@ -10493,7 +11290,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10513,7 +11315,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -10534,7 +11340,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeHeadUsage"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10550,7 +11361,7 @@ export interface paths {
           "application/json": {
             name: string;
             code: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -10558,7 +11369,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeHeadUsage"];
+            };
           };
         };
       };
@@ -10578,7 +11393,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeHeadUsage"];
+            };
           };
         };
       };
@@ -10596,7 +11415,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -10614,7 +11437,7 @@ export interface paths {
           "application/json": {
             name?: string;
             code?: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -10622,7 +11445,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeHead"];
+            };
           };
         };
       };
@@ -10647,7 +11474,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InstallmentPlan"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10666,7 +11498,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            description?: string;
+            description?: string | null;
             installments: {
               name: string;
               dueDate: string;
@@ -10679,7 +11511,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InstallmentPlan"];
+            };
           };
         };
       };
@@ -10699,7 +11535,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InstallmentPlan"];
+            };
           };
         };
       };
@@ -10717,7 +11557,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -10734,7 +11578,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             installments?: {
               name: string;
               dueDate: string;
@@ -10747,7 +11591,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InstallmentPlan"];
+            };
           };
         };
       };
@@ -10774,7 +11622,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PlanAssignment"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10799,9 +11652,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PlanAssigned"];
+            };
           };
         };
       };
@@ -10830,9 +11687,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PlansAssigned"];
+            };
           };
         };
       };
@@ -10853,7 +11714,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LateFeeRule"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -10868,7 +11734,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            description?: string;
+            description?: string | null;
             graceDays?: number;
             maxAmount?: number;
             isDefault?: boolean;
@@ -10885,7 +11751,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LateFeeRule"];
+            };
           };
         };
       };
@@ -10905,7 +11775,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LateFeeRule"];
+            };
           };
         };
       };
@@ -10923,7 +11797,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -10940,7 +11818,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             graceDays?: number;
             maxAmount?: number | null;
             isDefault?: boolean;
@@ -10957,7 +11835,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LateFeeRule"];
+            };
           };
         };
       };
@@ -10984,7 +11866,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeStructure"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11004,7 +11891,7 @@ export interface paths {
           "application/json": {
             name: string;
             classId?: string;
-            description?: string;
+            description?: string | null;
             kind?: "CLASS" | "TRANSPORT" | "HOSTEL";
             feeHeadId?: string;
             items?: {
@@ -11022,7 +11909,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeStructure"];
+            };
           };
         };
       };
@@ -11042,7 +11933,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeStructure"];
+            };
           };
         };
       };
@@ -11060,7 +11955,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -11077,7 +11976,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             items?: {
               feeHeadId: string;
               amount: number;
@@ -11094,7 +11993,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FeeStructure"];
+            };
           };
         };
       };
@@ -11116,7 +12019,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionWithGrants"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11135,7 +12043,7 @@ export interface paths {
             concessionType: "PERCENT" | "FIXED";
             value: number;
             feeHeadIds?: string[];
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -11143,7 +12051,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionWithGrants"];
+            };
           };
         };
       };
@@ -11163,7 +12075,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionWithGrants"];
+            };
           };
         };
       };
@@ -11181,7 +12097,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -11199,7 +12119,7 @@ export interface paths {
           "application/json": {
             name?: string;
             category?: "SIBLING" | "STAFF_WARD" | "MERIT" | "SCHOLARSHIP" | "FINANCIAL_AID" | "OTHER";
-            description?: string;
+            description?: string | null;
             concessionType?: "PERCENT" | "FIXED";
             value?: number;
             feeHeadIds?: string[];
@@ -11210,7 +12130,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionWithGrants"];
+            };
           };
         };
       };
@@ -11234,7 +12158,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionGrant"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -11251,7 +12180,7 @@ export interface paths {
             studentId: string;
             concessionId: string;
             academicYearId?: string;
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
@@ -11259,7 +12188,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionGrantChange"];
+            };
           };
         };
       };
@@ -11279,7 +12212,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["ConcessionGrantChange"];
+            };
           };
         };
       };
@@ -11299,10 +12236,10 @@ export interface paths {
           "application/json": {
             amount: number;
             method: "CASH" | "CHEQUE" | "UPI" | "CARD" | "BANK_TRANSFER";
-            reference?: string;
+            reference?: string | null;
             paidAt?: string;
-            backdateReason?: string;
-            notes?: string;
+            backdateReason?: string | null;
+            notes?: string | null;
             confirmDuplicate?: boolean;
           };
         };
@@ -11369,9 +12306,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CreditApplied"];
+            };
           };
         };
       };
@@ -11392,19 +12333,40 @@ export interface paths {
             studentIds?: string[];
             throughDate?: string;
             issueDate?: string;
-            notes?: string;
+            notes?: string | null;
             background?: boolean;
+            dryRun?: boolean;
           };
         };
       };
       responses: {
-        /** Issued in the request (201), or queued as a run (202, the run) */
+        /** Issued in the request (201), queued as a run (202, the run), or a dry run (200, the preview) */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceGenerationResult"] | components["schemas"]["InvoiceGenerationRun"] | components["schemas"]["InvoiceGenerationPreview"];
+            };
+          };
+        };
+        /** Issued in the request (201), queued as a run (202, the run), or a dry run (200, the preview) */
         201: {
           content: {
             "application/json": {
               success: true;
               message: string;
-              data: components["schemas"]["InvoiceGenerationResult"] | components["schemas"]["InvoiceGenerationRun"];
+              data: components["schemas"]["InvoiceGenerationResult"] | components["schemas"]["InvoiceGenerationRun"] | components["schemas"]["InvoiceGenerationPreview"];
+            };
+          };
+        };
+        /** Issued in the request (201), queued as a run (202, the run), or a dry run (200, the preview) */
+        202: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceGenerationResult"] | components["schemas"]["InvoiceGenerationRun"] | components["schemas"]["InvoiceGenerationPreview"];
             };
           };
         };
@@ -11514,10 +12476,10 @@ export interface paths {
             dueDate: string;
             lines: {
               feeHeadId: string;
-              description?: string;
+              description?: string | null;
               amount: number;
             }[];
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -11555,6 +12517,16 @@ export interface paths {
         };
       };
       responses: {
+        /** Carried forward (201), or a dry run (200) */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InvoiceCarryForwardResult"];
+            };
+          };
+        };
         /** Carried forward (201), or a dry run (200) */
         201: {
           content: {
@@ -11798,7 +12770,7 @@ export interface paths {
             amount?: number;
             method?: "ORIGINAL" | "CASH" | "CHEQUE" | "UPI" | "BANK_TRANSFER";
             reason: string;
-            reference?: string;
+            reference?: string | null;
           };
         };
       };
@@ -12017,7 +12989,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StudentCredit"];
+            };
           };
         };
       };
@@ -12038,7 +13014,7 @@ export interface paths {
             amount?: number;
             method: "CASH" | "CHEQUE" | "UPI" | "BANK_TRANSFER";
             reason: string;
-            reference?: string;
+            reference?: string | null;
           };
         };
       };
@@ -12068,7 +13044,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentSettings"];
+            };
           };
         };
       };
@@ -12092,7 +13072,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentSettings"];
+            };
           };
         };
       };
@@ -12108,7 +13092,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentSettings"];
+            };
           };
         };
       };
@@ -12124,9 +13112,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PaymentSettings"];
+            };
           };
         };
       };
@@ -12148,7 +13140,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LedgerAccount"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12166,7 +13163,7 @@ export interface paths {
             name: string;
             accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
             isContra?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -12174,7 +13171,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LedgerAccount"];
+            };
           };
         };
       };
@@ -12194,7 +13195,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LedgerAccount"];
+            };
           };
         };
       };
@@ -12212,7 +13217,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -12229,7 +13238,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -12237,7 +13246,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LedgerAccount"];
+            };
           };
         };
       };
@@ -12263,7 +13276,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AccountLedgerLine"][];
+              meta?: components["schemas"]["AccountLedgerMeta"];
+            };
           };
         };
       };
@@ -12290,7 +13308,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["JournalEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12310,7 +13333,7 @@ export interface paths {
               accountId: string;
               debit?: number;
               credit?: number;
-              memo?: string;
+              memo?: string | null;
             }[];
           };
         };
@@ -12319,7 +13342,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["JournalEntry"];
+            };
           };
         };
       };
@@ -12339,7 +13366,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["JournalEntry"];
+            };
           };
         };
       };
@@ -12366,7 +13397,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["JournalEntry"];
+            };
           };
         };
       };
@@ -12386,7 +13421,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TrialBalance"];
+            };
           };
         };
       };
@@ -12407,7 +13446,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["IncomeSummary"];
+            };
           };
         };
       };
@@ -12425,7 +13468,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FinanceSettings"];
+            };
           };
         };
       };
@@ -12449,7 +13496,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FinanceSettings"];
+            };
           };
         };
       };
@@ -12472,7 +13523,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["GatewaySettlementRow"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12495,9 +13551,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SettlementImport"];
+            };
           };
         };
       };
@@ -12526,7 +13586,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12546,7 +13611,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -12846,7 +13915,7 @@ export interface paths {
             providerTemplateId?: string | null;
             whatsappName?: string | null;
             whatsappLanguage?: string | null;
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -12922,7 +13991,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -12942,7 +14016,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -13258,7 +14336,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13278,7 +14361,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -13303,7 +14390,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StoredFileNamed"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13325,7 +14417,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StoredFileNamed"];
+            };
           };
         };
       };
@@ -13345,7 +14441,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StoredFileNamed"];
+            };
           };
         };
       };
@@ -13363,7 +14463,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -13381,7 +14485,7 @@ export interface paths {
           "application/json": {
             documentType?: "BIRTH_CERTIFICATE" | "TRANSFER_CERTIFICATE" | "ADDRESS_PROOF" | "IDENTITY_DOCUMENT" | "PHOTOGRAPH" | "MEDICAL" | "QUALIFICATION" | "OTHER";
             aadhaarMasked?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -13389,7 +14493,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StoredFileNamed"];
+            };
           };
         };
       };
@@ -13409,7 +14517,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["FileDownloadLink"];
+            };
           };
         };
       };
@@ -13438,7 +14550,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13458,7 +14575,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -13480,7 +14601,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Hostel"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13498,9 +14624,9 @@ export interface paths {
             code?: string;
             residentGender: "BOYS" | "GIRLS" | "COED";
             wardenUserId?: string | null;
-            address?: string;
+            address?: string | null;
             contactPhone?: string | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -13508,7 +14634,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Hostel"];
+            };
           };
         };
       };
@@ -13528,7 +14658,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Hostel"];
+            };
           };
         };
       };
@@ -13546,7 +14680,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -13566,9 +14704,9 @@ export interface paths {
             code?: string;
             residentGender?: "BOYS" | "GIRLS" | "COED";
             wardenUserId?: string | null;
-            address?: string;
+            address?: string | null;
             contactPhone?: string | null;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -13576,7 +14714,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Hostel"];
+            };
           };
         };
       };
@@ -13598,7 +14740,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelOccupancy"];
+            };
           };
         };
       };
@@ -13622,7 +14768,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRoom"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13639,10 +14790,10 @@ export interface paths {
             roomNumber: string;
             floor?: number | null;
             capacity: number;
-            roomType?: string;
+            roomType?: string | null;
             monthlyFee?: number;
             status?: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
-            description?: string;
+            description?: string | null;
             hostelId: string;
           };
         };
@@ -13651,7 +14802,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRoom"];
+            };
           };
         };
       };
@@ -13671,7 +14826,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRoom"];
+            };
           };
         };
       };
@@ -13689,7 +14848,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -13708,10 +14871,10 @@ export interface paths {
             roomNumber?: string;
             floor?: number | null;
             capacity?: number;
-            roomType?: string;
+            roomType?: string | null;
             monthlyFee?: number;
             status?: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -13719,7 +14882,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRoom"];
+            };
           };
         };
       };
@@ -13747,7 +14914,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -13766,7 +14938,7 @@ export interface paths {
             bedNumber?: number;
             fromDate?: string;
             toDate?: string | null;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -13774,7 +14946,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"];
+            };
           };
         };
       };
@@ -13794,7 +14970,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"];
+            };
           };
         };
       };
@@ -13820,7 +15000,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"];
+            };
           };
         };
       };
@@ -13839,15 +15023,19 @@ export interface paths {
         content: {
           "application/json": {
             vacatedOn?: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"];
+            };
           };
         };
       };
@@ -13865,16 +15053,20 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
             restorePrevious?: boolean;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocationCancelled"];
+            };
           };
         };
       };
@@ -13895,7 +15087,7 @@ export interface paths {
             roomId: string;
             bedNumber?: number;
             fromDate?: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -13903,7 +15095,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelAllocation"];
+            };
           };
         };
       };
@@ -13930,10 +15126,24 @@ export interface paths {
         };
       };
       responses: {
-        /** Success */
+        /** A dry run (nothing saved), or nobody could continue */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRollover"];
+            };
+          };
+        };
+        /** Residents continued into the next year */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelRollover"];
+            };
           };
         };
       };
@@ -13958,7 +15168,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelBedAvailability"];
+            };
           };
         };
       };
@@ -13983,7 +15197,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResource"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14002,7 +15221,7 @@ export interface paths {
             monthlyFee?: number;
             status?: "AVAILABLE" | "OUT_OF_SERVICE";
             customType?: string;
-            description?: string;
+            description?: string | null;
             hostelId: string;
             roomId?: string;
             resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
@@ -14013,7 +15232,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResource"];
+            };
           };
         };
       };
@@ -14033,7 +15256,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResource"];
+            };
           };
         };
       };
@@ -14051,7 +15278,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -14072,7 +15303,7 @@ export interface paths {
             monthlyFee?: number;
             status?: "AVAILABLE" | "OUT_OF_SERVICE";
             customType?: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -14080,7 +15311,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResource"];
+            };
           };
         };
       };
@@ -14107,7 +15342,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14126,7 +15366,7 @@ export interface paths {
             allocationId?: string;
             fromDate?: string;
             toDate?: string | null;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -14134,7 +15374,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"];
+            };
           };
         };
       };
@@ -14154,7 +15398,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"];
+            };
           };
         };
       };
@@ -14180,7 +15428,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"];
+            };
           };
         };
       };
@@ -14199,15 +15451,19 @@ export interface paths {
         content: {
           "application/json": {
             releasedOn?: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"];
+            };
           };
         };
       };
@@ -14225,15 +15481,19 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["HostelResourceAssignment"];
+            };
           };
         };
       };
@@ -14251,7 +15511,33 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyHostel"][];
+            };
+          };
+        };
+      };
+    };
+  };
+  "/api/v1/hostel/my-wardenship": {
+    /** Read — my wardenship. Permission hostel.myWardenship.read */
+    get: {
+      parameters: {
+        query?: never;
+        path?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** Success */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyWardenship"][];
+            };
           };
         };
       };
@@ -14280,7 +15566,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14300,7 +15591,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -14318,7 +15613,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryPolicy"];
+            };
           };
         };
       };
@@ -14353,7 +15652,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryPolicy"];
+            };
           };
         };
       };
@@ -14377,7 +15680,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CirculationRule"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14407,7 +15715,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CirculationRule"];
+            };
           };
         };
       };
@@ -14427,7 +15739,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CirculationRule"];
+            };
           };
         };
       };
@@ -14445,7 +15761,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -14477,7 +15797,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CirculationRule"];
+            };
           };
         };
       };
@@ -14500,7 +15824,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryClosure"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14524,7 +15853,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryClosure"];
+            };
           };
         };
       };
@@ -14544,7 +15877,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryClosure"];
+            };
           };
         };
       };
@@ -14572,7 +15909,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CatalogueEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14592,7 +15934,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["CatalogueEntryDetail"];
+            };
           };
         };
       };
@@ -14616,7 +15962,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryCopy"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14635,9 +15986,9 @@ export interface paths {
             count: number;
             price?: number;
             acquiredOn?: string;
-            source?: string;
+            source?: string | null;
             itemType?: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
-            conditionNotes?: string;
+            conditionNotes?: string | null;
           };
         };
       };
@@ -14645,7 +15996,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryCopy"][];
+            };
           };
         };
       };
@@ -14673,7 +16028,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryBook"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14688,19 +16048,19 @@ export interface paths {
         content: {
           "application/json": {
             title: string;
-            subtitle?: string;
+            subtitle?: string | null;
             authors?: string[];
             isbn?: string | null;
-            publisher?: string;
+            publisher?: string | null;
             publishedYear?: number | null;
-            edition?: string;
-            language?: string;
+            edition?: string | null;
+            language?: string | null;
             category?: string | null;
             itemType?: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
             subjectId?: string | null;
-            shelfLocation?: string;
-            description?: string;
-            internalNotes?: string;
+            shelfLocation?: string | null;
+            description?: string | null;
+            internalNotes?: string | null;
           };
         };
       };
@@ -14708,7 +16068,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryBook"];
+            };
           };
         };
       };
@@ -14728,7 +16092,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryBook"];
+            };
           };
         };
       };
@@ -14746,7 +16114,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -14763,19 +16135,19 @@ export interface paths {
         content: {
           "application/json": {
             title?: string;
-            subtitle?: string;
+            subtitle?: string | null;
             authors?: string[];
             isbn?: string | null;
-            publisher?: string;
+            publisher?: string | null;
             publishedYear?: number | null;
-            edition?: string;
-            language?: string;
+            edition?: string | null;
+            language?: string | null;
             category?: string | null;
             itemType?: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
             subjectId?: string | null;
-            shelfLocation?: string;
-            description?: string;
-            internalNotes?: string;
+            shelfLocation?: string | null;
+            description?: string | null;
+            internalNotes?: string | null;
           };
         };
       };
@@ -14783,7 +16155,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryBook"];
+            };
           };
         };
       };
@@ -14808,7 +16184,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryCopyWithBook"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -14828,7 +16209,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryCopyWithBook"];
+            };
           };
         };
       };
@@ -14849,8 +16234,8 @@ export interface paths {
             itemType?: ("BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA") | null;
             price?: number | null;
             acquiredOn?: string | null;
-            source?: string;
-            conditionNotes?: string;
+            source?: string | null;
+            conditionNotes?: string | null;
           };
         };
       };
@@ -14858,7 +16243,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryCopyWithBook"];
+            };
           };
         };
       };
@@ -14965,7 +16354,7 @@ export interface paths {
         content: {
           "application/json": {
             condition?: "OK" | "DAMAGED" | "LOST";
-            notes?: string;
+            notes?: string | null;
             damageCharge?: number;
           };
         };
@@ -14996,7 +16385,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -15052,7 +16441,7 @@ export interface paths {
           "application/json": {
             amount: number;
             method: "CASH" | "UPI" | "CARD" | "LIBRARY_CREDIT";
-            reference?: string;
+            reference?: string | null;
           };
         };
       };
@@ -15120,7 +16509,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15144,7 +16538,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"];
+            };
           };
         };
       };
@@ -15164,7 +16562,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"];
+            };
           };
         };
       };
@@ -15182,15 +16584,19 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"];
+            };
           };
         };
       };
@@ -15263,7 +16669,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheck"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15278,7 +16689,7 @@ export interface paths {
         content: {
           "application/json": {
             title: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -15286,7 +16697,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckDetail"];
+            };
           };
         };
       };
@@ -15306,7 +16721,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckDetail"];
+            };
           };
         };
       };
@@ -15332,7 +16751,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckScanResult"];
+            };
           };
         };
       };
@@ -15355,7 +16778,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckMissingCopy"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15378,7 +16806,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckScan"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15396,9 +16829,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockCheckDetail"];
+            };
           };
         };
       };
@@ -15635,7 +17072,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15659,7 +17101,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"];
+            };
           };
         };
       };
@@ -15677,9 +17123,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LibraryHold"];
+            };
           };
         };
       };
@@ -15732,7 +17182,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15752,7 +17207,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -15774,16 +17233,30 @@ export interface paths {
               status: "PRESENT" | "ABSENT" | "HALF_DAY" | "LEAVE" | "ON_DUTY";
               checkIn?: string;
               checkOut?: string;
-              remarks?: string;
+              remarks?: string | null;
             }[];
           };
         };
       };
       responses: {
-        /** Success */
+        /** Recorded (201 when any mark is new, 200 when every mark was re-recorded) */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffAttendanceRecorded"];
+            };
+          };
+        };
+        /** Recorded (201 when any mark is new, 200 when every mark was re-recorded) */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffAttendanceRecorded"];
+            };
           };
         };
       };
@@ -15803,7 +17276,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffAttendanceRegister"];
+            };
           };
         };
       };
@@ -15825,7 +17302,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StaffAttendanceSummary"];
+            };
           };
         };
       };
@@ -15846,7 +17327,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveType"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15865,7 +17351,7 @@ export interface paths {
             annualQuotaDays: number;
             isPaid?: boolean;
             requiresApproval?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -15873,7 +17359,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveType"];
+            };
           };
         };
       };
@@ -15893,7 +17383,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveType"];
+            };
           };
         };
       };
@@ -15911,7 +17405,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -15932,7 +17430,7 @@ export interface paths {
             annualQuotaDays?: number;
             isPaid?: boolean;
             requiresApproval?: boolean;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -15940,7 +17438,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveType"];
+            };
           };
         };
       };
@@ -15967,7 +17469,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequest"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -15993,7 +17500,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequest"];
+            };
           };
         };
       };
@@ -16013,7 +17524,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequest"];
+            };
           };
         };
       };
@@ -16032,15 +17547,19 @@ export interface paths {
         content: {
           "application/json": {
             decision: "APPROVED" | "REJECTED";
-            note?: string;
+            note?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequestDecided"];
+            };
           };
         };
       };
@@ -16058,15 +17577,19 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequestCancelled"];
+            };
           };
         };
       };
@@ -16087,7 +17610,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveBalances"];
+            };
           };
         };
       };
@@ -16109,7 +17636,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryComponentUsage"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16128,7 +17660,7 @@ export interface paths {
             kind: "EARNING" | "DEDUCTION";
             calculation: "FIXED" | "PERCENT_OF_BASIC";
             defaultValue?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -16136,7 +17668,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryComponent"];
+            };
           };
         };
       };
@@ -16156,7 +17692,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryComponentUsage"];
+            };
           };
         };
       };
@@ -16174,7 +17714,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -16195,7 +17739,7 @@ export interface paths {
             kind?: "EARNING" | "DEDUCTION";
             calculation?: "FIXED" | "PERCENT_OF_BASIC";
             defaultValue?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -16203,7 +17747,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryComponent"];
+            };
           };
         };
       };
@@ -16226,7 +17774,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryRevision"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16250,15 +17803,31 @@ export interface paths {
             bankAccountNumber?: string;
             bankIfsc?: string;
             panNumber?: string;
-            notes?: string;
+            notes?: string | null;
+            arrearsFrom?: string;
+            dryRun?: boolean;
           };
         };
       };
       responses: {
-        /** Success */
+        /** The saved revision (201), or with dryRun the arrears it would pay (200, nothing saved) */
+        200: {
+          content: {
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryRevisionSaved"] | components["schemas"]["SalaryPreview"];
+            };
+          };
+        };
+        /** The saved revision (201), or with dryRun the arrears it would pay (200, nothing saved) */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryRevisionSaved"] | components["schemas"]["SalaryPreview"];
+            };
           };
         };
       };
@@ -16278,7 +17847,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["SalaryRevision"];
+            };
           };
         };
       };
@@ -16300,7 +17873,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayrollRun"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16315,7 +17893,7 @@ export interface paths {
         content: {
           "application/json": {
             month: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -16323,7 +17901,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayrollRunComputed"];
+            };
           };
         };
       };
@@ -16343,7 +17925,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayrollRunDetail"];
+            };
           };
         };
       };
@@ -16361,7 +17947,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -16385,7 +17975,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["Payslip"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16403,9 +17998,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayrollRunComputed"];
+            };
           };
         };
       };
@@ -16423,9 +18022,13 @@ export interface paths {
       requestBody?: never;
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayrollRunDetail"];
+            };
           };
         };
       };
@@ -16445,7 +18048,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayslipWithRun"];
+            };
           };
         };
       };
@@ -16486,7 +18093,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyStaffAttendance"];
+            };
           };
         };
       };
@@ -16512,7 +18123,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveRequest"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16532,7 +18148,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["LeaveBalances"];
+            };
           };
         };
       };
@@ -16553,7 +18173,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayslipWithRun"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16573,7 +18198,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["PayslipWithRun"];
+            };
           };
         };
       };
@@ -16622,7 +18251,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16642,7 +18276,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -16665,7 +18303,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportVehicle"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16692,7 +18335,7 @@ export interface paths {
             fitnessCertificateExpiresOn?: string | null;
             permitExpiresOn?: string | null;
             status?: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -16700,7 +18343,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportVehicle"];
+            };
           };
         };
       };
@@ -16720,7 +18367,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportVehicle"];
+            };
           };
         };
       };
@@ -16738,7 +18389,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -16767,7 +18422,7 @@ export interface paths {
             fitnessCertificateExpiresOn?: string | null;
             permitExpiresOn?: string | null;
             status?: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -16775,7 +18430,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportVehicle"];
+            };
           };
         };
       };
@@ -16801,7 +18460,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportRoster"];
+            };
           };
         };
       };
@@ -16827,7 +18490,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportRoute"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16844,14 +18512,14 @@ export interface paths {
             name: string;
             code?: string;
             vehicleId?: string | null;
-            description?: string;
+            description?: string | null;
             stops: {
               id?: string;
               name: string;
               sequence?: number;
               pickupTime?: string;
               dropTime?: string;
-              landmark?: string;
+              landmark?: string | null;
               monthlyFee?: number;
               feeSlabId?: string | null;
             }[];
@@ -16862,7 +18530,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportRoute"];
+            };
           };
         };
       };
@@ -16886,7 +18558,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportRoute"];
+            };
           };
         };
       };
@@ -16904,7 +18580,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -16923,14 +18603,14 @@ export interface paths {
             name?: string;
             code?: string;
             vehicleId?: string | null;
-            description?: string;
+            description?: string | null;
             stops?: {
               id?: string;
               name: string;
               sequence?: number;
               pickupTime?: string;
               dropTime?: string;
-              landmark?: string;
+              landmark?: string | null;
               monthlyFee?: number;
               feeSlabId?: string | null;
             }[];
@@ -16941,7 +18621,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportRoute"];
+            };
           };
         };
       };
@@ -16962,7 +18646,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportFeeSlab"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -16978,7 +18667,7 @@ export interface paths {
           "application/json": {
             name: string;
             monthlyFee: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -16986,7 +18675,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportFeeSlab"];
+            };
           };
         };
       };
@@ -17006,7 +18699,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -17024,7 +18721,7 @@ export interface paths {
           "application/json": {
             name?: string;
             monthlyFee?: number;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -17032,7 +18729,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportFeeSlab"];
+            };
           };
         };
       };
@@ -17061,7 +18762,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportAssignment"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17084,7 +18790,7 @@ export interface paths {
             stopId: string;
             direction?: "BOTH" | "PICKUP_ONLY" | "DROP_ONLY";
             startDate?: string;
-            notes?: string;
+            notes?: string | null;
           };
         };
       };
@@ -17092,7 +18798,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportAssignment"];
+            };
           };
         };
       };
@@ -17112,7 +18822,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportAssignment"];
+            };
           };
         };
       };
@@ -17136,9 +18850,13 @@ export interface paths {
       };
       responses: {
         /** Success */
-        201: {
+        200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportAssignment"];
+            };
           };
         };
       };
@@ -17167,7 +18885,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["TransportAssignment"];
+            };
           };
         };
       };
@@ -17189,7 +18911,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["MyTransport"][];
+            };
           };
         };
       };
@@ -17218,7 +18944,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17238,7 +18969,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -17260,7 +18995,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryCategory"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17275,7 +19015,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -17283,7 +19023,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryCategory"];
+            };
           };
         };
       };
@@ -17303,7 +19047,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryCategory"];
+            };
           };
         };
       };
@@ -17321,7 +19069,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -17338,7 +19090,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
           };
         };
       };
@@ -17346,7 +19098,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryCategory"];
+            };
           };
         };
       };
@@ -17368,7 +19124,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryVendor"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17383,12 +19144,12 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            contactPerson?: string;
+            contactPerson?: string | null;
             phone?: string | null;
             email?: string | null;
             taxId?: string | null;
-            address?: string;
-            notes?: string;
+            address?: string | null;
+            notes?: string | null;
           };
         };
       };
@@ -17396,7 +19157,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryVendor"];
+            };
           };
         };
       };
@@ -17416,7 +19181,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryVendor"];
+            };
           };
         };
       };
@@ -17434,7 +19203,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -17451,12 +19224,12 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            contactPerson?: string;
+            contactPerson?: string | null;
             phone?: string | null;
             email?: string | null;
             taxId?: string | null;
-            address?: string;
-            notes?: string;
+            address?: string | null;
+            notes?: string | null;
           };
         };
       };
@@ -17464,7 +19237,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryVendor"];
+            };
           };
         };
       };
@@ -17490,7 +19267,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockMovement"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17523,7 +19305,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockMovement"];
+            };
           };
         };
       };
@@ -17550,7 +19336,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryItem"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17569,8 +19360,8 @@ export interface paths {
             categoryId: string;
             unit: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
             reorderLevel?: number;
-            location?: string;
-            description?: string;
+            location?: string | null;
+            description?: string | null;
             discontinued?: boolean;
             stockOnHand?: unknown;
             averageUnitCost?: unknown;
@@ -17581,7 +19372,11 @@ export interface paths {
         /** Success */
         201: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryItemDetail"];
+            };
           };
         };
       };
@@ -17601,7 +19396,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryItemDetail"];
+            };
           };
         };
       };
@@ -17619,7 +19418,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: null;
+            };
           };
         };
       };
@@ -17640,8 +19443,8 @@ export interface paths {
             categoryId?: string;
             unit?: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
             reorderLevel?: number;
-            location?: string;
-            description?: string;
+            location?: string | null;
+            description?: string | null;
             discontinued?: boolean;
             stockOnHand?: unknown;
             averageUnitCost?: unknown;
@@ -17652,7 +19455,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryItemDetail"];
+            };
           };
         };
       };
@@ -17679,7 +19486,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockMovement"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17699,7 +19511,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["StockMovement"];
+            };
           };
         };
       };
@@ -17719,7 +19535,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryLowStock"];
+            };
           };
         };
       };
@@ -17739,7 +19559,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryValuation"];
+            };
           };
         };
       };
@@ -17761,7 +19585,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["InventoryConsumption"];
+            };
           };
         };
       };
@@ -17790,7 +19618,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -17810,7 +19643,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -17843,7 +19680,7 @@ export interface paths {
         content: {
           "application/json": {
             name: string;
-            description?: string;
+            description?: string | null;
             raiserGroups: ("PARENT" | "STUDENT" | "TEACHER" | "STAFF")[];
             allowAnonymous?: boolean;
             isEnabled?: boolean;
@@ -17952,7 +19789,7 @@ export interface paths {
         content: {
           "application/json": {
             name?: string;
-            description?: string;
+            description?: string | null;
             raiserGroups?: ("PARENT" | "STUDENT" | "TEACHER" | "STAFF")[];
             allowAnonymous?: boolean;
             isEnabled?: boolean;
@@ -18098,7 +19935,7 @@ export interface paths {
         content: {
           "application/json": {
             categoryId: string;
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -18129,7 +19966,7 @@ export interface paths {
         content: {
           "application/json": {
             status: "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED";
-            note?: string;
+            note?: string | null;
           };
         };
       };
@@ -18578,7 +20415,7 @@ export interface paths {
         content: {
           "application/json": {
             rating: number;
-            comment?: string;
+            comment?: string | null;
           };
         };
       };
@@ -18608,7 +20445,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            reason?: string;
+            reason?: string | null;
           };
         };
       };
@@ -18752,7 +20589,12 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"][];
+              meta?: components["schemas"]["ListMeta"];
+            };
           };
         };
       };
@@ -18772,7 +20614,11 @@ export interface paths {
         /** Success */
         200: {
           content: {
-            "application/json": components["schemas"]["Success"];
+            "application/json": {
+              success: true;
+              message: string;
+              data: components["schemas"]["AuditEntry"];
+            };
           };
         };
       };
@@ -18821,10 +20667,10 @@ export interface paths {
             requireAdmissionConsent?: boolean;
             studentLoginNeedsConsent?: boolean;
             grievanceOfficer?: {
-              name?: string;
-              designation?: string;
+              name?: string | null;
+              designation?: string | null;
               email?: string | "" | null;
-              phone?: string;
+              phone?: string | null;
               responseDays?: number;
             };
           };
@@ -19286,6 +21132,22 @@ export interface paths {
 
 export interface components {
   schemas: {
+    AcademicYear: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      yearName: string;
+      startDate: string;
+      endDate: string;
+      isCurrent: boolean;
+      weeklyOffDays: number[];
+      offSaturdays: number[];
+      description: string | null;
+      currentUntil: string | null;
+      archivedAt: string | null;
+    };
     Account: {
       id: string;
       tenantId: string;
@@ -19313,6 +21175,40 @@ export interface components {
       erasedAt: string | null;
       /** Can sign in with a password (lists and single reads; also one stored by a seed or import) */
       hasPassword?: boolean;
+    };
+    AccountLedgerLine: {
+      entryId: string;
+      entryNumber: string;
+      entryDate: string;
+      narration: string;
+      sourceType: string;
+      sourceId: string;
+      lineId: string;
+      debit: number;
+      credit: number;
+      studentId: string | null;
+      memo: string | null;
+      balance: number;
+    };
+    AccountLedgerMeta: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+      account: {
+        accountId: string;
+        code: string;
+        name: string;
+        accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+        isContra: boolean;
+        normalBalance: "DEBIT" | "CREDIT";
+      };
+      from: string | null;
+      to: string;
+      openingBalance: number;
+      debits: number;
+      credits: number;
+      closingBalance: number;
     };
     AccountRoleChange: {
       id: string;
@@ -19387,6 +21283,122 @@ export interface components {
       createdAt: string;
       updatedAt: string;
       delivery?: components["schemas"]["AnnouncementDelivery"];
+    };
+    ArrearsMonth: {
+      month: string;
+      payslipNumber: string | null;
+      dueGross: number;
+      paidGross: number;
+      dueDeductions: number;
+      paidDeductions: number;
+    };
+    ArrearsPreview: {
+      fromMonth: string;
+      toMonth: string;
+      label: string;
+      months: components["schemas"]["ArrearsMonth"][];
+      earning: number;
+      deduction: number;
+      amount: number;
+    };
+    AssessmentBucket: {
+      id: string;
+      name: string;
+      weight: number;
+      scheme: {
+        id: string;
+        name: string;
+        resultsPublishedAt: string | null;
+      };
+      locked: boolean;
+    };
+    AssessmentDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      bucketId: string;
+      sectionId: string;
+      subjectId: string;
+      assessmentType: "TEST" | "ASSIGNMENT" | "PROJECT" | "HOMEWORK" | "OTHER";
+      title: string;
+      assessedOn: string | null;
+      maxMarks: number;
+      counts: boolean;
+      homeworkId: string | null;
+      description: string | null;
+      createdBy: string;
+      bucket: components["schemas"]["AssessmentBucket"] | null;
+      section: {
+        id: string;
+        sectionName: string;
+        classId: string;
+      };
+      subject: components["schemas"]["SubjectRef"];
+    };
+    AssessmentItem: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      bucketId: string;
+      sectionId: string;
+      subjectId: string;
+      assessmentType: "TEST" | "ASSIGNMENT" | "PROJECT" | "HOMEWORK" | "OTHER";
+      title: string;
+      assessedOn: string | null;
+      maxMarks: number;
+      counts: boolean;
+      homeworkId: string | null;
+      description: string | null;
+      createdBy: string;
+      bucket: components["schemas"]["AssessmentBucket"] | null;
+    };
+    AssessmentMarks: {
+      assessment: components["schemas"]["AssessmentDetail"];
+      students: {
+        studentId: string;
+        rollNumber: string | null;
+        firstName: string;
+        lastName: string;
+        enrollmentStatus: string;
+        status: ("MARKED" | "ABSENT" | "EXEMPT" | "MEDICAL") | null;
+        marksObtained: number | null;
+        remarks: string | null;
+        percentage: number | null;
+        version: string | null;
+      }[];
+    };
+    AssessmentRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      bucketId: string;
+      sectionId: string;
+      subjectId: string;
+      assessmentType: "TEST" | "ASSIGNMENT" | "PROJECT" | "HOMEWORK" | "OTHER";
+      title: string;
+      assessedOn: string | null;
+      maxMarks: number;
+      counts: boolean;
+      homeworkId: string | null;
+      description: string | null;
+      createdBy: string;
+      bucket: components["schemas"]["AssessmentBucket"] | null;
+      section: {
+        id: string;
+        sectionName: string;
+        classId: string;
+      };
+      subject: components["schemas"]["SubjectRef"];
+      entries: number;
     };
     AttendanceCoverSection: {
       date: string;
@@ -19672,6 +21684,383 @@ export interface components {
       /** One decimal; null when nothing counts yet */
       percentage: number | null;
     };
+    AuditEntry: {
+      id: string;
+      tenantId: string;
+      userId: string;
+      role?: string | null;
+      actor?: ({
+        name?: string | null;
+        role?: string | null;
+      }) | null;
+      permission?: string | null;
+      module?: string | null;
+      action?: string | null;
+      summary?: string | null;
+      entityId?: string | null;
+      access?: string | null;
+      method?: string | null;
+      path?: string | null;
+      statusCode?: number | null;
+      payload?: unknown;
+      payloadPolicy?: string | null;
+      ipAddress?: string | null;
+      retainUntil?: string | null;
+      redactedAt?: string | null;
+      createdAt: string;
+    };
+    BehaviourCategory: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      key: string | null;
+      label: string;
+      description: string | null;
+      polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+      defaultPoints: number;
+      sortOrder: number;
+      deactivatedAt: string | null;
+      active: boolean;
+      inUse: number;
+    };
+    BehaviourFollowUp: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      remarkId: string;
+      studentId: string;
+      actionType: string;
+      note: string | null;
+      assignedTo: string;
+      dueDate: string | null;
+      status: "OPEN" | "DONE" | "CANCELLED";
+      outcome: string | null;
+      completedAt: string | null;
+      completedBy: string | null;
+      sharedWithFamily: boolean;
+      createdBy: string;
+      assignee: components["schemas"]["BehaviourPerson"] | null;
+      creator: components["schemas"]["BehaviourPerson"] | null;
+      completer: components["schemas"]["BehaviourPerson"] | null;
+      overdue: boolean;
+      canChange: boolean;
+    };
+    BehaviourFollowUpRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      remarkId: string;
+      studentId: string;
+      actionType: string;
+      note: string | null;
+      assignedTo: string;
+      dueDate: string | null;
+      status: "OPEN" | "DONE" | "CANCELLED";
+      outcome: string | null;
+      completedAt: string | null;
+      completedBy: string | null;
+      sharedWithFamily: boolean;
+      createdBy: string;
+      assignee: components["schemas"]["BehaviourPerson"] | null;
+      creator: components["schemas"]["BehaviourPerson"] | null;
+      completer: components["schemas"]["BehaviourPerson"] | null;
+      overdue: boolean;
+      canChange: boolean;
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      remark: ({
+        id: string;
+        kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+        severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+        occurredOn: string;
+        sectionId: string;
+        staffOnly: boolean;
+        remark: string;
+        recordedBy: string;
+        category: {
+          id: string;
+          label: string;
+        } | null;
+      }) | null;
+    };
+    BehaviourLeaderboard: {
+      scope: "CLASS" | "SECTION";
+      sectionIds: string[];
+      students: {
+        studentId: string;
+        name: string;
+        admissionNumber: string | null;
+        rollNumber: string | null;
+        sectionId: string;
+        sectionName: string | null;
+        net: number;
+        earned: number;
+        lost: number;
+        appreciations: number;
+        concerns: number;
+        incidents: number;
+        rank: number;
+      }[];
+    };
+    BehaviourNote: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      remarkId: string;
+      body: string;
+      writtenBy: string;
+      writer: components["schemas"]["BehaviourPerson"] | null;
+      canRemove: boolean;
+    };
+    BehaviourPerson: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+    BehaviourRemark: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      occurredOn: string;
+      kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+      severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+      categoryId: string;
+      points: number;
+      staffOnly: boolean;
+      remark: string;
+      actionTaken: string | null;
+      recordedBy: string;
+      acknowledgedAt: string | null;
+      acknowledgedBy: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      category: ({
+        id: string;
+        key: string | null;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        deactivatedAt: string | null;
+      }) | null;
+      recorder: components["schemas"]["BehaviourPerson"] | null;
+      acknowledger: components["schemas"]["BehaviourPerson"] | null;
+      canEdit: boolean;
+    };
+    BehaviourRemarkDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      occurredOn: string;
+      kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+      severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+      categoryId: string;
+      points: number;
+      staffOnly: boolean;
+      remark: string;
+      actionTaken: string | null;
+      recordedBy: string;
+      acknowledgedAt: string | null;
+      acknowledgedBy: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      category: ({
+        id: string;
+        key: string | null;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        deactivatedAt: string | null;
+      }) | null;
+      recorder: components["schemas"]["BehaviourPerson"] | null;
+      acknowledger: components["schemas"]["BehaviourPerson"] | null;
+      canEdit: boolean;
+      followUps: components["schemas"]["BehaviourFollowUp"][];
+      notes: components["schemas"]["BehaviourNote"][];
+    };
+    BehaviourRemarkRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      occurredOn: string;
+      kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+      severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+      categoryId: string;
+      points: number;
+      staffOnly: boolean;
+      remark: string;
+      actionTaken: string | null;
+      recordedBy: string;
+      acknowledgedAt: string | null;
+      acknowledgedBy: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      category: ({
+        id: string;
+        key: string | null;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        deactivatedAt: string | null;
+      }) | null;
+      recorder: components["schemas"]["BehaviourPerson"] | null;
+      acknowledger: components["schemas"]["BehaviourPerson"] | null;
+      canEdit: boolean;
+      openFollowUps: number;
+    };
+    BehaviourSummary: {
+      counts: {
+        APPRECIATION: number;
+        NOTE: number;
+        CONCERN: number;
+        INCIDENT: number;
+      };
+      total: number;
+      unacknowledged: number;
+      lastOn: string | null;
+      points: {
+        net: number;
+        earned: number;
+        lost: number;
+      };
+    };
+    BehaviourTrends: {
+      scope: "SCHOOL" | "CLASS" | "SECTION" | "STUDENT";
+      from: string;
+      to: string;
+      totals: {
+        counts: {
+          APPRECIATION: number;
+          NOTE: number;
+          CONCERN: number;
+          INCIDENT: number;
+        };
+        total: number;
+        points: {
+          net: number;
+          earned: number;
+          lost: number;
+        };
+      };
+      monthly: {
+        month: string;
+        counts: {
+          APPRECIATION: number;
+          NOTE: number;
+          CONCERN: number;
+          INCIDENT: number;
+        };
+        total: number;
+        earned: number;
+        lost: number;
+        net: number;
+      }[];
+      byCategory: {
+        categoryId: string;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        count: number;
+        appreciations: number;
+        notes: number;
+        concerns: number;
+        incidents: number;
+        earned: number;
+        lost: number;
+        net: number;
+      }[];
+      bySeverity: {
+        LOW: number;
+        MODERATE: number;
+        HIGH: number;
+        CRITICAL: number;
+      };
+      studentsToWatch: ({
+        from: string;
+        to: string;
+        days: number;
+        students: {
+          studentId: string;
+          name: string;
+          admissionNumber: string | null;
+          sectionId: string;
+          sectionName: string | null;
+          recent: number;
+          previous: number;
+          change: number;
+          lastOn: string;
+        }[];
+      }) | null;
+    };
+    CalendarEvent: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      title: string;
+      eventType: "HOLIDAY" | "VACATION" | "EXAM" | "EVENT" | "MEETING" | "OTHER";
+      category: string | null;
+      examId: string | null;
+      startDate: string;
+      endDate: string;
+      isHoliday: boolean;
+      startTime: string | null;
+      endTime: string | null;
+      venue: string | null;
+      classIds: string[] | null;
+      description: string | null;
+    };
     CancelledInvoice: {
       id: string;
       tenantId: string;
@@ -19704,6 +22093,89 @@ export interface components {
       lateFeeWaiverReason: string | null;
       reopenedInvoices?: string[];
     };
+    CatalogueEntry: {
+      id: string;
+      title: string;
+      subtitle: string | null;
+      authors: string[];
+      isbn: string | null;
+      publisher: string | null;
+      publishedYear: number | null;
+      edition: string | null;
+      language: string | null;
+      category: string | null;
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+      } | null;
+      shelfLocation: string | null;
+      description: string | null;
+      availability: {
+        total: number;
+        available: number;
+        onLoan: number;
+        onHold: number;
+        holdsWaiting: number;
+      };
+      canBeBorrowed: boolean;
+    };
+    CatalogueEntryDetail: {
+      id: string;
+      title: string;
+      subtitle: string | null;
+      authors: string[];
+      isbn: string | null;
+      publisher: string | null;
+      publishedYear: number | null;
+      edition: string | null;
+      language: string | null;
+      category: string | null;
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+      } | null;
+      shelfLocation: string | null;
+      description: string | null;
+      availability: {
+        total: number;
+        available: number;
+        onLoan: number;
+        onHold: number;
+        holdsWaiting: number;
+      };
+      canBeBorrowed: boolean;
+      copies: {
+        accessionNumber: string;
+        status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+        itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+        dueDate: string | null;
+      }[];
+    };
+    CirculationRule: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      borrowerRole: ("ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT") | null;
+      classId: string | null;
+      itemType: ("BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA") | null;
+      loanDays: number;
+      maxLoans: number;
+      maxRenewals: number;
+      finePerDay: number;
+      fineGraceDays: number;
+      maxFine: number | null;
+      class: {
+        id: string;
+        className: string;
+      } | null;
+      appliesTo: string;
+    };
     ClassLevel: {
       level: "NURSERY" | "LKG" | "UKG" | "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4" | "GRADE_5" | "GRADE_6" | "GRADE_7" | "GRADE_8" | "GRADE_9" | "GRADE_10" | "GRADE_11" | "GRADE_12";
       className: string;
@@ -19711,9 +22183,235 @@ export interface components {
       created: boolean;
       classId: string | null;
     };
+    ClassSubject: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      classId: string;
+      subjectId: string;
+      isOptional: boolean;
+      code: string;
+      weeklyNoOfClasses: number | null;
+      description: string | null;
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+        subjectType: ("THEORY" | "PRACTICAL") | null;
+      };
+      sections: {
+        id: string;
+        sectionName: string;
+        sectionSubjectId: string | null;
+      }[];
+    };
+    ClassSubjectSaved: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      classId: string;
+      subjectId: string;
+      isOptional: boolean;
+      code: string;
+      weeklyNoOfClasses: number | null;
+      description: string | null;
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+        subjectType: ("THEORY" | "PRACTICAL") | null;
+      };
+      className: string;
+      sectionsAdded: number;
+    };
     CommunicationMessageSent: {
       /** How many people were notified */
       recipients: number;
+    };
+    Concession: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      category: "SIBLING" | "STAFF_WARD" | "MERIT" | "SCHOLARSHIP" | "FINANCIAL_AID" | "OTHER";
+      concessionType: "PERCENT" | "FIXED";
+      value: number;
+      description: string | null;
+      feeHeadIds: string[];
+      feeHeads: {
+        id: string;
+        name: string;
+        code: string;
+      }[];
+    };
+    ConcessionGrant: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      concessionId: string;
+      academicYearId: string;
+      reason: string | null;
+      grantedBy: string;
+      concession: components["schemas"]["Concession"];
+      grantedByName: string | null;
+      student: components["schemas"]["FinanceStudentBrief"];
+    };
+    ConcessionGrantChange: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      concessionId: string;
+      academicYearId: string;
+      reason: string | null;
+      grantedBy: string;
+      concession: components["schemas"]["Concession"];
+      grantedByName: string | null;
+      studentName: string;
+      recalculatedInvoices: string[];
+    };
+    ConcessionWithGrants: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      category: "SIBLING" | "STAFF_WARD" | "MERIT" | "SCHOLARSHIP" | "FINANCIAL_AID" | "OTHER";
+      concessionType: "PERCENT" | "FIXED";
+      value: number;
+      description: string | null;
+      feeHeadIds: string[];
+      feeHeads: {
+        id: string;
+        name: string;
+        code: string;
+      }[];
+      grantCount: number;
+    };
+    CreditApplied: {
+      applied: number;
+      remainingCredit: number;
+      invoice: components["schemas"]["InvoiceDetail"];
+    };
+    DiaryDay: {
+      date: string;
+      sectionId: string;
+      entries: components["schemas"]["DiaryEntryStaff"][];
+      homework: {
+        id: string;
+        title: string;
+        dueDate: string;
+        subject: components["schemas"]["SubjectRef"] | null;
+      }[];
+      signatures: {
+        students: number;
+        signed: number;
+        notes: number;
+      };
+    };
+    DiaryEntry: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      entryDate: string;
+      kind: "CLASSWORK" | "HOMEWORK" | "REMINDER" | "NOTE";
+      subjectId: string | null;
+      studentId: string | null;
+      body: string;
+      writtenBy: string;
+      subject: components["schemas"]["SubjectRef"] | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      writer: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+    };
+    DiaryEntryStaff: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      entryDate: string;
+      kind: "CLASSWORK" | "HOMEWORK" | "REMINDER" | "NOTE";
+      subjectId: string | null;
+      studentId: string | null;
+      body: string;
+      writtenBy: string;
+      subject: components["schemas"]["SubjectRef"] | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      writer: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canEdit: boolean;
+    };
+    DiarySignature: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      entryDate: string;
+      signedBy: string;
+      signedAt: string;
+      parentNote: string | null;
+      signer: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+    };
+    DiarySignatureRow: {
+      studentId: string;
+      rollNumber: string | null;
+      admissionNumber: string | null;
+      firstName: string;
+      lastName: string;
+      signature: components["schemas"]["DiarySignature"] | null;
+      changedSinceSigned: boolean;
     };
     Enrollment: {
       id: string;
@@ -19773,6 +22471,185 @@ export interface components {
         sectionName: string;
       };
     };
+    Exam: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      examName: string;
+      examType: ("INTERNAL" | "FINAL") | null;
+      startDate: string | null;
+      endDate: string | null;
+      gradeScaleId: string | null;
+      resultsPublishedAt: string | null;
+      description: string | null;
+    };
+    ExamPaper: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      examId: string;
+      sectionId: string;
+      subjectId: string;
+      component: ("THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL") | null;
+      gradingType: "MARKS" | "GRADE";
+      displayCode: string;
+      examDate: string | null;
+      startTime: string | null;
+      endTime: string | null;
+      room: string | null;
+      maxMarks: number | null;
+      passMarks: number | null;
+      description: string | null;
+    };
+    ExamPaperRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      examId: string;
+      sectionId: string;
+      subjectId: string;
+      component: ("THEORY" | "PRACTICAL" | "INTERNAL" | "PROJECT" | "ORAL") | null;
+      gradingType: "MARKS" | "GRADE";
+      displayCode: string;
+      examDate: string | null;
+      startTime: string | null;
+      endTime: string | null;
+      room: string | null;
+      maxMarks: number | null;
+      passMarks: number | null;
+      description: string | null;
+      section: {
+        id: string;
+        sectionName: string;
+        classId: string;
+      };
+      subject: components["schemas"]["SubjectRef"];
+    };
+    FamilyAttendanceAlerts: {
+      asOf: string;
+      threshold: number;
+      minDays: number;
+      students: {
+        studentId: string;
+        firstName: string;
+        lastName: string;
+        section: string | null;
+        percentage: number | null;
+        basis: "DAYS" | "PERIODS";
+        attendedDays: number;
+        countedDays: number;
+        toRecover: ({
+          unit: "DAYS" | "PERIODS";
+          count: number;
+        }) | null;
+      }[];
+    };
+    FamilyBehaviourRemark: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      occurredOn: string;
+      kind: "APPRECIATION" | "NOTE" | "CONCERN" | "INCIDENT";
+      severity: ("LOW" | "MODERATE" | "HIGH" | "CRITICAL") | null;
+      categoryId: string;
+      points: number;
+      staffOnly: boolean;
+      remark: string;
+      actionTaken: string | null;
+      recordedBy: string;
+      acknowledgedAt: string | null;
+      acknowledgedBy: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      category: ({
+        id: string;
+        key: string | null;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        deactivatedAt: string | null;
+      }) | null;
+      recorder: components["schemas"]["BehaviourPerson"] | null;
+      acknowledger: components["schemas"]["BehaviourPerson"] | null;
+      followUps: {
+        id: string;
+        actionType: string;
+        dueDate: string | null;
+        status: "OPEN" | "DONE" | "CANCELLED";
+        completedAt: string | null;
+      }[];
+    };
+    FamilyBehaviourTrends: {
+      scope: "STUDENT";
+      from: string;
+      to: string;
+      totals: {
+        counts: {
+          APPRECIATION: number;
+          NOTE: number;
+          CONCERN: number;
+          INCIDENT: number;
+        };
+        total: number;
+        points: {
+          net: number;
+          earned: number;
+          lost: number;
+        };
+      };
+      monthly: {
+        month: string;
+        counts: {
+          APPRECIATION: number;
+          NOTE: number;
+          CONCERN: number;
+          INCIDENT: number;
+        };
+        total: number;
+        earned: number;
+        lost: number;
+        net: number;
+      }[];
+      byCategory: {
+        categoryId: string;
+        label: string;
+        polarity: "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+        count: number;
+        appreciations: number;
+        notes: number;
+        concerns: number;
+        incidents: number;
+        earned: number;
+        lost: number;
+        net: number;
+      }[];
+      bySeverity: {
+        LOW: number;
+        MODERATE: number;
+        HIGH: number;
+        CRITICAL: number;
+      };
+    };
     FamilyCreditEntry: {
       id: string;
       createdAt: string;
@@ -19787,6 +22664,19 @@ export interface components {
         id: string;
         invoiceNumber: string;
       } | null;
+    };
+    FamilyDiaryDay: {
+      date: string;
+      sectionId: string;
+      entries: components["schemas"]["DiaryEntry"][];
+      homework: {
+        id: string;
+        title: string;
+        dueDate: string;
+        subject: components["schemas"]["SubjectRef"] | null;
+      }[];
+      signature: components["schemas"]["DiarySignature"] | null;
+      changedSinceSigned: boolean;
     };
     FamilyInvoice: {
       id: string;
@@ -19847,6 +22737,70 @@ export interface components {
         waivedAt: string;
       }) | null;
     };
+    FamilyOverview: {
+      today: string;
+      students: components["schemas"]["FamilyOverviewStudent"][];
+      attendanceAlerts: components["schemas"]["FamilyAttendanceAlerts"];
+      summaries: components["schemas"]["FamilyOverviewSummary"][];
+    };
+    FamilyOverviewStudent: {
+      id: string;
+      userId: string;
+      studentCode: string;
+      admissionNumber: string | null;
+      firstName: string;
+      lastName: string;
+      current: ({
+        academicYearId: string;
+        sectionId: string;
+        section: string | null;
+        rollNumber: string | null;
+        status: string;
+      }) | null;
+      years: {
+        academicYearId: string;
+        yearName: string;
+        startDate: string;
+        endDate: string;
+        isCurrent: boolean;
+        archived: boolean;
+        sectionId: string;
+        section: string | null;
+        rollNumber: string | null;
+        status: string;
+      }[];
+    };
+    FamilyOverviewSummary: {
+      studentId: string;
+      attendance: ({
+        today: string | null;
+        month: {
+          present: number;
+          absent: number;
+        };
+        percentage: number | null;
+      }) | null;
+      fees: {
+        currency: string;
+        balance: number;
+        overdue: number;
+        invoices: number;
+        payable: boolean;
+        onlinePayments: boolean;
+      } | null;
+      homework: ({
+        pending: number;
+        next: {
+          id: string;
+          title: string;
+          dueDate: string;
+        } | null;
+      }) | null;
+      diary: ({
+        toSign: number;
+        latest: string | null;
+      }) | null;
+    };
     FamilyPayment: {
       id: string;
       createdAt: string;
@@ -19904,6 +22858,87 @@ export interface components {
       failedAt: string | null;
       statusNote: string | null;
     };
+    FamilyStudentLeave: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      fromDate: string;
+      toDate: string;
+      session: "FULL_DAY" | "FORENOON" | "AFTERNOON";
+      days: number;
+      reasonCategory: string;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      requestedBy: string;
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      section: {
+        id: string;
+        sectionName: string;
+        class: {
+          id: string;
+          className: string;
+        };
+      } | null;
+      requester: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      decider: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canceller: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canCancel: boolean;
+    };
+    FeeHead: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      code: string;
+      description: string | null;
+    };
+    FeeHeadUsage: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      code: string;
+      description: string | null;
+      inUse: boolean;
+    };
     FeeStatement: {
       studentId: string;
       academicYearId: string;
@@ -19945,11 +22980,80 @@ export interface components {
       reason: string | null;
       amount: number;
     };
+    FeeStructure: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      classId: string | null;
+      name: string;
+      description: string | null;
+      kind: "CLASS" | "TRANSPORT" | "HOSTEL";
+      feeHeadId: string | null;
+      chargesLateFee: boolean;
+      lateFeeRuleId: string | null;
+      items: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        feeStructureId: string;
+        feeHeadId: string;
+        amount: number;
+        feeHead: {
+          id: string;
+          name: string;
+          code: string;
+        };
+      }[];
+      class: {
+        id: string;
+        className: string;
+      } | null;
+      feeHead: {
+        id: string;
+        name: string;
+        code: string;
+      } | null;
+      lateFeeRule: {
+        id: string;
+        name: string;
+      } | null;
+      totalAmount: number | null;
+      defaultInstallmentPlanId: string | null;
+      installmentPlans: {
+        id: string;
+        name: string;
+        academicYearId: string;
+        installments: components["schemas"]["PlanInstallment"][];
+        isDefault: boolean;
+      }[];
+      inUse: boolean;
+    };
+    FileDownloadLink: {
+      url: string;
+      fileName: string;
+      contentType: string;
+      expiresAt: string;
+    };
     FinanceActorBrief: {
       id: string;
       firstName: string;
       lastName: string;
       role: string;
+    };
+    FinanceSettings: {
+      refundApprovalLimit: number;
+      paymentBackdateDays: number;
+      prorataRule: "FULL_MONTH" | "HALF_MONTH" | "DAILY" | "NO_CHARGE";
+      today: string;
+      earliestPaymentDate: string;
+      updatedBy: string | null;
+      updatedAt: string | null;
+      updatedByName: string | null;
     };
     FinanceStudentBrief: {
       id: string;
@@ -19959,6 +23063,80 @@ export interface components {
         firstName: string;
         lastName: string;
       };
+    };
+    GatewaySettlement: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      provider: string;
+      settlementId: string;
+      amount: number;
+      fees: number;
+      tax: number;
+      utr: string | null;
+      settledAt: string;
+      journalEntryId: string | null;
+    };
+    GatewaySettlementRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      provider: string;
+      settlementId: string;
+      amount: number;
+      fees: number;
+      tax: number;
+      utr: string | null;
+      settledAt: string;
+      journalEntryId: string | null;
+      journalEntry: {
+        id: string;
+        entryNumber: string;
+        entryDate: string;
+      } | null;
+    };
+    GradeScale: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      description: string | null;
+      isDefault: boolean;
+      bands: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        gradeScaleId: string;
+        grade: string;
+        minPercent: number;
+        maxPercent: number;
+        gradePoint: number | null;
+        remark: string | null;
+        isPassing: boolean;
+        sortOrder: number;
+      }[];
+    };
+    GradeScaleTemplate: {
+      key: string;
+      name: string;
+      description: string;
+      maxGradePoint: number | null;
+      bands: {
+        grade: string;
+        minPercent: number;
+        maxPercent: number;
+        gradePoint: number | null;
+        remark?: string;
+        isPassing: boolean;
+      }[];
     };
     HelpdeskAttachment: {
       id: string;
@@ -20286,6 +23464,687 @@ export interface components {
       rating?: number;
       days?: number;
     };
+    HomeCounts: {
+      academicYearId: string | null;
+      today: string;
+      counts: {
+        classes?: number;
+        sections?: number;
+        students?: number;
+        teachers?: number;
+        staff?: number;
+        subjects?: number;
+        gradeScales?: number;
+        feeStructures?: number;
+        overdueInvoices?: number;
+        paymentsToday?: number;
+        overdueLoans?: number;
+        pendingLeave?: number;
+        lowStock?: number;
+        unassignedTickets?: number;
+      };
+    };
+    Homework: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      assignedBy: string;
+      teacherId: string | null;
+      title: string;
+      description: string | null;
+      assignedOn: string;
+      dueDate: string;
+      maxMarks: number | null;
+      allowLateSubmission: boolean;
+      assessment: components["schemas"]["AssessmentItem"] | null;
+    };
+    HomeworkDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      assignedBy: string;
+      teacherId: string | null;
+      title: string;
+      description: string | null;
+      assignedOn: string;
+      dueDate: string;
+      maxMarks: number | null;
+      allowLateSubmission: boolean;
+      subject: components["schemas"]["SubjectRef"];
+      attachments: components["schemas"]["StoredFile"][];
+      assessment: components["schemas"]["AssessmentItem"] | null;
+    };
+    HomeworkRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      assignedBy: string;
+      teacherId: string | null;
+      title: string;
+      description: string | null;
+      assignedOn: string;
+      dueDate: string;
+      maxMarks: number | null;
+      allowLateSubmission: boolean;
+      subject: components["schemas"]["SubjectRef"];
+      submissions: {
+        submitted: number;
+        graded: number;
+      };
+    };
+    HomeworkSubmission: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      homeworkId: string;
+      studentId: string;
+      content: string | null;
+      submittedAt: string;
+      isLate: boolean;
+      status: "SUBMITTED" | "GRADED" | "RETURNED";
+      marksAwarded: number | null;
+      feedback: string | null;
+      gradedBy: string | null;
+      gradedAt: string | null;
+    };
+    HomeworkSubmissions: {
+      homework: {
+        id: string;
+        title: string;
+        dueDate: string;
+        maxMarks: number | null;
+      };
+      students: {
+        studentId: string;
+        rollNumber: string | null;
+        firstName: string;
+        lastName: string;
+        status: "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "GRADED" | "RETURNED";
+        submission: components["schemas"]["HomeworkSubmissionWithFiles"] | null;
+      }[];
+    };
+    HomeworkSubmissionWithFiles: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      homeworkId: string;
+      studentId: string;
+      content: string | null;
+      submittedAt: string;
+      isLate: boolean;
+      status: "SUBMITTED" | "GRADED" | "RETURNED";
+      marksAwarded: number | null;
+      feedback: string | null;
+      gradedBy: string | null;
+      gradedAt: string | null;
+      attachments: components["schemas"]["StoredFile"][];
+    };
+    Hostel: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      code: string;
+      residentGender: "BOYS" | "GIRLS" | "COED";
+      wardenUserId: string | null;
+      address: string | null;
+      contactPhone: string | null;
+      description: string | null;
+      warden: ({
+        id: string;
+        firstName: string;
+        lastName: string;
+        email: string | null;
+        phone: string | null;
+        role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
+      }) | null;
+    };
+    HostelAllocation: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      hostelId: string;
+      roomId: string;
+      bedNumber: number;
+      fromDate: string;
+      toDate: string | null;
+      status: "ACTIVE" | "CANCELLED";
+      source: "DIRECT" | "TRANSFER" | "ROLLOVER";
+      previousAllocationId: string | null;
+      endReason: ("VACATED" | "RELEASED" | "TRANSFERRED" | "LEFT_SCHOOL" | "CANCELLED" | "BED_ENDED") | null;
+      endedAt: string | null;
+      endedBy: string | null;
+      allocatedBy: string | null;
+      notes: string | null;
+      student: {
+        id: string;
+        userId: string;
+        studentCode: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      hostel: components["schemas"]["HostelRef"];
+      room: {
+        id: string;
+        roomNumber: string;
+        floor: number | null;
+        roomType: string | null;
+        monthlyFee: number;
+        status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+      };
+      phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+    };
+    HostelAllocationCancelled: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      hostelId: string;
+      roomId: string;
+      bedNumber: number;
+      fromDate: string;
+      toDate: string | null;
+      status: "ACTIVE" | "CANCELLED";
+      source: "DIRECT" | "TRANSFER" | "ROLLOVER";
+      previousAllocationId: string | null;
+      endReason: ("VACATED" | "RELEASED" | "TRANSFERRED" | "LEFT_SCHOOL" | "CANCELLED" | "BED_ENDED") | null;
+      endedAt: string | null;
+      endedBy: string | null;
+      allocatedBy: string | null;
+      notes: string | null;
+      student: {
+        id: string;
+        userId: string;
+        studentCode: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      hostel: components["schemas"]["HostelRef"];
+      room: {
+        id: string;
+        roomNumber: string;
+        floor: number | null;
+        roomType: string | null;
+        monthlyFee: number;
+        status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+      };
+      phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+      restoredAllocation: components["schemas"]["HostelAllocation"] | null;
+      resourcesNotRestored: {
+        assignmentId: string;
+        resource?: {
+          id: string;
+          name: string;
+        } | null;
+        reason: string;
+      }[];
+    };
+    HostelBedAvailability: {
+      fromDate: string;
+      toDate: string | null;
+      studentId: string | null;
+      gender: string | null;
+      totals: {
+        hostels: number;
+        rooms: number;
+        capacity: number;
+        free: number;
+      };
+      hostels: {
+        id: string;
+        name: string;
+        code: string;
+        residentGender: "BOYS" | "GIRLS" | "COED";
+        rooms: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+          roomType: string | null;
+          monthlyFee: number;
+          capacity: number;
+          free: number;
+          freeBeds: number[];
+        }[];
+        capacity: number;
+        free: number;
+        byRoomType: {
+          roomType: string | null;
+          rooms: number;
+          capacity: number;
+          free: number;
+        }[];
+      }[];
+    };
+    HostelOccupancy: {
+      hostel: components["schemas"]["HostelRef"];
+      on: string;
+      totals: {
+        rooms: number;
+        capacity: number;
+        occupied: number;
+        free: number;
+        allocatable: number;
+      };
+      rooms: {
+        id: string;
+        roomNumber: string;
+        floor: number | null;
+        roomType: string | null;
+        status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+        capacity: number;
+        occupied: number;
+        free: number;
+        freeBeds: number[];
+        allocatable: number;
+        bookedLater: {
+          bedNumber: number;
+          fromDate: string;
+        }[];
+        occupants: {
+          bedNumber: number;
+          allocationId: string;
+          toDate: string | null;
+          student: {
+            id: string;
+            studentCode: string;
+            name: string;
+          };
+        }[];
+      }[];
+    };
+    HostelRef: {
+      id: string;
+      name: string;
+      code: string;
+      residentGender: "BOYS" | "GIRLS" | "COED";
+    };
+    HostelResource: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      hostelId: string;
+      roomId: string | null;
+      resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
+      customType: string | null;
+      name: string;
+      capacity: number;
+      monthlyFee: number;
+      status: "AVAILABLE" | "OUT_OF_SERVICE";
+      description: string | null;
+      hostel: {
+        id: string;
+        name: string;
+        code: string;
+      };
+      room: {
+        id: string;
+        roomNumber: string;
+      } | null;
+      inUse: number;
+      available: number;
+    };
+    HostelResourceAssignment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      resourceId: string;
+      studentId: string;
+      hostelId: string;
+      allocationId: string | null;
+      planType: string | null;
+      fromDate: string;
+      toDate: string | null;
+      status: "ACTIVE" | "CANCELLED";
+      previousAssignmentId: string | null;
+      endReason: ("VACATED" | "RELEASED" | "TRANSFERRED" | "LEFT_SCHOOL" | "CANCELLED" | "BED_ENDED") | null;
+      endedAt: string | null;
+      endedBy: string | null;
+      assignedBy: string | null;
+      notes: string | null;
+      resource: {
+        id: string;
+        hostelId: string;
+        roomId: string | null;
+        name: string;
+        resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
+        customType: string | null;
+        capacity: number;
+        monthlyFee: number;
+        room: ({
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+        }) | null;
+      };
+      student: {
+        id: string;
+        studentCode: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      allocation: ({
+        id: string;
+        roomId: string;
+        bedNumber: number;
+        fromDate: string;
+        toDate: string | null;
+        status: "ACTIVE" | "CANCELLED";
+        room: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+        };
+      }) | null;
+      phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+      room: ({
+        id: string;
+        roomNumber: string;
+        floor: number | null;
+      }) | null;
+    };
+    HostelRollover: {
+      fromAcademicYear: {
+        id: string;
+        yearName: string;
+        startDate: string;
+        endDate: string;
+      };
+      toAcademicYear: {
+        id: string;
+        yearName: string;
+        startDate: string;
+        endDate: string;
+      };
+      dryRun: boolean;
+      continued: {
+        allocationId: string;
+        student: {
+          id: string;
+          studentCode: string;
+          name: string;
+        };
+        bed: string;
+        newAllocationId: string;
+      }[];
+      skipped: {
+        allocationId: string;
+        student: {
+          id: string;
+          studentCode: string;
+          name: string;
+        };
+        bed: string | null;
+        reason: string;
+      }[];
+      resources: ({
+        continued: {
+          assignmentId: string;
+          resource?: {
+            id: string;
+            name: string;
+          } | null;
+          newAssignmentId: string;
+          student: {
+            id: string;
+            studentCode: string;
+            name: string;
+          };
+        }[];
+        skipped: {
+          assignmentId: string;
+          resource?: {
+            id: string;
+            name: string;
+          } | null;
+          reason: string;
+          student: {
+            id: string;
+            studentCode: string;
+            name: string;
+          };
+        }[];
+      }) | null;
+    };
+    HostelRoom: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      hostelId: string;
+      roomNumber: string;
+      floor: number | null;
+      capacity: number;
+      roomType: string | null;
+      monthlyFee: number;
+      status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+      description: string | null;
+      hostel: components["schemas"]["HostelRef"];
+      occupied: number;
+      freeBeds: number[];
+    };
+    HrPerson: {
+      id: string;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+    IncomeSummary: {
+      from: string;
+      to: string;
+      feeIncome: {
+        byFeeHead: {
+          accountId: string;
+          code: string;
+          name: string;
+          accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+          isContra: boolean;
+          amount: number;
+        }[];
+        total: number;
+      };
+      lateFees: number;
+      concessions: number;
+      otherIncome: {
+        accounts: {
+          accountId: string;
+          code: string;
+          name: string;
+          accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+          isContra: boolean;
+          amount: number;
+        }[];
+        total: number;
+      };
+      netIncome: number;
+      expenses: {
+        accounts: {
+          accountId: string;
+          code: string;
+          name: string;
+          accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+          isContra: boolean;
+          amount: number;
+        }[];
+        total: number;
+      };
+      surplus: number;
+    };
+    InstallmentPlan: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      name: string;
+      description: string | null;
+      installments: components["schemas"]["PlanInstallment"][];
+      installmentCount: number;
+      inUse: boolean;
+    };
+    InventoryCategory: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      description: string | null;
+    };
+    InventoryConsumption: {
+      from: string;
+      to: string;
+      items: {
+        id: string;
+        sku: string;
+        name: string;
+        categoryName: string;
+        unit: string;
+        issuedQuantity: number;
+        issuedValue: number;
+        returnedQuantity: number;
+        returnedValue: number;
+        netQuantity: number;
+        netValue: number;
+      }[];
+      totals: {
+        issuedValue: number;
+        returnedValue: number;
+        netValue: number;
+      };
+    };
+    InventoryItem: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      sku: string;
+      name: string;
+      categoryId: string;
+      unit: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
+      reorderLevel: number;
+      stockOnHand: number;
+      averageUnitCost: number;
+      location: string | null;
+      description: string | null;
+      discontinued: boolean;
+      category: {
+        id: string;
+        name: string;
+      };
+      stockValue: number;
+      isLowStock: boolean;
+    };
+    InventoryItemDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      sku: string;
+      name: string;
+      categoryId: string;
+      unit: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
+      reorderLevel: number;
+      stockOnHand: number;
+      averageUnitCost: number;
+      location: string | null;
+      description: string | null;
+      discontinued: boolean;
+      category: {
+        id: string;
+        name: string;
+      };
+      stockValue: number;
+      isLowStock: boolean;
+      hasMovements: boolean;
+    };
+    InventoryLowStock: {
+      asOf: string;
+      items: {
+        id: string;
+        sku: string;
+        name: string;
+        unit: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
+        location: string | null;
+        stockOnHand: number;
+        reorderLevel: number;
+        averageUnitCost: number;
+        categoryName: string;
+        shortfall: number;
+        lastVendor: string | null;
+        lastUnitCost: number | null;
+        lastReceivedOn: string | null;
+      }[];
+    };
+    InventoryValuation: {
+      asOf: string;
+      currency: string;
+      categories: {
+        categoryId: string;
+        categoryName: string;
+        itemCount: number;
+        itemsInStock: number;
+        stockValue: number;
+      }[];
+      itemCount: number;
+      totalValue: number;
+    };
+    InventoryVendor: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      contactPerson: string | null;
+      phone: string | null;
+      email: string | null;
+      taxId: string | null;
+      address: string | null;
+      notes: string | null;
+    };
     Invoice: {
       id: string;
       tenantId: string;
@@ -20445,6 +24304,21 @@ export interface components {
       payments: components["schemas"]["PaymentRecord"][];
       creditApplications: components["schemas"]["StudentCreditEntry"][];
     };
+    InvoiceGenerationPreview: {
+      dryRun: true;
+      students: number;
+      studentsBilled: number;
+      invoices: number;
+      installmentsEach: number | null;
+      skipped: number;
+      total: number;
+      throughDate: string;
+      byPlan: {
+        installmentPlanId: string;
+        name: string;
+        invoices: number;
+      }[];
+    };
     InvoiceGenerationResult: {
       runId: string;
       created: number;
@@ -20516,6 +24390,208 @@ export interface components {
       };
       concessions: components["schemas"]["InvoiceConcession"][];
     };
+    JournalEntry: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      sequence: number;
+      entryNumber: string;
+      entryDate: string;
+      narration: string;
+      sourceType: string;
+      sourceId: string;
+      event: string;
+      total: number;
+      reversalOfId: string | null;
+      postedBy: string | null;
+      lines: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        entryId: string;
+        accountId: string;
+        debit: number;
+        credit: number;
+        studentId: string | null;
+        memo: string | null;
+        account: {
+          id: string;
+          code: string;
+          name: string;
+          accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+        };
+        student: components["schemas"]["FinanceStudentBrief"] | null;
+      }[];
+      poster: components["schemas"]["FinanceActorBrief"] | null;
+      reversedBy: {
+        id: string;
+        entryNumber: string;
+      } | null;
+    };
+    LateFeeRule: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      description: string | null;
+      graceDays: number;
+      maxAmount: number | null;
+      isDefault: boolean;
+      slabs: components["schemas"]["LateFeeSlab"][];
+    };
+    LateFeeSlab: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      lateFeeRuleId: string;
+      fromDay: number;
+      toDay: number | null;
+      chargeType: "FIXED" | "PER_DAY";
+      amount: number;
+    };
+    LeaveBalances: {
+      userId: string;
+      year: number;
+      balances: {
+        leaveTypeId: string;
+        code: string;
+        name: string;
+        isPaid: boolean;
+        quota: number;
+        used: number;
+        pending: number;
+        remaining: number;
+      }[];
+    };
+    LeaveRequest: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      leaveTypeId: string;
+      fromDate: string;
+      toDate: string;
+      halfDay: boolean;
+      days: number;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      leaveType: {
+        id: string;
+        name: string;
+        code: string;
+        isPaid: boolean;
+      };
+      user: components["schemas"]["HrPerson"];
+    };
+    LeaveRequestCancelled: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      leaveTypeId: string;
+      fromDate: string;
+      toDate: string;
+      halfDay: boolean;
+      days: number;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      leaveType: {
+        id: string;
+        name: string;
+        code: string;
+        isPaid: boolean;
+      };
+      user: components["schemas"]["HrPerson"];
+      clearedDates: string[];
+    };
+    LeaveRequestDecided: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      leaveTypeId: string;
+      fromDate: string;
+      toDate: string;
+      halfDay: boolean;
+      days: number;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      leaveType: {
+        id: string;
+        name: string;
+        code: string;
+        isPaid: boolean;
+      };
+      user: components["schemas"]["HrPerson"];
+      markedDates: string[];
+    };
+    LeaveType: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      code: string;
+      annualQuotaDays: number;
+      isPaid: boolean;
+      requiresApproval: boolean;
+      description: string | null;
+    };
+    LedgerAccount: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      code: string;
+      name: string;
+      accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+      isContra: boolean;
+      systemKey: string | null;
+      feeHeadId: string | null;
+      description: string | null;
+      isSystem: boolean;
+      normalBalance: "DEBIT" | "CREDIT";
+      inUse: boolean;
+      feeHead?: {
+        id: string;
+        name: string;
+        code: string;
+      } | null;
+    };
     LibraryAccount: {
       borrower: {
         id: string;
@@ -20529,6 +24605,10 @@ export interface components {
       credit: number;
       canBorrow: boolean;
       blocks: components["schemas"]["LibraryBorrowerBlock"][];
+      refusals: {
+        itemType: "BOOK" | "PERIODICAL" | "MEDIA";
+        message: string;
+      }[];
       loansWithFines: {
         loanId: string;
         title: string;
@@ -20565,6 +24645,34 @@ export interface components {
         createdBy: string | null;
       }[];
     };
+    LibraryBook: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      title: string;
+      subtitle: string | null;
+      authors: string[];
+      isbn: string | null;
+      publisher: string | null;
+      publishedYear: number | null;
+      edition: string | null;
+      language: string | null;
+      category: string | null;
+      itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      subjectId: string | null;
+      shelfLocation: string | null;
+      description: string | null;
+      internalNotes: string | null;
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+      } | null;
+      copies: components["schemas"]["LibraryCopyCounts"];
+      holdsWaiting: number;
+    };
     LibraryBorrower: {
       userId: string;
       name: string;
@@ -20575,6 +24683,67 @@ export interface components {
     LibraryBorrowerBlock: {
       reason: "OVERDUE" | "FINES";
       message: string;
+    };
+    LibraryClosure: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      fromDate: string;
+      toDate: string;
+      reason: string;
+      createdBy: string | null;
+    };
+    LibraryCopy: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      bookId: string;
+      accessionNumber: string;
+      barcode: string | null;
+      status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      itemType: ("BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA") | null;
+      price: number | null;
+      acquiredOn: string | null;
+      source: string | null;
+      conditionNotes: string | null;
+    };
+    LibraryCopyCounts: {
+      total: number;
+      available: number;
+      issued: number;
+      onHold: number;
+      lost: number;
+      damaged: number;
+      withdrawn: number;
+      missing: number;
+    };
+    LibraryCopyWithBook: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      bookId: string;
+      accessionNumber: string;
+      barcode: string | null;
+      status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      itemType: ("BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA") | null;
+      price: number | null;
+      acquiredOn: string | null;
+      source: string | null;
+      conditionNotes: string | null;
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        isbn: string | null;
+        shelfLocation: string | null;
+        itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      };
     };
     LibraryFinePayment: {
       id: string;
@@ -20629,6 +24798,44 @@ export interface components {
       waivedBy: string | null;
       waivedAt: string;
       loan: components["schemas"]["LibraryLoanDetail"];
+    };
+    LibraryHold: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      bookId: string;
+      borrowerUserId: string;
+      status: "WAITING" | "READY" | "FULFILLED" | "CANCELLED" | "EXPIRED";
+      requestedAt: string;
+      notNeededAfter: string | null;
+      copyId: string | null;
+      readyOn: string | null;
+      pickupBy: string | null;
+      fulfilledLoanId: string | null;
+      closedAt: string | null;
+      closedReason: string | null;
+      placedBy: string | null;
+      closedBy: string | null;
+      book: {
+        id: string;
+        title: string;
+        authors: string[];
+        itemType: "BOOK" | "REFERENCE" | "PERIODICAL" | "MEDIA";
+      };
+      copy: {
+        id: string;
+        accessionNumber: string;
+      } | null;
+      borrower: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+        name: string;
+      };
+      queuePosition: number | null;
     };
     LibraryLoan: {
       id: string;
@@ -20826,6 +25033,28 @@ export interface components {
         refundDays: number;
       };
     };
+    LibraryPolicy: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      blockOnFines: boolean;
+      fineBlockThreshold: number | null;
+      blockOnOverdue: boolean;
+      fineDayBasis: "ACADEMIC_DAYS" | "CALENDAR_DAYS";
+      capFineAtPrice: boolean;
+      lostProcessingFee: number;
+      lostMinimumCharge: number;
+      lostIncludesLateFine: boolean;
+      lostFoundRefundDays: number;
+      holdPickupDays: number;
+      maxHoldsPerBorrower: number;
+      dueSoonDays: number;
+      overdueReminderEveryDays: number;
+      notifyParents: boolean;
+      setupNeeded: string[];
+    };
     ListMeta: {
       page: number;
       limit: number;
@@ -20992,6 +25221,122 @@ export interface components {
       registers: components["schemas"]["MissingRegister"][];
       freePeriods: components["schemas"]["MissingRegister"][];
     };
+    MyHomeworkDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      assignedBy: string;
+      teacherId: string | null;
+      title: string;
+      description: string | null;
+      assignedOn: string;
+      dueDate: string;
+      maxMarks: number | null;
+      allowLateSubmission: boolean;
+      subject: components["schemas"]["SubjectRef"];
+      attachments: components["schemas"]["StoredFile"][];
+      mySubmission: components["schemas"]["HomeworkSubmissionWithFiles"] | null;
+      myStatus: "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "GRADED" | "RETURNED";
+    };
+    MyHomeworkRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      assignedBy: string;
+      teacherId: string | null;
+      title: string;
+      description: string | null;
+      assignedOn: string;
+      dueDate: string;
+      maxMarks: number | null;
+      allowLateSubmission: boolean;
+      subject: components["schemas"]["SubjectRef"];
+      myStatus: "NOT_SUBMITTED" | "SUBMITTED" | "LATE" | "GRADED" | "RETURNED";
+      mySubmission: components["schemas"]["HomeworkSubmission"] | null;
+    };
+    MyHostel: {
+      student: {
+        id: string;
+        studentCode: string;
+        name: string;
+      };
+      current: ({
+        id: string;
+        phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+        fromDate: string;
+        toDate: string | null;
+        bedNumber: number;
+        hostel: {
+          id: string;
+          name: string;
+          code: string;
+          address: string | null;
+          contactPhone: string | null;
+        };
+        room: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+          roomType: string | null;
+          monthlyFee: number;
+          status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+        };
+        warden: ({
+          name: string;
+          phone: string | null;
+        }) | null;
+      }) | null;
+      upcoming: {
+        id: string;
+        phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+        fromDate: string;
+        toDate: string | null;
+        bedNumber: number;
+        hostel: {
+          id: string;
+          name: string;
+          code: string;
+          address: string | null;
+          contactPhone: string | null;
+        };
+        room: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+          roomType: string | null;
+          monthlyFee: number;
+          status: "AVAILABLE" | "MAINTENANCE" | "CLOSED";
+        };
+        warden: ({
+          name: string;
+          phone: string | null;
+        }) | null;
+      }[];
+      resources: {
+        id: string;
+        phase: "UPCOMING" | "CURRENT" | "ENDED" | "CANCELLED";
+        fromDate: string;
+        toDate: string | null;
+        withBed: boolean;
+        resource: {
+          id: string;
+          name: string;
+          resourceType: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
+          customType: string | null;
+          monthlyFee: number;
+        };
+      }[];
+    };
     MyLibraryAccount: {
       borrower: {
         id: string;
@@ -21005,6 +25350,10 @@ export interface components {
       credit: number;
       canBorrow: boolean;
       blocks: components["schemas"]["LibraryBorrowerBlock"][];
+      refusals: {
+        itemType: "BOOK" | "PERIODICAL" | "MEDIA";
+        message: string;
+      }[];
       loansWithFines: {
         loanId: string;
         title: string;
@@ -21148,6 +25497,107 @@ export interface components {
         waivedAt: string;
       }[];
     };
+    MyStaffAttendance: {
+      userId: string;
+      from: string;
+      to: string;
+      counts: components["schemas"]["StaffAttendanceCounts"];
+      marked: number;
+      daysPresent: number;
+      days: {
+        date: string;
+        status: "PRESENT" | "ABSENT" | "HALF_DAY" | "LEAVE" | "ON_DUTY";
+        checkIn: string | null;
+        checkOut: string | null;
+        remarks: string | null;
+        leaveRequestId: string | null;
+      }[];
+    };
+    MyTransport: {
+      student: {
+        id: string;
+        studentCode: string;
+        firstName: string | null;
+        lastName: string | null;
+      };
+      transport: ({
+        assignmentId: string;
+        direction: "BOTH" | "PICKUP_ONLY" | "DROP_ONLY";
+        startDate: string;
+        endDate: string | null;
+        route: {
+          id: string;
+          name: string;
+          code: string;
+        };
+        stop: {
+          id: string;
+          name: string;
+          sequence: number;
+          landmark: string | null;
+          pickupTime: string | null;
+          dropTime: string | null;
+          monthlyFee: number;
+          feeSlabName: string | null;
+        };
+        vehicle: ({
+          registrationNumber: string;
+          make: string | null;
+          model: string | null;
+          status: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
+        }) | null;
+        driver: ({
+          name: string | null;
+          phone: string | null;
+        }) | null;
+        attendant: ({
+          name: string | null;
+          phone: string | null;
+        }) | null;
+      }) | null;
+    };
+    MyWardenship: {
+      hostel: {
+        id: string;
+        name: string;
+        code: string;
+        contactPhone: string | null;
+      };
+      residents: {
+        allocationId: string;
+        student: {
+          id: string;
+          name: string;
+          studentCode: string;
+          admissionNumber: string;
+        };
+        room: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+        };
+        bedNumber: number;
+        fromDate: string;
+        toDate: string | null;
+      }[];
+      upcoming: {
+        allocationId: string;
+        student: {
+          id: string;
+          name: string;
+          studentCode: string;
+          admissionNumber: string;
+        };
+        room: {
+          id: string;
+          roomNumber: string;
+          floor: number | null;
+        };
+        bedNumber: number;
+        fromDate: string;
+        toDate: string | null;
+      }[];
+    };
     Notification: {
       id: string;
       tenantId: string;
@@ -21201,6 +25651,21 @@ export interface components {
       receiptNumber: string | null;
       method: string | null;
       description: string | null;
+    };
+    PayLine: {
+      componentId: string | null;
+      code: string;
+      name: string;
+      kind: "EARNING" | "DEDUCTION";
+      calculation: "FIXED" | "PERCENT_OF_BASIC";
+      value: number;
+      amount: number;
+      arrears?: {
+        salaryId: string;
+        fromMonth: string;
+        toMonth: string;
+        months: components["schemas"]["ArrearsMonth"][];
+      };
     };
     Payment: {
       id: string;
@@ -21372,6 +25837,246 @@ export interface components {
       processedAt: string | null;
       failedAt: string | null;
     };
+    PaymentSettings: {
+      configured: boolean;
+      provider: string;
+      webhookUrl: string;
+      simulated: boolean;
+      mode?: "test" | "live";
+      keyId?: string;
+      keySecret?: string | null;
+      webhookSecret?: string | null;
+      verifiedAt?: string | null;
+      configuredBy?: string | null;
+      configuredByName?: string | null;
+      updatedAt?: string;
+    };
+    PayrollRun: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      month: string;
+      periodStart: string;
+      periodEnd: string;
+      status: "DRAFT" | "FINALIZED";
+      employeeCount: number;
+      totalGross: number;
+      totalDeductions: number;
+      totalNet: number;
+      computedAt: string | null;
+      createdBy: string | null;
+      finalizedBy: string | null;
+      finalizedAt: string | null;
+      notes: string | null;
+    };
+    PayrollRunComputed: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      month: string;
+      periodStart: string;
+      periodEnd: string;
+      status: "DRAFT" | "FINALIZED";
+      employeeCount: number;
+      totalGross: number;
+      totalDeductions: number;
+      totalNet: number;
+      computedAt: string | null;
+      createdBy: string | null;
+      finalizedBy: string | null;
+      finalizedAt: string | null;
+      notes: string | null;
+      monthLabel: string;
+      unmarked: {
+        workingDays: number;
+        days: number;
+        employees: number;
+      };
+      withoutSalary: {
+        userId: string;
+        name: string;
+      }[];
+    };
+    PayrollRunDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      month: string;
+      periodStart: string;
+      periodEnd: string;
+      status: "DRAFT" | "FINALIZED";
+      employeeCount: number;
+      totalGross: number;
+      totalDeductions: number;
+      totalNet: number;
+      computedAt: string | null;
+      createdBy: string | null;
+      finalizedBy: string | null;
+      finalizedAt: string | null;
+      notes: string | null;
+      monthLabel: string;
+      unmarked: {
+        workingDays: number;
+        days: number;
+        employees: number;
+      };
+    };
+    Payslip: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      runId: string;
+      userId: string;
+      month: string;
+      payslipNumber: string | null;
+      salaryId: string;
+      employeeName: string;
+      employeeCode: string | null;
+      role: string;
+      designation: string | null;
+      daysInMonth: number;
+      paidDays: number;
+      lopDays: number;
+      attendance: components["schemas"]["StaffAttendanceCounts"];
+      monthlyBasic: number;
+      earnings: components["schemas"]["PayLine"][];
+      deductions: components["schemas"]["PayLine"][];
+      totalEarnings: number;
+      lopAmount: number;
+      grossPay: number;
+      totalDeductions: number;
+      netPay: number;
+      bankAccountMasked: string | null;
+      bankIfsc: string | null;
+      panMasked: string | null;
+    };
+    PayslipWithRun: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      runId: string;
+      userId: string;
+      month: string;
+      payslipNumber: string | null;
+      salaryId: string;
+      employeeName: string;
+      employeeCode: string | null;
+      role: string;
+      designation: string | null;
+      daysInMonth: number;
+      paidDays: number;
+      lopDays: number;
+      attendance: components["schemas"]["StaffAttendanceCounts"];
+      monthlyBasic: number;
+      earnings: components["schemas"]["PayLine"][];
+      deductions: components["schemas"]["PayLine"][];
+      totalEarnings: number;
+      lopAmount: number;
+      grossPay: number;
+      totalDeductions: number;
+      netPay: number;
+      bankAccountMasked: string | null;
+      bankIfsc: string | null;
+      panMasked: string | null;
+      run: {
+        id: string;
+        month: string;
+        status: "DRAFT" | "FINALIZED";
+        finalizedAt: string | null;
+      };
+    };
+    Period: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      periodNumber: number;
+      name: string;
+      startTime: string;
+      endTime: string;
+      isBreak: boolean;
+    };
+    PlanAssigned: {
+      studentId: string;
+      studentName: string;
+      installmentPlan: {
+        id: string;
+        name: string;
+        installmentCount: number;
+      } | null;
+      changed: number;
+      invoicesCancelled: string[];
+      invoicesIssued: {
+        id: string;
+        invoiceNumber: string;
+        studentId: string;
+        installmentPlanId: string;
+        installment: string;
+        dueDate: string;
+        total: number;
+      }[];
+    };
+    PlanAssignment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      studentId: string;
+      academicYearId: string;
+      installmentPlanId: string | null;
+      assignedBy: string | null;
+      plan: {
+        id: string;
+        name: string;
+      };
+      student: components["schemas"]["FinanceStudentBrief"];
+      assignedByName: string | null;
+    };
+    PlanInstallment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      installmentPlanId: string;
+      sequence: number;
+      name: string;
+      dueDate: string;
+      sharePercent: number;
+    };
+    PlansAssigned: {
+      students: number;
+      scope?: string | null;
+      installmentPlan: {
+        id: string;
+        name: string;
+        installmentCount: number;
+      } | null;
+      changed: number;
+      invoicesCancelled: string[];
+      invoicesIssued: {
+        id: string;
+        invoiceNumber: string;
+        studentId: string;
+        installmentPlanId: string;
+        installment: string;
+        dueDate: string;
+        total: number;
+      }[];
+    };
     PortalFeeStatement: {
       studentId: string;
       academicYearId: string;
@@ -21536,6 +26241,58 @@ export interface components {
       removed: number;
       reopened: number;
     };
+    ResultPolicy: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      description: string | null;
+      isDefault: boolean;
+      gradingMode: "MARKS" | "GRADES" | "GPA" | "PASS_FAIL";
+      gradeScaleId: string | null;
+      coScholasticScaleId: string | null;
+      gpaScale: number | null;
+      usePaperPassMarks: boolean;
+      subjectMinPercent: number | null;
+      requirePassingGrade: boolean;
+      requireComponentPass: boolean;
+      overallMinPercent: number | null;
+      maxCompartmentSubjects: number;
+      graceMaxPerSubject: number;
+      graceMaxTotal: number;
+      graceCountsInTotal: boolean;
+      bestOfSubjects: number | null;
+      absentTreatment: "ZERO_FAIL" | "EXCLUDE";
+      medicalTreatment: "ZERO_FAIL" | "EXCLUDE";
+      exemptTreatment: "ZERO_FAIL" | "EXCLUDE";
+      rankingMethod: "COMPETITION" | "DENSE" | "NONE";
+      rankScope: "SECTION" | "CLASS" | "BOTH";
+      rankFailedStudents: boolean;
+      showRankToStudents: boolean;
+      percentageDecimals: number;
+      gpaDecimals: number;
+      roundingMode: "HALF_UP" | "HALF_EVEN" | "UP" | "DOWN";
+      subjects: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        policyId: string;
+        subjectId: string;
+        category: "SCHOLASTIC" | "CO_SCHOLASTIC";
+        credits: number;
+        isMandatory: boolean;
+        minPercent: number | null;
+        subject: {
+          id: string;
+          subjectName: string;
+          subjectCode: string;
+        };
+      }[];
+    };
     RollNumberAssignment: {
       rule: "ALPHABETICAL" | "RESULT_RANK";
       academicYear: {
@@ -21576,6 +26333,133 @@ export interface components {
           }) | null;
         }[];
       }[];
+    };
+    SalaryComponent: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      code: string;
+      name: string;
+      kind: "EARNING" | "DEDUCTION";
+      calculation: "FIXED" | "PERCENT_OF_BASIC";
+      defaultValue: number;
+      description: string | null;
+    };
+    SalaryComponentUsage: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      code: string;
+      name: string;
+      kind: "EARNING" | "DEDUCTION";
+      calculation: "FIXED" | "PERCENT_OF_BASIC";
+      defaultValue: number;
+      description: string | null;
+      usedInRevisions: number;
+    };
+    SalaryPreview: {
+      dryRun: true;
+      userId: string;
+      effectiveFrom: string;
+      monthlyBasic: number;
+      arrears: components["schemas"]["ArrearsPreview"] | null;
+    };
+    SalaryRevision: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      effectiveFrom: string;
+      monthlyBasic: number;
+      bankAccountNumber: string | null;
+      bankIfsc: string | null;
+      panNumber: string | null;
+      notes: string | null;
+      createdBy: string | null;
+      lines: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        salaryId: string;
+        componentId: string;
+        value: number;
+        component: {
+          id: string;
+          code: string;
+          name: string;
+          kind: "EARNING" | "DEDUCTION";
+          calculation: "FIXED" | "PERCENT_OF_BASIC";
+        };
+      }[];
+      user: components["schemas"]["HrPerson"];
+      arrears: ({
+        id: string;
+        fromMonth: string;
+        toMonth: string;
+        amount: number | null;
+        paidAt: string | null;
+        run: ({
+          id: string;
+          month: string;
+          status: "DRAFT" | "FINALIZED";
+        }) | null;
+      }) | null;
+      isCurrent: boolean;
+    };
+    SalaryRevisionSaved: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      userId: string;
+      effectiveFrom: string;
+      monthlyBasic: number;
+      bankAccountNumber: string | null;
+      bankIfsc: string | null;
+      panNumber: string | null;
+      notes: string | null;
+      createdBy: string | null;
+      lines: {
+        id: string;
+        tenantId: string;
+        isActive: boolean;
+        createdAt: string;
+        updatedAt: string;
+        salaryId: string;
+        componentId: string;
+        value: number;
+        component: {
+          id: string;
+          code: string;
+          name: string;
+          kind: "EARNING" | "DEDUCTION";
+          calculation: "FIXED" | "PERCENT_OF_BASIC";
+        };
+      }[];
+      user: components["schemas"]["HrPerson"];
+      arrears: ({
+        id: string;
+        fromMonth: string;
+        toMonth: string;
+        amount: number | null;
+        paidAt: string | null;
+        run: ({
+          id: string;
+          month: string;
+          status: "DRAFT" | "FINALIZED";
+        }) | null;
+      }) | null;
+      isCurrent: boolean;
+      arrearsDue: components["schemas"]["ArrearsPreview"] | null;
     };
     SchoolClass: {
       id: string;
@@ -21639,10 +26523,114 @@ export interface components {
       toYearName: string;
       enrollments: components["schemas"]["Enrollment"][];
     };
+    SectionSubject: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      displayCode: string;
+      weeklyNoOfClasses: number | null;
+      description: string | null;
+    };
+    SectionSubjectRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      subjectId: string;
+      displayCode: string;
+      weeklyNoOfClasses: number | null;
+      description: string | null;
+      subject: components["schemas"]["SubjectRef"];
+    };
     SectionTeacherRef: {
       id: string;
       employeeCode: string;
     } | null;
+    SectionTimetable: {
+      section: {
+        id: string;
+        name: string;
+      };
+      academicYearId: string;
+      periods: components["schemas"]["TimetableGridPeriod"][];
+      days: {
+        weekday: number;
+        name: string;
+        slots: components["schemas"]["TimetableGridSlot"][];
+      }[];
+    };
+    SettlementImport: {
+      from: string;
+      to: string;
+      found: number;
+      imported: number;
+      alreadyImported: number;
+      notYetProcessed: number;
+      settlements: components["schemas"]["GatewaySettlement"][];
+    };
+    StaffAttendanceCounts: {
+      PRESENT: number;
+      ABSENT: number;
+      HALF_DAY: number;
+      LEAVE: number;
+      ON_DUTY: number;
+    };
+    StaffAttendanceRecorded: {
+      date: string;
+      created: number;
+      updated: number;
+      counts: components["schemas"]["StaffAttendanceCounts"];
+    };
+    StaffAttendanceRegister: {
+      date: string;
+      closure: string | null;
+      payrollFinalized: boolean;
+      summary: {
+        employees: number;
+        marked: number;
+        unmarked: number;
+        counts: components["schemas"]["StaffAttendanceCounts"];
+      };
+      employees: {
+        userId: string;
+        name: string;
+        email: string | null;
+        role: string;
+        employeeCode: string | null;
+        designation: string | null;
+        department: string | null;
+        status: ("PRESENT" | "ABSENT" | "HALF_DAY" | "LEAVE" | "ON_DUTY") | null;
+        checkIn: string | null;
+        checkOut: string | null;
+        remarks: string | null;
+        leaveRequestId: string | null;
+      }[];
+    };
+    StaffAttendanceSummary: {
+      from: string;
+      to: string;
+      workingDays: number;
+      employees: {
+        userId: string;
+        name: string;
+        email: string | null;
+        role: string;
+        employeeCode: string | null;
+        designation: string | null;
+        department: string | null;
+        counts: components["schemas"]["StaffAttendanceCounts"];
+        marked: number;
+        daysPresent: number;
+      }[];
+    };
     StaffMember: {
       id: string;
       tenantId: string;
@@ -21676,6 +26664,181 @@ export interface components {
       employmentType: ("FULL_TIME" | "PART_TIME") | null;
       bloodGroup: string | null;
       description: string | null;
+    };
+    StockCheck: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      title: string;
+      status: "OPEN" | "CLOSED";
+      startedAt: string;
+      startedOn: string;
+      closedOn: string | null;
+      startedBy: string | null;
+      closedBy: string | null;
+      expectedCount: number | null;
+      foundCount: number | null;
+      missingCount: number | null;
+      unexpectedCount: number | null;
+      notes: string | null;
+    };
+    StockCheckDetail: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      title: string;
+      status: "OPEN" | "CLOSED";
+      startedAt: string;
+      startedOn: string;
+      closedOn: string | null;
+      startedBy: string | null;
+      closedBy: string | null;
+      expectedCount: number | null;
+      foundCount: number | null;
+      missingCount: number | null;
+      unexpectedCount: number | null;
+      notes: string | null;
+      summary: components["schemas"]["StockCheckSummary"];
+    };
+    StockCheckMissingCopy: {
+      id: string;
+      bookId: string;
+      accessionNumber: string;
+      barcode: string | null;
+      status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+      title?: string;
+      shelfLocation?: string | null;
+      book?: {
+        id: string;
+        title: string;
+        shelfLocation: string | null;
+      };
+    };
+    StockCheckScan: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      stockCheckId: string;
+      code: string;
+      copyId: string | null;
+      result: "FOUND" | "UNEXPECTED" | "UNKNOWN";
+      copyStatus: ("AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING") | null;
+      scannedAt: string;
+      scannedBy: string | null;
+      copy: ({
+        id: string;
+        accessionNumber: string;
+        status: "AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING";
+        book: {
+          id: string;
+          title: string;
+        } | null;
+      }) | null;
+    };
+    StockCheckScanResult: {
+      results: {
+        code: string;
+        result: "FOUND" | "UNEXPECTED" | "UNKNOWN";
+        repeated: boolean;
+        accessionNumber: string | null;
+        title: string | null;
+        copyStatus: ("AVAILABLE" | "ISSUED" | "ON_HOLD" | "LOST" | "DAMAGED" | "WITHDRAWN" | "MISSING") | null;
+      }[];
+      summary: components["schemas"]["StockCheckSummary"];
+    };
+    StockCheckSummary: {
+      expected: number;
+      found: number;
+      missing: number;
+      unexpected: number;
+      unknown: number;
+    };
+    StockMovement: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      seq: number;
+      movementNumber: string;
+      itemId: string;
+      type: "RECEIPT" | "ISSUE" | "RETURN" | "ADJUSTMENT";
+      quantityChange: number;
+      balanceAfter: number;
+      unitCost: number;
+      totalValue: number;
+      averageCostAfter: number;
+      vendorId: string | null;
+      issuedToUserId: string | null;
+      issuedTo: string | null;
+      reason: string | null;
+      reference: string | null;
+      movementDate: string;
+      createdBy: string;
+      item: {
+        id: string;
+        sku: string;
+        name: string;
+        unit: "PCS" | "BOX" | "PACK" | "KG" | "G" | "LITRE" | "ML" | "METRE" | "SET" | "REAM";
+        stockOnHand: number;
+        averageUnitCost: number;
+      };
+      vendor: {
+        id: string;
+        name: string;
+      } | null;
+      issuedToUser: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      creator: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+    };
+    StoredFile: {
+      id: string;
+      tenantId: string;
+      ownerType: "TENANT" | "STUDENT" | "STAFF" | "HOMEWORK" | "SUBMISSION" | "ANNOUNCEMENT" | "GENERAL" | "HELPDESK_TICKET" | "HELPDESK_MESSAGE";
+      ownerId: string;
+      category: "LOGO" | "PHOTO" | "DOCUMENT" | "ATTACHMENT";
+      documentType?: "BIRTH_CERTIFICATE" | "TRANSFER_CERTIFICATE" | "ADDRESS_PROOF" | "IDENTITY_DOCUMENT" | "PHOTOGRAPH" | "MEDICAL" | "QUALIFICATION" | "OTHER";
+      fileName: string;
+      contentType: string;
+      size: number;
+      checksum: string;
+      uploadedBy: string;
+      description?: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+    StoredFileNamed: {
+      id: string;
+      tenantId: string;
+      ownerType: "TENANT" | "STUDENT" | "STAFF" | "HOMEWORK" | "SUBMISSION" | "ANNOUNCEMENT" | "GENERAL" | "HELPDESK_TICKET" | "HELPDESK_MESSAGE";
+      ownerId: string;
+      category: "LOGO" | "PHOTO" | "DOCUMENT" | "ATTACHMENT";
+      documentType?: "BIRTH_CERTIFICATE" | "TRANSFER_CERTIFICATE" | "ADDRESS_PROOF" | "IDENTITY_DOCUMENT" | "PHOTOGRAPH" | "MEDICAL" | "QUALIFICATION" | "OTHER";
+      fileName: string;
+      contentType: string;
+      size: number;
+      checksum: string;
+      uploadedBy: string;
+      description?: string;
+      createdAt: string;
+      updatedAt: string;
+      ownerName: string | null;
+      uploadedByName: string | null;
     };
     Student: {
       id: string;
@@ -21805,6 +26968,11 @@ export interface components {
         }[];
       }[];
     };
+    StudentCredit: {
+      studentId: string;
+      balance: number;
+      entries: components["schemas"]["StudentCreditEntry"][];
+    };
     StudentCreditEntry: {
       id: string;
       tenantId: string;
@@ -21825,6 +26993,136 @@ export interface components {
         id: string;
         invoiceNumber: string;
       } | null;
+    };
+    StudentLeave: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      fromDate: string;
+      toDate: string;
+      session: "FULL_DAY" | "FORENOON" | "AFTERNOON";
+      days: number;
+      reasonCategory: string;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      requestedBy: string;
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      section: {
+        id: string;
+        sectionName: string;
+        class: {
+          id: string;
+          className: string;
+        };
+      } | null;
+      requester: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      decider: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canceller: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canDecide: boolean;
+    };
+    StudentLeaveDecision: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      sectionId: string;
+      fromDate: string;
+      toDate: string;
+      session: "FULL_DAY" | "FORENOON" | "AFTERNOON";
+      days: number;
+      reasonCategory: string;
+      reason: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      requestedBy: string;
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      cancelledBy: string | null;
+      cancelledAt: string | null;
+      cancelReason: string | null;
+      student: {
+        id: string;
+        admissionNumber: string;
+        studentCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      } | null;
+      section: {
+        id: string;
+        sectionName: string;
+        class: {
+          id: string;
+          className: string;
+        };
+      } | null;
+      requester: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      decider: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canceller: {
+        id: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+      } | null;
+      canDecide: boolean;
+      excusedMarks: number;
+    };
+    StudentOnLeave: {
+      requestId: string;
+      studentId: string;
+      status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+      session: "FULL_DAY" | "FORENOON" | "AFTERNOON";
+      reasonCategory: string;
+      fromDate: string;
+      toDate: string;
     };
     StudentParent: {
       id: string;
@@ -21880,6 +27178,23 @@ export interface components {
       /** Own sign-in: CLASS follows the class's setting; ALLOWED or NONE decide for this student */
       studentLogin: "CLASS" | "ALLOWED" | "NONE";
     };
+    Subject: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      subjectName: string;
+      subjectCode: string;
+      subjectType: ("THEORY" | "PRACTICAL") | null;
+      isOptional: boolean;
+      description: string | null;
+    };
+    SubjectRef: {
+      id: string;
+      subjectName: string;
+      subjectCode: string;
+    };
     Teacher: {
       id: string;
       tenantId: string;
@@ -21897,6 +27212,43 @@ export interface components {
       bloodGroup: string | null;
       description: string | null;
       user: components["schemas"]["UserSummary"];
+    };
+    TeacherAssignment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      teacherId: string;
+      sectionId: string;
+      subjectId: string;
+      description: string | null;
+    };
+    TeacherAssignmentRow: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      teacherId: string;
+      sectionId: string;
+      subjectId: string;
+      description: string | null;
+      teacher: {
+        id: string;
+        employeeCode: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      section: {
+        id: string;
+        sectionName: string;
+      };
+      subject: components["schemas"]["SubjectRef"];
     };
     /** A teacher's profile without the account (what an edit answers) */
     TeacherProfile: {
@@ -21916,6 +27268,291 @@ export interface components {
       bloodGroup: string | null;
       description: string | null;
     };
+    TeacherTimetable: {
+      teacherId: string;
+      academicYearId: string;
+      weeklyLessons: number;
+      periods: components["schemas"]["TimetableGridPeriod"][];
+      days: {
+        weekday: number;
+        name: string;
+        slots: components["schemas"]["TimetableGridSlot"][];
+      }[];
+    };
+    TeachingSection: {
+      sectionId: string;
+      section: string;
+      isClassTeacher: boolean;
+      isDeputyClassTeacher: boolean;
+      subjectIds: string[];
+    };
+    TimetableGridPeriod: {
+      id: string;
+      periodNumber: number;
+      name: string;
+      startTime: string;
+      endTime: string;
+      isBreak: boolean;
+    };
+    TimetableGridSlot: {
+      id: string;
+      period: {
+        id: string;
+        periodNumber: number;
+        name: string;
+        startTime: string;
+        endTime: string;
+      };
+      subject: {
+        id: string;
+        subjectName: string;
+        subjectCode: string;
+      } | null;
+      teacher: {
+        id: string;
+        name: string;
+      } | null;
+      section: {
+        id: string;
+        name: string;
+      } | null;
+      room: string | null;
+      updatedAt: string;
+    };
+    TimetableSlot: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      sectionId: string;
+      weekday: number;
+      periodId: string;
+      subjectId: string;
+      teacherId: string;
+      room: string | null;
+    };
+    TransportAssignment: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      academicYearId: string;
+      studentId: string;
+      routeId: string;
+      stopId: string;
+      direction: "BOTH" | "PICKUP_ONLY" | "DROP_ONLY";
+      startDate: string;
+      endDate: string | null;
+      status: "ACTIVE" | "ENDED";
+      endedAt: string | null;
+      previousAssignmentId: string | null;
+      notes: string | null;
+      student: {
+        id: string;
+        studentCode: string;
+        admissionNumber: string;
+        user: {
+          firstName: string;
+          lastName: string;
+        };
+      };
+      route: {
+        id: string;
+        name: string;
+        code: string;
+      };
+      stop: {
+        id: string;
+        name: string;
+        sequence: number;
+        pickupTime: string | null;
+        dropTime: string | null;
+        landmark: string | null;
+        monthlyFee: number;
+        feeSlab: components["schemas"]["TransportStopFeeSlab"];
+        effectiveMonthlyFee: number;
+      };
+      vehicleExpiredDocuments?: components["schemas"]["TransportExpiredDocument"][];
+    };
+    TransportExpiredDocument: {
+      document: "INSURANCE" | "FITNESS_CERTIFICATE" | "PERMIT";
+      label: string;
+      expiresOn: string;
+    };
+    TransportFeeSlab: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      monthlyFee: number;
+      description: string | null;
+      stops?: number;
+    };
+    TransportRoster: {
+      route: {
+        id: string;
+        name: string;
+        code: string;
+        description: string | null;
+      };
+      vehicle: components["schemas"]["TransportRouteVehicle"] | null;
+      academicYear: {
+        id: string;
+        yearName: string;
+      };
+      occupancy: {
+        capacity: number | null;
+        assigned: number;
+        available: number | null;
+      };
+      stops: {
+        id: string;
+        sequence: number;
+        name: string;
+        landmark: string | null;
+        pickupTime: string | null;
+        dropTime: string | null;
+        students: {
+          assignmentId: string;
+          studentId: string;
+          studentCode: string | null;
+          name: string;
+          classSection: string | null;
+          rollNumber: string | null;
+          direction: "BOTH" | "PICKUP_ONLY" | "DROP_ONLY";
+          parentName: string | null;
+          parentPhone: string | null;
+        }[];
+      }[];
+    };
+    TransportRoute: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      name: string;
+      code: string;
+      vehicleId: string | null;
+      description: string | null;
+      vehicle: ({
+        id: string;
+        registrationNumber: string;
+        make: string | null;
+        model: string | null;
+        capacity: number;
+        status: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
+        driverName: string | null;
+        driverPhone: string | null;
+        attendantName: string | null;
+        attendantPhone: string | null;
+        insuranceExpiresOn: string | null;
+        fitnessCertificateExpiresOn: string | null;
+        permitExpiresOn: string | null;
+        expiredDocuments: components["schemas"]["TransportExpiredDocument"][];
+      }) | null;
+      stops: components["schemas"]["TransportRouteStop"][];
+      occupancy: {
+        academicYearId: string | null;
+        yearName: string | null;
+        capacity: number | null;
+        assigned: number;
+        available: number | null;
+      };
+    };
+    TransportRouteStop: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      routeId: string;
+      name: string;
+      sequence: number;
+      pickupTime: string | null;
+      dropTime: string | null;
+      landmark: string | null;
+      monthlyFee: number;
+      feeSlabId: string | null;
+      feeSlab: components["schemas"]["TransportStopFeeSlab"];
+      effectiveMonthlyFee: number;
+      assignedCount?: number;
+    };
+    TransportRouteVehicle: {
+      id: string;
+      registrationNumber: string;
+      make: string | null;
+      model: string | null;
+      capacity: number;
+      status: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
+      driverName: string | null;
+      driverPhone: string | null;
+      attendantName: string | null;
+      attendantPhone: string | null;
+      insuranceExpiresOn: string | null;
+      fitnessCertificateExpiresOn: string | null;
+      permitExpiresOn: string | null;
+    };
+    TransportStopFeeSlab: {
+      id: string;
+      name: string;
+      monthlyFee: number;
+    } | null;
+    TransportVehicle: {
+      id: string;
+      tenantId: string;
+      isActive: boolean;
+      createdAt: string;
+      updatedAt: string;
+      registrationNumber: string;
+      make: string | null;
+      model: string | null;
+      capacity: number;
+      driverName: string | null;
+      driverPhone: string | null;
+      driverLicenseNumber: string | null;
+      attendantName: string | null;
+      attendantPhone: string | null;
+      insuranceExpiresOn: string | null;
+      fitnessCertificateExpiresOn: string | null;
+      permitExpiresOn: string | null;
+      status: "ACTIVE" | "IN_MAINTENANCE" | "RETIRED";
+      notes: string | null;
+      expiringDocuments: {
+        document: "INSURANCE" | "FITNESS_CERTIFICATE" | "PERMIT";
+        label: string;
+        expiresOn: string;
+        daysLeft: number;
+        isExpired: boolean;
+      }[];
+      route?: {
+        id: string;
+        name: string;
+        code: string;
+      } | null;
+    };
+    TrialBalance: {
+      asOf: string;
+      accounts: {
+        accountId: string;
+        code: string;
+        name: string;
+        accountType: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE";
+        isContra: boolean;
+        debit: number;
+        credit: number;
+      }[];
+      totals: {
+        debit: number;
+        credit: number;
+      };
+      balanced: boolean;
+    };
     UserSummary: {
       id: string;
       firstName: string;
@@ -21926,6 +27563,17 @@ export interface components {
       /** A school-issued sign-in name (families) */
       username?: string | null;
       role: "ADMIN" | "PRINCIPAL" | "ACCOUNTANT" | "STAFF" | "HR_MANAGER" | "LIBRARIAN" | "TRANSPORT_MANAGER" | "HOSTEL_MANAGER" | "INVENTORY_MANAGER" | "HELPDESK_MANAGER" | "TEACHER" | "STUDENT" | "PARENT";
+    };
+    WorkingDays: {
+      from: string;
+      to: string;
+      workingDays: string[];
+      closedDays: {
+        date: string;
+        reason: "WEEKLY_OFF" | "HOLIDAY" | "VACATION" | "EXAM" | "EVENT" | "MEETING" | "OTHER";
+        title?: string;
+      }[];
+      count: number;
     };
     /** The answer of a route without a response schema yet: data is not described */
     Success: {
@@ -21943,7 +27591,7 @@ export interface components {
       success: false;
       message: string;
       error: {
-        code?: "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "UNPROCESSABLE_ENTITY" | "TOO_MANY_REQUESTS" | "SERVICE_UNAVAILABLE" | "SCHOOL_SUSPENDED" | "INTERNAL_ERROR";
+        code?: "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "UNPROCESSABLE_ENTITY" | "TOO_MANY_REQUESTS" | "SERVICE_UNAVAILABLE" | "RESULTS_INCOMPLETE" | "SCHOOL_SUSPENDED" | "INTERNAL_ERROR";
         requestId?: string;
         details?: {
           location?: string;
