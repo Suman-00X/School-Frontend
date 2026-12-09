@@ -10,6 +10,7 @@ import { ACCESSION, SCAN_CODE } from "../../shared/utils/labels";
 import { findCopy } from "../../copies/api/copies";
 import { useAccount, useIssue, type IssueInput } from "../api/loans";
 import { AccountChips, StandingBox } from "./BorrowerStanding";
+import { issueRefusal } from "../utils/issueRefusal";
 import { DeskLoans } from "./DeskLoans";
 import type { LogEntry } from "./DeskLog";
 import { IssueOptionsDialog } from "./IssueOptionsDialog";
@@ -144,7 +145,7 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
         });
       const acc = code.toUpperCase();
       setPreview({ state: "code", code: acc });
-      if (auto && borrowerId) send({ accessionNumber: acc }, acc);
+      if (auto && borrowerId && !issueRefusal(a, null)) send({ accessionNumber: acc }, acc);
       return;
     }
     setPreview({ state: "looking", code });
@@ -152,7 +153,8 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
       const copy = await findCopy(code);
       if (!copy) return setPreview({ state: "error", code, message: `No copy has the code ${code.toUpperCase()}` });
       setPreview({ state: "copy", copy });
-      if (issuable(copy) && auto && borrowerId) send({ copyId: copy.id }, copy.accessionNumber);
+      if (issuable(copy) && auto && borrowerId && !issueRefusal(a, copy.itemType ?? copy.book?.itemType ?? null))
+        send({ copyId: copy.id }, copy.accessionNumber);
     } catch (err) {
       setPreview({
         state: "error",
@@ -186,7 +188,15 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
   };
 
   const summary = optionsSummary(options);
-  const ready = (preview.state === "copy" && issuable(preview.copy)) || preview.state === "code";
+  /* Refused whatever the options (reference copy, inactive account, no rule, at the limit):
+     said in the preview, and Issue stays off */
+  const refusal =
+    preview.state === "copy"
+      ? issueRefusal(borrowerId ? a : undefined, preview.copy.itemType ?? preview.copy.book?.itemType ?? null)
+      : preview.state === "code"
+        ? issueRefusal(borrowerId ? a : undefined, null)
+        : null;
+  const ready = !refusal && ((preview.state === "copy" && issuable(preview.copy)) || preview.state === "code");
 
   return (
     <>
@@ -261,7 +271,12 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
                 }}
               />
             </Field>
-            <PreviewBox preview={preview} borrowerName={borrowerName} />
+            <PreviewBox
+              preview={preview}
+              borrowerName={borrowerName}
+              refusal={refusal}
+              needsOverride={blocked && !options.overrideReason}
+            />
             <div className="lib-line">
               <span className="lib-line-text small muted" title={summary || undefined}>
                 {summary || "Issued today, due by the circulation rule"}
@@ -322,7 +337,21 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
 }
 
 /* The scanned copy (title and status), or why it can't go out; one fixed-height box */
-function PreviewBox({ preview, borrowerName }: { preview: Preview; borrowerName?: string }) {
+function PreviewBox({
+  preview,
+  borrowerName,
+  refusal,
+  needsOverride
+}: {
+  preview: Preview;
+  borrowerName?: string;
+  /* Why it can't go out to this borrower, whatever the options */
+  refusal: string | null;
+  /* Blocked by the policy (overdue, fines): Enter asks for an override reason */
+  needsOverride: boolean;
+}) {
+  const next = (to: string) =>
+    needsOverride ? "Blocked: press Enter to give an override reason" : `Press Enter again to issue ${to}`;
   if (preview.state === "idle")
     return (
       <div className="desk-preview">
@@ -349,19 +378,18 @@ function PreviewBox({ preview, borrowerName }: { preview: Preview; borrowerName?
     );
   if (preview.state === "code")
     return (
-      <div className="desk-preview is-ok">
+      <div className={`desk-preview ${refusal ? "is-bad" : "is-ok"}`} role={refusal ? "alert" : undefined}>
         <span className="desk-preview-title mono">{preview.code}</span>
-        <span className="small muted">
-          {borrowerName
-            ? `Press Enter again to issue it to ${borrowerName}.`
-            : "Pick the borrower, then press Enter again."}
+        <span className={refusal ? "text-danger small" : "small muted"}>
+          {refusal ??
+            (borrowerName ? `${next(`it to ${borrowerName}`)}.` : "Pick the borrower, then press Enter again.")}
         </span>
       </div>
     );
   const c = preview.copy;
-  const ok = issuable(c);
+  const ok = issuable(c) && !refusal;
   return (
-    <div className={`desk-preview ${ok ? "is-ok" : "is-bad"}`}>
+    <div className={`desk-preview ${ok ? "is-ok" : "is-bad"}`} role={refusal ? "alert" : undefined}>
       <span className="desk-preview-title" title={c.book?.title}>
         {c.book?.title ?? "Copy"}
       </span>
@@ -369,17 +397,20 @@ function PreviewBox({ preview, borrowerName }: { preview: Preview; borrowerName?
         <span className="mono">{c.accessionNumber}</span>
         <CopyStatusBadge status={c.status} />
         <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {ok
-            ? c.status === "ON_HOLD"
-              ? "Held for a reader: issues only to them"
-              : borrowerName
-                ? `Press Enter again to issue to ${borrowerName}`
-                : "Pick the borrower, then press Enter again"
-            : c.status === "ISSUED"
-              ? "Already on loan: return it first"
-              : "Can't be issued"}
+          {c.status === "ISSUED"
+            ? "Already on loan: return it first"
+            : !issuable(c)
+              ? "Can't be issued"
+              : refusal
+                ? "Can't be issued to this borrower"
+                : c.status === "ON_HOLD"
+                  ? "Held for a reader: issues only to them"
+                  : borrowerName
+                    ? next(`to ${borrowerName}`)
+                    : "Pick the borrower, then press Enter again"}
         </span>
       </span>
+      {refusal && issuable(c) && <span className="text-danger small">{refusal}</span>}
     </div>
   );
 }
