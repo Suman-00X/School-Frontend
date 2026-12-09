@@ -3,6 +3,7 @@ import { useAcademicYear } from "@/common/academic-year/useAcademicYear";
 import { useAuth } from "@/common/auth";
 import { useApiGet } from "@/common/hooks";
 import { Button, Card, EmptyState, ErrorState, Select, SkeletonBlock, TextInput } from "@/common/ui";
+import { onTablistKeyDown, tabIndexOf } from "@/common/ui/focus";
 import { addDays } from "@/common/utils/dates";
 import { formatDate, todayIso } from "@/common/utils/format";
 import { useMyTeaching } from "../../../shared/api/teaching";
@@ -104,13 +105,17 @@ export function RegisterTab() {
     </div>
   );
 
+  /* Arrow keys move between the chips (AUD-161); Tab enters at the open one, else the first */
+  const tabKeys = [...(d && multi ? [WHOLE_DAY] : []), ...(d?.registers.map(r => r.key) ?? [])];
+  const tabStop = tabKeys.includes(key) ? key : tabKeys[0];
   const chips = (
-    <div className="reg-chips" role="tablist" aria-label="Registers">
+    <div className="reg-chips" role="tablist" aria-label="Registers" onKeyDown={onTablistKeyDown}>
       {d && multi && (
         <button
           type="button"
           role="tab"
           aria-selected={key === WHOLE_DAY}
+          tabIndex={tabIndexOf(tabStop === WHOLE_DAY)}
           className={`reg-chip${key === WHOLE_DAY ? " is-active" : ""}`}
           onClick={() => set({ register: null })}
         >
@@ -121,7 +126,13 @@ export function RegisterTab() {
         </button>
       )}
       {d?.registers.map(r => (
-        <RegisterChip key={r.key} register={r} active={key === r.key} onClick={() => set({ register: r.key })} />
+        <RegisterChip
+          key={r.key}
+          register={r}
+          active={key === r.key}
+          tabStop={tabStop === r.key}
+          onClick={() => set({ register: r.key })}
+        />
       ))}
       {d && multi && d.registers.length === 0 && (
         <span className="small muted">Nothing is timetabled for this section on {weekdayName(date)}s.</span>

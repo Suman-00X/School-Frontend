@@ -1,3 +1,4 @@
+import { tabIndexOf } from "@/common/ui/focus";
 import { formatDateTime } from "@/common/utils/format";
 import type { RegisterInfo } from "../../api/attendance";
 
@@ -5,10 +6,13 @@ import type { RegisterInfo } from "../../api/attendance";
 export function RegisterChip({
   register: r,
   active,
+  tabStop = active,
   onClick
 }: {
   register: RegisterInfo;
   active: boolean;
+  /* The chip Tab reaches in the list (the open one; the first when none is) */
+  tabStop?: boolean;
   onClick: () => void;
 }) {
   const state = r.free ? "Free" : r.taken ? (r.substitute ? "Substitute" : "Taken") : "Not taken";
@@ -27,6 +31,7 @@ export function RegisterChip({
       type="button"
       role="tab"
       aria-selected={active}
+      tabIndex={tabIndexOf(tabStop)}
       className={`reg-chip ${cls}${active ? " is-active" : ""}`}
       onClick={onClick}
       title={title}

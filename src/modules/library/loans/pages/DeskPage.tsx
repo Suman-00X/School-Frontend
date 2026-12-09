@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BookDown, BookUp } from "lucide-react";
 import { Card, Page } from "@/common/ui";
+import { onTablistKeyDown, tabIndexOf } from "@/common/ui/focus";
 import { IssueDesk } from "../components/IssueDesk";
 import { ReturnDesk } from "../components/ReturnDesk";
 import { DeskLog, type LogEntry } from "../components/DeskLog";
@@ -54,11 +55,12 @@ export default function DeskPage() {
   return (
     <Page>
       <div className="row-between" style={{ minHeight: 36, gap: 12 }}>
-        <div className="segmented" role="tablist" aria-label="Desk mode">
+        <div className="segmented" role="tablist" aria-label="Desk mode" onKeyDown={onTablistKeyDown}>
           <button
             type="button"
             role="tab"
             aria-selected={mode === "issue"}
+            tabIndex={tabIndexOf(mode === "issue")}
             className={mode === "issue" ? "active" : undefined}
             onClick={() => setMode("issue")}
           >
@@ -68,6 +70,7 @@ export default function DeskPage() {
             type="button"
             role="tab"
             aria-selected={mode === "return"}
+            tabIndex={tabIndexOf(mode === "return")}
             className={mode === "return" ? "active" : undefined}
             onClick={() => setMode("return")}
           >
