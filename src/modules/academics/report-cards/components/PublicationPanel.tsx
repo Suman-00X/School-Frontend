@@ -118,17 +118,24 @@ export function PublicationPanel({
     if (!ok) return;
     const res = await run("version", allowIncomplete => publishVersion(source, { allowIncomplete }));
     const affected = res?.data.affectedStudents ?? 0;
-    if (res && affected > 0) await offerNotify(res.data.version, affected);
+    if (res && affected > 0) await offerNotify(res.data.version, affected, res.data.changedCount ?? affected);
   };
 
-  /* U24: a new version reaches families only when someone says so, and only those whose card changed */
-  const offerNotify = async (version: number, affected?: number) => {
+  /* U24: a new version reaches families only when someone says so, and only those whose card changed.
+     affected: students whose own marks, result or rank changed; changed: every report card that
+     differs, also those where only a section-wide figure (the section average) moved */
+  const offerNotify = async (version: number, affected?: number, changed?: number) => {
+    const others = affected && changed && changed > affected ? changed - affected : 0;
     const ok = await confirm({
       title: affected
-        ? `Notify the ${plural(affected, "affected family", "affected families")}?`
+        ? `Notify the families of ${plural(affected, "student")}?`
         : `Notify the families whose results changed in version ${version}?`,
       message: affected
-        ? `${plural(affected, "student's", "students'")} report card changed in version ${version}. Their families get a message to look again; nobody else is told.`
+        ? `${plural(changed ?? affected, "report card")} changed in version ${version}. ${
+            others
+              ? `For ${plural(affected, "student")} their own marks, result or rank changed; the other ${others} changed only in section-wide figures, such as the section average, or ${others === 1 ? "is" : "are"} of students who have left.`
+              : `For each of these students their own marks, result or rank changed.`
+          } The students and their families get a message to look again; nobody else is told.`
         : "Only the families of students whose report card changed are told, once.",
       confirmLabel: "Notify families",
       cancelLabel: "Not now",
