@@ -15,6 +15,7 @@ import {
 } from "@/common/api";
 import { setSchoolFormats } from "@/common/utils/format";
 import { AuthContext, type AuthContextValue, type LoginResult, type Me, type Status } from "./authContext";
+import { SessionBusyNotice } from "./SessionBusyNotice";
 import { useIdleSignOut } from "./useIdleSignOut";
 
 const ACCESS_REFETCH_MS = 2 * 60_000;
@@ -80,9 +81,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .catch((e: unknown) => {
           /* No session (or the refresh ended it, saying why). A 401 has already ended the session.
              Any other refusal (e.g. "School not found") means this session can't be used either;
-             a network or server error can be retried (the cookie is still there). */
+             a network or server error, or still too many requests (429) after the client's
+             retries, can be retried (the cookie is still there). */
           if (e === NOT_SIGNED_IN) setStatus("signedOut");
-          else if (isApiError(e) && e.status < 500) {
+          else if (isApiError(e) && e.status < 500 && e.status !== 429) {
             if (sessionStore.get()) endSession(e.message);
             else setStatus("signedOut");
           } else if (!sessionStore.get() && !sessionStore.maybeSignedIn()) setStatus("signedOut");
@@ -216,5 +218,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <SessionBusyNotice />
+    </AuthContext.Provider>
+  );
 }

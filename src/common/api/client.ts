@@ -36,7 +36,11 @@ export type RequestOptions = {
 
 /* ---- events the session layer listens to ---- */
 
-type ClientEvent = { type: "session-ended"; message?: string } | { type: "forbidden" };
+type ClientEvent =
+  | { type: "session-ended"; message?: string }
+  | { type: "forbidden" }
+  /* The refresh was turned away for now (429/503) and is being retried: busy while it waits */
+  | { type: "refresh-busy"; busy: boolean };
 const listeners = new Set<(e: ClientEvent) => void>();
 export const onClientEvent = (fn: (e: ClientEvent) => void) => {
   listeners.add(fn);
@@ -104,34 +108,76 @@ const postRefresh = (body: Record<string, string>) => {
   });
 };
 
+/* Turned away for now (rate limit, API busy): the session is kept and the refresh is tried again,
+   after the answer's Retry-After (else 1, 2, 4… s), at most REFRESH_RETRIES times */
+const BUSY_STATUSES = new Set([429, 503]);
+export const REFRESH_RETRIES = 4;
+const RETRY_MAX_WAIT_MS = 30_000;
+/* The "retrying" notice shows only when the wait is long enough to notice */
+const BUSY_NOTICE_AFTER_MS = 1_500;
+
+/* How long to wait before retry number `attempt` (0-based): Retry-After in seconds or as a date */
+export function retryDelayMs(retryAfter: string | null, attempt: number, now = Date.now()): number {
+  const backoff = 1000 * 2 ** attempt;
+  let wait = backoff;
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    const at = Date.parse(retryAfter);
+    if (retryAfter.trim() !== "" && Number.isFinite(seconds)) wait = seconds * 1000;
+    else if (Number.isFinite(at)) wait = at - now;
+  }
+  return Math.min(RETRY_MAX_WAIT_MS, Math.max(500, wait));
+}
+
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 /* A new access token from the refresh cookie. Returns true when this page has a usable
-   access token afterwards; a refused refresh ends the session (saying why). A token an older
-   version left in localStorage is sent once instead, and the API moves it into the cookie. */
+   access token afterwards. Only a refused token (400 none or malformed, 401, 403) ends the
+   session, saying why; a 429/503 is waited out (above), and anything else is thrown with the
+   session kept. A token an older version left in localStorage is sent once instead, and the
+   API moves it into the cookie. */
 function refreshSession(): Promise<boolean> {
   if (inflight) return inflight;
+  let busyTimer: ReturnType<typeof setTimeout> | undefined;
+  let busyShown = false;
   inflight = withLock(async () => {
     const legacy = sessionStore.takeLegacyRefreshToken();
-    /* Two tabs at once: the other one's rotation wins; with the newest cookie, try once more */
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await postRefresh(legacy && attempt === 0 ? { refreshToken: legacy } : {});
+    let body: Record<string, string> = legacy ? { refreshToken: legacy } : {};
+    let replaced = false;
+    let busyRetries = 0;
+    for (;;) {
+      const res = await postRefresh(body);
       const json = await res.json().catch(() => null);
       if (res.ok) {
         sessionStore.set(sessionFrom(json.data as SessionAnswer, sessionStore.get()));
         return true;
       }
       const message: string | undefined = json?.message;
-      if (res.status === 401 && message && /just replaced/i.test(message) && attempt === 0) continue;
-      if (res.status >= 400 && res.status < 500) {
-        /* 401/403 explain why (signed out elsewhere, password changed, inactivity); anything else is just a dead session */
-        endSession(res.status === 401 || res.status === 403 ? message : SESSION_ENDED);
+      /* Two tabs at once: the other one's rotation wins; with the newest cookie, try once more */
+      if (res.status === 401 && message && /just replaced/i.test(message) && !replaced) {
+        replaced = true;
+        body = {};
+        continue;
+      }
+      if (BUSY_STATUSES.has(res.status) && busyRetries < REFRESH_RETRIES) {
+        busyTimer ??= setTimeout(() => {
+          busyShown = true;
+          emit({ type: "refresh-busy", busy: true });
+        }, BUSY_NOTICE_AFTER_MS);
+        await pause(retryDelayMs(res.headers.get("Retry-After"), busyRetries++));
+        continue;
+      }
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        /* 401/403 explain why (signed out elsewhere, password changed, inactivity); a 400 is no usable token */
+        endSession(res.status === 400 ? SESSION_ENDED : (message ?? SESSION_ENDED));
         return false;
       }
       throw toApiError(res, json);
     }
-    endSession(SESSION_ENDED);
-    return false;
   }).finally(() => {
     inflight = null;
+    clearTimeout(busyTimer);
+    if (busyShown) emit({ type: "refresh-busy", busy: false });
   });
   return inflight;
 }

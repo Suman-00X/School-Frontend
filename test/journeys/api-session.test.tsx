@@ -2,6 +2,7 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { api, onClientEvent, sessionStore } from "@/common/api";
+import { retryDelayMs } from "@/common/api/client";
 import { RequirePermission } from "@/common/auth";
 import { fail, http, ok, server, url } from "../setup/server";
 import { answerProfile, person, renderScreen, SCHOOL, signInAs } from "../setup/render";
@@ -68,6 +69,77 @@ describe("API client", () => {
     await waitFor(() => expect(sessionStore.get()?.accessToken).toBe("moved"));
     expect(bodies[0]).toEqual({ refreshToken: "legacy-token" });
     expect(localStorage.getItem("school.session")).toBeNull();
+  });
+
+  it("keeps the session on a 429 from refresh and tries again after Retry-After", async () => {
+    signInAs(person("ADMIN"));
+    sessionStore.set({ ...sessionStore.get()!, accessExpiresAt: Date.now() + 5_000 });
+    const ended: (string | undefined)[] = [];
+    const stop = onClientEvent(e => e.type === "session-ended" && ended.push(e.message));
+    let refreshes = 0;
+    server.use(
+      http.post(url("/auth/refresh"), () =>
+        ++refreshes < 3
+          ? fail(429, "Too many requests. Please slow down and try again shortly.", { headers: { "Retry-After": "0" } })
+          : ok({ accessToken: "after-wait", expiresIn: 900, user: {} })
+      ),
+      http.get(url("/me/notifications"), () => ok([]))
+    );
+    await expect(api.get("/me/notifications")).resolves.toMatchObject({ data: [] });
+    stop();
+    expect(refreshes).toBe(3);
+    expect(ended).toEqual([]);
+    expect(sessionStore.get()?.accessToken).toBe("after-wait");
+  });
+
+  it("gives up after a few busy answers but keeps the session (no sign-out)", async () => {
+    signInAs(person("ADMIN"));
+    sessionStore.set({ ...sessionStore.get()!, accessExpiresAt: Date.now() + 5_000 });
+    const ended: (string | undefined)[] = [];
+    const stop = onClientEvent(e => e.type === "session-ended" && ended.push(e.message));
+    let refreshes = 0;
+    server.use(
+      http.post(url("/auth/refresh"), () => {
+        refreshes++;
+        return fail(503, "Busy", { headers: { "Retry-After": "0" } });
+      })
+    );
+    await expect(api.get("/me/notifications")).rejects.toMatchObject({ status: 503 });
+    stop();
+    expect(refreshes).toBe(5);
+    expect(ended).toEqual([]);
+    expect(sessionStore.get()).not.toBeNull();
+    expect(localStorage.getItem("school.signedIn")).toBeTruthy();
+  });
+
+  it("says it is retrying when a refresh after a reload waits a while", async () => {
+    const admin = person("ADMIN");
+    answerProfile(admin, []);
+    localStorage.setItem("school.signedIn", "1");
+    let refreshes = 0;
+    server.use(
+      http.post(url("/auth/refresh"), () =>
+        ++refreshes === 1
+          ? fail(429, "Too many requests", { headers: { "Retry-After": "2" } })
+          : ok({ accessToken: "after-wait", expiresIn: 900, user: admin, school: SCHOOL })
+      )
+    );
+    renderScreen(<h1>Home</h1>, { as: null });
+    expect(await screen.findByText("Too many requests, retrying…", {}, { timeout: 3_000 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Home" }, { timeout: 3_000 })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Too many requests, retrying…")).not.toBeInTheDocument());
+    expect(refreshes).toBe(2);
+  });
+
+  it("reads Retry-After as seconds or a date, and backs off without one, within bounds", () => {
+    const now = Date.parse("2026-12-10T10:00:00Z");
+    expect(retryDelayMs("3", 0, now)).toBe(3_000);
+    expect(retryDelayMs("Thu, 10 Dec 2026 10:00:05 GMT", 0, now)).toBe(5_000);
+    expect(retryDelayMs(null, 0, now)).toBe(1_000);
+    expect(retryDelayMs(null, 2, now)).toBe(4_000);
+    expect(retryDelayMs("900", 0, now)).toBe(30_000);
+    expect(retryDelayMs("0", 0, now)).toBe(500);
+    expect(retryDelayMs("soon", 1, now)).toBe(2_000);
   });
 
   it("ends the session, saying why, when the refresh is refused", async () => {
