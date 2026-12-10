@@ -98,6 +98,35 @@ export function useExamPapers(examId: string | null | undefined, sectionId?: str
   });
 }
 
+/* A subject's parts in the order they are read: Theory, Practical, then the others; a whole paper first */
+export const componentRank = (c: PaperComponent | null | undefined) => (c ? PAPER_COMPONENTS.indexOf(c) + 1 : 0);
+
+/* Papers by date (U28) with each subject's parts together, Theory before Practical: subjects by
+   their first paper's date and time, then by the part */
+export function inPaperOrder<
+  P extends {
+    subjectId: string;
+    component: PaperComponent | null;
+    displayCode: string;
+    examDate: string | null;
+    startTime: string | null;
+  }
+>(papers: P[]): P[] {
+  const when = (p: P) => `${p.examDate ?? "9999-99-99"} ${p.startTime ?? "99"}`;
+  const first = new Map<string, string>();
+  for (const p of papers) {
+    const at = when(p);
+    if (!first.has(p.subjectId) || at < first.get(p.subjectId)!) first.set(p.subjectId, at);
+  }
+  return [...papers].sort(
+    (a, b) =>
+      first.get(a.subjectId)!.localeCompare(first.get(b.subjectId)!) ||
+      a.subjectId.localeCompare(b.subjectId) ||
+      componentRank(a.component) - componentRank(b.component) ||
+      a.displayCode.localeCompare(b.displayCode)
+  );
+}
+
 /* "Theory", or "" for a whole paper */
 export const componentLabel = (c: PaperComponent | null | undefined) => (c ? COMPONENT_LABELS[c] : "");
 

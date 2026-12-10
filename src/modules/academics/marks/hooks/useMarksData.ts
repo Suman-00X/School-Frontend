@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchAll } from "@/common/api";
 import { useSectionOptions } from "../../shared/hooks/useSectionOptions";
 import { sectionTitle } from "../../shared/utils/sectionTitle";
-import { useAllExams, useExamPapers } from "../../exams/api/exams";
+import { inPaperOrder, useAllExams, useExamPapers } from "../../exams/api/exams";
 import { gradesOf, useGradeScales, usePolicyResolution } from "../../exams/api/grading";
 import { fetchSectionMarks, MARKS_PATH, useTeachingSections } from "../api/marks";
 import { cellFromRecord, cellKey, type Cell } from "../utils/cells";
@@ -52,7 +52,7 @@ export function useMarksData(examId: string, sectionId: string, requestedPaperId
       .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
   }, [markable, sectionsById]);
   const sectionPapers = useMemo(
-    () => markable.filter(p => p.sectionId === sectionId).sort((a, b) => a.displayCode.localeCompare(b.displayCode)),
+    () => inPaperOrder(markable.filter(p => p.sectionId === sectionId)),
     [markable, sectionId]
   );
   const paperId =

@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { Badge, Select } from "@/common/ui";
 import type { NoCardMark } from "../../admit-cards";
-import { componentLabel, type ExamPaper } from "../../exams/api/exams";
+import { componentLabel, paperTitle, type ExamPaper } from "../../exams/api/exams";
 import { ABSENCE_LABELS, ABSENCE_REASONS, ABSENCE_SHORT, type AbsenceReason } from "../api/marks";
 import { absenceShortcut, cellKey, EMPTY_CELL, sameCell, type Cell } from "../utils/cells";
 
@@ -226,7 +226,7 @@ export function MarksGrid({
                     return (
                       <td key={p.id} className={cls} title={cellErrors[key]}>
                         <Select
-                          aria-label={`${p.subject.subjectName} grade for ${s.name}`}
+                          aria-label={`${paperTitle(p)} grade for ${s.name}`}
                           className="select-sm mg-grade"
                           value={value}
                           placeholder="–"
@@ -262,7 +262,7 @@ export function MarksGrid({
                         className="input input-sm mg-input"
                         inputMode="decimal"
                         autoComplete="off"
-                        aria-label={`${p.subject.subjectName} marks for ${s.name}, out of ${p.maxMarks}`}
+                        aria-label={`${paperTitle(p)} marks for ${s.name}, out of ${p.maxMarks}`}
                         aria-invalid={invalid || undefined}
                         aria-describedby={errorId}
                         disabled={!editable}

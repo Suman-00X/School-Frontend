@@ -1,6 +1,6 @@
 import { Badge, DataTable, Drawer, EmptyState, Explained } from "@/common/ui";
 import { formatDateTime } from "@/common/utils/format";
-import { componentLabel } from "../../exams/api/exams";
+import { componentLabel, componentRank } from "../../exams/api/exams";
 import { ABSENCE_LABELS, useStudentMarks, type MarkRecord } from "../api/marks";
 
 /* AC-14 student view: everything recorded for one student in one exam (saved marks, not the grid's edits) */
@@ -20,7 +20,13 @@ export function StudentMarksDrawer({
   onClose: () => void;
 }) {
   const marks = useStudentMarks(open ? studentId : null, examId);
-  const rows = [...(marks.data ?? [])].sort((a, b) => a.examPaper.displayCode.localeCompare(b.examPaper.displayCode));
+  /* By subject, its parts Theory before Practical */
+  const rows = [...(marks.data ?? [])].sort(
+    (a, b) =>
+      a.examPaper.subject.subjectName.localeCompare(b.examPaper.subject.subjectName) ||
+      componentRank(a.examPaper.component) - componentRank(b.examPaper.component) ||
+      a.examPaper.displayCode.localeCompare(b.examPaper.displayCode)
+  );
   return (
     <Drawer open={open} onClose={onClose} wide title={name} subtitle={`Saved marks in ${examName}`}>
       <DataTable<MarkRecord>
