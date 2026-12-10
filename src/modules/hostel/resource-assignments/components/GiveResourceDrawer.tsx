@@ -34,7 +34,8 @@ function fieldOf(err: unknown): string | null {
 }
 
 /* HO-04 "Give resource": student, then their bed (room items need it), then a resource with
-   today's free places. Dates default to the bed's dates when tied, else from today with no end. */
+   its free places on the first day held. Dates default to the bed's dates when tied, else from
+   today with no end. */
 export function GiveResourceDrawer({
   open,
   prefill,
@@ -94,15 +95,18 @@ export function GiveResourceDrawer({
   }, [beds.rows, beds.isPlaceholderData, values.studentId]);
 
   const bed = openBeds.find(a => a.id === values.allocationId) ?? null;
-  const resources = useApiList<Resource>(
-    RESOURCES_PATH,
-    { status: "AVAILABLE", hostelId: bed?.hostelId, limit: 100 },
-    { enabled: open }
-  );
 
-  /* The first day held: as typed, else the bed's start when it is ahead, else today */
+  /* The first day held: as typed, else the bed's start when it is ahead, else today. The free
+     places are counted on that day (N5: a bed from tomorrow offered what was only free today). */
   const today = todayIso();
   const startsOn = values.fromDate || (bed && bed.fromDate > today ? bed.fromDate : today);
+  const later = startsOn > today;
+  const resources = useApiList<Resource>(
+    RESOURCES_PATH,
+    { status: "AVAILABLE", hostelId: bed?.hostelId, on: later ? startsOn : undefined, limit: 100 },
+    { enabled: open }
+  );
+  const onDay = later ? `on ${formatDate(startsOn)}` : "today";
   const resourceOptions = useMemo<Option[]>(
     () =>
       (resources.rows ?? [])
@@ -111,15 +115,15 @@ export function GiveResourceDrawer({
         .map(r => ({
           value: r.id,
           label: r.name,
-          /* Full today and wanted from today: the server would refuse it (U23) */
-          disabled: !r.available && startsOn <= today,
+          /* Full on the first day held: the server would refuse it (U23) */
+          disabled: !r.available,
           description: [
             resourceTypeLabel(r),
             r.room ? `Room ${r.room.roomNumber}` : bed ? "Hostel-wide" : `${r.hostel.code}, hostel-wide`,
-            r.available ? `${r.available} of ${r.capacity} free today` : "Full today"
+            r.available ? `${r.available} of ${r.capacity} free ${onDay}` : `Full ${onDay}`
           ].join(" · ")
         })),
-    [resources.rows, bed, startsOn, today]
+    [resources.rows, bed, onDay]
   );
 
   const submit = (e: FormEvent) => {
@@ -129,7 +133,7 @@ export function GiveResourceDrawer({
     if (!values.studentId) errs.studentId = "Pick the student";
     if (!values.resourceId) errs.resourceId = "Pick a resource";
     else if (resourceOptions.find(o => o.value === values.resourceId)?.disabled)
-      errs.resourceId = "Full today: pick another, or start it on a later day";
+      errs.resourceId = `Full ${onDay}: pick another, or start it on a later day`;
     if (values.toDate && values.fromDate && values.toDate < values.fromDate) errs.toDate = "On or after the first day";
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -213,7 +217,7 @@ export function GiveResourceDrawer({
           options={resourceOptions}
           placeholder={resources.isLoading ? "Loading resources…" : "Pick a resource"}
           error={errors.resourceId}
-          hint="Available resources, with today's free places"
+          hint={`Available resources, with their free places ${onDay}`}
         />
         <div className="form-grid">
           <TextInput

@@ -15189,6 +15189,7 @@ export interface paths {
           roomId?: string;
           resourceType?: "LOCKER" | "CUPBOARD" | "STUDY_TABLE" | "MESS_PLAN" | "LAUNDRY_PLAN" | "CUSTOM";
           status?: "AVAILABLE" | "OUT_OF_SERVICE";
+          on?: string;
         };
         path?: never;
       };
