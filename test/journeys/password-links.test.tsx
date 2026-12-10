@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import SetPasswordPage from "@/modules/auth/credentials/pages/SetPasswordPage";
-import { http, ok, server, url } from "../setup/server";
+import { fail, http, ok, server, url } from "../setup/server";
 import { Providers, testQueryClient } from "../setup/render";
 
 function openLink(route: string) {
@@ -52,4 +52,20 @@ describe("password links", () => {
       expect(await screen.findByText("Password set. You can now sign in.")).toBeInTheDocument();
       expect(sent).toEqual([{ token: "tenant.secret-1", password: "Correct-horse-1" }]);
     });
+
+  it("says the link is not valid when the API refuses a malformed token", async () => {
+    server.use(
+      http.post(url("/auth/password-resets"), () =>
+        fail(400, "Invalid request: token is too short", {
+          code: "VALIDATION_ERROR",
+          details: [{ field: "token", message: "must be at least 20 characters" }]
+        })
+      )
+    );
+    const { user } = openLink("/set-password?school=TST#token=short");
+    expect(await screen.findByRole("heading", { name: "Set your password for TST" })).toBeInTheDocument();
+    await setPassword(user);
+    expect(await screen.findByText("This link is not valid. Open it again from the email.")).toBeInTheDocument();
+    expect(screen.queryByText(/correct the highlighted fields/i)).not.toBeInTheDocument();
+  });
 });

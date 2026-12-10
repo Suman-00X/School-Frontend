@@ -59,6 +59,9 @@ export default function SetPasswordPage({ mode = "reset" }: { mode?: "reset" | "
       );
     } catch (err) {
       if (isApiError(err) && err.status === 422) setLinkInvalid(err.message);
+      /* A token cut short or mangled in copying: the API names the token, which is no field here */
+      else if (isApiError(err) && err.isValidation && err.details.some(d => d.field === "token"))
+        setLinkInvalid("This link is not valid. Open it again from the email.");
       else if (isApiError(err) && err.status === 429) {
         cooldown.start(retryAfterSeconds(err));
         form.setFormError(err.message);
