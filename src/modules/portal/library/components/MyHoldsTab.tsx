@@ -112,22 +112,22 @@ export function MyHoldsTab({
     }
   ];
 
+  /* Every child's borrowing is paused: reserving is too, and the line says why */
+  const pausedKids = forFamily && kids.length > 0 && kids.every(k => k.paused) ? kids : [];
+  const paused = selfPaused
+    ? "Borrowing is paused, so you can't reserve books until that is settled (see Fines)."
+    : pausedKids.length
+      ? `Borrowing is paused for ${pausedKids.length === 1 ? pausedKids[0].name : "all your children"}, so books can't be reserved until that is settled: ${pausedKids.map(k => k.paused).join(". ")}.`
+      : null;
+
   return (
     <>
       {canReserve && (
         <div className="row-between" style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)" }}>
-          <span className={selfPaused ? "small po-danger" : "small muted"}>
-            {selfPaused
-              ? "Borrowing is paused, so you can't reserve books until that is settled (see Fines)."
-              : "Reserve a book that is out, and the library keeps the next copy for you."}
+          <span className={paused ? "small po-danger" : "small muted"}>
+            {paused ?? "Reserve a book that is out, and the library keeps the next copy for you."}
           </span>
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Plus />}
-            onClick={() => setReserving(true)}
-            disabled={!!selfPaused || (forFamily && kids.length > 0 && kids.every(k => k.paused))}
-          >
+          <Button variant="primary" size="sm" icon={<Plus />} onClick={() => setReserving(true)} disabled={!!paused}>
             Reserve a book
           </Button>
         </div>
