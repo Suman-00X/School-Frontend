@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeaderTabs } from "@/common/layout/HeaderTabs";
-import { Explained, Field, SearchInput, Select, SELECT_RENDER_STEP, TextInput } from "@/common/ui";
+import { Explained, Field, Kpi, SearchInput, Select, SELECT_RENDER_STEP, TextInput } from "@/common/ui";
 import { onTablistKeyDown } from "@/common/ui/focus";
 import { RegisterChip } from "@/modules/academics/attendance/components/register/RegisterChip";
 import type { RegisterInfo } from "@/modules/academics/attendance/api/attendance";
@@ -237,5 +237,15 @@ describe("student category and religion (AUD-143)", () => {
     ).toEqual(["Not given", "General", "SC", "ST", "OBC", "BC-AOld entry: pick one from the list"]);
     await user.click(within(listbox).getByRole("option", { name: "OBC" }));
     expect(set).toHaveBeenCalledWith("category", "OBC");
+  });
+});
+
+describe("cut-off captions", () => {
+  it("gives a figure tile's plain-text hint its full text on hover", () => {
+    render(<Kpi label="Students" value={1301} hint="32 admitted in the last 30 days" />);
+    expect(screen.getByText("32 admitted in the last 30 days")).toHaveAttribute(
+      "title",
+      "32 admitted in the last 30 days"
+    );
   });
 });

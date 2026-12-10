@@ -40,7 +40,12 @@ export function Kpi({ label, value, hint }: { label: ReactNode; value: ReactNode
     <div className="kpi">
       <div className="kpi-label">{label}</div>
       <div className="kpi-value">{value}</div>
-      {hint && <div className="small muted">{hint}</div>}
+      {/* A plain-text hint cut off on a narrow tile shows in full on hover */}
+      {hint && (
+        <div className="small muted" title={typeof hint === "string" ? hint : undefined}>
+          {hint}
+        </div>
+      )}
     </div>
   );
 }

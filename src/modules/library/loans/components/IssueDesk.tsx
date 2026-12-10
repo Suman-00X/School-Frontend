@@ -33,6 +33,9 @@ const readAuto = () => {
   }
 };
 
+/* The loan terms line when nothing was changed in the options */
+const DEFAULT_TERMS = "Issued today, due by the circulation rule";
+
 const issuable = (c: Copy) => c.status === "AVAILABLE" || c.status === "ON_HOLD";
 
 /* Issue mode: 1. the borrower, 2. the copy, Enter issues. The scan field takes focus back after each step. */
@@ -278,8 +281,8 @@ export function IssueDesk({ onLog }: { onLog: (e: Omit<LogEntry, "id" | "at">) =
               needsOverride={blocked && !options.overrideReason}
             />
             <div className="lib-line">
-              <span className="lib-line-text small muted" title={summary || undefined}>
-                {summary || "Issued today, due by the circulation rule"}
+              <span className="lib-line-text small muted" title={summary || DEFAULT_TERMS}>
+                {summary || DEFAULT_TERMS}
               </span>
               <Button
                 size="sm"
