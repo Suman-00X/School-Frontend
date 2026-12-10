@@ -47,6 +47,8 @@ export function ChangeSeatDialog({
     if (!values.effectiveDate) errs.effectiveDate = "Pick the first day on the new stop";
     else if (values.effectiveDate < a.startDate)
       errs.effectiveDate = `On or after ${formatDate(a.startDate)}, when this seat started`;
+    else if (a.endDate && values.effectiveDate > a.endDate)
+      errs.effectiveDate = `On or before ${formatDate(a.endDate)}, the seat's last day`;
     form.setErrors(errs);
     if (Object.keys(errs).length) return;
     const body: ChangeInput & { id: string } = {
@@ -91,6 +93,7 @@ export function ChangeSeatDialog({
         <form id="change-seat-form" className="stack" onSubmit={submit} noValidate>
           <p className="muted small">
             Now on {routeLabel(a.route)}, {a.stop.name}. The current seat ends the day before the new one starts.
+            {a.endDate && ` The new seat keeps the last day, ${formatDate(a.endDate)}.`}
           </p>
           <RouteStopFields
             routeId={values.routeId}
@@ -116,6 +119,7 @@ export function ChangeSeatDialog({
             type="date"
             required
             min={a.startDate}
+            max={a.endDate ?? undefined}
             {...form.text("effectiveDate")}
           />
         </form>
@@ -124,7 +128,8 @@ export function ChangeSeatDialog({
   );
 }
 
-/* TR-03 "End": the last day the student uses transport. The seat is freed at once. */
+/* TR-03 "End": the last day the student uses transport. The seat stays taken until then; a
+   seat that already has a last day can be ended earlier. */
 export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignment | null; onClose: () => void }) {
   const toast = useToast();
   const form = useForm({ endDate: "" });
@@ -143,6 +148,8 @@ export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignm
     if (!form.values.endDate) return form.setErrors({ endDate: "Pick the last day" });
     if (form.values.endDate < a.startDate)
       return form.setErrors({ endDate: `On or after ${formatDate(a.startDate)}, when this seat started` });
+    if (a.endDate && form.values.endDate > a.endDate)
+      return form.setErrors({ endDate: `On or before ${formatDate(a.endDate)}, the last day already set` });
     end.mutate(
       { id: a.id, endDate: form.values.endDate },
       {
@@ -178,10 +185,18 @@ export function EndSeatDialog({ assignment, onClose }: { assignment: SeatAssignm
       {a && (
         <form id="end-seat-form" className="stack" onSubmit={submit} noValidate>
           <p>
-            {riderName(a)} stops using {routeLabel(a.route)} ({a.stop.name}). The seat is freed for someone else
-            straight away, even if the last day is later.
+            {riderName(a)} stops using {routeLabel(a.route)} ({a.stop.name}). The seat stays taken until the last day,
+            then it is free for someone else.
+            {a.endDate && ` The last day is now ${formatDate(a.endDate)}; you can only make it earlier.`}
           </p>
-          <TextInput label="Last day of use" type="date" required min={a.startDate} {...form.text("endDate")} />
+          <TextInput
+            label="Last day of use"
+            type="date"
+            required
+            min={a.startDate}
+            max={a.endDate ?? undefined}
+            {...form.text("endDate")}
+          />
         </form>
       )}
     </Dialog>
