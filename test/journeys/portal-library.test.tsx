@@ -1,6 +1,8 @@
-/* PO-07: a family's library: reserving a book, and why it can't be done while borrowing is paused */
+/* PO-07: a family's library: reserving a book, and why it can't be done while borrowing is paused;
+   LB-03: the catalogue */
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import CataloguePage from "@/modules/library/books/pages/CataloguePage";
 import { MyHoldsTab } from "@/modules/portal/library/components/MyHoldsTab";
 import { http, list, server, url } from "../setup/server";
 import { person, renderScreen } from "../setup/render";
@@ -41,5 +43,13 @@ describe("Library reservations (PO-07)", () => {
     expect(await screen.findByText("No open reservations")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reserve a book" })).toBeEnabled();
     expect(screen.queryByText(/Borrowing is paused/)).not.toBeInTheDocument();
+  });
+});
+
+describe("Library catalogue (LB-03)", () => {
+  it("names its search box after what it searches", async () => {
+    server.use(http.get(url("/library/catalogue"), () => list([])));
+    renderScreen(<CataloguePage />, { as: person("STUDENT"), permissions: ["library.books.browse"] });
+    expect(await screen.findByRole("searchbox", { name: "Search the catalogue" })).toBeInTheDocument();
   });
 });

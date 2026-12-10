@@ -50,7 +50,7 @@ export default function CataloguePage() {
       </LibraryIntro>
       <Card flush>
         <div className="filter-bar">
-          <Field label="Search" className="filter-wide">
+          <Field label="Search the catalogue" className="filter-wide">
             <SearchInput
               placeholder="Title, author or ISBN"
               value={search}
