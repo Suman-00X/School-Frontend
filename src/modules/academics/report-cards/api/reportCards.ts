@@ -205,6 +205,8 @@ export type Publication = {
   reportCount: number;
   changedCount: number | null;
   status: PublicationStatus;
+  /* Exams: the families were told about this corrected version (U24), so it can't be sent again */
+  familiesNotified?: boolean;
 };
 
 export type Integrity = {

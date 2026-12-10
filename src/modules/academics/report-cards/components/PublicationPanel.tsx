@@ -150,6 +150,8 @@ export function PublicationPanel({
       toast.error(err);
     } finally {
       setBusy(null);
+      /* The row then shows the families were told */
+      await versions.refetch();
     }
   };
 
@@ -219,16 +221,20 @@ export function PublicationPanel({
             width: 150,
             render: (v: Publication) =>
               v.status === "CURRENT" && v.version > 1 ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={<BellRing />}
-                  loading={busy === "notify"}
-                  disabled={!!busy}
-                  onClick={() => void offerNotify(v.version)}
-                >
-                  Notify families
-                </Button>
+                v.familiesNotified ? (
+                  <span className="small muted nowrap">Families notified</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<BellRing />}
+                    loading={busy === "notify"}
+                    disabled={!!busy}
+                    onClick={() => void offerNotify(v.version)}
+                  >
+                    Notify families
+                  </Button>
+                )
               ) : null
           }
         ]
