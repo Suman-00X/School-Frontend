@@ -26,6 +26,7 @@ import { formatDate, fullName } from "@/common/utils/format";
 import {
   ASSESSMENTS_PATH,
   deleteAssessment,
+  marksProblem,
   percentLabel,
   recordItemMarks,
   STATUS_LABELS,
@@ -114,7 +115,13 @@ export default function AssessmentMarksPage() {
       if (patch.status && patch.status !== "MARKED") next.marks = "";
       return { ...rs, [studentId]: next };
     });
-    setErrors(({ [studentId]: _drop, ...rest }) => rest);
+    /* Checked as typed, like the exam marks grid (N5); an absence clears the marks */
+    const marks =
+      patch.status && patch.status !== "MARKED"
+        ? ""
+        : (patch.marks ?? (rows[studentId] ?? originals[studentId])?.marks ?? "");
+    const problem = item && !homework ? marksProblem(marks, item.maxMarks) : null;
+    setErrors(({ [studentId]: _drop, ...rest }) => (problem ? { ...rest, [studentId]: problem } : rest));
   };
 
   const submit = () => {
@@ -132,8 +139,9 @@ export default function AssessmentMarksPage() {
           if (had) entries.push({ studentId, clear: true });
           continue;
         }
-        if (!(n >= 0 && n <= item.maxMarks)) {
-          errs[studentId] = `0 to ${item.maxMarks}`;
+        const problem = marksProblem(r.marks, item.maxMarks);
+        if (problem || !(n >= 0 && n <= item.maxMarks)) {
+          errs[studentId] = problem ?? `0 to ${item.maxMarks}`;
           continue;
         }
         entries.push({ studentId, status: "MARKED", marksObtained: n, remarks });

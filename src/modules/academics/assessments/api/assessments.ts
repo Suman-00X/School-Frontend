@@ -21,6 +21,17 @@ export const TYPE_LABELS: Record<AssessmentType, string> = {
 
 /* ABSENT counts 0%; EXEMPT and MEDICAL leave the item out for the student */
 export type EntryStatus = "MARKED" | "ABSENT" | "EXEMPT" | "MEDICAL";
+/* What is wrong with typed marks out of max, as the exam marks grid says it; null: fine or empty */
+export const marksProblem = (marks: string, max: number): string | null => {
+  const value = marks.trim();
+  if (!value) return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "Marks are a number";
+  if (n < 0) return "Marks can't be negative";
+  if (n > max) return `Out of ${max}: ${value} is too high`;
+  return null;
+};
+
 export const STATUS_LABELS: Record<EntryStatus, string> = {
   MARKED: "Marked",
   ABSENT: "Absent (0)",
