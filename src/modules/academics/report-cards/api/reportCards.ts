@@ -416,7 +416,7 @@ export const PUBLICATION_STATUS_LABELS = {
 export const PUBLICATION_STATUS_TONES = { CURRENT: "success", SUPERSEDED: "neutral", WITHDRAWN: "warning" } as const;
 
 const LINE_LABELS: Partial<Record<LineStatus, string>> = {
-  NOT_RECORDED: "Not entered",
+  NOT_RECORDED: "Marks pending",
   ABSENT: "Absent",
   EXEMPT: "Exempt"
 };

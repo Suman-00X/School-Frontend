@@ -41,6 +41,8 @@ const marksCell = (l: ReportLine) => {
 const passCell = (l: ReportLine) =>
   l.status === "EXEMPT" ? (
     <span className="muted">Exempt</span>
+  ) : l.status === "NOT_RECORDED" ? (
+    <span className="muted">Pending</span>
   ) : l.passed === null || l.passed === undefined ? (
     dash(null)
   ) : l.passed ? (
@@ -137,6 +139,9 @@ function ReportItem({
   const toast = useToast();
   const [downloading, setDownloading] = useState(false);
   const top = headline(r);
+  /* A subject with marks pending is pending, not failed (cards published before the fix list it as failed) */
+  const pendingNames = new Set(r.subjects.filter(l => l.status === "NOT_RECORDED").map(l => l.subject.subjectName));
+  const failed = r.failedSubjects.filter(s => !pendingNames.has(s.subjectName));
 
   const download = async () => {
     setDownloading(true);
@@ -218,8 +223,13 @@ function ReportItem({
               },
               {
                 label: "Failed in",
-                value: r.failedSubjects.map(s => s.subjectName).join(", "),
-                hidden: !r.failedSubjects.length
+                value: failed.map(s => s.subjectName).join(", "),
+                hidden: !failed.length
+              },
+              {
+                label: "Marks pending in",
+                value: [...pendingNames].join(", "),
+                hidden: !pendingNames.size
               }
             ]}
           />

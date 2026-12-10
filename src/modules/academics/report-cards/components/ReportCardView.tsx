@@ -103,6 +103,9 @@ export function ReportCardView({
     n === null ? null : of ? `${n} of ${of}` : String(n);
   /* Marks still to enter: no overall figure yet */
   const pending = report.result === "INCOMPLETE";
+  /* A subject with marks pending is pending, not failed (cards frozen before the fix list it as failed) */
+  const pendingIds = new Set(report.subjects.filter(l => l.status === "NOT_RECORDED").map(l => l.subject.id));
+  const failed = report.failedSubjects.filter(s => !pendingIds.has(s.id));
   const final = (value: ReactNode) => (pending ? <Pending /> : value);
 
   return (
@@ -142,8 +145,16 @@ export function ReportCardView({
               { label: "Section average", value: pct(report.sectionAverage, ""), hidden: !d.percentage },
               {
                 label: "Failed in",
-                value: report.failedSubjects.map(s => s.subjectName).join(", "),
-                hidden: !report.failedSubjects.length
+                value: failed.map(s => s.subjectName).join(", "),
+                hidden: !failed.length
+              },
+              {
+                label: "Marks pending in",
+                value: report.subjects
+                  .filter(l => pendingIds.has(l.subject.id))
+                  .map(l => l.subject.subjectName)
+                  .join(", "),
+                hidden: !pendingIds.size
               },
               {
                 label: "Compartment in",
