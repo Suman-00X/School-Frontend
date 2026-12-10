@@ -518,6 +518,12 @@
     white-space: normal;
     overflow: visible;
   }
+  /* The actions never get wider than the screen: past it the buttons wrap onto more lines */
+  .page-intro-actions {
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 .page-header {
   display: flex;
