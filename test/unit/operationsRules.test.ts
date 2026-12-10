@@ -97,4 +97,14 @@ describe("phone numbers (U38)", () => {
     expect(formatPhone(null)).toBe("");
     expect(telHref("+91 80 1234 5678")).toBe("tel:+918012345678");
   });
+
+  it("dials every number in one international form", () => {
+    expect(telHref("9123456780")).toBe("tel:+919123456780");
+    expect(telHref("+91 98860 00003")).toBe("tel:+919886000003");
+    expect(telHref("919886000003")).toBe("tel:+919886000003");
+    expect(telHref("098860 00003")).toBe("tel:+919886000003");
+    expect(telHref("080-4123 4568")).toBe("tel:+918041234568");
+    expect(telHref("0044 20 7946 0000")).toBe("tel:+442079460000");
+    expect(telHref("100")).toBe("tel:100");
+  });
 });

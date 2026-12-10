@@ -239,8 +239,18 @@ export function formatPhone(value: string | null | undefined) {
   return mobile ? `+91 ${mobile.slice(0, 5)} ${mobile.slice(5)}` : typed;
 }
 
-/* The number to dial from a tel: link: digits and a leading + only */
-export const telHref = (value: string) => `tel:${value.replace(/[^\d+]/g, "")}`;
+/* The number to dial from a tel: link, in one international form (+91…) however it was typed:
+   an Indian mobile (10 digits, or after 91 or 0), a landline after its trunk 0 (0 + 10 digits),
+   00 for +; anything else as digits (and a leading +) only */
+export function telHref(value: string) {
+  const digits = value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+  if (digits.startsWith("+")) return `tel:${digits}`;
+  if (digits.startsWith("00")) return `tel:+${digits.slice(2)}`;
+  if (/^[6-9]\d{9}$/.test(digits)) return `tel:+91${digits}`;
+  if (/^91[6-9]\d{9}$/.test(digits)) return `tel:+${digits}`;
+  if (/^0\d{10}$/.test(digits)) return `tel:+91${digits.slice(1)}`;
+  return `tel:${digits}`;
+}
 
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
