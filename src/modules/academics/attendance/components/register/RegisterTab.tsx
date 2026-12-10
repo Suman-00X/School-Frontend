@@ -21,6 +21,7 @@ import { useSectionParam } from "../../hooks/useSectionParam";
 import { RegisterEditor } from "../RegisterEditor";
 import { RegisterChip } from "./RegisterChip";
 import { WholeDay } from "./WholeDay";
+import { sectionTitle } from "../../../shared/utils/sectionTitle";
 
 const WHOLE_DAY = "day";
 
@@ -180,7 +181,7 @@ export function RegisterTab() {
         date={date}
         kind={parsed.kind}
         periodNumber={parsed.periodNumber}
-        title={`${register?.label ?? key} · ${label ? `${label.class.className}-${label.sectionName}` : ""} · ${formatDate(date)}`}
+        title={`${register?.label ?? key} · ${label ? sectionTitle(label) : ""} · ${formatDate(date)}`}
         canRecord={mayRecord(parsed.kind)}
         subjects={(subjects.data ?? []).map(s => ({ id: s.subjectId, subjectName: s.subject.subjectName }))}
         defaultSubjectId={register?.subject?.id ?? null}

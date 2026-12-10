@@ -4,6 +4,7 @@ import { useApiMutation } from "@/common/hooks";
 import { Button, Dialog, TextInput, useToast } from "@/common/ui";
 import type { SchoolClass } from "../api/classes";
 import { createSections, SECTIONS_PATH, type SectionInput } from "../api/sections";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 
 /* The API's format: 1–5 letters or digits, upper-cased */
 const VALID = /^[A-Z0-9]{1,5}$/;
@@ -158,7 +159,7 @@ export function BulkSectionsDialog({
                 title={i.problem ?? undefined}
                 style={{ paddingRight: 10 }}
               >
-                {klass.className} – {i.name}
+                {sectionTitle({ sectionName: i.name, class: klass })}
               </span>
             ))
           ) : (

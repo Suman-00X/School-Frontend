@@ -12,6 +12,7 @@ import type { RollTarget } from "../api/rollNumbers";
 import { BulkSectionsDialog } from "./BulkSectionsDialog";
 import { RollNumbersDialog } from "./RollNumbersDialog";
 import { SectionDrawer } from "./SectionDrawer";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 
 const dash = <span className="muted">—</span>;
 
@@ -139,11 +140,11 @@ export function SectionsPanel({
                         size="sm"
                         variant="ghost"
                         icon={<ListOrdered />}
-                        aria-label={`Assign roll numbers in ${klass.className}-${s.sectionName}`}
-                        title={`Assign roll numbers in ${klass.className}-${s.sectionName}`}
+                        aria-label={`Assign roll numbers in ${sectionTitle({ ...s, class: klass })}`}
+                        title={`Assign roll numbers in ${sectionTitle({ ...s, class: klass })}`}
                         onClick={e => {
                           e.stopPropagation();
-                          setRoll({ target: { sectionId: s.id }, label: `${klass.className}-${s.sectionName}` });
+                          setRoll({ target: { sectionId: s.id }, label: sectionTitle({ ...s, class: klass }) });
                         }}
                       />
                     )

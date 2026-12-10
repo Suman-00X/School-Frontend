@@ -30,6 +30,7 @@ import {
 import { RollNumbersDialog } from "./RollNumbersDialog";
 import { SectionStudentsTab, SectionSubjectsTab, SectionTeachersTab, SectionTimetableTab } from "./SectionTabs";
 import { sectionLinks } from "../utils/sectionLinks";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 
 type Values = {
   classId: string;
@@ -102,9 +103,9 @@ export function SectionDrawer({
     if (open) fill();
   }, [open, section.id]);
 
-  const title = `${section.class.className} – ${section.sectionName}`;
+  const title = sectionTitle(section);
   const subtitle = `Academic year ${yearName}`;
-  const label = `${section.class.className}-${section.sectionName}`;
+  const label = title;
   const links = sectionLinks(section.id);
 
   const tabs: TabItem[] = [

@@ -5,6 +5,7 @@ import { useApiList, useListParams } from "@/common/hooks";
 import { Card, DataTable, PageHeader, Pagination, Select, type Column, Explained } from "@/common/ui";
 import { CONSENTS_PATH, CONSENT_PURPOSES, PURPOSE_LABELS, type ConsentOverviewRow } from "../api/privacy";
 import { ConsentBadge } from "../components/ConsentBadge";
+import { sectionTitle } from "@/modules/academics";
 
 type SectionOption = { id: string; sectionName: string; class?: { className: string; classOrder: number } };
 
@@ -56,7 +57,7 @@ export default function ConsentOverviewPage() {
                 (a, b) =>
                   (a.class?.classOrder ?? 0) - (b.class?.classOrder ?? 0) || a.sectionName.localeCompare(b.sectionName)
               )
-              .map(s => ({ value: s.id, label: `${s.class?.className ?? "Class"} – ${s.sectionName}` }))}
+              .map(s => ({ value: s.id, label: sectionTitle(s) }))}
             onChange={e => setParam("sectionId", e.target.value)}
           />
         }

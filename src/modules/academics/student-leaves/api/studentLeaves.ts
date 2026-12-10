@@ -2,6 +2,7 @@ import { api, segment } from "@/common/api";
 import { useApiGet } from "@/common/hooks";
 import { formatDate, fullName, plural } from "@/common/utils/format";
 import type { ApiBody, Schemas } from "@/common/api/contract";
+import { sectionTitle } from "../../shared/utils/sectionTitle";
 
 /* GET /academics/student-leaves (header's year) and the portal's /me/students/:id/leave-requests:
    leave a parent asked for their child, decided by the class teacher */
@@ -53,8 +54,7 @@ export const leaveDates = (l: Pick<StudentLeave, "fromDate" | "toDate" | "sessio
 export const leaveDays = (days: number) => (days === 0.5 ? "½ day" : plural(days, "day"));
 
 export const studentName = (l: StudentLeave) => (l.student?.user ? fullName(l.student.user) : "Student");
-export const sectionName = (l: StudentLeave) =>
-  l.section ? `${l.section.class?.className ?? ""}-${l.section.sectionName}` : "—";
+export const sectionName = (l: StudentLeave) => (l.section ? sectionTitle(l.section) : "—");
 
 export const decideLeave = ({
   id,

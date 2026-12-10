@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/common/api";
 import { useApiList } from "@/common/hooks";
 import type { Schemas } from "@/common/api/contract";
+import { sectionTitle } from "@/modules/academics";
 
 /* The academics reads that admission and the section roster need */
 
@@ -43,5 +44,6 @@ export const useSections = (classId: string | null, academicYearId?: string, ena
 export const useRoster = (sectionId: string, page: number) =>
   useApiList<Enrollment>("/academics/enrollments", { sectionId, page, limit: 50 }, { enabled: !!sectionId });
 
+/* "Class 8-B" (sectionTitle), with the class looked up when the section came without it */
 export const sectionLabel = (s: Section, classes?: SchoolClass[]) =>
-  `${s.class?.className ?? classes?.find(c => c.id === s.classId)?.className ?? "Class"} – ${s.sectionName}`;
+  sectionTitle({ ...s, class: s.class ?? classes?.find(c => c.id === s.classId) ?? null });

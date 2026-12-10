@@ -43,6 +43,7 @@ import {
 } from "../api/teachers";
 import { experienceError } from "../utils/teacher";
 import { segment } from "@/common/api";
+import { sectionTitle } from "@/modules/academics";
 
 /* PE-05 · Teacher detail: drill-in header (name, Profile / Assignments / Timetable), a header
    card with the key facts and actions, then the open tab */
@@ -188,7 +189,7 @@ function AssignmentsPanel({ teacherId }: { teacherId: string }) {
   const byId = new Map((sections.rows ?? []).map(s => [s.id, s]));
   const sectionName = (id: string, fallback: string) => {
     const s = byId.get(id);
-    return s?.class?.className ? `${s.class.className}-${s.sectionName}` : fallback;
+    return s?.class?.className ? sectionTitle(s) : fallback;
   };
   const duty = (id: string) => {
     const s = byId.get(id);
