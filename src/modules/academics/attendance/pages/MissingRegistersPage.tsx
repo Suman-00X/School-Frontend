@@ -1,4 +1,4 @@
-/* AC-11 · Missing registers: registers nobody took (they count against the students), who
+/* AC-11 · Missing registers: registers nobody took (they leave gaps in the students' records), who
    answers for each, and the expected periods marked free instead. Teachers see the ones
    they answer for. */
 import { useState } from "react";
@@ -213,8 +213,8 @@ export default function MissingRegistersPage() {
     <div className="stack">
       <PageIntro>
         {teaching.scoped
-          ? "Registers you have not taken. Each one counts against the students until it is taken."
-          : "Registers nobody took, and who answers for each. They count against the students until taken."}
+          ? "Registers you have not taken. Until you take them, those days are missing from the students' attendance."
+          : "Registers nobody took, and who answers for each. Until taken, those days are missing from the students' attendance."}
       </PageIntro>
       <div className="kpis">
         <Kpi

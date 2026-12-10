@@ -79,6 +79,8 @@ export type HpcCard = Common &
       to: string;
       workingDays: number;
       attendedDays: number;
+      /* the days marked (excused left out): the percentage is over these; missing on older cards */
+      countedDays?: number;
       percentage: number | null;
     } | null;
   };

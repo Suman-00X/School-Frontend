@@ -219,7 +219,7 @@ export function HpcDrawer({
                 {
                   label: "Attendance",
                   value: data.attendance
-                    ? `${data.attendance.attendedDays} of ${data.attendance.workingDays} days${data.attendance.percentage === null ? "" : ` (${data.attendance.percentage}%)`}`
+                    ? `${data.attendance.attendedDays} of ${data.attendance.countedDays ?? data.attendance.workingDays} days marked${data.attendance.percentage === null ? "" : ` (${data.attendance.percentage}%)`}`
                     : "—"
                 }
               ]}
