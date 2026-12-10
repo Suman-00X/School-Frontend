@@ -69,6 +69,11 @@ describe("API client", () => {
     await waitFor(() => expect(sessionStore.get()?.accessToken).toBe("moved"));
     expect(bodies[0]).toEqual({ refreshToken: "legacy-token" });
     expect(localStorage.getItem("school.session")).toBeNull();
+    /* The handed-over session counts as signed in: the next reload tries the cookie */
+    expect(localStorage.getItem("school.signedIn")).toBeTruthy();
+    expect(localStorage.getItem("school.lastSchoolCode")).toBe("TST");
+    sessionStore.clear();
+    expect(sessionStore.maybeSignedIn()).toBe(true);
   });
 
   it("keeps the session on a 429 from refresh and tries again after Retry-After", async () => {

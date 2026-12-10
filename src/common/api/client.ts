@@ -135,7 +135,7 @@ const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
    access token afterwards. Only a refused token (400 none or malformed, 401, 403) ends the
    session, saying why; a 429/503 is waited out (above), and anything else is thrown with the
    session kept. A token an older version left in localStorage is sent once instead, and the
-   API moves it into the cookie. */
+   API moves it into the cookie: from then on the device counts as signed in. */
 function refreshSession(): Promise<boolean> {
   if (inflight) return inflight;
   let busyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -150,6 +150,12 @@ function refreshSession(): Promise<boolean> {
       const json = await res.json().catch(() => null);
       if (res.ok) {
         sessionStore.set(sessionFrom(json.data as SessionAnswer, sessionStore.get()));
+        if (legacy) {
+          /* The handed-over session is in the cookie now: the next reload tries it, other tabs hear of it */
+          sessionStore.markSignedIn();
+          const code = sessionStore.get()?.school.code;
+          if (code) sessionStore.lastSchoolCode = code;
+        }
         return true;
       }
       const message: string | undefined = json?.message;
